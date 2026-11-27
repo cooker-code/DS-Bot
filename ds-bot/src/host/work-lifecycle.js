@@ -94,7 +94,7 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       const resultId = `result-${id}`
       // Save the return address and the whole reply in the same SQLite transaction as
       // the terminal receipt. A host restart cannot strand an already closed work.
-      outbox()[resultId] = { id, work: structuredClone(work), text, ...(long ? { long } : {}) }
+      if (work.projectNotice?.toId !== work.from) outbox()[resultId] = { id, work: structuredClone(work), text, ...(long ? { long } : {}) }
       rt.closeWork(id, rt.botOf(work.to)?.name ?? 'Teammate', text)
       const loop = pair(work.from, work.to) ?? { bounces: 0 }
       loop.bounces = work.worked ? 0 : loop.bounces + 1

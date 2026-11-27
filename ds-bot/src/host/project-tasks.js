@@ -686,21 +686,33 @@ async function notifyProjectChange(rt, room, args, actor, source, result) {
   const card = room.projectCards?.[result.taskId ?? args.taskId ?? source?.taskId]
   const scope = { ...(card ? { taskId: card.id } : { intakeId: source?.intakeId }), projectActorId: actor }
   const round = card?.rounds[args.round - 1]
+  const notify = async (...noticeArgs) => {
+    const notice = await projectNotice(rt, room, ...noticeArgs)
+    const work = rt.state.works?.[round?.dispatchId]
+    if (!['submit', 'block'].includes(args.action) || !work?.protocol || work.dispatchId !== round.dispatchId ||
+        work.taskId !== card.id || work.to !== actor || work.from !== notice.toId) return
+    await rt.save({ required: true, mutate() {
+      if (rt.state.works[round.dispatchId] !== work) return
+      const previous = work.projectNotice
+      work.projectNotice = notice
+      return () => { if (previous) work.projectNotice = previous; else delete work.projectNotice }
+    } })
+  }
   if (args.action === 'record_merge' && round?.mergeReceipt) {
-    await projectNotice(rt, room, assistant ?? room.admin, scope, round.dispatchId + ':merged',
+    await notify(assistant ?? room.admin, scope, round.dispatchId + ':merged',
       'Merged into dev, validating. Candidate ' + round.mergeReceipt.commit + ', dev merge ' + round.mergeReceipt.mergeCommit +
       '. The tester will submit post-merge checks. Wait for that report before approving.')
   } else if (args.action === 'submit' && round?.planNode && round.planNode.version < card.plans.at(-1).version &&
       projectCardSummary(card).status !== 'done' && !round.ownershipTransfer && !currentBinding(card, round)) {
-    await projectNotice(rt, room, assistant ?? room.admin, scope, round.dispatchId + ':historical-submit',
+    await notify(assistant ?? room.admin, scope, round.dispatchId + ':historical-submit',
       'A previous plan execution has returned. Read the current plan and dispatch its ready work. The historical receipt does not approve a current node.')
   } else if (result.coordination) {
     const { toId, instruction } = result.coordination
-    if (toId && toId !== actor) await projectNotice(rt, room, toId, scope,
+    if (toId && toId !== actor) await notify(toId, scope,
       'technical-block:' + card.id + ':' + actor + ':' + (source?.exchangeId ?? '') + ':' + createHash('sha256').update(args.reason ?? args.questions?.[0]?.question ?? '').digest('hex'),
       instruction + '\nIssue or decision: ' + args.reason, {}, args.reason)
   } else if (args.action === 'submit' && ['done', 'human_review'].includes(result.status) && !result.lateReceiptRound) {
-    await projectNotice(rt, room, room.admin, scope, card.id + ':delivery:' + round.planNode.version,
+    await notify(room.admin, scope, card.id + ':delivery:' + round.planNode.version,
       result.status === 'done' ? 'Final delivery completed the task. Report the saved result to the group.' :
         'Final delivery is ready for human acceptance. Report the pending decision to the group.')
   } else if ((args.action === 'submit' || args.action === 'block') && round && !result.lateReceiptRound && (round.planNode ? currentBinding(card, round) : round === card.rounds.at(-1))) {
@@ -709,13 +721,13 @@ async function notifyProjectChange(rt, room, args, actor, source, result) {
       ? 'Verify the evidence. For approve, or request_acceptance when the user requested final sign-off, supply the verified artifact and ' +
         JSON.stringify({ taskId: card.id, version: card.plans.at(-1).version, node: nodeViews(card, card.plans.at(-1)).find(node => node.round === args.round)?.no, round: args.round }) + '. Then dispatch any ready successors.'
       : 'Read the card and the evidence. Review or recover the node and dispatch ready successors.'
-    await projectNotice(rt, room, assistant, scope, round.dispatchId + ':' + args.action,
+    await notify(assistant, scope, round.dispatchId + ':' + args.action,
       'The owner ' + status + ' on round ' + args.round + '. ' + next + (round.planNode?.feedback ? '\nReturn this failed test to the developer on the same card. Dispatch a repair with these changes, then retest the new candidate: ' + round.planNode.feedback : ''))
   } else if (args.action === 'clarify' && actor !== room.admin) {
-    await projectNotice(rt, room, room.admin, scope, scopeOf(scope) + ':clarify:' + (source?.exchangeId ?? ''),
+    await notify(room.admin, scope, scopeOf(scope) + ':clarify:' + (source?.exchangeId ?? ''),
       'The project has saved focused question cards. Direct the user to the question above the group composer, then coordinate the answer on this task. Question: ' + (args.reason ?? args.questions?.[0]?.question), {}, args.reason)
   } else if (card && (args.action === 'approve' && result.status === 'done' || args.action === 'request_acceptance')) {
-    await projectNotice(rt, room, room.admin, scope, card.id + ':' + args.action + ':' + args.round,
+    await notify(room.admin, scope, card.id + ':' + args.action + ':' + args.round,
       (result.status === 'done' ? 'The last node is approved. The task is complete.' : 'The task is ready for the human sign-off requested by the user.') +
       ' Read its result and verification evidence, then use project_task report to tell the user in the group.')
   }
