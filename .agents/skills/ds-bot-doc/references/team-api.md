@@ -22,6 +22,8 @@
 | `section-save` / `section-order` / `section-delete` | 保存分组用 `id?,name?,collapsed?,color?,items?,add?,remove?`；排序用 `ids` 数组；删除用 `id`。 | `saveSection/reorderSections/deleteSection` 修改目录库的分组与成员归属。保存返回分组，排序与删除返回团队视图。回读 `state.sections`。 |
 | `avatar-library` / `avatar-import` / `avatar-delete` | 读库用 `offset?,limit?`；导入用 `items:[{name,image}]`，image 为受支持图片的 data URL；删除按图片 `id`。 | `avatarLibraryView/Import/Delete` 使用头像索引和图片文件。列表含 `items,total,next`，导入分别报告新增、重复、失败，删除返回布尔值。 |
 
+通过 `update-room` 移除成员或通过 `delete-bot` 删除 Bot 时，`dropGroupSession` 同步清除该成员在本群的目录和模型覆盖（即使尚未创建群成员会话），群库 `room_member_settings` 不再保留该行。移出单个群不影响 Bot 默认设置和其他群覆盖；重新加入本群时从继承开始。通过 `state.rooms[].memberSettings` 和群库按原 ID 回读。
+
 群详情使用 `update-room` 的 `{id,contextPolicy:"summary"}` 启用各成员独立按预警线带摘要换段，`system` 恢复系统判断。未设置时采用 system。通过 `state.rooms[].contextPolicy` 回读。偏好由 `updateRoom` 写入群库 rooms.extra_json。
 
 `update-room` 也提供单成员变更。用 `{id,memberSetting:{botId,model?,workDir?}}` 调 `updateRoomMember`。该分支只处理成员设置，其他群字段分开请求。`workDir:null` 清除成员覆盖以继承，空字符串表示显式采用默认工作目录，`model:null` 清除成员模型。省略某项保留原设置。返回 `{room,changes:[]}`，用 `room.memberSettings` 和实际群成员会话核对。数据位于群库 `room_member_settings`，Bot 私聊的默认配置仍由基础库提供。
