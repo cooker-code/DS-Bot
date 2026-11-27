@@ -343,8 +343,7 @@ export function install(rt) {
         if (seen !== undefined) return receiptWithHandoff(seen)
       }
       if (handoff) {
-        const ack = 'Check the assignment and, for code changes, the actual worktree. Confirm with project_task start using this taskId and round ' + args.card_round + '. Report mismatches to the manager. For a planned node, save completed and remaining checks with project_task checkpoint, and use block to report evidence and the condition needed to continue. When finished, call project_task submit with the result and checks, then notify the manager with this taskId.'
-        const instruction = assistantId(projectRoom) ? ack.replace('then notify the manager with this taskId.', 'the host notifies the task assistant automatically.') : ack
+        const instruction = 'Check the assignment and, for code changes, the actual worktree. Confirm with project_task start using this taskId and round ' + args.card_round + '. Report mismatches to the manager. For a planned node, save completed and remaining checks with project_task checkpoint, and use block to report evidence and the condition needed to continue. When finished, call project_task submit with the result and checks, then finish your turn. The host notifies the manager automatically; do not send a second result with message_bot.'
         text = tagged(key, [message, handoff.text, instruction].join('\n\n'))
       }
       const coordinator = projectRoom && !handoff && (rt.isAdminOf(projectRoom, target.id) || target.id === assistantId(projectRoom))
@@ -398,7 +397,7 @@ export function install(rt) {
         const exchangeId = handoff?.round.dispatchId ?? (joins ? earlier.message.source.exchangeId : randomUUID())
         if (joins) rt.forgetDelivery?.(exchangeId)
         else if (!toUser) rt.openWork(exchangeId, { ...scopeFields(key), from: sender.id, to: target.id, parent: work, ...(room ? { fromRoom: room.id } : {}), ...(fromPart ? { fromPart } : {}) })
-        if (exec.protocolDispatch && handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
+        if (handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
         try {
           if (handoff) developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round)
           await rt.deliver({ ...scopeFields(key), ...(projectRoom ? { roomId: projectRoom.id } : {}), ...(projectRecipient ? { sessionId: chat } : {}), ...(handoff ? { cardRound: args.card_round, dispatchInput: text, handoffText: message, requirementVersion: handoff.requirementVersion } : {}), ...(source?.exchangeId && !joins && { parentExchangeId: source.exchangeId }), ...callerRoom(exec), fromId: sender.id, toId: target.id, ...(fromPart ? { fromPart } : {}), text: long.text, images: handoff?.images ?? (joins ? before.images : []), files: [...long.files, ...(handoff?.files ?? []), ...(joins ? before.files : [])], length: long.length, role: 'request', steer, exchangeId, ...(joins ? { merged: true } : {}), ...(toUser ? { audience: 'user' } : {}) })

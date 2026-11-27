@@ -39,6 +39,10 @@
 
 `project-handoffs.test.js` 覆盖原因、去重、失败、修订及重启；`group-work.test.js` 覆盖真实运行时的管理员、助理、执行者权限与开工链路，以及发送等待期间角色或正文变更；`client-channel.test.js` 检查公开诊断和内部记录隐藏；`task-interactions.test.js` 检查交接审计正文。`dev/project-handoff-smoke.mjs` 在隔离模拟模型宿主验证只任命助理即可启动原卡，结束后停止本次 bench 并核查进程和端口。
 
+正式 `card_round` 无论由 `delegate_work` 还是直接 `message_bot` 派发，都登记以本轮 `dispatchId` 为身份的协议 work。不能只在新工具的包装层登记：保留的旧入口同样会在执行中发出子委托。`group-work.test.js` 必须覆盖管理通知触发派工、负责人委托核实、结果返回后在原轮 `submit/block`，并证明协助者不能替原负责人提交。只校验消息中的 `taskId` 或子结果到达会话不足以证明该链路成立。
+
+正式提交或阻塞已通过 `projectNotice` 成功通知原派工人时，在该协议 work 保存 `{projectNotice:{event,toId}}`；回合结束只关闭 work，不再自动回传第二条通知。通知失败不得登记此标记，保留协议自动回传。最终交付通知管理员、派工人为助理时，两人各收自己的结果。标记保存在既有 `works_json`，无需改表；项目卡验收状态不受 work 关闭影响。
+
 ## 错误与正确做法
 
 错误：卡片已从 pendingIntakes 消失，便认为已下发；或者消息返回成功便标记已开工。

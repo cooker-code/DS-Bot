@@ -69,7 +69,7 @@ async function start(t, room, services, extraRooms, bots, llm, top, files = {}) 
   Object.assign(ctx, {
     llm: llm ?? { listProviders: () => [], listModels: async () => [], resolveModelInfo: async () => ({}) },
     workspaceRegistry: { get: () => undefined, resolveByPath: async () => undefined, create: async path => ({ id: 'w1', path }), archiveSession: async () => {} },
-    sessionController: { create: async () => ({ sessionId: 's1' }), resolveAgent: async sessionId => ({ agent: agentOf(sessionId) }), selectModel: async (request) => { selected.push(request) } },
+    sessionController: { create: async () => ({ sessionId: 's1' }), page: async () => ({ records: [], hasMore: false }), resolveAgent: async sessionId => ({ agent: agentOf(sessionId) }), selectModel: async (request) => { selected.push(request) } },
     sessionTitle: { rename: async () => {} },
     sessions: { flush: async () => {} },
   })
@@ -135,6 +135,90 @@ const until = async (check, ms = 3000) => {
   while (!check() && Date.now() < stop) await new Promise(resolve => setTimeout(resolve, 20))
   assert.ok(check(), 'condition not reached')
 }
+
+for (const action of ['submit', 'block']) test(`a message_bot dispatch can ${action} its original round after delegated evidence returns`, async t => {
+  const host = await start(t, taskNotice)
+  const received = host.round('intake', host.say('Use the confirmed scope and check one technical fact'))
+  await until(() => received() !== undefined)
+  host.begin('ga')
+  const project = (args, session = 'ga') => host.tool('project_task', args, session).then(JSON.parse)
+  const { taskId } = await project({ action: 'plan', version: 1, title: 'Continue the original requirement', acceptance: 'Evidence is recorded', nodes: [
+    { title: 'Confirm implementation inputs', ownerId: 'b', instructions: 'Reuse the approved investigation', deliverable: 'Confirmed inputs', acceptance: 'Exact remaining technical gaps' },
+    { title: 'Implement', ownerId: 'c', dependsOn: [1], instructions: 'Use confirmed inputs', deliverable: 'Implementation', acceptance: 'Verified' },
+  ] })
+  await project({ action: 'dispatch', taskId, version: 1, node: 1 })
+  const request = { to: 'Writer', taskId, card_round: 1, reply_to: 'user', request_id: 'confirmed-inputs', message: 'Continue without repeating the investigation' }
+  await host.tool('message_bot', request, 'ga')
+  const dispatch = host.begin('gb')
+  assert.ok(dispatch.source.parentExchangeId, 'the manager notification has its own identity')
+  await project({ action: 'start', taskId, round: 1 }, 'gb')
+  const work = await host.tool('delegate_work', { to: 'Tester', goal: 'Check the existing evidence without implementing' }, 'gb')
+  const childId = /work_id: ([\w-]+)/.exec(work)[1]
+  assert.equal(rt.state.works[childId].dispatchId, dispatch.source.exchangeId)
+  host.finish('gb', 'Waiting for the technical evidence')
+  host.begin('gc')
+  await assert.rejects(project({ action, taskId, round: 1, result: 'Helper result', reason: 'Helper blocker' }, 'gc'), /Only the owner/)
+  host.finish('gc', 'Existing evidence checked; the exact platform capability remains unverified')
+  await until(() => host.agentOf('gb').calls.some(message => message.source?.protocolReturn === childId))
+  host.begin('gb')
+  const result = await project({ action, taskId, round: 1, result: 'Confirmed scope and the existing evidence',
+    reason: 'Platform capability needs a targeted check', waitingFor: 'An actual supported job entry point', evidence: 'No job creation or execution receipt exists' }, 'gb')
+  assert.equal(result.status, action === 'submit' ? 'review' : 'blocked')
+  const saved = savedTeam(rt.home).rooms.r1.projectCards[taskId]
+  assert.equal(saved.rounds.length, 1)
+  assert.equal(saved.rounds[0].dispatchId, dispatch.source.exchangeId)
+  assert.equal(saved.plans.length, 1)
+  if (action === 'submit') assert.equal(saved.rounds[0].result, 'Confirmed scope and the existing evidence')
+  else assert.equal(saved.rounds[0].planNode.block.waitingFor, 'An actual supported job entry point')
+})
+
+for (const action of ['submit', 'block', 'final', 'notice-failure']) test(`formal ${action} wakes each coordinator once after the owner finishes`, async t => {
+  const host = await start(t, taskNotice)
+  await rt.updateRoom('r1', { projectAssistantId: 'c' })
+  const received = host.round('intake', host.say('Continue with the already confirmed inputs'))
+  await until(() => received() !== undefined)
+  host.begin('ga')
+  const project = (args, session) => host.tool('project_task', args, session).then(JSON.parse)
+  await project({ action: 'delegate', plan: 'Continue the original requirement', acceptance: 'Record the exact result' }, 'ga')
+  host.begin('gc')
+  const nodes = [{ title: 'Confirm inputs', ownerId: 'b', instructions: 'Reuse the investigation', deliverable: 'Inputs', acceptance: 'Evidence recorded' }]
+  if (action !== 'final') nodes.push({ title: 'Implement', ownerId: 'b', dependsOn: [1], instructions: 'Use inputs', deliverable: 'Implementation', acceptance: 'Verified' })
+  const { taskId } = await project({ action: 'plan', version: 1, title: 'Original requirement', acceptance: 'Recorded', nodes }, 'gc')
+  await project({ action: 'dispatch', taskId, version: 1, node: 1 }, 'gc')
+  await host.tool('message_bot', { to: 'Writer', taskId, card_round: 1, reply_to: 'user', request_id: 'one-notice', message: 'Continue the existing work' }, 'gc')
+  host.finish('gc', 'Dispatched')
+  const dispatch = host.begin('gb')
+  assert.doesNotMatch(text(dispatch), /then notify the manager with/)
+  await project({ action: 'start', taskId, round: 1 }, 'gb')
+  const before = host.agentOf('gc').calls.length
+  const receipt = { action: action === 'block' ? 'block' : 'submit', taskId, round: 1,
+    result: 'The confirmed inputs are ready', reason: 'One platform capability is unverified', waitingFor: 'Supported job entry point', evidence: 'No runtime receipt' }
+  if (action === 'notice-failure') {
+    const deliver = rt.deliver
+    rt.deliver = async args => {
+      if (args.toId === 'c' && args.projectActorId === 'b') throw new Error('Coordination notification was not enqueued')
+      return deliver(args)
+    }
+    try { await assert.rejects(project(receipt, 'gb'), /not enqueued/) }
+    finally { rt.deliver = deliver }
+    assert.equal(rt.state.works[dispatch.source.exchangeId].projectNotice, undefined)
+  } else {
+    await project(receipt, 'gb')
+    await project(receipt, 'gb')
+  }
+  host.finish('gb', 'The existing evidence has been recorded')
+  await until(() => rt.state.works['closed:' + dispatch.source.exchangeId] && !Object.keys(rt.state.workOutbox ?? {}).length)
+  assert.equal(host.agentOf('gc').calls.length, before + 1)
+  const notices = host.agentOf('gc').calls.slice(before)
+  if (action === 'final' || action === 'notice-failure') {
+    assert.equal(notices[0].source.protocolReturn, dispatch.source.exchangeId)
+    if (action === 'final') assert.equal(host.agentOf('ga').calls.filter(message => text(message).includes('Final delivery completed')).length, 1)
+  } else {
+    assert.equal(notices[0].source.projectActorId, 'b')
+    assert.equal(notices[0].source.protocolReturn, undefined)
+    assert.equal(Object.keys(rt.state.rooms.r1.projectCards).length, 1)
+  }
+})
 const settle = async (check) => {
   const until = Date.now() + 3000
   while (!check() && Date.now() < until) await new Promise(resolve => setImmediate(resolve))
@@ -2983,7 +3067,8 @@ test('an in-flight phase-one manager assignment retains its original handoff, at
   assert.equal((await readResult({ documentId: screen.ref.attachmentId })).error.code, 'bot/not-found')
   assert.equal(savedTeam(rt.home).rooms.r1.projectCards[id].rounds[0].dispatchId, work.source.exchangeId)
   host.finish('ga', 'Waiting for confirmation')
-  await host.tool('message_bot', { to: 'Chief', taskId: id, message: 'Worktree verified. Started.', reply_to: 'user', request_id: 'start-1' }, 'gb')
+  host.finish('gb', 'Worktree verified. Started.')
+  await until(() => host.agentOf('ga').calls.some(message => message.source?.protocolReturn === work.source.exchangeId))
   assert.equal(host.begin('ga').source.taskId, id)
   assert.match(text(host.agentOf('ga').calls.at(-1)), /Worktree verified/)
   const handoff = await project({ action: 'handoff', taskId: id, round: 1, ownerId: 'c', plan: 'Independently verify the source' })
@@ -4565,6 +4650,7 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   writeFileSync(join(dir, 'toggle.js'), 'in progress')
   await act('gb', { action: 'block', taskId, round: first, reason: 'Need updated inputs', waitingFor: 'Revised scope', evidence: 'Partial toggle in checkout' })
   host.finish('gb', 'Stopped before editing')
+  await until(() => rt.state.works['closed:' + rt.roomOf('r1').projectCards[taskId].rounds[first - 1].dispatchId]?.protocolReceipt)
   host.agentOf('gb').status = 'idle'
   const edit = { roomId: 'r1', taskId, field: 'acceptance', previous: plan.acceptance, value: 'New acceptance' }
   const calls = host.agentOf('gd').calls.length
