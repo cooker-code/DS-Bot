@@ -72,8 +72,7 @@ export function TaskReply({ room, initialId, close }) {
       if (event.key === 'Escape' && !sending.current) {
         event.preventDefault()
         event.stopPropagation()
-        if (choosing && card) choose(false)
-        else done()
+        done()
       }
       if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
