@@ -755,6 +755,12 @@ var JA = {
   "Link task": "タスクを関連付ける",
   "Choose a task": "タスクを選択",
   "Task reply": "タスクへの返信",
+  "Add task update": "タスクを補足",
+  "Task update": "補足内容",
+  "Change linked task": "変更",
+  "Add requirements, changes or feedback…": "追加の要件、変更、フィードバックを入力…",
+  "Ctrl / ⌘ + Enter to send": "Ctrl / ⌘ + Enter で送信",
+  "Send update": "補足を送信",
   "Continue this task": "このタスクを続ける",
   "Require human acceptance": "人による最終承認が必要",
   "Classification reason": "分類の理由",
@@ -3466,6 +3472,12 @@ var KO = {
   "Link task": "작업 연결",
   "Choose a task": "작업 선택",
   "Task reply": "작업에 답장",
+  "Add task update": "작업 내용 보충",
+  "Task update": "보충 내용",
+  "Change linked task": "변경",
+  "Add requirements, changes or feedback…": "추가 요구 사항, 변경 또는 피드백을 입력하세요…",
+  "Ctrl / ⌘ + Enter to send": "Ctrl / ⌘ + Enter로 보내기",
+  "Send update": "보충 내용 보내기",
   "Continue this task": "이 작업 계속하기",
   "Require human acceptance": "사람의 최종 승인 필요",
   "Classification reason": "분류 근거",
@@ -6220,6 +6232,12 @@ var ES = {
   "Group goals, notices and background…": "Objetivos, avisos y contexto del grupo…",
   "No instructions": "Sin instrucciones",
   "Link task": "Vincular tarea",
+  "Add task update": "Añadir información a la tarea",
+  "Task update": "Información adicional",
+  "Change linked task": "Cambiar",
+  "Add requirements, changes or feedback…": "Añade requisitos, cambios o comentarios…",
+  "Ctrl / ⌘ + Enter to send": "Ctrl / ⌘ + Intro para enviar",
+  "Send update": "Enviar información",
   "Choose a task": "Elegir una tarea",
   "Task reply": "Respuesta a la tarea",
   "Continue this task": "Continuar esta tarea",
@@ -8976,6 +8994,12 @@ var FR = {
   "Group goals, notices and background…": "Objectifs, annonces et contexte du groupe…",
   "No instructions": "Aucune instruction",
   "Link task": "Associer une tâche",
+  "Add task update": "Compléter la tâche",
+  "Task update": "Informations complémentaires",
+  "Change linked task": "Changer",
+  "Add requirements, changes or feedback…": "Ajoutez des exigences, des modifications ou des commentaires…",
+  "Ctrl / ⌘ + Enter to send": "Ctrl / ⌘ + Entrée pour envoyer",
+  "Send update": "Envoyer le complément",
   "Choose a task": "Choisir une tâche",
   "Task reply": "Répondre à la tâche",
   "Continue this task": "Poursuivre cette tâche",
@@ -11687,6 +11711,12 @@ var DE = {
   "Group goals, notices and background…": "Gruppenziele, Mitteilungen und Hintergrund…",
   "No instructions": "Keine Anweisungen",
   "Link task": "Aufgabe verknüpfen",
+  "Add task update": "Aufgabe ergänzen",
+  "Task update": "Ergänzung",
+  "Change linked task": "Ändern",
+  "Add requirements, changes or feedback…": "Anforderungen, Änderungen oder Feedback ergänzen…",
+  "Ctrl / ⌘ + Enter to send": "Strg / ⌘ + Eingabe zum Senden",
+  "Send update": "Ergänzung senden",
   "Choose a task": "Aufgabe auswählen",
   "Task reply": "Antwort zur Aufgabe",
   "Continue this task": "Diese Aufgabe fortsetzen",
@@ -14422,6 +14452,12 @@ var ZH = {
   "Link task": "关联任务",
   "Choose a task": "选择任务",
   "Task reply": "补充此任务",
+  "Add task update": "补充任务",
+  "Task update": "补充内容",
+  "Change linked task": "更换",
+  "Add requirements, changes or feedback…": "写下需要补充的要求、调整或反馈…",
+  "Ctrl / ⌘ + Enter to send": "Ctrl / ⌘ + Enter 发送",
+  "Send update": "发送补充",
   "Requirement version": "需求版本",
   "Task status": "任务状态",
   "Change status": "更改状态",
@@ -23472,6 +23508,8 @@ function teamActions({ call: call2, after, partFor, mainView, show: show2, roste
     deleteTasks: (roomId, items) => after(call2("task-delete", { roomId, items })),
     // The goal island: `goalCompose` holds the room whose draft form is open,
     // `goalOpen` the room whose panel is open.
+    composeTaskReply: (sessionId) => ui2.set((state) => ({ ...state, taskReply: { sessionId } })),
+    closeTaskReply: (reply) => ui2.set((state) => state.taskReply === reply ? { ...state, taskReply: null } : state),
     composeGoal: (roomId) => ui2.set((state) => ({ ...state, goalCompose: roomId, goalOpen: roomId })),
     closeGoalCompose: () => ui2.set((state) => state.goalCompose ? { ...state, goalCompose: null } : state),
     toggleGoal: (roomId) => ui2.set((state) => ({ ...state, goalOpen: state.goalOpen === roomId ? null : roomId })),
@@ -41203,67 +41241,6 @@ function NewMessagePills({ sessionId, useSessions, useUi, useTurnClock }) {
   );
 }
 
-// src/client/task-reply.js
-var import_react59 = require("react");
-function TaskReply({ room: room2, initialId, close }) {
-  const [id, select] = (0, import_react59.useState)(initialId ?? "");
-  const [text, write] = (0, import_react59.useState)("");
-  const [busy, pending] = (0, import_react59.useState)(false);
-  const [error, fail2] = (0, import_react59.useState)("");
-  const [requestId, setRequestId] = (0, import_react59.useState)(() => crypto.randomUUID());
-  const submit = async (event) => {
-    event.preventDefault();
-    if (busy || !id || !text.trim()) return;
-    pending(true);
-    fail2("");
-    try {
-      await call("continue-project-task", { roomId: room2.id, taskId: id, text, requestId });
-      close();
-    } catch (failure) {
-      fail2(failure.message);
-    } finally {
-      pending(false);
-    }
-  };
-  return (0, import_react59.createElement)(
-    "form",
-    { className: "bt-set-row bt-bs-stack", onSubmit: submit },
-    (0, import_react59.createElement)("label", null, t("Link task"), (0, import_react59.createElement)(
-      "select",
-      {
-        className: "bt-select",
-        value: id,
-        disabled: busy,
-        autoFocus: !initialId,
-        onChange: (e) => {
-          select(e.target.value);
-          setRequestId(crypto.randomUUID());
-        }
-      },
-      (0, import_react59.createElement)("option", { value: "", disabled: true }, t("Choose a task")),
-      (room2.projectCards ?? []).map((card) => (0, import_react59.createElement)("option", { key: card.taskId, value: card.taskId }, card.title + " · " + card.taskId.slice(-8)))
-    )),
-    (0, import_react59.createElement)("textarea", {
-      "aria-label": t("Task reply"),
-      placeholder: t("Task reply"),
-      value: text,
-      disabled: busy,
-      autoFocus: !!initialId,
-      onChange: (e) => {
-        write(e.target.value);
-        setRequestId(crypto.randomUUID());
-      }
-    }),
-    error ? (0, import_react59.createElement)("span", { role: "alert" }, error) : null,
-    (0, import_react59.createElement)(
-      "div",
-      null,
-      (0, import_react59.createElement)("button", { type: "submit", className: "bt-soft", disabled: busy || !id || !text.trim() }, t("Send")),
-      (0, import_react59.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: close }, t("Cancel"))
-    )
-  );
-}
-
 // src/client/enter-steer.js
 var steerable = (input) => input !== void 0 && input.phase === "plain" && input.draft.trim() === "" && input.attachmentIds.length === 0 && input.queue.some((message) => message.source?.kind === "user");
 var enterSteers = (event, input) => event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !event.getModifierState?.("AltGraph") && !event.isComposing && event.keyCode !== 229 && !event.repeat && steerable(input);
@@ -41283,18 +41260,18 @@ var steerQueued = async (session) => {
 };
 
 // src/client/composer.js
-var import_react60 = require("react");
+var import_react59 = require("react");
 var import_react_dom10 = require("react-dom");
 var speechApi = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;
 var keepComposerFocus = (event) => event.preventDefault();
 function useDictation(onText) {
-  const [listening, setListening] = (0, import_react60.useState)(false);
-  const [note, setNote] = (0, import_react60.useState)("");
-  const recognition = (0, import_react60.useRef)(null);
-  const latest = (0, import_react60.useRef)(onText);
+  const [listening, setListening] = (0, import_react59.useState)(false);
+  const [note, setNote] = (0, import_react59.useState)("");
+  const recognition = (0, import_react59.useRef)(null);
+  const latest = (0, import_react59.useRef)(onText);
   latest.current = onText;
-  (0, import_react60.useEffect)(() => () => recognition.current?.abort(), []);
-  (0, import_react60.useEffect)(() => {
+  (0, import_react59.useEffect)(() => () => recognition.current?.abort(), []);
+  (0, import_react59.useEffect)(() => {
     if (!note) return void 0;
     const timer = setTimeout(() => setNote(""), 2600);
     return () => clearTimeout(timer);
@@ -41344,8 +41321,8 @@ function useDictation(onText) {
 }
 function ComposerVoice({ sessionId, inputActions, actions, useUi, useRoster }) {
   const enterToSend = useRoster((state) => sendsOnEnter(state.prefs));
-  const composerRoot = (0, import_react60.useRef)(null);
-  (0, import_react60.useEffect)(() => {
+  const composerRoot = (0, import_react59.useRef)(null);
+  (0, import_react59.useEffect)(() => {
     const root = composerRoot.current?.closest("[data-composer-card]");
     if (enterToSend || !inputActions || !root) return void 0;
     const onKey = (event) => insertComposerNewline(event, inputActions);
@@ -41356,7 +41333,7 @@ function ComposerVoice({ sessionId, inputActions, actions, useUi, useRoster }) {
     if (final && inputActions) inputActions.insertText(text, inputActions.captureInsertion());
   });
   const quote = useUi((state) => state.quote?.sessionId === sessionId ? state.quote : null);
-  (0, import_react60.useEffect)(() => {
+  (0, import_react59.useEffect)(() => {
     if (!quote || !inputActions) return;
     actions.clearQuote(quote.token);
     const excerpt = quote.text.trim();
@@ -41377,10 +41354,10 @@ function ComposerVoice({ sessionId, inputActions, actions, useUi, useRoster }) {
   }, [quote?.token]);
   if (sessionId === void 0) return null;
   const pluginMic = actions.speech() !== void 0;
-  return (0, import_react60.createElement)(
-    import_react60.Fragment,
+  return (0, import_react59.createElement)(
+    import_react59.Fragment,
     null,
-    pluginMic ? null : (0, import_react60.createElement)("button", {
+    pluginMic ? null : (0, import_react59.createElement)("button", {
       type: "button",
       className: "bt-mic",
       "aria-label": dictation.listening ? t("Stop dictation") : t("Dictate"),
@@ -41388,8 +41365,8 @@ function ComposerVoice({ sessionId, inputActions, actions, useUi, useRoster }) {
       title: dictation.listening ? t("Stop dictation") : t("Dictate"),
       onMouseDown: keepComposerFocus,
       onClick: () => dictation.listening ? dictation.stop() : dictation.start()
-    }, (0, import_react60.createElement)(MicIcon)),
-    (0, import_react60.createElement)("button", {
+    }, (0, import_react59.createElement)(MicIcon)),
+    (0, import_react59.createElement)("button", {
       ref: composerRoot,
       type: "button",
       className: "bt-voice",
@@ -41397,8 +41374,8 @@ function ComposerVoice({ sessionId, inputActions, actions, useUi, useRoster }) {
       title: t("Voice chat"),
       onMouseDown: keepComposerFocus,
       onClick: () => actions.openVoice(sessionId)
-    }, (0, import_react60.createElement)(WaveIcon, { size: 18 })),
-    dictation.note ? (0, import_react60.createElement)("span", { className: "bt-mic-note", role: "status" }, dictation.note) : null
+    }, (0, import_react59.createElement)(WaveIcon, { size: 18 })),
+    dictation.note ? (0, import_react59.createElement)("span", { className: "bt-mic-note", role: "status" }, dictation.note) : null
   );
 }
 function menuIcons(roster) {
@@ -41406,24 +41383,23 @@ function menuIcons(roster) {
   return (row) => {
     if (!row.bot) return PeopleIcon;
     const id = row.bot.id;
-    if (!marks.has(id)) marks.set(id, ({ size = 14 }) => (0, import_react60.createElement)(BotMark, { bot: roster.getSnapshot().byId[id] ?? row.bot, size }));
+    if (!marks.has(id)) marks.set(id, ({ size = 14 }) => (0, import_react59.createElement)(BotMark, { bot: roster.getSnapshot().byId[id] ?? row.bot, size }));
     return marks.get(id);
   };
 }
 function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions }) {
   const roster = useRoster((value) => value);
-  const [open, setOpen] = (0, import_react60.useState)(null);
-  const [replyRoom, setReplyRoom] = (0, import_react60.useState)(null);
+  const [open, setOpen] = (0, import_react59.useState)(null);
   const [shown, leaving] = useLinger(open, 120);
-  const button = (0, import_react60.useRef)(null);
-  const menu = (0, import_react60.useRef)(null);
+  const button = (0, import_react59.useRef)(null);
+  const menu = (0, import_react59.useRef)(null);
   const tick = useViewport();
-  const inputNow = (0, import_react60.useRef)(void 0);
+  const inputNow = (0, import_react59.useRef)(void 0);
   const ready = useInput?.((state) => {
     inputNow.current = state;
     return steerable(state);
   }) === true;
-  (0, import_react60.useEffect)(() => {
+  (0, import_react59.useEffect)(() => {
     if (!open) return void 0;
     const onDown = (event) => {
       if (![button.current, menu.current].some((node) => node?.contains(event.target))) setOpen(null);
@@ -41442,13 +41418,13 @@ function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions })
       window.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
-  (0, import_react60.useEffect)(() => {
+  (0, import_react59.useEffect)(() => {
     const card = button.current?.closest("[data-composer-card]");
     if (!ready || card === null || card === void 0) return void 0;
     card.style.setProperty("--bt-placeholder", JSON.stringify(t("Press Enter to steer queued messages")));
     return () => card.style.removeProperty("--bt-placeholder");
   });
-  (0, import_react60.useEffect)(() => {
+  (0, import_react59.useEffect)(() => {
     let steering = false;
     const onKey = (event) => {
       if (steering || event.defaultPrevented || open) return;
@@ -41470,7 +41446,7 @@ function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions })
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, sessionId]);
-  const place = (0, import_react60.useMemo)(() => {
+  const place = (0, import_react59.useMemo)(() => {
     if (!shown || !button.current) return null;
     const rect = button.current.getBoundingClientRect();
     return { left: rect.left, bottom: viewBottom() - rect.top + 8 };
@@ -41503,10 +41479,10 @@ function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions })
     setOpen(null);
     actions.composeGoal(room2.id);
   };
-  return (0, import_react60.createElement)(
-    import_react60.Fragment,
+  return (0, import_react59.createElement)(
+    import_react59.Fragment,
     null,
-    (0, import_react60.createElement)("button", {
+    (0, import_react59.createElement)("button", {
       ref: button,
       type: "button",
       className: "bt-plus",
@@ -41516,9 +41492,8 @@ function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions })
       "aria-expanded": Boolean(open),
       onMouseDown: keepComposerFocus,
       onClick: toggle
-    }, (0, import_react60.createElement)(PlusIcon)),
-    room2 && replyRoom === room2.id ? (0, import_react60.createElement)(TaskReply, { key: room2.id, room: room2, close: () => setReplyRoom(null) }) : null,
-    shown ? (0, import_react_dom10.createPortal)((0, import_react60.createElement)(
+    }, (0, import_react59.createElement)(PlusIcon)),
+    shown ? (0, import_react_dom10.createPortal)((0, import_react59.createElement)(
       "div",
       {
         ref: menu,
@@ -41528,21 +41503,213 @@ function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions })
         style: place ?? {},
         "data-leaving": leaving || void 0
       },
-      shown.files ? (0, import_react60.createElement)("button", { type: "button", role: "menuitem", onClick: attach }, (0, import_react60.createElement)(PaperclipIcon), (0, import_react60.createElement)("span", { className: "bt-menu-label" }, t("Add files"))) : null,
-      canReference ? (0, import_react60.createElement)("button", { type: "button", role: "menuitem", onMouseDown: keepComposerFocus, onClick: reference }, (0, import_react60.createElement)(ChatsIcon), (0, import_react60.createElement)("span", { className: "bt-menu-label" }, t("Reference a chat"))) : null,
-      room2?.projectCards?.length && room2.taskManagementEnabled !== false && !roster.readOnly ? (0, import_react60.createElement)("button", {
+      shown.files ? (0, import_react59.createElement)("button", { type: "button", role: "menuitem", onClick: attach }, (0, import_react59.createElement)(PaperclipIcon), (0, import_react59.createElement)("span", { className: "bt-menu-label" }, t("Add files"))) : null,
+      canReference ? (0, import_react59.createElement)("button", { type: "button", role: "menuitem", onMouseDown: keepComposerFocus, onClick: reference }, (0, import_react59.createElement)(ChatsIcon), (0, import_react59.createElement)("span", { className: "bt-menu-label" }, t("Reference a chat"))) : null,
+      room2?.projectCards?.length && room2.taskManagementEnabled !== false && !roster.readOnly ? (0, import_react59.createElement)("button", {
         type: "button",
         role: "menuitem",
         onClick: () => {
           setOpen(null);
-          setReplyRoom(room2.id);
+          actions.composeTaskReply(sessionId);
         }
-      }, (0, import_react60.createElement)(GoalIcon), (0, import_react60.createElement)("span", { className: "bt-menu-label" }, t("Link task"))) : null,
-      canSetGoal(room2, roster) ? (0, import_react60.createElement)("button", { type: "button", role: "menuitem", onClick: goal }, (0, import_react60.createElement)(GoalIcon), (0, import_react60.createElement)("span", { className: "bt-menu-label" }, t("Set a goal"))) : null,
-      (0, import_react60.createElement)("button", { type: "button", role: "menuitem", onClick: schedule }, (0, import_react60.createElement)(ClockIcon), (0, import_react60.createElement)("span", { className: "bt-menu-label" }, t("Scheduled task")))
+      }, (0, import_react59.createElement)(GoalIcon), (0, import_react59.createElement)("span", { className: "bt-menu-label" }, t("Link task"))) : null,
+      canSetGoal(room2, roster) ? (0, import_react59.createElement)("button", { type: "button", role: "menuitem", onClick: goal }, (0, import_react59.createElement)(GoalIcon), (0, import_react59.createElement)("span", { className: "bt-menu-label" }, t("Set a goal"))) : null,
+      (0, import_react59.createElement)("button", { type: "button", role: "menuitem", onClick: schedule }, (0, import_react59.createElement)(ClockIcon), (0, import_react59.createElement)("span", { className: "bt-menu-label" }, t("Scheduled task")))
     ), document.body) : null
   );
 }
+
+// src/client/task-reply.js
+var import_react60 = require("react");
+function installTaskReplyComposer({ shadow, ui: ui2, inject: inject2, priority }) {
+  let current;
+  let dispose;
+  const refresh = () => {
+    const reply = ui2.getSnapshot().taskReply;
+    if (reply === current) return;
+    dispose?.();
+    current = reply;
+    dispose = reply ? shadow("conversation.composer", {
+      priority,
+      inject: inject2,
+      select: (owner) => owner.sessionId === reply.sessionId && !owner.pendingInteraction ? reply : null
+    }, TaskReplyComposer) : void 0;
+  };
+  const unsubscribe = ui2.subscribe(refresh);
+  try {
+    refresh();
+  } catch (error) {
+    unsubscribe();
+    throw error;
+  }
+  return () => {
+    unsubscribe();
+    dispose?.();
+  };
+}
+function TaskReplyComposer({ matched, useRoster, actions }) {
+  const room2 = useRoster((state) => state.roomsById[matched.sessionId]);
+  if (!room2) return null;
+  return (0, import_react60.createElement)(TaskReply, { key: room2.id, room: room2, close: () => actions.closeTaskReply(matched) });
+}
+function TaskReply({ room: room2, initialId, close }) {
+  const [id, select] = (0, import_react60.useState)(initialId ?? "");
+  const [choosing, choose] = (0, import_react60.useState)(!initialId);
+  const [text, write] = (0, import_react60.useState)("");
+  const [busy, pending] = (0, import_react60.useState)(false);
+  const [error, fail2] = (0, import_react60.useState)("");
+  const [requestId, setRequestId] = (0, import_react60.useState)(() => crypto.randomUUID());
+  const sending = (0, import_react60.useRef)(false);
+  const form = (0, import_react60.useRef)(null);
+  const editor = (0, import_react60.useRef)(null);
+  const picker = (0, import_react60.useRef)(null);
+  const fieldId = (0, import_react60.useId)();
+  const card = (room2.projectCards ?? []).find((item) => item.taskId === id);
+  (0, import_react60.useLayoutEffect)(() => {
+    if (choosing) picker.current?.focus();
+    else editor.current?.focus();
+  }, [choosing]);
+  const done = () => {
+    const seat = form.current?.closest("[data-composer-seat]");
+    close();
+    requestAnimationFrame(() => {
+      const input = seat?.querySelector("[data-composer-input][contenteditable=true]");
+      if (input?.getClientRects().length) input.focus();
+    });
+  };
+  const submit = async (event) => {
+    event.preventDefault();
+    if (sending.current || choosing || !card || !text.trim()) return;
+    sending.current = true;
+    pending(true);
+    fail2("");
+    try {
+      await call("continue-project-task", { roomId: room2.id, taskId: id, text, requestId });
+      done();
+    } catch (failure) {
+      fail2(failure.message);
+    } finally {
+      sending.current = false;
+      pending(false);
+    }
+  };
+  return (0, import_react60.createElement)("div", { className: "bt-task-reply-wrap" }, (0, import_react60.createElement)(
+    "form",
+    {
+      ref: form,
+      className: "bt-task-reply",
+      onSubmit: submit,
+      "aria-label": t("Add task update"),
+      "aria-busy": busy,
+      onKeyDown: (event) => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === "Escape" && !sending.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          done();
+        }
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          event.preventDefault();
+          void submit(event);
+        }
+      }
+    },
+    (0, import_react60.createElement)(
+      "div",
+      { className: "bt-task-reply-head" },
+      (0, import_react60.createElement)("h2", null, (0, import_react60.createElement)(GoalIcon), t("Add task update")),
+      (0, import_react60.createElement)("span", { className: "bt-task-reply-room" }, (0, import_react60.createElement)(PeopleIcon), room2.name)
+    ),
+    (0, import_react60.createElement)(
+      "div",
+      { className: "bt-task-reply-task" },
+      choosing || !card ? (0, import_react60.createElement)(
+        "label",
+        { className: "bt-field" },
+        t("Link task"),
+        (0, import_react60.createElement)(
+          "select",
+          {
+            ref: picker,
+            className: "bt-select",
+            value: id,
+            disabled: busy,
+            onChange: (event) => {
+              select(event.target.value);
+              choose(false);
+              fail2("");
+              setRequestId(crypto.randomUUID());
+            }
+          },
+          (0, import_react60.createElement)("option", { value: "", disabled: true }, t("Choose a task")),
+          (room2.projectCards ?? []).map((item) => (0, import_react60.createElement)("option", { key: item.taskId, value: item.taskId }, item.title + " · " + item.taskId.slice(-8)))
+        )
+      ) : (0, import_react60.createElement)(
+        "div",
+        { className: "bt-task-reply-selection" },
+        (0, import_react60.createElement)(
+          "div",
+          { className: "bt-task-reply-copy" },
+          (0, import_react60.createElement)("span", { className: "bt-task-reply-label" }, t("Link task")),
+          (0, import_react60.createElement)("p", null, card.title),
+          (0, import_react60.createElement)("code", null, card.taskId.slice(-8))
+        ),
+        (0, import_react60.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: () => choose(true) }, t("Change linked task"))
+      )
+    ),
+    (0, import_react60.createElement)("label", { className: "bt-task-reply-label", htmlFor: fieldId }, t("Task update")),
+    (0, import_react60.createElement)("textarea", {
+      ref: editor,
+      id: fieldId,
+      className: "bt-task-reply-input",
+      placeholder: t("Add requirements, changes or feedback…"),
+      value: text,
+      disabled: busy,
+      rows: 4,
+      onChange: (event) => {
+        write(event.target.value);
+        setRequestId(crypto.randomUUID());
+      }
+    }),
+    error ? (0, import_react60.createElement)("div", { className: "bt-error", role: "alert" }, error) : null,
+    (0, import_react60.createElement)(
+      "div",
+      { className: "bt-task-reply-foot" },
+      (0, import_react60.createElement)("span", { className: "bt-task-reply-shortcut" }, t("Ctrl / ⌘ + Enter to send")),
+      (0, import_react60.createElement)(
+        "div",
+        { className: "bt-task-reply-actions" },
+        (0, import_react60.createElement)("button", { type: "button", className: "bt-soft", disabled: busy, onClick: done }, t("Cancel")),
+        (0, import_react60.createElement)("button", { type: "submit", className: "bt-send", disabled: busy || choosing || !card || !text.trim() }, t("Send update"))
+      )
+    )
+  ));
+}
+var TASK_REPLY_CSS = `
+.bt-task-reply-wrap{width:100%;box-sizing:border-box;padding:0 11px 13px 16px;color:var(--bt-ink);font-family:var(--bt-font)}
+.bt-task-reply{width:100%;max-width:992px;min-width:0;box-sizing:border-box;padding:20px;border:1px solid var(--bt-line);border-radius:18px;background:var(--bt-card)}
+.bt-task-reply-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.bt-task-reply-head h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600;line-height:20px}
+.bt-task-reply-head svg{width:16px;height:16px;flex:none}
+.bt-task-reply-room{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:16px;color:var(--bt-ink-2)}
+.bt-task-reply-task{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--bt-line)}
+.bt-task-reply-task .bt-field{margin:0}
+.bt-task-reply-task .bt-select{width:100%;min-width:0;box-sizing:border-box}
+.bt-task-reply-selection{display:flex;align-items:flex-start;gap:12px}
+.bt-task-reply-copy{flex:1;min-width:0}
+.bt-task-reply-label{display:block;margin-bottom:6px;font-size:12px;line-height:16px;color:var(--bt-ink-2)}
+.bt-task-reply-copy p{margin:0;font-size:14px;line-height:22px;overflow-wrap:anywhere}
+.bt-task-reply-copy code{display:block;margin-top:6px;font-size:12px;line-height:16px;color:var(--bt-ink-2)}
+.bt-task-reply-selection .bt-mini{min-height:28px}
+.bt-task-reply-input{display:block;width:100%;min-height:112px;max-height:240px;box-sizing:border-box;padding:4px 0;resize:vertical;border:0;border-radius:4px;background:var(--bt-card);color:var(--bt-ink);font-family:inherit;font-size:14px;line-height:22px}
+.bt-task-reply-input::placeholder{color:var(--bt-ink-3)}
+.bt-task-reply-input:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px}
+.bt-task-reply-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px}
+.bt-task-reply-shortcut{font-size:12px;line-height:16px;color:var(--bt-ink-2)}
+.bt-task-reply-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.bt-task-reply-actions .bt-send{height:36px}
+@media(max-width:640px){.bt-task-reply{padding:16px}.bt-task-reply-head{flex-wrap:wrap}.bt-task-reply-shortcut{display:none}}
+`;
 
 // src/client/at-menu.js
 var BOTS_SOURCE = "ds-bot";
@@ -50642,7 +50809,7 @@ function apply(ctx) {
   const reactionStore = sharedMap(STORAGE.reactions);
   const seenStore = sharedMap(STORAGE.seen);
   let seenAt = seenStore.read();
-  const ui2 = createSource({ details: null, view: "details", readOnlyPart: null, renaming: false, tab: null, side: null, newChat: null, memberChat: null, exchange: null, menu: null, voice: null, palette: null, quote: null, paste: {}, pendingOpen: null, settings: null, memory: null, toast: null, signIn: null, renameAgent: null, unread: unreadStore.read(), reactions: reactionStore.read(), visits: {}, panelYield: false, leftDrawer: false, bootFailed: false, goalCompose: null, goalOpen: null });
+  const ui2 = createSource({ details: null, view: "details", readOnlyPart: null, renaming: false, tab: null, side: null, newChat: null, memberChat: null, exchange: null, menu: null, voice: null, palette: null, quote: null, paste: {}, pendingOpen: null, settings: null, memory: null, toast: null, signIn: null, renameAgent: null, unread: unreadStore.read(), reactions: reactionStore.read(), visits: {}, panelYield: false, leftDrawer: false, bootFailed: false, goalCompose: null, goalOpen: null, taskReply: null });
   let sidebarSaved = readSidebar();
   const sidebarPref = createSource(sidebarSaved.pref);
   const frame2 = createSource({ viewport: typeof window === "undefined" ? 0 : window.innerWidth, sidebarWidth: sidebarSaved.width, collapsedWidth: 0, collapsed: false });
@@ -51699,7 +51866,7 @@ function apply(ctx) {
       reportError: actions.reportError,
       attach: (botId, sessionId) => call("bot-private-workspace", { botId, sessionId })
     }),
-    () => installCompiledStyles(CONVERSATION_CSS + READ_ONLY_CSS, "conversation"),
+    () => installCompiledStyles(CONVERSATION_CSS + READ_ONLY_CSS + TASK_REPLY_CSS, "conversation"),
     () => installCompiledStyles(TURN_ERROR_CSS, "turn-errors"),
     () => installCompiledStyles(QUEUE_CSS, "queue"),
     () => installCompiledStyles(ANNOTATION_CSS, "text-annotation"),
@@ -51753,6 +51920,7 @@ function apply(ctx) {
     () => shadow("conversation.input.left", { id: "bot-paste", order: -110, inject: face }, PasteGuard),
     () => shadow("conversation.input.left", { id: "bot-plus", order: -100, inject: face }, ComposerPlus),
     () => shadow("conversation.input.right", { id: "bot-voice", order: 100, inject: face }, ComposerVoice),
+    () => installTaskReplyComposer({ shadow, ui: ui2, inject: face, priority: BOT_PRIORITY }),
     () => shadow("conversation.composer", {
       priority: BOT_PRIORITY,
       select: (owner) => owner.pendingInteraction?.kind === "question" ? owner.pendingInteraction : null
