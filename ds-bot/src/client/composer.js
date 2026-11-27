@@ -1,4 +1,3 @@
-import { TaskReply } from './task-reply.js'
 import { createElement as h, Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChatsIcon, ClockIcon, GoalIcon, MicIcon, PaperclipIcon, PeopleIcon, PlusIcon, WaveIcon } from './icons.js'
@@ -128,7 +127,6 @@ export function menuIcons(roster) {
 export function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions }) {
   const roster = useRoster(value => value)
   const [open, setOpen] = useState(null)
-  const [replyRoom, setReplyRoom] = useState(null)
   const [shown, leaving] = useLinger(open, 120)
   const button = useRef(null)
   const menu = useRef(null)
@@ -218,7 +216,6 @@ export function ComposerPlus({ sessionId, inputActions, useInput, useRoster, act
       ref: button, type: 'button', className: 'bt-plus', 'aria-label': t('Add'), title: t('Add'),
       'aria-haspopup': 'menu', 'aria-expanded': Boolean(open), onMouseDown: keepComposerFocus, onClick: toggle,
     }, h(PlusIcon)),
-    room && replyRoom === room.id ? h(TaskReply, { key: room.id, room, close: () => setReplyRoom(null) }) : null,
     shown ? createPortal(h('div', {
       ref: menu, className: 'bt-menu bt-menu-up bt-plus-menu', role: 'menu', 'aria-label': t('Add'),
       style: place ?? {}, 'data-leaving': leaving || undefined,
@@ -226,7 +223,7 @@ export function ComposerPlus({ sessionId, inputActions, useInput, useRoster, act
     shown.files ? h('button', { type: 'button', role: 'menuitem', onClick: attach }, h(PaperclipIcon), h('span', { className: 'bt-menu-label' }, t('Add files'))) : null,
     canReference ? h('button', { type: 'button', role: 'menuitem', onMouseDown: keepComposerFocus, onClick: reference }, h(ChatsIcon), h('span', { className: 'bt-menu-label' }, t('Reference a chat'))) : null,
     room?.projectCards?.length && room.taskManagementEnabled !== false && !roster.readOnly ? h('button', { type: 'button', role: 'menuitem',
-      onClick: () => { setOpen(null); setReplyRoom(room.id) } }, h(GoalIcon), h('span', { className: 'bt-menu-label' }, t('Link task'))) : null,
+      onClick: () => { setOpen(null); actions.composeTaskReply(sessionId) } }, h(GoalIcon), h('span', { className: 'bt-menu-label' }, t('Link task'))) : null,
     canSetGoal(room, roster) ? h('button', { type: 'button', role: 'menuitem', onClick: goal }, h(GoalIcon), h('span', { className: 'bt-menu-label' }, t('Set a goal'))) : null,
     h('button', { type: 'button', role: 'menuitem', onClick: schedule }, h(ClockIcon), h('span', { className: 'bt-menu-label' }, t('Scheduled task')))), document.body) : null)
 }

@@ -226,6 +226,8 @@ export function teamActions({ call, after, partFor, mainView, show, roster, ui, 
     deleteTasks: (roomId, items) => after(call('task-delete', { roomId, items })),
     // The goal island: `goalCompose` holds the room whose draft form is open,
     // `goalOpen` the room whose panel is open.
+    composeTaskReply: sessionId => ui.set(state => ({ ...state, taskReply: { sessionId } })),
+    closeTaskReply: reply => ui.set(state => (state.taskReply === reply ? { ...state, taskReply: null } : state)),
     composeGoal: roomId => ui.set(state => ({ ...state, goalCompose: roomId, goalOpen: roomId })),
     closeGoalCompose: () => ui.set(state => (state.goalCompose ? { ...state, goalCompose: null } : state)),
     toggleGoal: roomId => ui.set(state => ({ ...state, goalOpen: state.goalOpen === roomId ? null : roomId })),
