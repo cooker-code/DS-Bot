@@ -69,6 +69,18 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(again['metadata']['githubPRsRead'],0)
                 self.assertEqual(fetch.call_args.args[0],[])
 
+    def test_bootstrap_backfills_pr_body_when_cached_dates_already_exist(self):
+        complete_metadata(self.store,self.repo)
+        original=self.store.detail(1)
+        source=json.loads(original['upstream_json']);source.pop('prTitle');source.pop('prBody')
+        with self.store.db:self.store.db.execute('UPDATE prs SET upstream_json=? WHERE number=1',(json.dumps(source),))
+        result=bootstrap_source(self.store,self.repo,self.base)
+        self.assertEqual(result['metadata']['updatedPRs'],[1])
+        updated=self.store.detail(1)
+        self.assertIn('prBody',json.loads(updated['upstream_json']))
+        self.assertEqual(updated['status'],original['status'])
+        self.assertEqual(updated['weight'],original['weight'])
+
     def test_source_dates_are_persisted_and_not_refreshed_by_decisions(self):
         self.store.preference(2,0,'用户不要',0)
         with patch('upstream_catalog.source.github_metadata',return_value={1:{'createdAt':'2026-11-20T01:02:03Z'},2:{'createdAt':'2026-11-19T02:03:04Z'}}) as fetch:

@@ -33,12 +33,13 @@
       "unseenDirectCommits": 0,
       "unseenCommits": 122,
       "capturedTip": "0e96e44a109b266d7dbb02859eb41a07c6f75f70",
-      "capturedAt": "2026-11-29T11:24:17+08:00",
+      "capturedAt": "2026-11-29T11:37:40+08:00",
       "capturedTipAt": "2026-11-28T19:09:41-08:00",
       "uncapturedPRs": 0,
       "uncapturedDirectCommits": 0,
       "uncapturedCommits": 0,
       "captureVerified": true,
+      "missingPRMetadata": 0,
       "pendingDirectCommits": 0,
       "pendingAnalysis": 316,
       "pendingDesigns": 21,
@@ -95,5 +96,8 @@
   "preservedRows": 315,
   "newPRs": 122,
   "repeatChangedPRs": [],
-  "repeatChangedDesigns": []
+  "repeatChangedDesigns": [],
+  "metadataBackfilledPRs": 265,
+  "allPRsHaveRawMetadata": true,
+  "repeatMetadataUpdates": []
 }

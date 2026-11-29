@@ -97,6 +97,21 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(restored['createdAt'],created)
         self.assertEqual(self.store.meta('upstream_capture')['tip'],end)
 
+    def test_no_new_commits_still_repairs_legacy_pr_body_before_capture(self):
+        end=self.plan();sync(self.store,self.repo,end)
+        item=json.loads(self.store.detail(9001)['upstream_json']);item.pop('prTitle');item.pop('prBody')
+        with self.store.db:
+            self.store.db.execute('UPDATE prs SET upstream_json=? WHERE number=9001',(json.dumps(item),))
+            self.store.db.execute('UPDATE sources SET checkpoint_sha=?',(end,))
+            self.store.set_meta('upstream_capture',{})
+            self.store.set_meta('upstream_check',{'tip':end,'checkedAt':'2026-11-29T02:00:00Z'})
+        self.assertFalse(coverage(self.store,self.repo)['captureVerified'])
+        result=sync(self.store,self.repo,end)
+        self.assertEqual(result['commitsExamined'],0)
+        self.assertIn(9001,result['metadataUpdatedPRs'])
+        self.assertIn('prBody',json.loads(self.store.detail(9001)['upstream_json']))
+        self.assertTrue(coverage(self.store,self.repo)['captureVerified'])
+
     def test_design_versions_repeat_and_local_decisions_remain_separate(self):
         sha=self.plan();result=self.apply(sha);identity=result['changedDesigns'][0]
         self.assertEqual(result['pendingDesigns'],[identity])
