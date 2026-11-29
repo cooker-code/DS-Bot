@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from upstream_catalog.store import Store, CatalogError, SCHEMA
-from upstream_catalog.source import sync, snapshot
+from upstream_catalog.source import sync, snapshot, coverage
 from upstream_catalog import community
 
 NOTE=dict(title='会话能力包',purpose='按当前会话装卸能力，减少无关工具开销',scenario='需要工具时加载能力包，换段后清理',limitations='管理能力只给Main，执行仍校验权限',upstream_stage='已实现',stage_evidence='固定实现PR与设计正文',local_notes='保留并行会话、项目卡与本地权限',scope='plugin')
@@ -33,6 +33,43 @@ class CommunityTests(unittest.TestCase):
     def apply(self,sha,number=1,historical=False):
         bundle=community.prepare(self.store,self.repo,[(number,snapshot(self.repo,sha))],sha,historical)
         with self.store.db:return community.apply(self.store,bundle)
+    def test_capture_all_sources_before_analysis_and_preserve_choices(self):
+        first=self.plan()
+        self.git('commit','--allow-empty','-m','修正无 PR 的直接提交')
+        end=self.git('rev-parse','HEAD')
+        self.store.preference(2,0,'用户不需要',0)
+        before=self.store.detail(2)
+        with self.store.db:self.store.set_meta('upstream_check',{'tip':end,'tipAt':'2026-11-29T01:00:00Z','checkedAt':'2026-11-29T02:00:00Z'})
+        self.assertEqual(coverage(self.store,self.repo)['uncapturedCommits'],2)
+        result=sync(self.store,self.repo,end)
+        self.assertTrue(result['sourceCaptured']);self.assertFalse(result['checkpointAdvanced'])
+        state=coverage(self.store,self.repo)
+        self.assertEqual(state['uncapturedCommits'],0)
+        self.assertEqual(state['unseenPRs'],1)
+        self.assertEqual(state['capturedTip'],end)
+        self.assertGreater(state['pendingAnalysis'],0);self.assertEqual(state['pendingDesigns'],1)
+        self.assertEqual(self.store.stats()['source']['checkpoint_sha'],self.base)
+        self.assertEqual(self.store.detail(2)['wanted'],before['wanted'])
+        self.assertEqual(self.store.detail(2)['choice_reason'],before['choice_reason'])
+        self.assertEqual(self.store.list({'sort':'merged'})['rows'][0]['number'],9001)
+        self.assertIn('按需装卸工具',community.design_detail(self.store,result['pendingDesigns'][0])['body'])
+        self.assertEqual(community.list_entries(self.store,{'kind':'commit'})['rows'][0]['sha'],end)
+        captured=self.store.meta('upstream_capture');synced=self.store.detail(9001)['synced_at']
+        runs=self.store.db.execute('SELECT count(*) FROM sync_runs').fetchone()[0]
+        events=self.store.db.execute('SELECT count(*) FROM events').fetchone()[0]
+        with patch('upstream_catalog.source.github_metadata',return_value={}) as fetch:
+            sync(self.store,self.repo,end)
+            self.assertEqual(fetch.call_args.args[0],[])
+        self.assertEqual(self.store.meta('upstream_capture'),captured)
+        self.assertEqual(self.store.detail(9001)['synced_at'],synced)
+        self.assertEqual(self.store.db.execute('SELECT count(*) FROM sync_runs').fetchone()[0],runs)
+        self.assertEqual(self.store.db.execute('SELECT count(*) FROM events').fetchone()[0],events)
+        self.git('commit','--allow-empty','-m','Merge pull request #9002 from fixture/new')
+        newer=self.git('rev-parse','HEAD')
+        with self.store.db:self.store.set_meta('upstream_check',{'tip':newer,'checkedAt':'2026-11-29T03:00:00Z'})
+        self.assertEqual(coverage(self.store,self.repo)['uncapturedPRs'],1)
+        self.assertEqual(coverage(self.store,self.repo)['capturedTip'],end)
+
     def test_design_versions_repeat_and_local_decisions_remain_separate(self):
         sha=self.plan();result=self.apply(sha);identity=result['changedDesigns'][0]
         self.assertEqual(result['pendingDesigns'],[identity])
@@ -60,6 +97,7 @@ class CommunityTests(unittest.TestCase):
         with patch('upstream_catalog.community.apply',side_effect=fail):
             with self.assertRaises(RuntimeError):sync(self.store,self.repo,end)
         self.assertEqual(self.store.db.execute('SELECT count(*) FROM designs').fetchone()[0],0)
+        self.assertIsNone(self.store.meta('upstream_capture'))
         self.assertEqual(self.store.stats()['total'],2);self.assertEqual(self.store.stats()['source']['checkpoint_sha'],self.base)
     def test_rename_delete_and_source_changes_preserve_identity(self):
         sha=self.plan();identity=self.apply(sha)['changedDesigns'][0];community.annotate(self.store,identity,NOTE)

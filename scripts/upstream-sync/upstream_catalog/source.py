@@ -51,17 +51,33 @@ def coverage(store, repo):
     source = store.stats()['source']
     checkpoint = source.get('checkpoint_sha')
     observation = store.meta('upstream_check', {})
+    capture = store.meta('upstream_capture', {})
+    pending = store.db.execute("SELECT count(*) FROM prs WHERE needs_review=1 OR coalesce(purpose,'')='' OR coalesce(scenario,'')='' OR coalesce(effect,'')=''").fetchone()[0]
     result = {'checkpoint': checkpoint, 'coveredAt': git(repo,'show','-s','--format=%cI',checkpoint) if checkpoint else None,
               'checkedAt': observation.get('checkedAt'), 'checkedTip': observation.get('tip'),
               'checkedTipAt': observation.get('tipAt'), 'unseenPRs': None, 'unseenDirectCommits': None, 'unseenCommits': None,
+              'capturedTip': capture.get('tip'), 'capturedAt': capture.get('capturedAt'),
+              'capturedTipAt': capture.get('tipAt'), 'uncapturedPRs': None, 'uncapturedDirectCommits': None, 'uncapturedCommits': None,
+              'pendingAnalysis': pending, 'pendingDesigns': store.db.execute("SELECT count(*) FROM designs WHERE needs_review=1 AND kind<>'index'").fetchone()[0],
               'error': store.meta('upstream_check_error')}
     if checkpoint and observation:
         ancestor = subprocess.run(['git','-C',str(repo),'merge-base','--is-ancestor',checkpoint,observation['tip']],capture_output=True)
         if ancestor.returncode:
             result['error'] = '来源历史不连续，请重新核对上游';return result
-        lines = git(repo,'log','--first-parent','--format=%s',checkpoint+'..'+observation['tip']).splitlines()
-        numbers = [m[1] for line in lines if (m := re.match(r'Merge pull request #(\d+)\b',line) or re.search(r'\(#(\d+)\)$',line))]
-        result.update(unseenPRs=len(set(numbers)),unseenDirectCommits=len(lines)-len(numbers),unseenCommits=len(lines))
+        lines = git(repo,'log','--first-parent','--format=%H%x09%s',checkpoint+'..'+observation['tip']).splitlines()
+        cached = {r['number']:r['merge_sha'] for r in store.db.execute('SELECT number,merge_sha FROM prs WHERE repo_id=?',(REPO_ID,))}
+        direct = store.meta('direct_commits', {})
+        numbers = set();direct_count = missing_pr = missing_direct = 0
+        for line in lines:
+            sha, subject = line.split('\t',1)
+            match = re.match(r'Merge pull request #(\d+)\b',subject) or re.search(r'\(#(\d+)\)$',subject)
+            if match:
+                number = int(match[1]);numbers.add(number)
+                missing_pr += cached.get(number) != sha
+            else:
+                direct_count += 1;missing_direct += sha not in direct
+        result.update(unseenPRs=len(numbers),unseenDirectCommits=direct_count,unseenCommits=len(lines),
+                      uncapturedPRs=missing_pr,uncapturedDirectCommits=missing_direct,uncapturedCommits=missing_pr+missing_direct)
     return result
 
 
@@ -106,7 +122,7 @@ def snapshot(repo, sha):
 
 
 def github_metadata(numbers):
-    """Fetch only uncached PR timestamps; gh owns authentication."""
+    """Fetch uncached PR source and timestamps; gh owns authentication."""
     from datetime import datetime
     out = {}
     numbers = sorted(set(numbers))
@@ -232,6 +248,8 @@ def _sync(store, repo, endpoint, fetch=False):
     if ancestry.returncode:raise CatalogError('上游历史不连续；未推进游标，请先核对来源和祖先关系')
     commits = git(repo, 'rev-list', '--first-parent', '--reverse', start + '..' + end).splitlines()
     if not commits:
+        if store.meta('upstream_capture', {}).get('tip') != end:
+            with store.db:store.set_meta('upstream_capture', {'tip':end,'tipAt':git(repo,'show','-s','--format=%cI',end),'capturedAt':now()})
         return {'from':start,'to':end,'commitsExamined':0,'changedPRs':[],'pendingAnalysis':[],'directCommits':[],'checkpointAdvanced':False,'localAffectedPRs':reassess(store,repo),'preferencesPreserved':True,'unchanged':True}
     candidates = [];direct = []
     for sha in commits:
@@ -246,16 +264,18 @@ def _sync(store, repo, endpoint, fetch=False):
     for number,item in candidates:
         if number in metadata:item.update(metadata[number])
     from .community import prepare, apply
-    design_bundle = prepare(store,repo,candidates+[(None,item) for item in direct],end)
+    capture = store.meta('upstream_capture', {})
+    design_bundle = prepare(store,repo,candidates+[(None,item) for item in direct],end) if capture.get('tip') != end else {'documents':[], 'endpoint':end, 'historical':False}
     pending = [];changed = []
     with store.db:
-        run = store.db.execute('INSERT INTO sync_runs(repo_id,from_sha,to_sha,local_branch,local_sha,started_at,outcome) VALUES(?,?,?,?,?,?,?)', (REPO_ID, start, end, current, git(repo, 'rev-parse', 'HEAD'), now(), 'running')).lastrowid
+        existing_run = store.db.execute("SELECT id FROM sync_runs WHERE repo_id=? AND from_sha=? AND to_sha=? AND outcome<>'failed' ORDER BY id DESC LIMIT 1",(REPO_ID,start,end)).fetchone()
+        run = existing_run[0] if existing_run else store.db.execute('INSERT INTO sync_runs(repo_id,from_sha,to_sha,local_branch,local_sha,started_at,outcome) VALUES(?,?,?,?,?,?,?)', (REPO_ID, start, end, current, git(repo, 'rev-parse', 'HEAD'), now(), 'running')).lastrowid
         for number, item in candidates:
             old = store.db.execute('SELECT * FROM prs WHERE repo_id=? AND number=?', (REPO_ID, number)).fetchone()
             if old is None:
                 item['sourceSyncedAt'] = now()
                 body_lines = [line.strip() for line in item['body'].splitlines() if line.strip()]
-                title = body_lines[1] if len(body_lines)>1 else body_lines[0] if body_lines else 'PR ' + str(number)
+                title = item.get('prTitle') or (body_lines[1] if len(body_lines)>1 else body_lines[0] if body_lines else 'PR ' + str(number))
                 store.db.execute('INSERT INTO prs(repo_id,number,url,title,status,weight,merge_sha,upstream_json,reason,solution,first_seen_at,updated_at,needs_review) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,1)', (REPO_ID, number, f'{SOURCE_URL}/pull/{number}', title, '暂缓', 5, item['sha'], json.dumps(item, ensure_ascii=False), '新增来源，尚未完成本地评估', '补齐功能解释、本地差异和完整验证方案', now(), now()))
                 store.event(number, 'source', None, {'sha': item['sha']}, run_id=run);changed.append(number)
             elif old['merge_sha'] != item['sha']:
@@ -274,16 +294,19 @@ def _sync(store, repo, endpoint, fetch=False):
         store.set_meta('direct_commits', direct_cache)
         unreviewed_direct = [d['sha'] for d in direct if not direct_cache[d['sha']].get('reviewed')]
         design_result = apply(store,design_bundle)
+        design_result['pendingDesigns'] = [r[0] for r in store.db.execute("SELECT id FROM designs WHERE needs_review=1 AND kind<>'index'")]
+        if capture.get('tip') != end:
+            store.set_meta('upstream_capture', {'tip':end,'tipAt':git(repo,'show','-s','--format=%cI',end),'capturedAt':now()})
         complete = not pending and not unreviewed_direct and not design_result['pendingDesigns']
         store.db.execute('UPDATE sync_runs SET outcome=?,completed_at=?,error=? WHERE id=?', ('complete' if complete else 'needs_analysis', now(), None if complete else json.dumps({'prs': pending, 'commits': unreviewed_direct}), run))
         if changed or design_result['changedDesigns']:
-            store.set_meta('community_last_update',{'kind':'上游增量','sourceSHA':end,'recordedAt':now(),'changedDesigns':design_result['changedDesigns'],'changedPRs':changed,'complete':complete})
+            store.set_meta('community_last_update',{'kind':'上游增量','sourceSHA':end,'recordedAt':now(),'changedDesigns':design_result['changedDesigns'],'changedPRs':changed,'changedCommits':[item['sha'] for item in direct],'complete':complete})
         elif store.meta('community_last_update',{}).get('sourceSHA')==end:
             latest=store.meta('community_last_update');latest['complete']=complete;store.set_meta('community_last_update',latest)
         if complete:
             store.db.execute('UPDATE sources SET checkpoint_sha=?,scanned_at=? WHERE repo_id=?', (end, now(), REPO_ID))
             store.set_meta('community_cached_source',end)
-    return {'from': start, 'to': end, 'commitsExamined': len(commits), 'changedPRs': changed, 'pendingAnalysis': pending, **design_result, 'directCommits': unreviewed_direct, 'checkpointAdvanced': complete, 'localAffectedPRs': reassess(store, repo), 'preferencesPreserved': True}
+    return {'from': start, 'to': end, 'commitsExamined': len(commits), 'changedPRs': changed, 'pendingAnalysis': pending, **design_result, 'directCommits': unreviewed_direct, 'checkpointAdvanced': complete, 'sourceCaptured':True, 'localAffectedPRs': reassess(store, repo), 'preferencesPreserved': True}
 
 
 def sync(store, repo, endpoint, fetch=False):
