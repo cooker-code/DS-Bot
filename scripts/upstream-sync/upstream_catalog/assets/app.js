@@ -30,9 +30,9 @@ async function loadMeta() {
     panel.append(element('p', `完整评估覆盖至：${date(coverage.coveredAt)}（Asia/Taipei）`))
     panel.append(element('p', `资料采集至上游提交时间：${date(coverage.capturedTipAt)} · 采集时间：${date(coverage.capturedAt)}`))
     panel.append(element('p', `远端最近核对：${date(coverage.checkedAt)} · 当时上游最新提交时间：${date(coverage.checkedTipAt)}`))
-    const state = coverage.error ? `远端核对异常：${coverage.error}` : !coverage.checkedAt ? '尚未核对上游，资料是否齐全未知' : coverage.uncapturedCommits === null ? '无法确认采集差距' : coverage.uncapturedCommits ? `上游待采集：${coverage.uncapturedPRs} 个 PR、${coverage.uncapturedDirectCommits} 个直接提交` : '上游资料已采集（截至最近核对时间）'
+    const state = coverage.error ? `远端核对异常：${coverage.error}` : !coverage.checkedAt ? '尚未核对上游，资料是否齐全未知' : coverage.uncapturedCommits === null ? '无法确认采集差距' : coverage.uncapturedCommits ? `上游待采集：${coverage.uncapturedPRs} 个 PR、${coverage.uncapturedDirectCommits} 个直接提交` : coverage.captureVerified ? '上游资料已采集（截至最近核对时间）' : '完整资料采集终点待核实，请执行上游同步'
     $('pending').textContent = state
-    panel.append(element('p', state), element('p', `待完成本地评估：${coverage.pendingAnalysis} 个 PR、${coverage.pendingDesigns} 个设计。采集完成不代表已评估或已合入本地。`))
+    panel.append(element('p', state), element('p', `待完成本地评估：${coverage.pendingAnalysis} 个 PR、${coverage.pendingDirectCommits} 个直接提交、${coverage.pendingDesigns} 个设计。采集完成不代表已评估或已合入本地。`))
   }
   $('counts').textContent = Object.entries(meta.statuses).map(([name, count]) => `${name} ${count}`).join(' / ')
   $('audit').textContent = meta.pendingExport ? `审计记录：${meta.pendingExport} 次变更待导出` : '审计记录：无待导出变更'

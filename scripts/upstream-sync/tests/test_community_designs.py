@@ -47,6 +47,7 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(state['uncapturedCommits'],0)
         self.assertEqual(state['unseenPRs'],1)
         self.assertEqual(state['capturedTip'],end)
+        self.assertTrue(state['captureVerified']);self.assertEqual(state['pendingDirectCommits'],1)
         self.assertGreater(state['pendingAnalysis'],0);self.assertEqual(state['pendingDesigns'],1)
         self.assertEqual(self.store.stats()['source']['checkpoint_sha'],self.base)
         self.assertEqual(self.store.detail(2)['wanted'],before['wanted'])
@@ -69,6 +70,17 @@ class CommunityTests(unittest.TestCase):
         with self.store.db:self.store.set_meta('upstream_check',{'tip':newer,'checkedAt':'2026-11-29T03:00:00Z'})
         self.assertEqual(coverage(self.store,self.repo)['uncapturedPRs'],1)
         self.assertEqual(coverage(self.store,self.repo)['capturedTip'],end)
+
+    def test_cached_pr_keys_without_matching_capture_marker_are_unverified(self):
+        end=self.plan()
+        with self.store.db:self.store.set_meta('upstream_check',{'tip':end,'checkedAt':'2026-11-29T02:00:00Z'})
+        sync(self.store,self.repo,end)
+        self.assertTrue(coverage(self.store,self.repo)['captureVerified'])
+        for capture in ({},{'tip':self.base}):
+            with self.store.db:self.store.set_meta('upstream_capture',capture)
+            state=coverage(self.store,self.repo)
+            self.assertEqual(state['uncapturedCommits'],0)
+            self.assertFalse(state['captureVerified'])
 
     def test_design_versions_repeat_and_local_decisions_remain_separate(self):
         sha=self.plan();result=self.apply(sha);identity=result['changedDesigns'][0]

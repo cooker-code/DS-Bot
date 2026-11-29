@@ -58,6 +58,7 @@ def coverage(store, repo):
               'checkedTipAt': observation.get('tipAt'), 'unseenPRs': None, 'unseenDirectCommits': None, 'unseenCommits': None,
               'capturedTip': capture.get('tip'), 'capturedAt': capture.get('capturedAt'),
               'capturedTipAt': capture.get('tipAt'), 'uncapturedPRs': None, 'uncapturedDirectCommits': None, 'uncapturedCommits': None,
+              'captureVerified': False, 'pendingDirectCommits':sum(not item.get('reviewed') for item in store.meta('direct_commits', {}).values()),
               'pendingAnalysis': pending, 'pendingDesigns': store.db.execute("SELECT count(*) FROM designs WHERE needs_review=1 AND kind<>'index'").fetchone()[0],
               'error': store.meta('upstream_check_error')}
     if checkpoint and observation:
@@ -77,7 +78,8 @@ def coverage(store, repo):
             else:
                 direct_count += 1;missing_direct += sha not in direct
         result.update(unseenPRs=len(numbers),unseenDirectCommits=direct_count,unseenCommits=len(lines),
-                      uncapturedPRs=missing_pr,uncapturedDirectCommits=missing_direct,uncapturedCommits=missing_pr+missing_direct)
+                      uncapturedPRs=missing_pr,uncapturedDirectCommits=missing_direct,uncapturedCommits=missing_pr+missing_direct,
+                      captureVerified=not result['error'] and capture.get('tip')==observation['tip'] and missing_pr+missing_direct==0)
     return result
 
 

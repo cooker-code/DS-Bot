@@ -38,6 +38,8 @@
       "uncapturedPRs": 0,
       "uncapturedDirectCommits": 0,
       "uncapturedCommits": 0,
+      "captureVerified": true,
+      "pendingDirectCommits": 0,
       "pendingAnalysis": 316,
       "pendingDesigns": 21,
       "error": null
