@@ -24,7 +24,7 @@ class CommunityTests(unittest.TestCase):
         self.base=self.git('rev-parse','HEAD');self.dbpath=Path(self.tmp.name)/'catalog.sqlite3';self.store=Store(self.dbpath);self.addCleanup(self.store.db.close)
         self.ledger=self.repo/'scripts/upstream-sync/upstream-changelog.md';self.ledger.parent.mkdir(parents=True);self.ledger.write_text('## 2026-11-26\n\n| [#1](https://example.invalid/1) | 采用 | 9 | 修复 | 已验证 | 原始证据 | 原通过条件 |\n| [#2](https://example.invalid/2) | 暂缓 | 7 | 设置 | 适配待完成 | 本地差异 | 完整适配 |\n')
         self.store.bootstrap(self.ledger,{},self.base,self.base,{})
-        self.metadata=patch('upstream_catalog.source.github_metadata',side_effect=lambda ns:{n:{'createdAt':'2026-11-20T01:00:00Z','githubMergedAt':'2026-11-21T01:00:00Z'} for n in ns});self.metadata.start();self.addCleanup(self.metadata.stop)
+        self.metadata=patch('upstream_catalog.source.github_metadata',side_effect=lambda ns:{n:{'createdAt':'2026-11-20T01:00:00Z','githubMergedAt':'2026-11-21T01:00:00Z','prTitle':f'PR {n}','prBody':''} for n in ns});self.metadata.start();self.addCleanup(self.metadata.stop)
     def git(self,*args):return subprocess.check_output(['git','-C',str(self.repo),*args],text=True,stderr=subprocess.DEVNULL).strip()
     def plan(self,path='docs/plans/feature.md',body='# 会话能力包\n\n## 为什么\n按需装卸工具。',number=9001):
         p=self.repo/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body)
@@ -81,6 +81,21 @@ class CommunityTests(unittest.TestCase):
             state=coverage(self.store,self.repo)
             self.assertEqual(state['uncapturedCommits'],0)
             self.assertFalse(state['captureVerified'])
+
+    def test_legacy_cached_dates_do_not_prevent_pr_body_backfill(self):
+        end=self.plan();sync(self.store,self.repo,end)
+        item=json.loads(self.store.detail(9001)['upstream_json'])
+        created=item['createdAt'];item.pop('prBody');item.pop('prTitle')
+        with self.store.db:
+            self.store.db.execute('UPDATE prs SET upstream_json=? WHERE number=9001',(json.dumps(item),))
+            self.store.set_meta('upstream_capture',{})
+        with patch('upstream_catalog.source.github_metadata',return_value={9001:{'createdAt':created,'githubMergedAt':'2026-11-21T01:00:00Z','prTitle':'完整标题','prBody':'完整 PR 功能说明'}}) as fetch:
+            sync(self.store,self.repo,end)
+            self.assertEqual(fetch.call_args.args[0],[9001])
+        restored=json.loads(self.store.detail(9001)['upstream_json'])
+        self.assertEqual(restored['prBody'],'完整 PR 功能说明')
+        self.assertEqual(restored['createdAt'],created)
+        self.assertEqual(self.store.meta('upstream_capture')['tip'],end)
 
     def test_design_versions_repeat_and_local_decisions_remain_separate(self):
         sha=self.plan();result=self.apply(sha);identity=result['changedDesigns'][0]

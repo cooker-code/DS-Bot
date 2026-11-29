@@ -261,7 +261,7 @@ def _sync(store, repo, endpoint, fetch=False):
         item = json.loads(cached[0]) if cached else store.meta('direct_commits',{}).get(sha) or snapshot(repo, sha)
         if match:candidates.append((int(match[1]), item))
         else:direct.append(item)
-    missing = [number for number,item in candidates if not item.get('createdAt')]
+    missing = [number for number,item in candidates if not item.get('createdAt') or not item.get('prTitle') or 'prBody' not in item]
     metadata = github_metadata(missing)
     for number,item in candidates:
         if number in metadata:item.update(metadata[number])
@@ -284,7 +284,7 @@ def _sync(store, repo, endpoint, fetch=False):
                 item['sourceSyncedAt'] = now()
                 store.db.execute('UPDATE prs SET merge_sha=?,upstream_json=?,updated_at=?,needs_review=1 WHERE repo_id=? AND number=?', (item['sha'], json.dumps(item, ensure_ascii=False), now(), REPO_ID, number))
                 store.event(number, 'source', {'sha': old['merge_sha']}, {'sha': item['sha']}, run_id=run);changed.append(number)
-            elif not json.loads(old['upstream_json'] or '{}').get('createdAt'):
+            elif number in metadata:
                 item['sourceSyncedAt'] = now()
                 store.db.execute('UPDATE prs SET upstream_json=? WHERE repo_id=? AND number=?',(json.dumps(item,ensure_ascii=False),REPO_ID,number))
                 store.event(number,'metadata',None,metadata[number] | {'sourceSyncedAt':item['sourceSyncedAt']})

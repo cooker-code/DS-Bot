@@ -19,7 +19,7 @@ from upstream_catalog.web import server
 
 class CatalogTests(unittest.TestCase):
     def setUp(self):
-        self.metadata_mock = patch('upstream_catalog.source.github_metadata', side_effect=lambda numbers: {n:{'createdAt':'2026-11-20T01:02:03Z','githubMergedAt':'2026-11-21T04:05:06Z'} for n in numbers})
+        self.metadata_mock = patch('upstream_catalog.source.github_metadata', side_effect=lambda numbers: {n:{'createdAt':'2026-11-20T01:02:03Z','githubMergedAt':'2026-11-21T04:05:06Z','prTitle':f'PR {n}','prBody':''} for n in numbers})
         self.metadata_mock.start();self.addCleanup(self.metadata_mock.stop)
         self.tmp = tempfile.TemporaryDirectory(prefix='ds-upstream-catalog-test-')
         self.root = Path(self.tmp.name)
