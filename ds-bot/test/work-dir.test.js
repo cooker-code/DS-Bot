@@ -11,6 +11,7 @@ import { SOURCE_KIND, TEXT_KEPT } from '../src/host/constants.js'
 import { dshHomeOf } from '../src/host/folders.js'
 import { escapeRegExp } from '../src/host/text.js'
 import { fakeApproval, fakeContext } from './fake-ctx.js'
+import { memberSettings } from '../src/host/team-storage/member-settings.js'
 
 let rt
 
@@ -1285,6 +1286,50 @@ test('a member\'s folder pick in a group goes with the group\'s folder setting o
   assert.equal((await call('update-room', { id: 'r1', remove: ['b'] })).ok, true)
   assert.equal(state().rooms.r1.memberDirs?.b, undefined)
 })
+
+for (const action of ['remove', 'delete']) for (const hasSession of [true, false]) {
+  test(`${action} clears group member overrides ${hasSession ? 'with' : 'without'} a group Session`, async t => {
+    const saved = structuredClone(TEAM)
+    saved.bots.c = { id: 'c', name: 'Tester', role: 'Test', sessionId: 'c', createdAt: 3 }
+    saved.rooms.r1.members.push('c')
+    if (!hasSession) delete saved.rooms.r1.sessions
+    saved.rooms.r2 = { id: 'r2', name: 'Other', members: ['a', 'b'], mode: 'admin', admin: 'a', named: true }
+    const { call, project, state, stop } = await start({ team: saved, llm: MODELS })
+    t.after(stop)
+    const configure = (id, botId, workDir) => call('update-room', {
+      id, memberSetting: { botId, model: 'deepseek/flash', workDir },
+    })
+    assert.equal((await configure('r1', 'b', project)).ok, true)
+    assert.equal((await configure('r1', 'c', '')).ok, true)
+    assert.equal((await configure('r2', 'b', '')).ok, true)
+    const before = state()
+    const result = action === 'remove'
+      ? await call('update-room', { id: 'r1', remove: ['b'] })
+      : await call('delete-bot', { id: 'b' })
+    assert.equal(result.ok, true, result.error?.message)
+    const after = state()
+    assert.equal(after.rooms.r1.members.includes('b'), false)
+    assert.equal(Object.hasOwn(after.rooms.r1.memberDirs ?? {}, 'b'), false)
+    assert.equal(Object.hasOwn(memberSettings(after.rooms.r1), 'b'), false)
+    assert.equal(after.rooms.r1.memberDirs.c, null)
+    assert.deepEqual(memberSettings(after.rooms.r1).c, memberSettings(before.rooms.r1).c)
+    if (action === 'remove') {
+      assert.deepEqual(after.bots.b, before.bots.b)
+      assert.deepEqual(after.rooms.r2, before.rooms.r2)
+      assert.deepEqual(memberSettings(after.rooms.r2), memberSettings(before.rooms.r2))
+      assert.equal((await call('update-room', { id: 'r1', add: ['b'] })).ok, true)
+      const rejoined = state().rooms.r1
+      assert.equal(Object.hasOwn(rejoined.memberDirs ?? {}, 'b'), false)
+      assert.equal(Object.hasOwn(memberSettings(rejoined), 'b'), false)
+    } else {
+      assert.equal(after.bots.b, undefined)
+      assert.equal(Object.hasOwn(memberSettings(after.rooms.r2), 'b'), false)
+      assert.equal(Object.hasOwn(after.rooms.r2.memberDirs ?? {}, 'b'), false)
+    }
+    assert.equal((await call('update-room', { id: 'r1', notice: 'Still writable' })).ok, true)
+    assert.equal(state().rooms.r1.notice, 'Still writable')
+  })
+}
 
 test('a member cannot pick the folder of a private Bot inside a group', async (t) => {
   const { service } = folderService()
