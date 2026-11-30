@@ -1,0 +1,219 @@
+[
+  {
+    "id": "A01",
+    "kind": "tool",
+    "entry": "reply chat attach",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A02",
+    "kind": "tool",
+    "entry": "delegate",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A03",
+    "kind": "tool",
+    "entry": "context list read",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A04",
+    "kind": "http",
+    "entry": "task-role-catalog get-task-role-bindings",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A05",
+    "kind": "http",
+    "entry": "set-task-role-bindings",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A06",
+    "kind": "reuse",
+    "entry": "DSH skill",
+    "registered": null,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A07",
+    "kind": "tool",
+    "entry": "branches prepare_worktree",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A08",
+    "kind": "tool",
+    "entry": "submit_requirements",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A09",
+    "kind": "tool",
+    "entry": "dispatch",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A10",
+    "kind": "tool",
+    "entry": "start",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A11",
+    "kind": "tool",
+    "entry": "checkpoint",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A12",
+    "kind": "tool",
+    "entry": "submit",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A13",
+    "kind": "tool",
+    "entry": "return_for_changes",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A14",
+    "kind": "tool",
+    "entry": "block",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A15",
+    "kind": "tool",
+    "entry": "resolve_issue",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A16",
+    "kind": "tool",
+    "entry": "inspect_recovery",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A17",
+    "kind": "tool",
+    "entry": "resume takeover wait",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A18",
+    "kind": "mixed",
+    "entry": "clarify answer-project-question",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A19",
+    "kind": "tool",
+    "entry": "integrate",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A20",
+    "kind": "tool",
+    "entry": "record_merge",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A21",
+    "kind": "http",
+    "entry": "project-acceptance",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A22",
+    "kind": "internal",
+    "entry": "advanceTask",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A23",
+    "kind": "tool",
+    "entry": "report",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A24",
+    "kind": "reuse",
+    "entry": "delegate_work ask_back answer_work note_bot cancel_work",
+    "registered": null,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A25",
+    "kind": "http",
+    "entry": "select-task-workspace",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A26",
+    "kind": "http",
+    "entry": "project-task-list project-task-detail",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A27",
+    "kind": "mixed",
+    "entry": "stop stop-project-task",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A28",
+    "kind": "tool",
+    "entry": "plan",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A29",
+    "kind": "tool",
+    "entry": "reconcile_stage",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A30",
+    "kind": "http",
+    "entry": "task-role-catalog update-task-role-definition update-task-role-prompt",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  },
+  {
+    "id": "A31",
+    "kind": "http",
+    "entry": "task-role-history",
+    "registered": true,
+    "scope": "registration only; semantic evidence uses inherited tests; no live task yet"
+  }
+]
