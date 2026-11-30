@@ -615,7 +615,7 @@ flowchart TD
 | I4 v1 到需求完成 | A01/A02 支持无验收，A06 复用 skill，A08 原子提交 v2／验收／执行链／分支 | `project-intake.js`、`project-handoffs.js`、任务与知识源服务 | 小圈不预写 v2 即可交接；助理管理阶段无 TASK_ROLE_REQUIRED |
 | I5 开发和测试路线 | 组合派工、准备实际执行、正式提交结算、自动指定复核、测试合法不适用路线 | `project-plan.js`、`project-execution.js`、`project-validation.js`、`turns.js`、`folders.js`、`parts.js` | 有测试与无测试两条主线均可走通；缺必需测试必须阻塞而非假通过 |
 | I6 Git 与整体 | A19/A20 独立集成合同、目标／基线／权限校验、阶段完成与适用终验 | `project-branches.js`、任务服务、集成模块 | 测试完成不提前整体完成；真实合并与验证后整体按合同收口 |
-| I7 查询和指引 | 五阶段与当前问题查询，现有任务详情展示，更新工具说明、简介、公告和共享技能 | `channel.js`、`src/client/`、共享规则、岗位文档 | 用户与 Bot 读同一份事实；Prompt 只引用已实现 API，不再要求二次消息派工 |
+| I7 查询和指引 | 五阶段与当前问题查询；任务详情隐藏生命周期区块并保留停止操作；更新工具说明、简介、公告和共享技能 | `channel.js`、`src/client/`、共享规则、岗位文档 | 用户与 Bot 读同一份事实；Prompt 只引用已实现 API，不再要求二次消息派工 |
 | I8 旧卡与交付 | 按证据迁移旧阶段，修正未来绑定，保留已完成成果及删除标记；端到端验证 | A25/A29、迁移与隔离用例、原任务材料 | 不重做已有成果，不扩大授权；完整主线验收后再按获准范围交付 |
 
 角色代码应按职责组织于 `ds-bot/src/host/`，工具和 HTTP 入口复用业务服务；群角色配置沿统一管理服务保存。核心负责事务、当前身份、投递、阶段与问题；群角色定义、Prompt 版本和 API 工作协议由独立 SQLite 对象及受信任服务管理，不为每种角色创建自己的任务库。新增模块与文件归属在实施时同步架构正文。
@@ -664,7 +664,7 @@ flowchart TD
 
 **I7 查询和指引；依赖对应业务 API 已实现，禁止先发布不存在的工具。**
 
-- [x] **TD-19** 扩展 A03/A26 和任务详情，展示五阶段、TODO 负责人／状态／证据及下一动作，覆盖 V20。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；UI /root/group_role_ui；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-19** 扩展 A03/A26，返回五阶段、TODO 负责人／状态／证据及下一动作，覆盖 V20。作业详情不展示生命周期区块，保留停止操作；展示调整见本任务后续验证记录。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；UI /root/group_role_ui；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 - [x] **TD-20** 按实际注册工具更新简介、群公告、角色默认 Prompt 和共享技能，删除重复派工与靠文字结单的旧指令。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 - [x] **TD-21** 同步设计、架构与数据库／API 文档、运行接口表和角色说明，核对行为与接口状态一致。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
@@ -786,3 +786,5 @@ flowchart TD
 - 2026-11-30：最终源码固定为 `b326e05ea095a015f9ab61afa62f4a78f41326c9`。修复实际宿主的角色布尔三态及多角色历史数组顺序保真、并发测试的原 intake 选择；全仓3707/3707、两条rc.5模拟模型主线、实际多角色／Prompt界面、独立复核和资源清理完成，24项TODO全部按证据回标。本地分支交付，不表示已合入dev或用户验收。
 
 - 2026-11-30：按后续“打包，我在本地重新加载”授权发布本地0.3.10.38，desktop/web已安装并分别核对194个插件文件与同一包一致；未主动重启，运行实例待用户重新加载。详见[打包回执](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/package-delivery.md)。
+
+- 2026-11-30：按用户要求移除作业详情中的整个生命周期区块（阶段、工作项、协调问题和下一动作），保留后台状态、API 查询和停止操作。后续验证见[作业详情调整回执](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/lifecycle-detail-adjustment.md)，原功能验收记录仍对应原候选。

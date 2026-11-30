@@ -1,4 +1,4 @@
-// Inspect the rendered lifecycle panel for the real isolated smoke card.
+// Verify that a real lifecycle card keeps its task details without the lifecycle panel.
 // Usage: node dev/task-lifecycle-ui-smoke.mjs <name> <web-port> <task-id> <evidence.png>
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
@@ -29,18 +29,16 @@ try {
     await row.click()
     await page.locator('.bt-task-name').filter({ hasText: 'Please produce the lifecycle evidence document' }).click()
   }
-  const lifecycle = page.locator('.bt-task-lifecycle')
-  await lifecycle.waitFor({ state: 'visible', timeout: 15_000 })
-  const stages = lifecycle.locator('.bt-lifecycle-stages > li')
-  await assert.doesNotReject(async () => stages.nth(4).waitFor({ state: 'visible' }))
-  assert.equal(await stages.count(), 5, 'the task detail must render five lifecycle stages')
-  await lifecycle.locator('.bt-lifecycle-todo-details > summary').click()
-  const todos = lifecycle.locator('.bt-lifecycle-todos > li')
-  await todos.first().waitFor({ state: 'visible' })
-  assert.equal(await todos.count(), 1, 'the N/A route has one formal work item')
-  await todos.first().locator('.bt-lifecycle-evidence').waitFor({ state: 'visible' })
-  await lifecycle.screenshot({ path: screenshot })
-  assert.ok(existsSync(screenshot), 'lifecycle screenshot was not written')
+  const detail = page.locator('.bt-project-detail')
+  await detail.locator('.bt-lifecycle-stop').waitFor({ state: 'visible', timeout: 15_000 })
+  await detail.getByRole('heading', { name: /^(Requirement|需求)$/ }).waitFor()
+  await detail.getByRole('heading', { name: /^(Acceptance criteria|验收标准)$/ }).waitFor()
+  assert.equal(await detail.locator('.bt-task-lifecycle, .bt-lifecycle-stages, .bt-lifecycle-todo-details, .bt-lifecycle-issues, .bt-lifecycle-next-action').count(), 0,
+    'task details must not render lifecycle stages, work items, issues, or next action')
+  assert.equal(await detail.getByText(/^(Task lifecycle|作业生命周期)$/).count(), 0)
+  await detail.getByRole('button', { name: /^(Stop task|停止作业)$/ }).waitFor({ state: 'visible' })
+  await detail.screenshot({ path: screenshot })
+  assert.ok(existsSync(screenshot), 'task detail screenshot was not written')
   console.log(JSON.stringify({ result: 'passed', taskId, screenshot: true }))
 } finally {
   try { await context?.close() } finally { await browser?.close() }
