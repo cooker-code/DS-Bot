@@ -1,0 +1,52 @@
+{
+  "documents": [
+    {
+      "copy": "main",
+      "diagrams": 2,
+      "original_body_outside_diagram_and_selected_module_rows": "byte-exact",
+      "original_eof_style_preserved": true,
+      "spec_frontmatter": "unchanged",
+      "new_local_links_and_headings": "valid",
+      "svg_structure": "valid, accessible, no scripts or external assets",
+      "repository_svg_matches_rendered_input": true,
+      "new_content_trailing_whitespace": false
+    },
+    {
+      "copy": "worktree",
+      "diagrams": 2,
+      "original_body_outside_diagram_and_selected_module_rows": "byte-exact",
+      "original_eof_style_preserved": true,
+      "spec_frontmatter": "unchanged",
+      "new_local_links_and_headings": "valid",
+      "svg_structure": "valid, accessible, no scripts or external assets",
+      "repository_svg_matches_rendered_input": true,
+      "new_content_trailing_whitespace": false
+    }
+  ],
+  "rendering": {
+    "renderer": "installed Puppeteer + system Chrome with dedicated userDataDir",
+    "widths": [
+      1600,
+      1000
+    ],
+    "page_errors": 0,
+    "self_read_width": 1000,
+    "architecture": "five modules and their key relations readable; boundaries, model routes and data ownership retained",
+    "scenario": "A registers a round, delegates, B receives/starts/submits, work returns to A, A approves before next verification node; B-idle assumption shown"
+  },
+  "verification_scope": "documentation structure, source correspondence and rendered self-read; no product runtime test",
+  "thinkrail": "no spec tools available; rg + file edits used; frontmatter and relationship metadata unchanged",
+  "cleanup": {
+    "owned_browser_and_renderer_processes_remaining": [],
+    "new_system_chrome_pids_since_baseline": [],
+    "render_exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "dedicated_profile_used": true,
+    "profile_existed_before_cleanup": true,
+    "owned_temporary_directory_and_profile_removed": true
+  }
+}
