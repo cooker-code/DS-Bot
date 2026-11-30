@@ -21,7 +21,7 @@
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "I1-I8及TD-01至TD-24已完成本期实现、验证与清理；最终源码b326e05ea，全仓3707/3707、API198、独立复核及真实隔离UI通过。用户同意走Skill，不连接Neo4j。交付为本地分支，未合入dev/main、未安装或发布，用户业务验收另行判断。",
+  "notes": "I1-I8及TD-01至TD-24已完成本期实现、验证与清理；最终源码b326e05ea，全仓3707/3707、API198、独立复核及真实隔离UI通过。用户同意走Skill，不连接Neo4j。交付为本地分支，未合入dev/main、未安装或发布，用户业务验收另行判断。 后续打包授权已完成：0.3.10.38安装到desktop/web，各194个插件文件与包一致，待用户本地重新加载。",
   "meta": {
     "planning_contract_version": "3",
     "ui": "true",
