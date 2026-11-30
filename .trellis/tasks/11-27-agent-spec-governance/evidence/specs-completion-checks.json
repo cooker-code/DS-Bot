@@ -1,0 +1,19 @@
+{
+  "files": 30,
+  "local_links_checked": 433,
+  "link_errors": [],
+  "whitespace_errors": [],
+  "requirements": {
+    "ui_has_settings_and_copy_rules": true,
+    "database_has_real_storage_and_lock_rules": true,
+    "no_placeholder_specs": true,
+    "agents_normative_links_in_specs": true,
+    "goal_has_communication_and_40_design_targets": true
+  },
+  "root_matches_candidate": true,
+  "actual_project_spec_nodes": 14,
+  "dangling_ids": 0,
+  "duplicate_ids": 0,
+  "parent_cycles": 0,
+  "final_patch_matches_original_baseline": true
+}

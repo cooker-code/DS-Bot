@@ -4,7 +4,7 @@
 
 ## 名册、目录和群
 
-业务层通过 [team-actions.js](../../../../ds-bot/src/client/team-actions.js) 发请求。[channel.js](../../../../ds-bot/src/host/channel.js) 选择服务。名册服务在 [roster.js](../../../../ds-bot/src/host/roster.js)，工作目录在 [folders.js](../../../../ds-bot/src/host/folders.js)，权限应用到会话的规则在 [permissions.js](../../../../ds-bot/src/host/permissions.js)。下表的目录库、基础库、群库及具体 SQL 见[数据层](storage.md)。
+业务层通过 [team-actions.js](../../../../ds-bot/src/client/team-actions.js) 发请求。[channel.js](../../../../ds-bot/src/host/channel.js) 选择服务。名册服务在 [roster.js](../../../../ds-bot/src/host/roster.js)，工作目录在 [folders.js](../../../../ds-bot/src/host/folders.js)，权限应用到会话的规则在 [permissions.js](../../../../ds-bot/src/host/permissions.js)。下表的目录库、基础库、群库及具体 SQL 见[数据层](../../../../specs/database.md)。
 
 | 操作 | 业务及输入 | 服务、返回与回读 |
 | --- | --- | --- |

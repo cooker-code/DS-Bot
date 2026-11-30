@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1550" viewBox="0 0 1600 1550" role="img" aria-labelledby="title desc">
+<title id="title">示例：A 给 B 派任务</title><desc id="desc">同一工程群中，任务助理 A 给开发 Bot B 派发一个开发节点，后面还有验收节点。A 先用 project_task plan 和 dispatch 保存计划及轮次，然后 delegate_work 复用 message_bot 校验原轮次并解析本群 B 会话；登记 work 等待关系后，统一投递带来源与附件的输入到 B。B 核对工作区、start 后执行并 submit，结果经委托协议和投递返回 A。A 核验产物并 approve 后才放行后续验收节点。work 回传不等于任务认可。</desc>
+<defs>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#2563eb"/></marker>
+<marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#64748b"/></marker>
+<style>text {font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif;fill:#0f172a} .title{font-size:27px;font-weight:600} .body{font-size:24px} .small{font-size:22px} .label{font-size:22px;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round} .focus{fill:#1e3a8a}</style>
+</defs><rect width="1600" height="1550" fill="#fff"/>
+<text x="800" y="42" class="title" text-anchor="middle">示例：A 给 B 派「在任务详情显示开始时间」</text>
+<text x="800" y="85" class="body" text-anchor="middle">A 是本群任务助理，B 是当前空闲的开发 Bot；开发节点之后还有验收节点。</text>
+<rect x="20" y="125" width="1560" height="1300" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="800" y="162" class="title" text-anchor="middle">DSH 宿主：A 与 B 各有自己的执行会话</text>
+<rect x="270" y="185" width="1040" height="1210" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="790" y="219" class="title focus" text-anchor="middle">DS Bot 插件：业务记录、消息路由与投递</text>
+<rect x="30" y="235" width="220" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="140.0" y="268" class="title focus" text-anchor="middle">A 的 DSH 会话</text>
+<text x="140.0" y="297" class="small" text-anchor="middle">任务助理</text>
+<path d="M140 315 V1370" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 8"/>
+<rect x="290" y="235" width="220" height="80" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<text x="400.0" y="268" class="title" text-anchor="middle">任务与轮次</text>
+<text x="400.0" y="297" class="small" text-anchor="middle">project_task</text>
+<path d="M400 315 V1370" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 8"/>
+<rect x="550" y="235" width="220" height="80" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<text x="660.0" y="268" class="title" text-anchor="middle">委托工作</text>
+<text x="660.0" y="297" class="small" text-anchor="middle">work 协议</text>
+<path d="M660 315 V1370" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 8"/>
+<rect x="810" y="235" width="220" height="80" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<text x="920.0" y="268" class="title" text-anchor="middle">消息交接与群路由</text>
+<text x="920.0" y="297" class="small" text-anchor="middle">message_bot / groups</text>
+<path d="M920 315 V1370" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 8"/>
+<rect x="1070" y="235" width="220" height="80" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<text x="1180.0" y="268" class="title" text-anchor="middle">统一投递</text>
+<text x="1180.0" y="297" class="small" text-anchor="middle">rt.deliver</text>
+<path d="M1180 315 V1370" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 8"/>
+<rect x="1330" y="235" width="220" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="1440.0" y="268" class="title focus" text-anchor="middle">B 的 DSH 会话</text>
+<text x="1440.0" y="297" class="small" text-anchor="middle">开发执行</text>
+<path d="M1440 315 V1370" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 8"/>
+<path d="M140 355 H400" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="270.0" y="341" class="label" text-anchor="middle">① plan / dispatch：登记 B 的轮次</text>
+<path d="M400 412 H140" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="9 7" marker-end="url(#gray)"/>
+<text x="270.0" y="398" class="label" text-anchor="middle">round / dispatchId；尚未投递</text>
+<path d="M140 490 H660" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="400.0" y="476" class="label" text-anchor="middle">② delegate_work(to=B, taskId, card_round, request_id)</text>
+<path d="M660 568 H920" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="790.0" y="554" class="label" text-anchor="middle">③ 复用 message_bot</text>
+<text x="920" y="606" class="small" text-anchor="middle">核对原轮次合同，解析本群 B 当前会话</text>
+<path d="M920 662 H660" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="790.0" y="648" class="label" text-anchor="middle">登记 work：A 等 B 的结果</text>
+<path d="M920 748 H1180" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="1050.0" y="734" class="label" text-anchor="middle">④ 结构化输入与附件</text>
+<text x="1050" y="783" class="small" text-anchor="middle">taskId / dispatchId / roomId</text>
+<path d="M1180 858 H1440" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="1310.0" y="844" class="label" text-anchor="middle">⑤ 输入 B 的会话</text>
+<text x="1310" y="893" class="small" text-anchor="middle">followup → flush；记录送达</text>
+<path d="M1440 980 H400" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="920.0" y="966" class="label" text-anchor="middle">⑥ B 核对工作区后 start；执行完成后 submit</text>
+<path d="M1440 1074 H660" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="1050.0" y="1060" class="label" text-anchor="middle">⑦ 回合结果进入 work 回传（独立于任务认可）</text>
+<path d="M660 1168 H1180" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="920.0" y="1154" class="label" text-anchor="middle">⑧ 按原关联发送结果给 A</text>
+<path d="M1180 1250 H140" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="660.0" y="1236" class="label" text-anchor="middle">结果经统一投递回到 A 的原会话</text>
+<path d="M140 1340 H400" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue)"/>
+<text x="270.0" y="1326" class="label" text-anchor="middle">⑨ 核验后 approve</text>
+<text x="470" y="1380" class="small" text-anchor="middle">再放行后续验收节点</text>
+<text x="800" y="1470" class="body" text-anchor="middle">上下文与记忆在会话执行侧生效，不是派工消息必经的中转站。</text>
+<text x="800" y="1510" class="small" text-anchor="middle">这是机制示例；已送达、已开工、已提交、委托已回传、节点已认可分别核对。</text>
+</svg>

@@ -1,3 +1,12 @@
+---
+id: trellis-spec-backend
+type: module-design
+status: draft
+title: Backend 开发指南
+parent: dsbot-architecture
+tags: [trellis, spec, backend]
+---
+
 # Backend 开发指南
 
 > 本项目 Backend 开发的最佳实践。
@@ -6,7 +15,7 @@
 
 ## 概览
 
-本目录包含 Backend 开发指南。请按照项目的具体约定填写每个文件。
+本目录用于 Trellis 上下文发现。开发前先读[项目目录](../../../specs/architecture.md)、[数据库与 API 规范](../../../specs/database.md)及[开发验收规范](../../../specs/development.md)。下表尚未填写的模板不代表已经形成项目约定。
 
 ---
 
@@ -15,7 +24,7 @@
 | 指南 | 说明 | 状态 |
 |------|------|------|
 | [目录结构](./directory-structure.md) | 模块组织与文件布局 | 待填写 |
-| [数据库指南](./database-guidelines.md) | ORM 模式、查询、migration | 待填写 |
+| [数据库指南](./database-guidelines.md) | 原生 SQLite、API 写入、锁、升级及离线维护；正文在 specs/database.md | 已归位 |
 | [错误处理](./error-handling.md) | 错误类型、处理策略 | 待填写 |
 | [质量指南](./quality-guidelines.md) | 代码标准、禁止模式 | 待填写 |
 | [日志指南](./logging-guidelines.md) | 结构化日志、日志级别 | 待填写 |
