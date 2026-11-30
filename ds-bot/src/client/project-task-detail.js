@@ -8,6 +8,7 @@ import { TaskHandoffs } from './task-handoffs.js'
 import { TaskResults } from './task-results.js'
 import { TaskWorkspace } from './task-workspace.js'
 import { TaskStatusEditor } from './task-status-editor.js'
+import { TaskLifecycle } from './task-lifecycle.js'
 import { stageTaskImage, TaskImage, taskImageTypes } from './task-images.js'
 import { t } from './i18n.js'
 
@@ -241,6 +242,7 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
         error ? h('div', { role: 'alert' }, h('p', null, error), h('button', { type: 'button', className: 'bt-soft', onClick: () => retry(n => n + 1) }, t('Retry'))) : null,
         detail ? h(Fragment, null,
           h(TaskHandoffs, { detail, roster, history, roomId: room.id, taskId, onAnswer: () => { focusProjectQuestion(room.id, taskId); close() } }),
+          detail.stages ? h(TaskLifecycle, { detail, roster }) : null,
           h(TaskField, { roomId: room.id, taskId, label: t('Requirement'), readOnly, value: detail.requirement, versions: detail.requirementHistory,
             sources: detail.requirements ?? [], openReference, sourceImages: detail.sourceImages, images: detail.fieldImages?.requirement, onSave: (...args) => save('requirement', ...args) }),
           h(TaskField, { roomId: room.id, taskId, label: t('Acceptance criteria'), readOnly, value: detail.acceptance, required: true, maxLength: 2000,

@@ -18,6 +18,7 @@
 | `set-project-workspace-policy` / `project-branches` | 前者用 `roomId,policy`（auto/current/worktree）设置已启用 task 群的默认 Git 工作区策略。auto 由该群任命的任务助理决定，未任命时由主 Bot 兼任。后者用 `roomId,repository?` 读取分支。 | `setProjectWorkspacePolicy` 返回策略字符串；`branchReport` 返回 `count,observedAt,branches`。 |
 | `task-reference` / `project-task-detail` | 引用用 `sessionId,roomId,kind,id`，kind 为 member/project/intake。明细用 `roomId,taskId`，可选 `interactionsOnly,withResults,receiptFile,imageId,documentId,textOnly,workspaceOnly,workspaceChoices` 指定投影。 | `readTaskReference` 返回同群可见摘要。`projectCardDetail` 默认返回需求、节点、版本、轮次及结果。interactionsOnly=true 时返回 messages、incomplete 和 planDispatchFailures。planDispatchFailures 只读恢复当前卡已保存计划对应的 project_task dispatch 失败回执，逐项返回 version、node、by（操作Bot）、at（回执时间）、sessionId、seq（原会话结果事件定位）和 error（原始错误全文）。来源是任务管理会话的工具调用及 isError=true 的对应结果；保存计划不代表派工成功，失败不生成交接或执行轮次。客户端结合计划 at/by/reason、rounds 的版本绑定与送达时间、messages 的实际交接，展示保存位置、派发状态和后续版本；缺少原因或会话历史时明确标记未知，不按相邻时间推断派工版本。用户入口通过本卡关联收件的 intakeSeq 与管理员接收会话确认，sender=user，kind=User request；结果返回标为 Result return；正式派工标为 Dispatch，并返回 round、node、planVersion、planReason 和 requirementVersion。新派工保存当次需求版本，历史依据不足时省略 requirementVersion。taskInteractions 按 taskId 及关联收件号返回已送达的 Bot 交接（from、to、text、exchangeId、可选 replyTo、postSeq、sentAt 和 retries）。replyTo 指向本次发送所处理的输入 exchangeId；postSeq 是原始群帖序号，sentAt 是原文发送时间，at 是交接投递时间。历史记录通过发送方会话的输入、成功工具调用和原帖全文恢复 replyTo；并行输出各自保留，不按全局相邻时间关联。群内按接收会话中已送达的定向原帖及有返回标记的调用结果识别双方，委派和询问仅展示交付正文；用户发言、群公告和宿主状态通知不生成交接。会话不可读时标记 incomplete。新派工在群库轮次中保留 dispatchInput（派工全文）和可选 inputFiles（附件名称）。同轮重试的 retries 按投递次序记录 at、input、可选 failedAt（前次失败时间）、previousOutput（前次错误或回复）和 restart；另开一轮恢复时 planNode.previousRound 指向原轮。requirements 按本卡关联的群消息返回 seq、text、files 和 images，供需求附件使用。历史版本有 documentSources 时，按其中的群消息序号还原原始文件和文件引用。withResults=true 随明细返回 results（编号结论 items 和附件 files），优先使用当前计划的独立验收节点。旧回执中的文件通过本卡 receiptFile 标识只读访问，限定在登记的工作目录中；文件不可读时返回 bot/not-found。imageId 读取本卡图片，documentId 读取本卡结果附件的完整 Markdown 字符串。跨卡读取返回 bot/not-found。 |
 | `task-explanation` | `roomId,taskId,messageKey` 均为字符串，messageKey 取该卡 interactionsOnly 明细的 messages[].key。可选 `language` 为至多 80 字符的语言名称，缺省用界面语言，再缺省按原文。 | `explainTaskMessage` 从同群同卡的 taskInteractions 取完整消息，从 state.prefs.taskExplanationPrompt 读取自定义话术（未设置用共享默认），与固定的历史数据职责边界组合后，只按需调用发送者（缺失时接收者、管理员）的 `botShot`，使用其 Bot 基础设置的现有模型路由，当前不采用群成员模型覆盖；普通模型沿用已有默认路由回退，本地 CLI 保持本地。返回 `{messageKey,sourceHash,language,text,generatedAt,cached}`，text 为解释 Markdown，generatedAt 为毫秒时间。解释按消息内容、上下文、语言和解释规则版本校验缓存，原文或语言改变时重新生成；并发同源请求只调用一次。保存到插件 home 下的 task-explanations 派生文件，不修改消息、任务、执行状态或模型会话历史。只读宿主可复用有效缓存，缓存缺失时返回 bot/read-only；跨卡或未知消息、部分正文、无可用 Bot、模型失败或空答均拒绝并保留原文。相同请求回读 cached=true，原文仍通过 project-task-detail 查询。 |
+| `task-role-catalog` / `get-task-role-bindings` / `set-task-role-bindings` | 前两项只读。`get` 传 `roomId`。`set` 传 `roomId,expectedVersion?`，以及可选 `testingRequired`、`roles` 与 `integrationAuthorizations`；每个 role 指定 `enabled,members`，授权指定 `repository,targetKind:local|remote,targetRef,operations`。 | `taskRoleCatalog` 返回 reception、coordination、development、testing、git-integration 的版本、阶段和 Prompt ID。`getTaskRoleBindings` 返回本群绑定。`setTaskRoleBindings` 要宿主写权限和当前版本，验证成员仍在群内、接待者只能是群管理员、协调者只能是当前任务助理，授权以用户身份持久化；成功版本递增。读取可由只读宿主完成，写入在只读宿主返回 `bot/read-only`。 |
 | `select-task-workspace` / `update-project-task-text` | 前者用 `roomId,taskId,previous,selection`，以已读工作区对照选择；后者用 `roomId,taskId,field,previous,value,addImages?,removeImages?` 修订 requirement 或 acceptance。 | `selectTaskWorkspace/updateProjectTaskText` 校验旧值和当前轮次；成功后回读 task 的工作区选择或文本。版本冲突重读。用户修改需求文字或图片、管理员 delegate 保存整理后的需求，以及 project_task plan 显式传 plan 更新需求时，群库任务同步追加修改前快照。v1 始终保留首条用户原文与附件，首次整理后的不同内容为 v2；相同内容重复保存不增版。执行计划版本与需求版本独立，计划只改节点且未传 plan 不增需求版本。requirement 取卡片正文，旧卡回退到首条原始收件或标题；关联消息可在完整明细的 requirements 中查阅。默认明细的 requirementHistory 按旧到新返回 {text,images}。缺少原始快照的旧卡若原始收件与已保存需求不同，读取时恢复原始收件为 v1，下次保存需求时一起持久化；无法恢复的中间编辑次数不推测。当前版本取 requirement、sourceImages 和 fieldImages.requirement。 |
 | `answer-project-question` | `roomId,taskId,questionId` 为字符串，`answer` 含 `selected`（至多一个现有选项）和/或 `custom`（不超过 4000 字符）。 | `answerProjectQuestion` 在团队写锁和事务内保存到群库 `tasks.extra_json.questions[].answer`，返回 `{saved:true,questionId,delivered}`。重复同答案幂等，不同答案、撤回/未知题、跨群跨卡拒绝。保存后后台通知当前管理员和任务助理，固定消息 ID 去重，重启继续未完成投递；`delivered` 只表示协调 Bot 已收到，开工仍查正式轮次。回读 `project-task-detail.questions` 的题目、答案、`deliveredAt/error`；IM 来源与内部投递回执不返回公共接口。 |
 | `continue-project-task` | roomId、taskId、text、requestId 均为字符串。 | 校验任务开启与本群任务归属后，按 requestId 去重，向群当前会话发送带 taskId 的用户消息。返回 true，回读群账本与卡片需求。群内 @ 项目卡并填写正文时，以首个引用为消息上下文，多卡引用保留各卡 ID 与正文顺序；明确点名其他成员时仍按群聊点名规则投递，交给本群管理员处理。 |
@@ -33,6 +34,31 @@
 | `task-note` / `task-cancel` / `task-delete` | 留言用 `roomId,id,text`，取消用 `roomId,id`，删除看板项用 `roomId,items` 指定对象。 | `taskNote/taskCancel/deleteBoardTasks`。留言写记录并可能作为用户消息发到群，前两者返回团队视图，删除返回 true。[tasks.js](../../../../ds-bot/src/host/tasks.js) |
 | `stop-chat` / `stop-member-work` / `stop-room-work` | 分别传 `botId,sessionId?`、`roomId,botId` 或 `roomId`，停止相应实际执行。 | `stopChat/stopMemberWork/stopRoomWork` 处理活动轮次。私聊指定 sessionId 时只停止该 Bot 拥有的对应活动会话，省略时停止当前会话。用 state.partsRunning 回读。 |
 | `abandon-work` / `resume` | `id` 为待放弃的单次交接。恢复用 `botId`，指定项目失败轮次时传 `target:{roomId,taskId,round,failedAt}`。 | `abandonWork/resumeBot` 返回确认。核对目标轮次与错误时间，读当前执行判断是否真正恢复。 |
+
+## 生命周期卡的 Bot 工具协议
+
+新生命周期卡的 `project_task` 仍运行在群内 Bot 会话，不是 HTTP endpoint。调用者必须是本群成员；协调动作必须由任命任务助理（未任命时群管理员）的当前群管理会话执行。HTTP 的 `task-role-catalog`、`get-task-role-bindings` 和 task detail 是用户/已认证宿主的只读查看入口，读取不改变模型或 Bot 的资格；`set-task-role-bindings` 是用户/已认证可写宿主的设置入口，不能由模型通过 HTTP 自授角色或 Git 权限。角色 Prompt、Bot 自述、`message_bot` 文本和 HTTP 读取都不授予 `project_task` 执行权限。宿主负责持久化、版本比较、有效 receipt、依赖、就绪队列及正式投递；Bot 负责基于事实分析、选择已配置负责人、记录问题与决定。历史卡未显式受控迁移时继续使用其旧 `plan → dispatch → message_bot → start/submit/approve` 合同，不能把新 action 强加给它。
+
+| action（均属于 `project_task`） | 实际参数与成功语义 |
+| --- | --- |
+| roles | 无生命周期写入。返回当前角色 catalog、群绑定和调用 Bot 可用的知识技能。用于协调者在分析前确认人和可用 skill。 |
+| submit_requirements | 协调者从 `read` 的 `lifecycleRevision` 提交 `taskId,expectedRevision,requirementsVersion?`、`plan`（分析后的需求 v2）、`acceptance`、非空 `analysisSources`、完整 `nodes` 和 `completionPolicy`。政策必须含 development/testing/integration 的 `{required,reason?}`，可含 `independent`、Git 的 `repository,targetKind,targetRef,authorizationId` 及 `humanAcceptanceRequired`。宿主保存 v2、验收标准、执行链和角色快照，再发布 requirements completed；需要但尚无匹配用户 Git 授权时记录 integration issue，不能因 Prompt 或角色跳过。`analysisSources` 可以记录实际启用的 skill、文档和源码证据；当前实现不连接或查询 Neo4j。 |
+| dispatch | 对 v2 已发布卡，协调者使用现有 `taskId,version,node` 派发就绪工作。宿主原子创建/复用正式轮次、快照输入并投递到负责人会话；调用者不再额外调用 `message_bot`。相同派发回原回执，投递不明由宿主保留并协调，不能用消息文字或重复 `message_bot` 伪造交卷。 |
+| start / submit / checkpoint / block | 已派发负责人的执行会话使用绑定的 `round`（宿主可从正式投递关联补入）。`submit` 交固定产物、结果和证据；testing 必须带通过结论和 cleanup evidence，integration 不能用文本 `submit` 完成。`block` 记录实际 reason、evidence、waitingFor，并持久化 issue 后通知协调者。最终聊天文本、仅提及 commit 或自测都不是正式完成。 |
+| resolve_issue | 协调者以 `taskId,expectedRevision,issueId,decision` 记录决定；可传 `issueState:open|decided|waiting|resolved`、`waitingFor`、`evidence`。只有 `resolved:true` 或 `issueState:"resolved"` 且含 `resolutionEvidence` 才真正解决。若补入 Git 授权，还需 `authorizationId` 对应同目标、由用户保存的授权；该 ID 本身不授予新权限。 |
+| integrate | 已派发的 integration 负责人在其绑定轮次传 `taskId,round,expectedTargetCommit`。宿主核对 development completed、testing completed 或合法 not_applicable、唯一候选、角色快照和保存的用户授权，再执行本地 merge 或支持的 GitHub 远端集成；未知/冲突/目标变化都建 issue 并交助理协调。 |
+| stop | 协调者传 `taskId,expectedRevision,reason`，停止生命周期、取消未投递工作并验证活动执行会话；停止不等于自动认可或删除已有证据。 |
+| reconcile_stage | 仅历史卡受控迁移使用。协调者传 `taskId,expectedRevision,adoptedRounds`，每个 round 必须已有实际 submitted、accepted、未失效的交付证据；不能传任意 done。 |
+
+生命周期 summary 的五个状态组为 requirements、development、testing、integration、overall。整体完成只有所有必需阶段 completed 或有明确 not_applicable 且（要求时）人工终验 receipt 已记录后才成立；`decided` 或 `waiting` issue 仍不是 resolved。开发完成、测试完成、Git 合并完成和整体完成必须分别读各 stage，不能把其中任何一个代替另一个。
+
+`project-task-list` 的 lifecycle 卡摘要及 `project-task-detail` 默认明细都投影同一组 `stages,todos,issues,lifecycleRevision,requirementsVersion,nextAction`；TODO 至少含 itemId、title、stage、deliveryKind、ownerId、status、planVersion、round、issueIds、updatedAt。`todos[]` 返回当前有效版本的 receiptIds、evidence 和适用 workspace；客户端只展示这些正式证据，不能从 completed 自行编造。
+
+### Prompt P00–P09 与宿主边界
+
+- P00 是所有启用岗位共享的正式协议：没有正式 action/receipt 就没有完成；受阻必须记录并交协调者，Prompt 不授予权限。
+- P01 是接待保存用户需求 v1；P02 是协调者分析 v1 为 v2；P03 是开发交固定候选；P04 是独立测试；P05 是授权后的 Git 集成；P06 是协调者处理问题和恢复；P07 是小圈收集并保存助理请求的用户业务决定或外部授权；P08 是宿主在工作回合没有正式结果时注入的补救提示；P09 是小圈按宿主事实向用户说明五阶段结果。
+- 宿主自动保证版本/成员/角色/会话绑定、工作项与轮次身份、持续 issue 通知、正式投递、状态派生、停机恢复和持久化。Bot 用 Prompt 判断需求目的、选择相关已启用 skill、制定 v2 与链路、给出问题决定与需要用户的业务/授权请求。Skill 的加载记录只能证明分析来源，不能证明 Neo4j 查询或替代正式完成 receipt。
 
 ## 会话、附件、请求与回复
 
@@ -74,11 +100,11 @@
 
 ### 功能分支开发、独立测试与 dev 集成
 
-有任务助理的群中，小圈对明确需求使用 `project_task reply`，同时提交 `acceptWork=true,plan,acceptance,message`，成功回执包含 `delegated:true`。也可在原收件先回复再 delegate。助理比较已有卡，需要时 relate，并保存完整节点和依赖。submit 和 return_for_changes 可用 resultFiles 提交工作目录内的 Markdown 与截图，宿主保存快照并在任务详情按轮展示。开发轮 submit 提交功能分支的完整 commit。功能任务的独立测试节点设置 independentReview=true、writePaths=[]，依赖已认可的开发轮。测试只读验证该功能分支的固定候选，按当前轮次记录逐项证据，submit 只读回执后由管理者认可结单，候选保留在功能分支。测试失败用 return_for_changes 提供 feedback 与 evidence，由助理安排开发返工后复测。环境故障用 block。需要集成时另行安排。新建计划或改版新增 mergeToDev 节点会被拒绝。已有历史 mergeToDev 节点仍按原约定使用 record_merge 和 testedCommit，可在 rounds 查看合并回执。群库保存节点设置、轮次证据及原始退回意见。实现见 project-tasks.js、project-plan.js 和 project-branches.js。
+新生命周期卡中，小圈 `reply acceptWork=true` 保存原话 v1，再以 delegate 交助理；不提前制定验收。助理读取原卡与技能证据，以 submit_requirements 保存 v2、验收、阶段政策、完整节点及 Git 安排。宿主自动派发就绪节点，不重复 message_bot。以下关于手动 plan/approve 的细节仅用于无生命周期的历史卡。submit 和 return_for_changes 可用 resultFiles 提交工作目录内的 Markdown 与截图，宿主保存快照并在任务详情按轮展示。开发轮 submit 提交功能分支的完整 commit。功能任务的独立测试节点设置 independentReview=true、writePaths=[]，依赖已认可的开发轮。测试只读验证该功能分支的固定候选，按当前轮次记录逐项证据，submit 只读回执后由管理者认可结单，候选保留在功能分支。测试失败用 return_for_changes 提供 feedback 与 evidence，由助理安排开发返工后复测。环境故障用 block。需要集成时另行安排。新建计划或改版新增 mergeToDev 节点会被拒绝。已有历史 mergeToDev 节点仍按原约定使用 record_merge 和 testedCommit，可在 rounds 查看合并回执。群库保存节点设置、轮次证据及原始退回意见。实现见 project-tasks.js、project-plan.js 和 project-branches.js。
 
 新版计划派回原开发归档时，若前驱测试已认可并记录集成，宿主核实旧轮已经改版、原执行已停止、同一工作树干净且仍指向刚集成的候选，才将重叠路径交回原开发。原轮 rounds[].ownershipTransfer 记录接收节点、候选和集成轮。
 
-编辑未完成计划卡的需求或验收后，系统通知任务助理（未配置时通知管理员）读取最新卡片、更新受影响节点并继续派工；同一字段编辑重试复用通知。换版后，任务助理直接派发当前版本的就绪节点。派工事务核实同一开发人的旧执行已停止且无待处理的原派工消息、同一工作树干净、分支仍在旧轮开工提交或已有独立集成凭据，随新派工登记旧轮的 ownershipTransfer。同节点、同人、同一开工提交上的未提交修改若全部位于新旧两版共同授权的路径内，会原地保留并在派工消息中提示接续。旧回执保留在旧轮；新开工看当前版本轮次的 startedAt。
+编辑新生命周期卡的需求或验收后，requirements 变为 stale，并保存 requirement_edit issue；需助理协调并重新 submit_requirements。编辑旧计划卡的需求或验收后，系统通知任务助理（未配置时通知管理员）读取最新卡片、更新受影响节点并继续派工；同一字段编辑重试复用通知。换版后，任务助理直接派发当前版本的就绪节点。派工事务核实同一开发人的旧执行已停止且无待处理的原派工消息、同一工作树干净、分支仍在旧轮开工提交或已有独立集成凭据，随新派工登记旧轮的 ownershipTransfer。同节点、同人、同一开工提交上的未提交修改若全部位于新旧两版共同授权的路径内，会原地保留并在派工消息中提示接续。旧回执保留在旧轮；新开工看当前版本轮次的 startedAt。
 
 ### 功能分支只读测试回执
 
@@ -88,12 +114,12 @@
 - 全部验收通过后，调用 `submit` 并传 `cleanupEvidence`，说明已核实的清理结果。未创建资源时据实说明。若已在 checkpoint 登记清理证据，submit 只需卡号和轮号。宿主以原候选、各项已存结果和清理证据生成 `rounds[].result`；最后一项交付触发结单或人工终验；无需另建报告文件或填写代码提交字段。
 - `project-task-list` 的 `validationProgress` 给出当前轮次的进行项、最近通过项和回执状态；`project-task-detail` 的 `rounds[].validation` 含逐项证据。旧轮继续按已有 completed、remaining 和 result 回读。结果随原轮保存在群库。验证方法、环境和样本数量按本卡需要选取。
 
-当前计划的所有有效节点交付后，普通任务自动完成。要求人工终验的卡自动生成绑定最终轮次的验收请求；用户通过后完成。中间节点按依赖复核。
+这段功能分支测试回执与“当前计划所有有效节点交付后自动完成”只适用于旧卡合同。生命周期卡分别按 requirements、development、testing、integration、overall 的有效 receipt 和已保存政策派生状态，要求人工终验时还要有验收 receipt；不能用最后一个旧式 submit 或自然语言把整体写成完成。中间节点按依赖复核。
 
 
 ## 显式协作与缺陷报告工具
 
-`work-protocol.js` 在既有团队工具中注册五项：`delegate_work(to,goal,request_id?,taskId?,card_round?)`、`ask_back(work_id?,question)`、`answer_work(work_id,answer)`、`cancel_work(work_id,reason?)`、`note_bot(to,message)`。它们不是新增 HTTP endpoint，使用当前 Bot 的工具身份、隐私保护与团队写锁。正式 card_round 派发转交现有 message_bot；直接调用 message_bot 的正式派工也以本轮 dispatchId 登记同一协议 work。负责人再委托协助核实时，结果返回后沿原卡、原轮提交或登记阻塞，不能继承管理通知的消息标识，协助者也不能替负责人提交。其他委托存入团队基础 SQLite 的 works_json，带原调用/收件线程、taskId 和 dispatchId。追问保持 open，答复续原线程，最终回复自动返回；已取消回执禁止迟到回传。确定投递失败回滚等待，已入队后保存结果不明保留身份且不自动重发。note_bot 只注入消息和写账本，不启动模型。项目卡提交/复核/批准不变。
+`work-protocol.js` 在既有团队工具中注册五项：`delegate_work(to,goal,request_id?,taskId?,card_round?)`、`ask_back(work_id?,question)`、`answer_work(work_id,answer)`、`cancel_work(work_id,reason?)`、`note_bot(to,message)`。它们不是新增 HTTP endpoint，使用当前 Bot 的工具身份、隐私保护与团队写锁。旧卡的正式 card_round 派发转交现有 message_bot；新生命周期卡的正式派发由 `project_task dispatch` 的宿主交付义务完成，不能再直接调用 message_bot。负责人再委托协助核实时，结果返回后沿原卡、原轮提交或登记阻塞，不能继承管理通知的消息标识，协助者也不能替负责人提交。其他委托存入团队基础 SQLite 的 works_json，带原调用/收件线程、taskId 和 dispatchId。追问保持 open，答复续原线程，最终回复自动返回；已取消回执禁止迟到回传。确定投递失败回滚等待，已入队后保存结果不明保留身份且不自动重发。note_bot 只注入消息和写账本，不启动模型。项目卡提交/复核/批准不变。
 
 正式提交或阻塞已经通知原派工人时，根协议 work 在既有 `works_json` 保存 `projectNotice:{event,toId}`。结束回合仅关闭该 work，避免再次唤醒同一助理；通知失败保留自动结果回传，最终交付分别通知管理员和派工助理。旧版已经送达的派工不靠重发迁移身份，沿原卡的阻塞检查和恢复轮次接续，并复用原公开结果与已认可成果。
 

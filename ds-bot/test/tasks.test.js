@@ -528,7 +528,7 @@ test('a blocked project card saves the reason and resumes automatic status when 
   assert.equal((await host.call('update-project-task-status', { ...target, previous: 'blocked', status: 'done', reason: 'Done elsewhere' })).ok, false)
 })
 
-test('manually completing a planned failed primary card completes descendants in the same transaction', async t => {
+test('manually completing a historical primary card preserves each descendant completion contract', async t => {
   const team = seed()
   const card = { id: 'card', intakes: [], plans: [{ version: 1, by: 'a', at: 1, nodes: [{ no: 1, ownerId: 'b', title: 'Deliver', instructions: 'Inspect score', deliverable: 'Verified result', acceptance: 'Score verified', dependsOn: [] }] }],
     rounds: [{ ownerId: 'b', assignedAt: 1, startedAt: 2, failedAt: 3, planNode: { version: 1, node: 1, inputs: [], block: { at: 3, by: 'b', cause: 'failure', reason: 'Failed', decisions: [] } } }] }
@@ -550,10 +550,12 @@ test('manually completing a planned failed primary card completes descendants in
   } finally { locked.close() }
   assert.equal((await edit('done')).ok, true)
   const restarted = await start(t, host.saved())
-  for (const source of [host, restarted]) for (const id of ['card', 'child', 'grandchild'])
-    assert.equal((await read(source, id)).status, 'done')
+  for (const source of [host, restarted]) {
+    assert.equal((await read(source, 'card')).status, 'done')
+    for (const id of ['child', 'grandchild']) assert.equal((await read(source, id)).status, 'planning')
+  }
   assert.deepEqual((await read(host, 'card')).rounds, card.rounds)
-  assert.equal(host.saved().rooms.r1.projectCards.grandchild.completedWithTaskId, 'child')
+  assert.equal(host.saved().rooms.r1.projectCards.grandchild.completedWithTaskId, undefined)
 })
 
 test('manually cancelling a planned blocked primary card preserves its descendants', async t => {

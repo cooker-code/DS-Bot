@@ -13,6 +13,7 @@ export function projectStatus(round) {
 export function codeDelivery(card, round, node) {
   const binding = round?.planNode
   node ??= binding && card.plans?.find(p => p.version === binding.version)?.nodes[binding.node - 1]
+  if (node?.deliveryKind && node.deliveryKind !== 'code') return
   if (node?.workspaceMode === 'none' || node?.writePaths?.length === 0) return
   const workspace = round?.workspace ?? node ?? card.workspace
   if (workspace?.repository) return { repository: workspace.repository, branch: workspace.workRef, writePaths: node?.writePaths }

@@ -111,9 +111,14 @@ start() {
     log="$HOME_DIR/web.log"
     rm -f "$log" "$HOME_DIR/web.pid"
     if [ -n "${DSH_CLI:-}" ]; then set -- "$DSH_CLI"; else set -- pnpm -s dsh; fi
+    # Source checkouts carry this web-test overlay. The packaged rc.5 CLI used
+    # by isolated validation does not, so never point it at a source-only path.
+    if [ -f "$DSH_HARNESS/apps/web/tests/pin-browse-picker.overlay.yml" ]; then
+      set -- "$@" --patch apps/web/tests/pin-browse-picker.overlay.yml
+    fi
     (cd "$DSH_HARNESS" && DSH_HOME="$HOME_DIR" DEEPSEEK_BASE_URL="http://127.0.0.1:$MOCK_PORT/v1" DEEPSEEK_API_KEY=mock-key \
       exec "$SETSID" sh -c 'set -eu; echo $$ >"$1"; shift; exec "$@"' sh "$HOME_DIR/web.pid" \
-      "$@" --profile web --patch apps/web/tests/pin-browse-picker.overlay.yml --patch "$HOME_DIR/bench.patch.yml" \
+      "$@" --profile web --patch "$HOME_DIR/bench.patch.yml" \
       --no-open --port "$WEB_PORT") </dev/null >"$log" 2>&1 &
     # The process writes its own pid just before dsh starts; wait for that file so a
     # start still in progress is not read as an exit.

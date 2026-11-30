@@ -156,8 +156,8 @@ export async function inspectRecovery(rt, room, card, args, actor) {
   const round = checkTarget(card, args)
   const b = round.planNode
   if (b.supersededBy) throw new Error('This round has already been replaced.')
-  checkOwner(room, actor, args.ownerId)
   const node = currentPlanNode(card, round)
+  checkOwner(room, actor, args.ownerId, { card, node })
   requirements(card, node, round, args.ownerId)
   const oldSession = b.session ?? round.executionSession ?? rt.chatOf(round.ownerId)
   const nextSession = await rt.memberSession(room, args.ownerId)
@@ -238,7 +238,7 @@ export function recoverNode(room, card, args, actor, observation, assignment) {
   const step = currentPlanNode(card, old)
   const checkout = taskWorkspaceFor(card, step) ?? old.workspace
   const node = { ...step, ...checkout }
-  checkOwner(room, actor, ownerId)
+  checkOwner(room, actor, ownerId, { card, node })
   requirements(card, node, old, ownerId)
   if ((node.writePaths || checkout) && (targetTree.branch !== node.workRef || targetTree.dir !== node.workDir)) throw new Error('Resume in the assigned working tree and branch, or revise the plan.')
   const known = [...facts.artifacts, b.checkpointArtifact].filter(Boolean)

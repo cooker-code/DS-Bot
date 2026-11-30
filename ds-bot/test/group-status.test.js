@@ -234,7 +234,7 @@ test('deleting a group cancels its members\' waiting approvals and stops their S
 test('a report back names the members still waiting for an approval', async (t) => {
   const host = await start()
   t.after(host.stop)
-  const posted = await host.tool('post_to_group', { group: 'Ops', message: 'Copy the doc', report_back: true }, 'a')
+  const posted = await host.tool('post_to_group', { group: 'Ops', message: '@Writer Copy the doc', report_back: true }, 'a')
   assert.match(posted, /^Posted in "Ops"/)
   const post = host.agentOf('r1').calls[0]
   host.emit('r1', 'user/message', { content: post.content, source: post.source })

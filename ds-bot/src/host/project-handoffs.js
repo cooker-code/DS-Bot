@@ -36,7 +36,7 @@ export function handoffState(rt, room, card) {
   const current = handoff?.toId === assistant && handoff.documentKey === documentKey(card) && handoff.sourceSeq === sourceSequence(rt, room, card)
   if (current && handoff.status === 'delivered')
     return { status: 'delivered', retryable: false, reason: 'The requirement was delivered to the current assistant; wait for its plan.' }
-  if (!card.goal?.trim() || !card.acceptance?.trim()) {
+  if ((!card.goal?.trim() && !(card.lifecycle && projectSources(rt, room, card.intakes ?? [], card.id).length)) || (!card.lifecycle && !card.acceptance?.trim())) {
     if (!projectSources(rt, room, card.intakes ?? [], card.id).length)
       return { status: 'missing_source', retryable: false, reason: 'Neither a complete requirement nor the original user request is available.' }
     return { status: 'needs_document', retryable: true, reason: 'Accepted work has no saved requirement or acceptance. Normalize the original card before retrying.' }
@@ -168,11 +168,17 @@ export function install(rt) {
     const text = [
       'The group admin delegated this existing card to you as its appointed task assistant. Read and continue this taskId in your session for this group. Do not create a new card or require routine user confirmation. If a plan or execution exists, preserve it and coordinate its continuation rather than dispatching it again.',
       relatedTaskGuidance,
-      'Requirement: ' + (card.goal ?? lines.map(line => taskMessage(line.text, room).body).join('\n\n')), 'Acceptance: ' + card.acceptance,
+      'Requirement: ' + (card.goal ?? lines.map(line => taskMessage(line.text, room).body).join('\n\n')), 'Acceptance: ' + (card.acceptance ?? 'Not defined yet; the assistant must analyze v1 and publish v2 with acceptance criteria.'),
       'Eligible node owners: ' + JSON.stringify(owners),
-      'Save the complete plan, dispatch ready nodes, review evidence and coordinate blockers. Preserve existing work and respect the user’s authorization. Independent tasks may proceed concurrently. For feature work, keep the candidate on the feature branch and use a final independent read-only test; integration, installation and release require their own authorization.',
-      'For every feature task the developer commits on the feature branch. Dispatch the final test with independentReview=true, writePaths=[] and a dependency on the approved developer candidate. Keep user acceptance separate from test methods. Reuse recorded checks and submit the read-only receipt with cleanupEvidence after cleanup. No separate report is required.',
-      'After dispatch, use message_bot with taskId, card_round=dispatchRound, reply_to=user and request_id to the assigned owner. Distinguish delivery from its project_task start confirmation. Read the original writer and worktree evidence before recovery; do not restart existing work merely because its manager changed.',
+      ...(card.lifecycle ? [
+        'This is a v1 management handoff, not a developer assignment. In this group management session analyze the actual purpose using authorized knowledge and source evidence. Publish requirements v2, acceptance, the complete execution chain and Git workspace with project_task submit_requirements. Do not dispatch yourself to perform the management analysis.',
+        'Choose required testing and integration according to the original request, project rules and available role plugins. Missing required testing is a blocker; a legally optional test may be not_applicable. Integration and overall completion are separate stages. All problems return to you for a saved concrete decision.',
+        'The host reliably dispatches the published plan and advances successors. Do not send a second message_bot for the same assignment. Read the saved TODO owners, rounds and evidence, preserve completed work and coordinate recovery on this card.',
+      ] : [
+        'Save the complete plan, dispatch ready nodes, review evidence and coordinate blockers. Preserve existing work and respect the user’s authorization. Independent tasks may proceed concurrently. For feature work, keep the candidate on the feature branch and use a final independent read-only test; integration, installation and release require their own authorization.',
+        'For every feature task the developer commits on the feature branch. Dispatch the final test with independentReview=true, writePaths=[] and a dependency on the approved developer candidate. Keep user acceptance separate from test methods. Reuse recorded checks and submit the read-only receipt with cleanupEvidence after cleanup. No separate report is required.',
+        'After dispatch, use message_bot with taskId, card_round=dispatchRound, reply_to=user and request_id to the assigned owner. Distinguish delivery from its project_task start confirmation. Read the original writer and worktree evidence before recovery; do not restart existing work merely because its manager changed.',
+      ]),
       ...lines.map(line => 'Group #' + line.seq + ': ' + taskMessage(line.text, room).body),
     ].join('\n\n')
     try {

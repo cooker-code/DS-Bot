@@ -59,7 +59,7 @@ test('a task needing clarification opens its detail without showing the explanat
   const card = { taskId: 'a', title: 'Start time', status: 'clarify', clarification: 'Confirm the time format.' }
   const opened = []
   const props = { room: { projectCards: [card] }, roster: {}, actions: {}, onOpen: id => opened.push(id) }
-  assert.equal(find(TaskBoard(props), n => n.props?.card === card), undefined)
+  assert.ok(find(TaskBoard(props), n => n.props?.card === card), 'omitting the status filter displays all saved cards')
   const board = TaskBoard({ ...props, statuses: new Set(['clarify']) })
   const list = find(board, n => n.props?.className === 'bt-task-list')
   assert.equal(find(list, n => n.children.includes(card.clarification)), undefined)

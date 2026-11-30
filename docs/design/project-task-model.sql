@@ -591,3 +591,9 @@ ALTER TABLE room.task_plan_nodes ADD COLUMN workspace_reason TEXT;
 ALTER TABLE room.task_plan_nodes ADD COLUMN merge_to_dev INTEGER CHECK (merge_to_dev = 1);
 ALTER TABLE room.task_plan_nodes ADD COLUMN candidate_commit TEXT;
 ALTER TABLE room.task_round_plans ADD COLUMN test_feedback TEXT;
+
+-- @room-upgrade 9
+-- Preserve future per-node and per-round contracts without silently dropping
+-- them while keeping the established queryable columns above.
+ALTER TABLE room.task_plan_nodes ADD COLUMN extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object');
+ALTER TABLE room.task_round_plans ADD COLUMN extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object');

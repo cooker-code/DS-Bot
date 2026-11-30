@@ -1,3 +1,5 @@
+import { expandCapabilityNames } from '../shared/capability-names.js'
+export { expandCapabilityNames } from '../shared/capability-names.js'
 import { createHash } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -21,25 +23,6 @@ export function validateCapabilityName(value, reserved = CONNECTOR_IDS) {
   return name
 }
 
-export function expandCapabilityNames(capabilities, library) {
-  const expanded = new Set()
-  for (const name of capabilities ?? []) {
-    const item = own(library, name)
-    if (!item) throw new Error(`No capability named ${name}.`)
-    if (item.kind === 'pack') {
-      for (const childName of item.items ?? []) {
-        const child = own(library, childName)
-        if (!child || !['mcp', 'skill'].includes(child.kind)) throw new Error(`Pack ${name} refers to an unavailable capability ${childName}.`)
-        expanded.add(childName)
-      }
-    } else if (item.kind === 'mcp' || item.kind === 'skill') {
-      expanded.add(name)
-    } else {
-      throw new Error(`Capability ${name} has an unknown kind.`)
-    }
-  }
-  return expanded
-}
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const strings = value => {

@@ -434,6 +434,32 @@ export const TASK_CSS = `
 .bt-handoff-row p{white-space:pre-wrap;margin:3px 0 10px}
 .bt-project-detail>section+section{margin-top:20px;padding-top:16px;border-top:1px solid var(--bt-line)}
 .bt-project-detail .bt-section-title{color:var(--bt-ink);font-size:17px;font-weight:600;line-height:1.35}
+.bt-task-lifecycle{display:grid;gap:8px}
+.bt-task-lifecycle .bt-section-title{margin:0}
+.bt-lifecycle-version,.bt-lifecycle-next-action{margin:0;color:var(--bt-ink-2);font-size:12px;line-height:16px}
+.bt-lifecycle-next-action strong{color:var(--bt-ink);font-weight:500}
+.bt-lifecycle-stages,.bt-lifecycle-todos,.bt-lifecycle-issues ol{list-style:none;margin:0;padding:0}
+.bt-lifecycle-stages{display:grid;gap:2px}
+.bt-lifecycle-stages>li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--bt-line)}
+.bt-lifecycle-stage-name,.bt-lifecycle-todo-title{min-width:0;overflow-wrap:anywhere}
+.bt-lifecycle-state{font-size:12px;line-height:16px;color:var(--bt-ink-2)}
+.bt-lifecycle-stages>[data-state=completed] .bt-lifecycle-state{color:var(--bt-green)}
+.bt-lifecycle-stages>[data-state=not_applicable] .bt-lifecycle-state{color:var(--bt-ink-3)}
+.bt-lifecycle-stages>[data-state=blocked] .bt-lifecycle-state,.bt-lifecycle-stages>[data-state=failed] .bt-lifecycle-state,.bt-lifecycle-issues [data-state=open]>.bt-lifecycle-state{color:var(--bt-danger)}
+.bt-lifecycle-detail,.bt-lifecycle-evidence{grid-column:1/-1;color:var(--bt-ink-2);font-size:12px;line-height:16px;overflow-wrap:anywhere}
+.bt-lifecycle-todo-details{margin:0}
+.bt-lifecycle-todo-details>summary{cursor:pointer;color:var(--bt-ink-2);font-size:13px;line-height:18px}
+.bt-lifecycle-todos{display:grid;gap:6px;margin-top:8px}
+.bt-lifecycle-todos>li{display:grid;gap:3px;padding:6px 0;border-bottom:1px solid var(--bt-line)}
+.bt-lifecycle-todo-meta{display:flex;gap:0 8px;flex-wrap:wrap;color:var(--bt-ink-2);font-size:12px;line-height:16px}
+.bt-lifecycle-todo-meta>span+span:before{content:"·";margin-inline-end:8px;color:var(--bt-ink-3)}
+.bt-lifecycle-todos>[data-status=completed] .bt-lifecycle-todo-title{color:var(--bt-ink-2)}
+.bt-lifecycle-issues{display:grid;gap:6px}
+.bt-lifecycle-issues h4{margin:0;color:var(--bt-ink);font-size:13px;line-height:18px;font-weight:600}
+.bt-lifecycle-issues ol{display:grid;gap:6px}
+.bt-lifecycle-issues li{display:grid;gap:3px;padding:6px 8px;border:1px solid var(--bt-line);border-radius:6px;background:var(--bt-card);font-size:13px;line-height:18px;overflow-wrap:anywhere}
+.bt-lifecycle-issues small{color:var(--bt-ink-2);font-size:12px;line-height:16px}
+@container (max-width:360px){.bt-lifecycle-stages>li{grid-template-columns:1fr}.bt-lifecycle-state{grid-column:1}.bt-lifecycle-todo-meta{display:grid;gap:2px}.bt-lifecycle-todo-meta>span+span:before{content:none;margin:0}}
 .bt-requirement-attachments{display:grid;justify-items:start;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:12px}
 .bt-requirement-attachments h4{font-size:14px;color:var(--bt-ink-2);margin:0}
 .bt-requirement-attachments button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:start}

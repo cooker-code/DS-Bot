@@ -11,6 +11,14 @@
 - `project_task {action:"retry_handoff",taskId,title?,plan?,acceptance?}`：本群管理员更新未派工原卡并重试交给当前助理。
 - 操作者 `project-task-list {roomId}` 也返回 `unassigned`，供只读核查。
 
+## 新生命周期卡
+
+`reply/acceptWork` 保存用户原文 v1，受理时不制定验收。`delegate/retry_handoff` 无需提前提供验收。助理在管理会话按实际 skill／源码证据分析，通过 `submit_requirements` 同次提交 v2、验收、来源、角色快照、typed plan 和完成政策。
+
+新卡 `dispatch` 与 delivery 同次保存，宿主自动投递，禁止再补一次 `message_bot`。真实收件者 pre-step 核对授权目录和绑定成功才开工；正式 `submit/block` 同次登记原 work 的结果义务，最终文字不结算项目执行。五阶段与 TODO owner/status/receipt 从原 plan、round、issue 和有效回执投影。未知投递和 Git 结果先核实，不通过更换 ID 重做。
+
+以下未标注新卡的历史交接／认可细则用于无 lifecycle 的旧卡；受控迁移见 [完整生命周期 Plan](../../../docs/plans/2026-11-30-task-lifecycle-role-plugins.md)。
+
 ## 持久契约
 
 `pendingIntakes` 只包含未分类收件。已受理卡通过原卡的计划、执行和交接状态判断，不能因退出该列表就失去管理入口。标题、需求和验收保存在原任务字段；交接状态在 `tasks.extra_json.managementHandoff`，管理员批次通知在 `rooms.extra_json.projectHandoffScan`。后者不出现在公开 state。

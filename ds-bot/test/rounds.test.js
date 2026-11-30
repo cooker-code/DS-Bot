@@ -689,8 +689,8 @@ test('an image the user sends in a group reaches each member the line is shown t
 
 // #206: a Bot's post past 20,000 characters goes as a file; the line keeps the file and
 // each member it is shown to gets it with its prompt.
-test('a long post goes to the group as a file, and reaches the member with its prompt', async (t) => {
-  const { call, emit, relay, answer, stop, sent, ctx, rt } = start()
+test('a long post goes to the group as a file without calling a member', async (t) => {
+  const { call, emit, relay, stop, sent, ctx, rt } = start()
   t.after(stop)
   const store = fakeAttachments()
   ctx.get = name => (name === 'attachments' ? store : undefined)
@@ -708,14 +708,8 @@ test('a long post goes to the group as a file, and reaches the member with its p
   sent.length = 0
   await emit(room.id, { type: 'user/message', data: { source: post.message.source, content: post.message.content } })
   const running = relay(room.id, 'relay')
-  const turn = await turnFor(sent)
-  assert.deepEqual(turn.message.content.filter(block => block.type === 'file').map(block => block.attachment), [file])
-  const prompt = turn.message.content[0].text
-  assert.ok(prompt.includes(`Chief: [A long message: ${long.length} characters.`))
-  assert.ok(prompt.includes(`[File "Post from Chief.txt" (${file.bytes} bytes) attached]`))
-  assert.ok(prompt.length < 6000, `the prompt has ${prompt.length} characters`)
-  await answer(turn.sessionId, turn.message.source.exchangeId, 'Read it.', 1)
   await running
+  assert.deepEqual(sent, [], 'a Bot display post keeps its attachment but calls nobody')
   const line = rt.state.rooms[room.id].log.find(entry => entry.botId === chief)
   assert.deepEqual(line.files, [file])
   assert.equal(line.length, undefined, 'the line is short; no file of its own')
@@ -798,7 +792,7 @@ test('calls parked under the old relay limit run in the group\'s next round', as
 
 // #872: calls the idle guard parked wait for the user. A round a Bot's post opens
 // leaves them; the user's message that joins that round brings them in.
-test('calls the idle guard parked wait for the user\'s message, also one that joins a running round', async (t) => {
+test('calls the idle guard parked wait for the user\'s message after a Bot display post', async (t) => {
   const { call, emit, compose, relay, answer, stop, sent, rt } = start()
   t.after(stop)
   const room = await team(call, sent)
@@ -811,19 +805,19 @@ test('calls the idle guard parked wait for the user\'s message, also one that jo
 
   await emit(room.id, { type: 'user/message', data: { source: { kind: 'bot', form: 'relay', role: 'post', exchangeId: 'p1', senderSessionId: writer.id, senderName: 'Writer', roomId: room.id }, content: [{ type: 'text', text: '[Group post from Writer]\n@Chief the draft is up' }] } })
   const running = relay(room.id, 'relay')
-  const first = await turnFor(sent)
-  assert.equal(first.sessionId, state().sessions[chief])
+  await running
+  assert.equal(sent.length, 0, 'a Bot display post calls nobody')
   assert.equal(state().paused.length, 1, 'a Bot\'s post does not bring the parked call in')
 
   await compose(room.id, 'Go on, both of you')
-  await answer(first.sessionId, first.message.source.exchangeId, 'Thanks.', 1)
-  const parked = await waitFor(() => sent.find(entry => entry !== first && entry.message.source.role === 'room' && /Chief mentioned you/.test(entry.message.content[0].text)))
+  const resumed = relay(room.id, 'relay-user')
+  const parked = await waitFor(() => sent.find(entry => entry.message.source.role === 'room' && /Chief mentioned you/.test(entry.message.content[0].text)))
   assert.ok(parked, 'the user\'s message brings the parked call in')
   assert.equal(state().paused, undefined)
-  const again = await waitFor(() => sent.find(entry => entry !== first && entry !== parked && entry.message.source.role === 'room'))
+  const again = await waitFor(() => sent.find(entry => entry !== parked && entry.message.source.role === 'room'))
   await answer(parked.sessionId, parked.message.source.exchangeId, 'On it.', 1)
   await answer(again.sessionId, again.message.source.exchangeId, 'Fine.', 2)
-  await running
+  await resumed
 })
 
 test('a member the reply timeout cut short is told to the group, not left as silence', async (t) => {
@@ -1061,7 +1055,7 @@ test('a plain message in a group where everyone answers still goes one member at
 // too. The count belongs to the room, not to one round, so a group that keeps answering
 // its own status posts stops instead of posting them forever. The real case: 59 turns of
 // status text with no tool call and no new user content in one group session.
-test('a group stops answering its own status posts once the idle steps reach the limit', async (t) => {
+test('a group stops answering explicit status discussions once the idle steps reach the limit', async (t) => {
   const { call, emit, userMessage, relay, answer, stop, sent, rt } = start()
   t.after(stop)
   const room = await team(call, sent)
@@ -1070,7 +1064,7 @@ test('a group stops answering its own status posts once the idle steps reach the
   const state = () => rt.state.rooms[room.id]
   const posted = async (message, callId) => {
     sent.length = 0
-    await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message }, { agent: { id: rt.chatOf(chief) } })
+    await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message: `@Writer ${message}`, report_back: true }, { agent: { id: rt.chatOf(chief) } })
     const post = sent.find(entry => entry.sessionId === room.id && entry.message.source.role === 'post')
     await emit(room.id, { type: 'user/message', data: { source: post.message.source, content: post.message.content } })
     return { round: relay(room.id, callId) }
@@ -1142,9 +1136,9 @@ test('a paused group holds idle calls, lets new work through, and only the user 
     state().idleRelays = ROOM_IDLE_RELAY_LIMIT
     state().idlePaused = { from: chief, count: ROOM_IDLE_RELAY_LIMIT, noticed: true }
   }
-  const posted = async (message, callId) => {
+  const posted = async (message, callId, reportBack = false) => {
     sent.length = 0
-    await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message }, { agent: { id: rt.chatOf(chief) } })
+    await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message, ...(reportBack ? { report_back: true } : {}) }, { agent: { id: rt.chatOf(chief) } })
     const post = sent.find(entry => entry.sessionId === room.id && entry.message.source.role === 'post')
     await emit(room.id, { type: 'user/message', data: { source: post.message.source, content: post.message.content } })
     return { round: relay(room.id, callId) }
@@ -1153,7 +1147,7 @@ test('a paused group holds idle calls, lets new work through, and only the user 
   // Work in a post goes ahead while paused, and neither the work nor a tool call it
   // leads to lifts the pause.
   pause()
-  const { round: calling } = await posted('@Writer 把这批报错贴出来', 'relay-1')
+  const { round: calling } = await posted('@Writer 把这批报错贴出来', 'relay-1', true)
   const turn = await turnFor(sent)
   assert.ok(turn, 'a post with work in it is not held back')
   rt.workRoomTurn(turn.sessionId, 'bash')
@@ -1166,7 +1160,7 @@ test('a paused group holds idle calls, lets new work through, and only the user 
   assert.ok(state().idlePaused, 'a tool call does not lift a pause already in place')
 
   // A member's idle @ call while paused is held, not dropped: it waits for the user.
-  const { round: asking } = await posted('@Writer 再核对一遍', 'relay-2')
+  const { round: asking } = await posted('@Writer 再核对一遍', 'relay-2', true)
   const again = await turnFor(sent)
   await answer(again.sessionId, again.message.source.exchangeId, '@Chief 待命', 2)
   await asking
@@ -1177,7 +1171,7 @@ test('a paused group holds idle calls, lets new work through, and only the user 
   // A late result posts into the group and reaches the member that asked, without
   // lifting the pause.
   sent.length = 0
-  await rt.postToRoom(room, rt.botOf(writer.id), '迟到的结果：两个 502 都修好了', { late: true, askedBy: chief })
+  await rt.postToRoom(room, rt.botOf(writer.id), '迟到的结果：两个 502 都修好了', { late: true, askedBy: chief, batch: 'explicit-discussion' })
   const latePost = sent.find(entry => entry.sessionId === room.id && entry.message.source.role === 'post')
   await emit(room.id, { type: 'user/message', data: { source: latePost.message.source, content: latePost.message.content } })
   const lateRound = relay(room.id, 'relay-late')
@@ -1218,7 +1212,7 @@ test('a paused group parks every member an @all called, in a new round', async (
   state().idleRelays = ROOM_IDLE_RELAY_LIMIT
   state().idlePaused = { from: chief, count: ROOM_IDLE_RELAY_LIMIT, noticed: true }
 
-  await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R3', message: '@all 待命' }, { agent: { id: rt.chatOf(chief) } })
+  await rt.postToRoom(rt.roomOf(room.id), rt.botOf(chief), '@all 待命', { explicitDiscussion: true })
   const post = sent.find(entry => entry.sessionId === room.id && entry.message.source.role === 'post')
   await emit(room.id, { type: 'user/message', data: { source: post.message.source, content: post.message.content } })
   const held = relay(room.id, 'relay-1')
@@ -1263,8 +1257,7 @@ test('a paused group parks every member an @all called, in a running round', asy
   // The room reaches its limit while this round runs: what lands now is held, not lost.
   state().idleRelays = ROOM_IDLE_RELAY_LIMIT
   state().idlePaused = { from: chief, count: ROOM_IDLE_RELAY_LIMIT, noticed: true }
-  const posted = await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R3', message: '@all 待命' }, { agent: { id: rt.chatOf(chief) } })
-  assert.match(posted, /^Posted in "R3"/)
+  await rt.postToRoom(rt.roomOf(room.id), rt.botOf(chief), '@all 待命', { explicitDiscussion: true })
   const parked = (state().paused ?? []).map(entry => entry.name).sort()
   assert.deepEqual(parked, ['Tester', 'Writer'], 'the running round parks every member @all called')
   await answer(first.sessionId, first.message.source.exchangeId, '第一部分看完了', 1)
@@ -1288,7 +1281,7 @@ test('a post with new work that lands in a running round is answered in that rou
   assert.ok(first, 'the member the user called starts')
   // While it works, the admin posts more work into the running round.
   sent.length = 0
-  const posted = await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message: '@Writer 这段日志也看一下' }, { agent: { id: rt.chatOf(chief) } })
+  const posted = await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message: '@Writer 这段日志也看一下', report_back: true }, { agent: { id: rt.chatOf(chief) } })
   assert.match(posted, /^Posted in "R1"/)
   await answer(first.sessionId, first.message.source.exchangeId, '先看第一部分', 1)
   const second = await turnFor(sent, first)
@@ -1600,7 +1593,7 @@ test('a user message arriving while a paused status round starts still opens a r
 test('a Bot message arriving while a paused status round starts still opens a round of its own', async (t) => {
   const { emit, relay, answer, sent, rt, room, chief, quiet, releaseSave } = await startPausedStatusRound(t)
   sent.length = 0
-  await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message: '@Writer 看一下新报错' }, { agent: { id: rt.chatOf(chief) } })
+  await rt.teamTools.find(d => d.name === 'post_to_group').execute({ group: 'R1', message: '@Writer 看一下新报错', report_back: true }, { agent: { id: rt.chatOf(chief) } })
   const workPost = sent.find(entry => entry.sessionId === room.id && entry.message.source.role === 'post')
   await emit(room.id, { type: 'user/message', data: { source: workPost.message.source, content: workPost.message.content } })
   const work = relay(room.id, 'relay-2')
@@ -1620,7 +1613,7 @@ test('a Bot post during an empty round closing drain takes the group Session pat
   sent.length = 0
   // Runs in the microtask right after holder.settle(round), while runRound has exited its loop
   // and sits at Promise.allSettled([...turns]) before delete round.nudge.
-  const postedDuringClose = holder.ready.then(() => rt.postToRoom(rt.roomOf(room.id), rt.botOf(chief), '@Writer 收尾时发的帖'))
+  const postedDuringClose = holder.ready.then(() => rt.postToRoom(rt.roomOf(room.id), rt.botOf(chief), '@Writer 收尾时发的帖', { explicitDiscussion: true }))
   releaseSave()
   await postedDuringClose
 

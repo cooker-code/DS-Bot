@@ -1,6 +1,6 @@
 import { isSilentTurnText, USER_UI_TOOLS } from './constants.js'
 import { RETRY_TEXT, RETRY_PROMISE_TEXT } from '../shared/retry-prompts.js'
-import { dispatchedRound, interruptProject, inspectedTurn, pendingAfterFailure, recoveryInput } from './project-execution.js'
+import { dispatchedRound, interruptProject, inspectedTurn, pendingAfterFailure, recoveryInput, lifecycleTurnEnd } from './project-execution.js'
 // Turns: what each Bot Session is doing now (for its mascot), which turns another Bot
 // triggered, the waiters and inboxes of group rounds, and routing a finished turn's reply.
 //
@@ -1088,6 +1088,8 @@ export function install(rt) {
             botId: source.senderSessionId, ...scopeFields(scopeOf(source)),
             name: source.senderName,
             reportBack: source.reportBack === true,
+            ...(source.explicitDiscussion ? { explicitDiscussion: true } : {}),
+            ...(source.explicitDelegation ? { explicitDelegation: true } : {}),
             ...(source.claims === undefined ? {} : { claims: source.claims }),
             // The turn's change line travels with its post; without it a completion
             // notice that arrives after the round closed has nothing to show.
@@ -1250,6 +1252,8 @@ export function install(rt) {
           entry.carry = { info: entry.info, joined: entry.joined ?? [], later: entry.later ?? [], texts: entry.texts.slice(0, cut.texts), shown: entry.shown, answers: entry.answers, toolCount: entry.toolCount ?? 0 }
         }
         const info = entry.info
+        if (entry.turn !== undefined && event.data?.reason?.kind === 'completed') setImmediate(() => void lifecycleTurnEnd(rt, id, info, event)
+          .catch(error => rt.warn('ds-bot: lifecycle result reminder failed: %s', error)))
         const joined = entry.joined ?? []
         // What the group already saw of the turn is not posted again.
         const texts = entry.texts.slice(entry.shown)

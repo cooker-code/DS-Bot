@@ -481,7 +481,8 @@ export async function resolvePlanWorkspaces(rt, room, args, actor, card) {
     if (args.workspaceMode && node.workspaceMode !== 'none' && ['workspaceMode','workRef','repository'].some(k => shared[k] && node[k] !== shared[k]))
       throw new Error('Use the same task worktree and branch for every Git step.')
     if (node.workspaceMode === 'none') {
-      if (node.workDir || node.workRef || node.repository || node.writePaths || node.baseRef) throw new Error('Remove Git assignment fields for non-repository work.')
+      if (node.workDir || node.workRef || node.repository || node.baseRef ||
+          (node.writePaths !== undefined && (!Array.isArray(node.writePaths) || node.writePaths.length))) throw new Error('Remove Git assignment fields for non-repository work.')
     } else if (['current', 'worktree'].includes(node.workspaceMode)) {
       if (!decidesGitWorkspace(rt, room, actor)) throw new Error('Only the task assistant (or the Main Bot if unassigned) can plan Git assignments.')
       const selected = previous?.repository && previous.workRef === node.workRef &&
