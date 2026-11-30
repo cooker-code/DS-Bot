@@ -116,9 +116,14 @@ function mergeReceipts(lifecycle, receipts, now) {
     if (previous) {
       if (raw.at == null) receipt.at = previous.at
       const previousFacts = { ...previous }, receiptFacts = { ...receipt }
-      delete previousFacts.recordedAt
-      delete receiptFacts.recordedAt
-      if (!isDeepStrictEqual(previousFacts, receiptFacts)) { Object.assign(previous, receipt); changed = true }
+      for (const key of ['recordedAt', 'supersededAt', 'voidedAt']) {
+        delete previousFacts[key]
+        delete receiptFacts[key]
+      }
+      if (!isDeepStrictEqual(previousFacts, receiptFacts)) throw new Error('A lifecycle receipt ID cannot be reused with different facts.')
+      for (const key of ['supersededAt', 'voidedAt']) {
+        if (previous[key] == null && raw[key] != null) { previous[key] = raw[key]; changed = true }
+      }
     } else { lifecycle.receipts.push(receipt); changed = true }
   }
   return changed

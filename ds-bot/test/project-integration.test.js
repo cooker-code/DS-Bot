@@ -55,6 +55,10 @@ test('authorized local integration records intent, actual merge, check, receipt 
   assert.equal(operation.checks[0].name, 'git-diff-check')
   assert.equal(value.task.lifecycle.receipts[0].result, 'merged')
   assert.equal(value.task.lifecycle.receipts[0].authorizationId, 'grant')
+  assert.notEqual(value.task.lifecycle.receipts[0].artifact, value.candidate)
+  assert.equal(value.task.lifecycle.receipts[0].artifact, operation.mergeCommit)
+  assert.equal(value.task.lifecycle.receipts[0].candidate, value.candidate)
+  assert.equal(value.task.lifecycle.receipts[0].mergeCommit, operation.mergeCommit)
   assert.match(value.task.rounds[2].result, /Integrated/)
   assert.equal(value.rt.advanced, true); assert.equal(value.rt.flushed, true)
 })
@@ -143,6 +147,10 @@ test('authorized GitHub provider pushes, creates and merges a fixed candidate PR
   assert.equal(calls[4][1].candidate, value.candidate)
   assert.equal(value.task.lifecycle.integrationOperations[0].pullRequest.number, 42)
   assert.equal(value.task.lifecycle.receipts[0].targetKind, 'remote')
+  assert.equal(value.task.lifecycle.receipts[0].artifact, value.task.lifecycle.integrationOperations[0].mergeCommit)
+  assert.notEqual(value.task.lifecycle.receipts[0].artifact, value.candidate)
+  assert.equal(value.task.lifecycle.receipts[0].pullRequest.number, 42)
+  assert.equal(value.task.lifecycle.receipts[0].checks[0].name, 'github-pr-merge')
 })
 
 test('a remote PR already merged is inspected and settled without a second merge call', async t => {
@@ -162,4 +170,36 @@ test('a remote PR already merged is inspected and settled without a second merge
   const result = await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
   assert.equal(result.mergeCommit, mergedCommit)
   assert.equal(merges, 1)
+})
+
+test('remote recovery after push succeeds but PR creation fails uses find and one eventual PR', async t => {
+  const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
+  Object.assign(value.room.taskRoleBindings.integrationAuthorizations[0], { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  Object.assign(value.task.lifecycle.roleSnapshot.integrationAuthorization, { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  let pushes = 0, creates = 0, finds = 0, merged
+  const pull = { number: 11, state: 'OPEN', baseRefName: 'dev', headRefName: 'feature', headRefOid: value.candidate, url: 'https://github.test/pr/11' }
+  value.rt.githubIntegrationProvider = { target: async () => merged ?? value.base, find: async () => { finds++; return undefined }, push: async () => { pushes++ },
+    create: async () => { creates++; if (creates === 1) throw new Error('create transport failed'); return { ...pull } }, inspect: async () => ({ ...pull }),
+    merge: async () => { await git(value.root, 'merge', '--no-ff', '--no-edit', value.candidate); merged = await git(value.root, 'rev-parse', 'HEAD'); return { ...pull, state: 'MERGED', mergeCommit: { oid: merged } } } }
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /create transport/)
+  const operation = value.task.lifecycle.integrationOperations[0]
+  value.task.lifecycle.issues = [{ evidence: operation.id, state: 'resolved', decisions: [{ decision: 'Retry after provider search.' }] }]
+  await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
+  assert.ok(finds >= 1); assert.equal(creates, 2); assert.ok(pushes >= 1)
+})
+
+test('remote recovery finds a PR created before its receipt was saved and does not create another PR', async t => {
+  const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
+  Object.assign(value.room.taskRoleBindings.integrationAuthorizations[0], { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  Object.assign(value.task.lifecycle.roleSnapshot.integrationAuthorization, { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  let created = false, creates = 0, finds = 0, merged
+  const pull = { number: 12, state: 'OPEN', baseRefName: 'dev', headRefName: 'feature', headRefOid: value.candidate, url: 'https://github.test/pr/12' }
+  value.rt.githubIntegrationProvider = { target: async () => merged ?? value.base, find: async () => { finds++; return created ? { ...pull } : undefined }, push: async () => {},
+    create: async () => { creates++; created = true; throw new Error('created remotely before receipt persistence failed') }, inspect: async () => ({ ...pull }),
+    merge: async () => { await git(value.root, 'merge', '--no-ff', '--no-edit', value.candidate); merged = await git(value.root, 'rev-parse', 'HEAD'); return { ...pull, state: 'MERGED', mergeCommit: { oid: merged } } } }
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /created remotely/)
+  const operation = value.task.lifecycle.integrationOperations[0]
+  value.task.lifecycle.issues = [{ evidence: operation.id, state: 'resolved', decisions: [{ decision: 'Use found PR.' }] }]
+  await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
+  assert.ok(finds >= 1); assert.equal(creates, 1)
 })

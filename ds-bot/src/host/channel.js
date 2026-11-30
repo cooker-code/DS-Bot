@@ -228,7 +228,7 @@ export function install(rt) {
   }
   // What a host that only reads the team may still answer.
   // Updates change the dsh profile, not the team, so a reading host may run them too.
-  const READS = new Set(['task-role-catalog', 'get-task-role-bindings', 'secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
+  const READS = new Set(['task-role-catalog', 'get-task-role-bindings', 'task-role-history', 'secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
 
   async function setPrefs(body) {
     if (body.taskExplanationPrompt !== undefined && body.taskExplanationPrompt !== null &&
@@ -430,6 +430,13 @@ export function install(rt) {
         case 'usage':
           await rt.load()
           return ok(await rt.usageView({ timeZone: typeof body.timeZone === 'string' ? body.timeZone.slice(0, 64) : undefined }))
+        case 'stop-project-task': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          await rt.stopProjectTask(room, body, 'user')
+          return ok(projectCardDetail(rt, room, room.projectCards[body.taskId]))
+        }
         case 'project-acceptance':
           await rt.load()
           return ok(await decideAcceptance(rt, rt.roomOf(body.roomId), body))
@@ -448,6 +455,7 @@ export function install(rt) {
           return task ? ok(task) : fail('No such task', 'bot/not-found')
         }
         case 'task-role-catalog':
+          await rt.load()
           return ok(rt.taskRoleCatalog())
         case 'get-task-role-bindings': {
           await rt.load()
@@ -457,6 +465,16 @@ export function install(rt) {
         }
         case 'set-task-role-bindings':
           return ok(await rt.setTaskRoleBindings(body.roomId, body))
+        case 'update-task-role-prompt':
+          return ok(await rt.updateTaskRolePrompt(body))
+        case 'update-task-role-definition':
+          return ok(await rt.updateTaskRoleDefinition(body))
+        case 'task-role-history': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          return ok(rt.taskRoleHistory(room.id, body.taskId))
+        }
         case 'project-task-list': {
           await rt.load()
           const room = rt.roomOf(body.roomId)

@@ -227,7 +227,8 @@ async function finalizeIntegration(rt, room, taskId, roundNumber, node, candidat
     saved.checks = checks; saved.checkedAt = Date.now()
     const active = current.rounds?.[roundNumber - 1]
     const receipt = { receiptId: 'integration:' + saved.id, stage: 'integration', effective: true, result: 'merged', itemId: node.itemId, round: roundNumber,
-      planVersion: saved.planVersion, requirementsVersion: saved.requirementsVersion, artifact: candidate.commit, targetKind: authorization.targetKind,
+      planVersion: saved.planVersion, requirementsVersion: saved.requirementsVersion, artifact: saved.mergeCommit, candidate: candidate.commit, mergeCommit: saved.mergeCommit,
+      ...(saved.pullRequest ? { pullRequest: saved.pullRequest } : {}), checks: structuredClone(checks), targetKind: authorization.targetKind,
       targetRef: authorization.targetRef, repository: authorization.repository, actualRepository: saved.repository,
       authorizationId: authorization.id, at: Date.now() }
     current.lifecycle.receipts ??= []
@@ -280,15 +281,30 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
       const savePull = async pullRequest => saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.pullRequest = pullRequest; saved.prObservedAt = Date.now() })
       if (!newIntent) {
         const old = rt.roomOf(room.id).projectCards[taskId].lifecycle.integrationOperations.find(item => item.id === operation.id)
-        if (old?.pullRequest?.number) {
-          const checked = await (rt.githubIntegrationProvider ?? githubProvider()).inspect({ repository: authorization.repository, number: old.pullRequest.number })
+        const provider = rt.githubIntegrationProvider ?? githubProvider()
+        if (old.state === 'unknown' && !recoveryDecision(card, operation.id)) throw new Error('The uncertain remote operation requires a saved assistant resolution before recovery.')
+        let recovered = old.pullRequest
+        if (!recovered?.number) {
+          const found = await provider.find({ repository: authorization.repository, targetRef: authorization.targetRef, headRef: remoteBranch(candidate) })
+          if (found) {
+            if (found.baseRefName !== authorization.targetRef || found.headRefOid !== candidate.commit) throw new Error('The recovered pull request does not match the fixed candidate and target.')
+            recovered = { number: found.number, url: found.url }; await savePull(recovered)
+          } else {
+            const target = await provider.target({ repository: authorization.repository, targetRef: authorization.targetRef })
+            if (!recoveryDecision(card, operation.id) || target !== expectedBase) throw new Error('The missing remote pull-request receipt requires a saved assistant decision and unchanged target before recovery.')
+            const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit: expectedBase, localRepository, card, onPull: savePull })
+            await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = remote.mergeCommit; saved.pullRequest = remote.pullRequest; saved.recoveredAt = Date.now() })
+          }
+        }
+        if (recovered?.number) {
+          const checked = await provider.inspect({ repository: authorization.repository, number: recovered.number })
           if (checked.state === 'MERGED' && checked.mergeCommit?.oid) {
             await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = checked.mergeCommit.oid; saved.recoveredAt = Date.now() })
           } else if (checked.state === 'OPEN' && checked.headRefOid === candidate.commit && checked.baseRefName === authorization.targetRef) {
             const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit: expectedBase, localRepository, card, initialPull: checked, onPull: savePull })
             await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = remote.mergeCommit; saved.pullRequest = remote.pullRequest; saved.recoveredAt = Date.now() })
           } else throw new Error('The previous remote integration intent remains unresolved; ask the task assistant to coordinate it.')
-        } else throw new Error('The previous remote integration intent has no pull-request receipt; ask the task assistant to coordinate it.')
+        }
       } else {
         const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit: expectedBase, localRepository, card, onPull: savePull })
         await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = remote.mergeCommit; saved.pullRequest = remote.pullRequest; saved.completedAt = Date.now() })

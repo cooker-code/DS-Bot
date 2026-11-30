@@ -72,7 +72,9 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
   const taskId = delegated.taskId, manager = { kind: 'request', role: 'request', roomId: 'r', taskId }
   const bindings = await call('get-task-role-bindings', { roomId: 'r' })
   assert.equal(bindings.ok, true)
-  const saved = await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.value.version, roles: { ...bindings.value.roles, testing: { ...bindings.value.roles.testing, enabled: true, members: ['t'] } }, integrationAuthorizations: [{ repository, targetKind: 'local', targetRef: 'main', operations: ['local-merge'] }] })
+  const saved = await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.value.version,
+    members: [{ botId: 'd', roleIds: ['development'] }, { botId: 't', roleIds: ['testing'] }, { botId: 'm', roleIds: ['git-integration'] }],
+    integrationAuthorizations: [{ repository, targetKind: 'local', targetRef: 'main', operations: ['local-merge'] }] })
   assert.equal(saved.ok, true)
   const authorizationId = saved.value.integrationAuthorizations[0].id
   const card = rt.state.rooms.r.projectCards[taskId]
@@ -82,7 +84,7 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
     { title: 'Merge approved candidate', ownerId: 'm', stage: 'integration', deliveryKind: 'other', instructions: 'Merge only the tested candidate using the saved user authorization.', deliverable: 'Actual local merge receipt', acceptance: 'The candidate becomes an ancestor of main', dependsOn: [2], workspaceMode: 'none' },
   ]
   await tool({ action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycle.revision, requirementsVersion: 2,
-    plan: 'Use the prepared feature worktree, independently test its fixed commit, then merge it into main under the user grant.', acceptance: 'All five lifecycle stages have receipts and the feature commit is merged into main.', analysisSources: ['original group intake', 'prepared local Git repository'], completionPolicy: { development: { required: true, targetKind: 'commit' }, testing: { required: true, independent: true, targetKind: 'candidate' }, integration: { required: true, repository, targetKind: 'local', targetRef: 'main', authorizationId }, humanAcceptanceRequired: false }, nodes }, 'gm', manager)
+    plan: 'Use the prepared feature worktree, independently test its fixed commit, then merge it into main under the user grant.', acceptance: 'All five lifecycle stages have receipts, the feature commit is merged into main, and the user accepts the actual merge result.', analysisSources: ['original group intake', 'prepared local Git repository'], completionPolicy: { development: { required: true, targetKind: 'commit' }, testing: { required: true, independent: true, targetKind: 'candidate' }, integration: { required: true, repository, targetKind: 'local', targetRef: 'main', authorizationId }, humanAcceptanceRequired: true }, nodes }, 'gm', manager)
   const current = () => rt.state.rooms.r.projectCards[taskId]
   await eventually(() => current().rounds.length === 1)
   assert.equal(current().rounds[0].lifecycleBinding.stage, 'development')
@@ -115,7 +117,15 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
   await rt.waitForLifecycleIdle()
   await new Promise(resolve => setTimeout(resolve, 100))
   assert.equal(current().lifecycle.stages.integration.state, 'completed', JSON.stringify({ stages: current().lifecycle.stages, receipts: current().lifecycle.receipts, operation: current().lifecycle.integrationOperations, round: current().rounds[2] }))
-  assert.equal(current().lifecycle.stages.overall.state, 'completed')
+  const mergeCommit = current().lifecycle.integrationOperations[0].mergeCommit
+  assert.notEqual(mergeCommit, candidate)
+  assert.equal(current().humanReview?.status, 'pending')
+  assert.equal(current().humanReview?.artifact, mergeCommit)
+  assert.equal(current().lifecycle.stages.overall.state, 'pending')
+
+  const approved = await call('project-acceptance', { roomId: 'r', taskId, reviewId: current().humanReview.id, decision: 'approve' })
+  assert.equal(approved.ok, true)
+  await eventually(() => current().lifecycle.stages.overall.state === 'completed')
 
   const view = await tool({ action: 'read', taskId }, 'gm', manager)
   for (const name of ['requirements', 'development', 'testing', 'integration', 'overall']) assert.equal(view.stages[name].state, 'completed', name + ' is completed by the real chain')
@@ -125,9 +135,12 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
   assert.ok(view.todos.every(item => item.status === 'completed' && item.receiptIds?.length && item.evidence?.length), JSON.stringify(view.todos))
   assert.equal(current().lifecycle.integrationOperations[0].authorizationId, authorizationId)
   assert.equal(current().lifecycle.integrationOperations[0].candidate, candidate)
+  assert.equal(current().lifecycle.integrationOperations[0].mergeCommit, mergeCommit)
+  const acceptance = current().lifecycle.receipts.find(item => item.stage === 'acceptance' && item.effective)
+  assert.equal(acceptance?.artifact, mergeCommit)
   const notifications = Object.values(current().lifecycle.notifications ?? {}).filter(item => item.kind === 'completed')
   assert.equal(notifications.length, 1, 'A23 creates exactly one durable completion notification')
-  assert.equal(notifications[0].state, 'delivered')
+  await eventually(() => Object.values(current().lifecycle.notifications ?? {}).filter(item => item.kind === 'completed').every(item => item.state === 'delivered'))
 
   const db = new DatabaseSync(join(home, 'state', 'rooms', 'id-r', 'room.sqlite'), { readOnly: true })
   try {

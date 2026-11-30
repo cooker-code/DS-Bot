@@ -2055,6 +2055,17 @@ export const DE = {
   'Task lifecycle': 'Aufgabenlebenszyklus', 'Requirements': 'Anforderungen', 'Requirements v{version}': 'Anforderungen v{version}', 'Development': 'Entwicklung', 'Testing': 'Tests', 'Git integration': 'Git-Integration', 'Overall': 'Gesamt', 'Pending': 'Ausstehend', 'Completed': 'Abgeschlossen', 'Stale': 'Veraltet', 'Not applicable': 'Nicht anwendbar', 'Submitted': 'Eingereicht', 'Open issue': 'Offenes Problem', 'Decision recorded': 'Entscheidung erfasst', 'Waiting on a decision': 'Warten auf eine Entscheidung', 'Assistant coordination': 'Assistentenkoordination', 'Assistant coordination is required': 'Assistentenkoordination ist erforderlich', 'Assistant must publish requirements v2': 'Der Assistent muss Anforderungen v2 veröffentlichen', 'Assistant must dispatch the ready work': 'Der Assistent muss die bereite Arbeit zuweisen', 'Awaiting user final acceptance': 'Warten auf die endgültige Benutzerabnahme', 'Awaiting a formal delivery receipt': 'Warten auf einen formellen Lieferbeleg', 'All required lifecycle stages are complete': 'Alle erforderlichen Lebenszyklusphasen sind abgeschlossen', 'No further lifecycle action': 'Keine weitere Lebenszyklusaktion', 'No work items are planned yet.': 'Es sind noch keine Arbeitselemente geplant.', 'Work items ({count})': 'Arbeitselemente ({count})', 'Owner: {owner}': 'Verantwortlich: {owner}', 'Evidence: {evidence}': 'Nachweis: {evidence}', 'Coordinator: {owner}': 'Koordination: {owner}', 'Waiting for: {value}': 'Warten auf: {value}', 'Next action': 'Nächste Aktion',
 }
 
+Object.assign(DE, {
+  'Appointment': 'Sonderernennung', 'No special appointment': 'Keine Sonderernennung', 'Professional roles': 'Fachrollen',
+  'Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.': 'Fachrollen zeigen, wer Arbeit zugewiesen bekommen kann. Sie ändern weder die Ernennung des Administrators noch die des Aufgabenassistenten.',
+  'Loading roles…': 'Rollen werden geladen…', 'No professional roles are available.': 'Keine Fachrollen verfügbar.', 'Professional roles for {name}': 'Fachrollen für {name}',
+  'Default prompt': 'Standard-Prompt', 'No default prompt is available.': 'Kein Standard-Prompt verfügbar.', 'API protocol v{version}: {actions}': 'API-Protokoll v{version}: {actions}',
+  'No actions recorded': 'Keine Aktionen aufgezeichnet', 'No API protocol is available.': 'Kein API-Protokoll verfügbar.', 'Default prompt for {role}': 'Standard-Prompt für {role}',
+  'Save new prompt version': 'Neue Prompt-Version speichern', 'Edit default prompt': 'Standard-Prompt bearbeiten', 'Prompt history ({count})': 'Prompt-Verlauf ({count})',
+  'Stopping task…': 'Aufgabe wird gestoppt…', 'Active task sessions: {count}': 'Aktive Aufgabensitzungen: {count}', 'Stop reason': 'Stoppgrund',
+  'Task stop verified': 'Aufgabenstopp bestätigt', 'Stop reason: {reason}': 'Stoppgrund: {reason}',
+})
+
 export const HOST_ERRORS_DE = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, 'Mailserver unter $1 nicht erreichbar. Bitte prüfe die Serveradresse.'],
   [/^Model (.+) is not available\. Available: (.*)$/, 'Modell $1 ist nicht verfügbar. Verfügbar: $2'],

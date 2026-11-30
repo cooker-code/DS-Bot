@@ -215,7 +215,8 @@ test('a saved submit is recovered after restart before its formal root work can 
 
 test('a coordinator who also develops receives lifecycle execution in an independent session', async t => {
   const { rt, tool, agent } = await host(t)
-  rt.state.rooms.r.taskRoleBindings.roles.development.members = ['m']
+  await rt.setTaskRoleBindings('r', { expectedVersion: rt.getTaskRoleBindings(rt.state.rooms.r).version,
+    members: [{ botId: 'm', roleIds: ['development', 'git-integration'] }, { botId: 't', roleIds: ['testing'] }] })
   agent('gm').status = 'running'
   const intake = { kind: 'user', role: 'request', roomId: 'r', intakeId: 'intake', intakeSeq: 1 }
   const delegated = await tool({ action: 'delegate', plan: 'Have the coordinator write a report in a separate execution context.', classificationReason: 'The report remains independently executed.' }, 'ga', intake)

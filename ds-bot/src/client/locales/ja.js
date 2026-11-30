@@ -2025,6 +2025,27 @@ export const JA = {
   "Task lifecycle": "タスクのライフサイクル", "Requirements": "要件", "Requirements v{version}": "要件 v{version}", "Development": "開発", "Testing": "テスト", "Git integration": "Git 統合", "Overall": "全体", "Pending": "保留中", "Completed": "完了", "Stale": "失効", "Not applicable": "該当なし", "Submitted": "提出済み", "Open issue": "未解決の問題", "Decision recorded": "決定を記録済み", "Waiting on a decision": "決定待ち", "Assistant coordination": "アシスタント調整", "Assistant coordination is required": "アシスタントによる調整が必要です", "Assistant must publish requirements v2": "アシスタントは要件 v2 を公開する必要があります", "Assistant must dispatch the ready work": "アシスタントは準備済みの作業を割り当てる必要があります", "Awaiting user final acceptance": "ユーザーの最終受け入れ待ち", "Awaiting a formal delivery receipt": "正式な納品受領待ち", "All required lifecycle stages are complete": "必要なライフサイクル段階はすべて完了しました", "No further lifecycle action": "追加のライフサイクル操作はありません", "No work items are planned yet.": "作業項目はまだ計画されていません。", "Work items ({count})": "作業項目（{count}）", "Owner: {owner}": "担当者: {owner}", "Evidence: {evidence}": "証拠: {evidence}", "Coordinator: {owner}": "調整担当: {owner}", "Waiting for: {value}": "待機中: {value}", "Next action": "次の操作", "Plan version": "計画バージョン", "{completed} of {total} completed": "{total} 件中 {completed} 件完了", "Waiting for dependencies": "依存関係を待機中", "Completed in an earlier plan": "以前の計画で完了", "Plan details": "計画の詳細", "{count} questions need your answer": "{count} 件の質問に回答が必要です", "Task needing an answer": "回答が必要なタスク", "Question {current} of {total}": "質問 {current}/{total}", "Received by {name}; the task coordinator continues the work.": "{name} が受領しました。タスクコーディネーターが作業を続けます。", "Questions and answers": "質問と回答", "Superseded question": "置き換えられた質問", "Answer delivered to the task coordinator": "回答をタスクコーディネーターに配信済み", "Answer saved; delivery pending": "回答を保存しました。配信待ちです",
 }
 
+Object.assign(JA, {
+  'Appointment': '特別な任命',
+  'No special appointment': '特別な任命なし',
+  'Professional roles': '専門ロール',
+  'Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.': '専門ロールは作業を割り当てられる人を示します。管理者またはタスクアシスタントの任命は変更しません。',
+  'Loading roles…': 'ロールを読み込み中…',
+  'No professional roles are available.': '利用可能な専門ロールはありません。',
+  'Professional roles for {name}': '{name} の専門ロール',
+  'Default prompt': '既定のプロンプト',
+  'No default prompt is available.': '既定のプロンプトはありません。',
+  'API protocol v{version}: {actions}': 'API プロトコル v{version}: {actions}',
+  'No actions recorded': '記録された操作はありません',
+  'No API protocol is available.': 'API プロトコルはありません。',
+  'Default prompt for {role}': '{role} の既定のプロンプト',
+  'Save new prompt version': '新しいプロンプト版を保存',
+  'Edit default prompt': '既定のプロンプトを編集',
+  'Prompt history ({count})': 'プロンプト履歴（{count}）',
+  'Stopping task…': 'タスクを停止中…', 'Active task sessions: {count}': 'アクティブなタスクセッション: {count}', 'Stop reason': '停止理由',
+  'Task stop verified': 'タスク停止を確認しました', 'Stop reason: {reason}': '停止理由: {reason}',
+})
+
 export const HOST_ERRORS_JA = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "メールサーバー $1 に接続できませんでした。サーバーアドレスを確認してください。"],
   [/^Model (.+) is not available\. Available: (.*)$/, "モデル $1 は利用できません。利用可能: $2"],

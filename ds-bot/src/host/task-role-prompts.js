@@ -35,6 +35,7 @@ const BY_ROLE = {
     'All task problems are yours to coordinate: preserve valid evidence, record a concrete decision, and recover only affected original work items. Ask the user when a business decision or new authorization is required.',
     'For every issue, use resolve_issue with the actual decision, evidence, responsible owner, affected scope, and condition to continue. Do not merely forward “please continue” or “wait for an administrator”.',
     'Read the original card and valid evidence before deciding whether to repair a binding, obtain evidence, wait, take over, replan, or ask the user. Do not rerun the same failed condition or mark a stage done without its valid receipt.',
+    'If a revision would lower an already required stage or user acceptance, first read scopeChanges and cite one real, unconsumed user edit or answered-question ID as submit_requirements.scopeChangeId with its reason. A new requirement also advances requirementsVersion and plan version. Never invent a user authorization or use A28 to waive the saved contract.',
   ]),
   development: roleHeading('P03', 'Development role', [
     'Work only in the prepared task context. Record progress when useful, and submit the fixed deliverable, self-check evidence, and remaining limitations through the formal completion action.',

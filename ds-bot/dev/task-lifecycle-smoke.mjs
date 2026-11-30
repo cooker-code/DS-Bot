@@ -40,11 +40,10 @@ const [coder, tester, assistant] = await Promise.all(['Coder', 'Tester', 'Assist
 const group = await api('create-room', { name: 'Lifecycle ' + mode + ' smoke', members: [chief.id, coder.id, tester.id, assistant.id], admin: chief.id })
 await api('update-room', { id: group.id, projectAssistantId: assistant.id })
 const bindings = await api('get-task-role-bindings', { roomId: group.id })
-await api('set-task-role-bindings', { roomId: group.id, expectedVersion: bindings.version, roles: {
-  reception: { enabled: true, members: [chief.id] }, coordination: { enabled: true, members: [assistant.id] },
-  development: { enabled: true, members: [coder.id] }, testing: { enabled: true, members: [tester.id] },
-  'git-integration': { enabled: true, members: [assistant.id] },
-}, testingRequired: false })
+await api('set-task-role-bindings', { roomId: group.id, expectedVersion: bindings.version, members: [
+  { botId: coder.id, roleIds: ['development'] }, { botId: tester.id, roleIds: ['testing'] },
+  { botId: assistant.id, roleIds: ['git-integration'] },
+], testingRequired: false })
 await api('send', { sessionId: group.id, text: 'Please produce the lifecycle evidence document. native-task-lifecycle-smoke ' + mode })
 const room = () => state().rooms[group.id]
 const card = await until(() => Object.values(room().projectCards ?? {}).find(item => item.lifecycle?.requirements?.version === 2), 'requirements v2 publication')

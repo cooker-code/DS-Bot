@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
+import { installProjectStop } from './project-stop.js'
 import { prepareLegacyLifecycleReconciliation, verifyLegacyGitEvidence, applyLegacyLifecycleReconciliation } from './project-lifecycle-reconcile.js'
 import { assistantId, runsProject, projectNotice } from './project-assistant.js'
 import { taskRoom } from './task-routing.js'
 import { resolvePlanWorkspaces } from './project-branches.js'
 import { savePlan, field, nodeViews, planItemId, lifecyclePlanView, advancePlanLifecycle } from './project-plan.js'
-import { lifecycleTaskStatus, publishRequirements, reportTaskIssue, resolveLifecycleIssue, stopLifecycle, lifecycleRequirementsVersion } from './project-lifecycle.js'
+import { lifecycleTaskStatus, publishRequirements, reportTaskIssue, resolveLifecycleIssue, lifecycleRequirementsVersion } from './project-lifecycle.js'
 
 const stagePolicy = { type: 'object', additionalProperties: false, properties: {
   required: { type: 'boolean', required: true }, reason: { type: 'string' }, independent: { type: 'boolean' },
@@ -14,6 +15,7 @@ const stagePolicy = { type: 'object', additionalProperties: false, properties: {
 export const lifecycleParameters = {
   expectedRevision: { type: 'integer', description: 'Current lifecycleRevision returned by read. Required for analysis and coordination decisions.' },
   requirementsVersion: { type: 'integer', description: 'Requirement version, first analyzed version is 2. Plan version is independent.' },
+  scopeChangeId: { type: 'string', description: 'Existing user edit or answered-question authority from read.scopeChanges. Required to lower a previously required stage; it is not a model authorization flag.' },
   analysisSources: { type: 'array', items: { type: 'string' }, description: 'Actual skills, documents, source locations or evidence used to understand the requirement.' },
   completionPolicy: { type: 'object', additionalProperties: false, properties: {
     development: stagePolicy, testing: stagePolicy, integration: stagePolicy, humanAcceptanceRequired: { type: 'boolean' },
@@ -35,7 +37,8 @@ export function lifecycleSummary(card) {
   if (!view) return {}
   return { status: lifecycleStatus(card, view), stages: view.stages, todos: view.todos, issues: view.issues,
     lifecycleRevision: view.lifecycleRevision, requirementsVersion: lifecycleRequirementsVersion(card) ?? 1,
-    nextAction: view.nextAction, ...(view.terminal && { terminal: view.terminal }) }
+    scopeChanges: scopeChangeSources(card), nextAction: view.nextAction, ...(view.terminal && { terminal: view.terminal }),
+    ...(card.lifecycle.stopVerification && { stopVerification: structuredClone(card.lifecycle.stopVerification) }) }
 }
 
 export function maybeRequestLifecycleAcceptance(card) {
@@ -46,6 +49,7 @@ export function maybeRequestLifecycleAcceptance(card) {
   if (card.humanReview?.version === version) return
   const last = nodeViews(card, card.plans.at(-1)).findLast(node => node.round)
   const round = card.rounds[last?.round - 1]
+  if (card.humanReview) (card.previousReviews ??= []).push(structuredClone(card.humanReview))
   card.humanReview = { id: randomUUID(), version, requirementsVersion: lifecycleRequirementsVersion(card),
     ...(last && { node: last.no, round: last.round }), artifact: round?.planNode?.artifact ?? 'requirements-v' + lifecycleRequirementsVersion(card),
     requestedAt: Date.now(), status: 'pending' }
@@ -53,7 +57,6 @@ export function maybeRequestLifecycleAcceptance(card) {
 
 const coordinatingBot = (rt, room) => room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room)) ? undefined : assistantId(room) ?? room.admin
 const getCard = (rt, roomId, taskId) => rt.roomOf(roomId)?.projectCards?.[taskId]
-const restore = (target, previous) => { for (const key of Object.keys(target)) delete target[key]; Object.assign(target, previous) }
 
 export function recordLifecycleIssue(rt, room, card, args, actor = 'system') {
   const safe = { ...args }
@@ -67,6 +70,7 @@ export function recordLifecycleIssue(rt, room, card, args, actor = 'system') {
 }
 
 export function installLifecycleActions(rt) {
+  installProjectStop(rt)
   const notifying = new Set(), publishing = new Set()
   rt.ensureLifecycleAcceptance = maybeRequestLifecycleAcceptance
   rt.recordLifecycleIssue = (room, card, args, actor) => recordLifecycleIssue(rt, room, card, args, actor)
@@ -156,8 +160,19 @@ export function installLifecycleActions(rt) {
   }
 }
 
+function scopeChangeSources(card) {
+  const used = new Set((card.lifecycle?.policyChanges ?? []).map(change => change.authority?.id))
+  const edit = card.lifecycle?.pendingRequirementEdit
+  return [
+    ...(edit ? [{ id: edit.id ?? 'user-edit:' + edit.field + ':' + edit.at, kind: 'user_edit', field: edit.field, at: edit.at, requirementsVersion: edit.requirementsVersion }] : []),
+    ...(card.questions ?? []).filter(question => !question.withdrawnAt && question.answer?.by === 'user' && question.answer.at >= (card.lifecycle?.requirements?.submittedAt ?? Infinity))
+      .map(question => ({ id: 'question:' + question.id, kind: 'user_answer', questionId: question.id, at: question.answer.at })),
+  ].filter(source => !used.has(source.id))
+}
+
 export function validateExecutionStages(nodes, policy) {
   const ancestors = []
+  const stageOf = node => node.stage ?? (node.independentReview ? 'testing' : 'development')
   for (const [index, node] of nodes.entries()) {
     const stage = node.stage ?? (node.independentReview ? 'testing' : 'development')
     if (!policy?.[stage]?.required) throw new Error('Every work item must belong to an applicable stage: ' + stage)
@@ -172,6 +187,12 @@ export function validateExecutionStages(nodes, policy) {
       for (const [upstreamIndex, upstream] of nodes.entries()) if (['development', 'testing'].includes(upstream.stage ?? (upstream.independentReview ? 'testing' : 'development')) && !before.has(upstreamIndex + 1))
         throw new Error('Git integration must depend on every required development and testing item.')
     }
+  }
+  if (policy?.testing?.required && policy?.development?.required) {
+    const development = nodes.flatMap((node, index) => stageOf(node) === 'development' ? [index + 1] : [])
+    const testing = nodes.flatMap((node, index) => stageOf(node) === 'testing' ? [index] : [])
+    for (const index of testing) if (!development.some(number => ancestors[index].has(number))) throw new Error('Every required test must depend on the development artifact it verifies.')
+    for (const number of development) if (!testing.some(index => ancestors[index].has(number))) throw new Error('Required testing must cover every development artifact in the execution chain.')
   }
   for (const stage of ['development', 'testing', 'integration']) if (policy?.[stage]?.required && !nodes.some(node => (node.stage ?? (node.independentReview ? 'testing' : 'development')) === stage))
     throw new Error('The required ' + stage + ' stage needs a work item.')
@@ -192,11 +213,17 @@ export async function executeLifecycleAction(rt, args, context) {
   }
   if (!manager || !runsProject(rt, room, actor) || room.sessions?.[actor] !== session) throw new Error('Use the appointed coordinator management session.')
   if (!card.lifecycle && args.action !== 'reconcile_stage') throw new Error('This historical card requires controlled reconciliation first.')
+  if (args.action === 'stop') {
+    await rt.stopProjectTask(room, args, actor)
+    return summary(getCard(rt, room.id, card.id))
+  }
   if (card.lifecycle && (!Number.isSafeInteger(args.expectedRevision) || args.expectedRevision !== card.lifecycle.revision)) throw new Error('Read the current lifecycleRevision before this decision.')
   const beforeVersion = card.lifecycle?.revision
   const planningBasis = value => ({ goal: value.goal, acceptance: value.acceptance, intakes: value.intakes, requirementSources: value.requirementSources, receptionDraft: value.receptionDraft, plans: value.plans })
   const expectedBasis = structuredClone(planningBasis(card))
-  let nodes, roleSnapshot, reconciliation, verified, historical
+  let nodes, roleSnapshot, reconciliation, verified, historical, authority
+  const retiredStages = []
+  const targetRequirementsVersion = args.requirementsVersion ?? (lifecycleRequirementsVersion(card) ?? 1) + 1
   if (args.action === 'reconcile_stage') {
     if (card.lifecycle || card.deletedAt || card.completedWithTaskId) throw new Error('Reconcile only the original live historical card without a lifecycle contract.')
     historical = structuredClone(card)
@@ -209,9 +236,15 @@ export async function executeLifecycleAction(rt, args, context) {
     if (!Array.isArray(args.analysisSources) || !args.analysisSources.length || args.analysisSources.some(value => typeof value !== 'string' || !value.trim())) throw new Error('Record the actual skills and evidence used in the requirement analysis.')
     if (!Array.isArray(args.nodes)) throw new Error('Provide the complete execution chain.')
     nodes = args.nodes.length ? (await resolvePlanWorkspaces(rt, room, args, actor, card)).map((node, index) => ({ ...node, no: index + 1 })) : []
-    for (const stage of ['development', 'testing', 'integration']) if (card.lifecycle.policy?.completionPolicy?.[stage]?.required && !args.completionPolicy?.[stage]?.required)
-      throw new Error('This task requires ' + stage + '. A plan revision cannot silently waive it.')
-    if (card.lifecycle.policy?.humanAcceptanceRequired && !args.completionPolicy?.humanAcceptanceRequired) throw new Error('A plan revision cannot waive the required user acceptance.')
+    if (card.lifecycle.requirements && args.version !== card.plans.at(-1).version + 1) throw new Error('A new requirement version requires the next execution plan version.')
+    authority = args.scopeChangeId && scopeChangeSources(card).find(source => source.id === args.scopeChangeId)
+    if (args.scopeChangeId && !authority) throw new Error('Use an existing unconsumed user scope change from this card.')
+    for (const stage of ['development', 'testing', 'integration']) if (card.lifecycle.policy?.completionPolicy?.[stage]?.required && !args.completionPolicy?.[stage]?.required) retiredStages.push(stage)
+    const lowerAcceptance = card.lifecycle.policy?.humanAcceptanceRequired && !args.completionPolicy?.humanAcceptanceRequired
+    if (retiredStages.length || lowerAcceptance) {
+      if (!authority) throw new Error(lowerAcceptance ? 'A plan revision cannot waive the required user acceptance without a saved user scope change.' : 'This task requires ' + retiredStages[0] + '. A plan revision cannot silently waive it.')
+      field(args.reason, 'the reason this user scope change changes the completion policy', 2000)
+    }
     validateExecutionStages(nodes, args.completionPolicy)
     roleSnapshot = rt.snapshotTaskRoles(room, args.completionPolicy, nodes)
   }
@@ -232,17 +265,20 @@ export async function executeLifecycleAction(rt, args, context) {
       draft.goal = args.plan; draft.acceptance = args.acceptance
       draft.lifecycle.roleSnapshot = roleSnapshot
       draft.humanAcceptanceRequired = Boolean(args.completionPolicy?.humanAcceptanceRequired)
-      const planArgs = { ...args, nodes }
+      const planArgs = { ...args, nodes, requirementsVersion: targetRequirementsVersion, allowedRetiredStages: retiredStages }
+      if (authority) (draft.lifecycle.policyChanges ??= []).push({ by: actor, at: Date.now(), authority, requirementsVersion: targetRequirementsVersion,
+        reason: args.reason, previousPolicy: structuredClone(draft.lifecycle.policy), nextPolicy: structuredClone(args.completionPolicy) })
       if (!nodes.length) {
         if (['development', 'testing', 'integration'].some(stage => args.completionPolicy?.[stage]?.required)) throw new Error('Required execution stages need work items.')
         const version = args.version ?? (draft.plans?.at(-1)?.version ?? 0) + 1
-        ;(draft.plans ??= []).push({ version, at: Date.now(), by: actor, nodes: [] })
+        ;(draft.plans ??= []).push({ version, at: Date.now(), by: actor, nodes: [], ...(version > 1 && { reason: field(args.reason, 'the reason for changing the plan', 2000) }) })
       } else savePlan(draft, planArgs, room, actor)
       const plan = draft.plans.at(-1)
       publishRequirements(draft, { expectedRevision: args.expectedRevision,
-        requirementsVersion: args.requirementsVersion ?? (lifecycleRequirementsVersion(draft) ?? 1) + 1,
+        requirementsVersion: targetRequirementsVersion,
         requirementsV2: args.plan, acceptanceCriteria: args.acceptance, analysisSources: args.analysisSources,
         executionPlan: { version: plan.version, itemIds: plan.nodes.map(node => planItemId(draft, plan, node)) }, completionPolicy: args.completionPolicy }, actor)
+      if (rt.captureTaskRoleSnapshot) (draft.roleSnapshots ??= []).push(rt.captureTaskRoleSnapshot(room, draft, undefined, 'coordination', actor))
       if (args.completionPolicy.integration.required && !roleSnapshot.integrationAuthorization)
         recordLifecycleIssue(rt, room, draft, { kind: 'integration_permission', stage: 'integration', reason: 'The planned Git integration still needs an explicit user authorization.',
           evidence: 'The development scope and integration target are known; no Git operation is authorized by this plan.', waitingFor: 'User authorization matching the saved integration target' }, actor)
@@ -259,10 +295,7 @@ export async function executeLifecycleAction(rt, args, context) {
       }
       resolveLifecycleIssue(draft, { ...args, state: args.issueState }, actor)
       advancePlanLifecycle(draft)
-    } else if (args.action === 'stop') {
-      stopLifecycle(draft, { expectedRevision: args.expectedRevision, reason: args.reason }, actor)
-      draft.lifecycle.stopVerification = { state: 'unconfirmed', requestedAt: Date.now() }
-      for (const delivery of Object.values(draft.lifecycle.deliveries ?? {})) if (delivery.state === 'pending') delivery.state = 'cancelled'
+
     } else {
       if (!isDeepStrictEqual(current, historical)) throw new Error('The historical task changed during evidence verification. Read it again.')
       const migrated = applyLegacyLifecycleReconciliation(draft, reconciliation, verified, actor)
@@ -283,27 +316,13 @@ export async function executeLifecycleAction(rt, args, context) {
     }
 
     maybeRequestLifecycleAcceptance(draft)
-    room.projectCards[card.id] = draft
+    rt.stageLifecycleNotifications?.(room.id, draft)
     result = summary(draft)
-    return () => { room.projectCards[card.id] = current }
+    const undoCatalog = args.action === 'submit_requirements' ? rt.ensureTaskRoleCatalog?.() : undefined
+    room.projectCards[card.id] = draft
+    return () => { room.projectCards[card.id] = current; undoCatalog?.() }
   } })
-  if (args.action === 'stop') {
-    const workIds = Object.entries(rt.state.works ?? {}).filter(([, work]) => work.protocol && work.taskId === card.id && work.fromRoom === room.id).map(([id]) => id)
-    for (const id of workIds) await rt.cancelDelegatedWork(id, args.reason)
-    const current = getCard(rt, room.id, card.id), active = []
-    for (const round of current.rounds) {
-      const sid = round.executionSession ?? round.planNode?.session
-      if (!sid || !round.startedAt || round.result || round.planNode?.supersededBy) continue
-      const agent = await rt.resolveAgent(sid).catch(() => undefined)
-      if (!agent || agent.status === 'running' || rt.live.get(sid)?.turn !== undefined) active.push(sid)
-    }
-    await rt.save({ required: true, mutate() {
-      const record = getCard(rt, room.id, card.id).lifecycle.stopVerification, previous = structuredClone(record)
-      Object.assign(record, { state: active.length ? 'unconfirmed' : 'verified', checkedAt: Date.now(), activeSessions: active })
-      return () => restore(record, previous)
-    } })
-    result = summary(getCard(rt, room.id, card.id))
-  }
+
   if (getCard(rt, room.id, card.id)?.lifecycle) await rt.taskLifecycleChanged(room.id, card.id)
   return result
 }

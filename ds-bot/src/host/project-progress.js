@@ -1,3 +1,4 @@
+import { stageTaskRoleIssues } from './task-role-issues.js'
 import { assistantId } from './project-assistant.js'
 import { advancePlanLifecycle } from './project-plan.js'
 import { checkProjectStart, currentBinding } from './project-recovery.js'
@@ -143,9 +144,18 @@ export function install(rt) {
       const card = locate(roomId, taskId)?.card
       if (!card || card.lifecycle?.schemaVersion !== 1) return
       const before = clone(card)
-      result = advancePlanLifecycle(card)
-      rt.ensureLifecycleAcceptance?.(card)
-      rt.stageLifecycleNotifications?.(roomId, card)
+      const room = locate(roomId, taskId).room
+      const undoRoles = stageTaskRoleIssues(rt, [{ ...room, projectCards: { [card.id]: card } }], 'Saved task roles no longer match the current group members or role definition.')
+      try {
+        result = advancePlanLifecycle(card)
+        rt.ensureLifecycleAcceptance?.(card)
+        rt.stageLifecycleNotifications?.(roomId, card)
+      } catch (error) {
+        undoRoles()
+        for (const key of Object.keys(card)) delete card[key]
+        Object.assign(card, before)
+        throw error
+      }
       return () => { for (const key of Object.keys(card)) delete card[key]; Object.assign(card, before) }
     } })
     for (const ready of result?.readyNodes ?? []) {

@@ -10,6 +10,7 @@ import { MarkdownSetting } from './markdown-field.js'
 import { Segmented } from './motion.js'
 import { FolderMenu } from './folder-menu.js'
 import { PermissionPicker } from './permission-picker.js'
+import { TaskRoleSettings, TASK_ROLE_SETTINGS_CSS } from './task-role-settings.js'
 import { t } from './i18n.js'
 
 export const ROOM_MODES = [
@@ -80,7 +81,7 @@ function ProjectWorkspacePolicy({ room, roster, actions, run, disabled }) {
       h('option', { key: value, value }, t(label)))))
 }
 
-const memberViews = [['role', 'Role'], ['workspace', 'Member workspace'], ['model', 'Model']]
+const memberViews = [['role', 'Appointment'], ['workspace', 'Member workspace'], ['model', 'Model']]
 
 function MemberControl({ view, member, room, roster, actions, run, update }) {
   const setting = Object.hasOwn(room.memberSettings ?? {}, member.id) ? room.memberSettings[member.id] : {}
@@ -97,7 +98,7 @@ function MemberControl({ view, member, room, roster, actions, run, update }) {
     return h('select', { className: 'bt-select', disabled, 'aria-label': `${member.name} · ${t('Role')}`,
       value: admin ? 'admin' : assistant ? 'assistant' : 'member',
       onChange: e => setRole(e.target.value) },
-      h('option', { value: 'member' }, t('Member')),
+      h('option', { value: 'member' }, t('No special appointment')),
       h('option', { value: 'admin' }, t('Admin')),
       h('option', { value: 'assistant', disabled: !roster.byId[room.admin] || admin }, t('Task assistant')))
   }
@@ -204,6 +205,7 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
         members.length < 2 ? t('Add a Bot first: a group chat needs at least two.')
           : admin ? t('{name} leads this group: it can call members with @Name, change the group, and post here.', { name: admin.name })
             : t('No admin yet. An admin can call members with @Name, change the group, and post here.')))),
+    h(TaskRoleSettings, { key: room.id, room, roster, readOnly: roster.readOnly }),
     h(Card, { title: t('Sidebar') },
       h(SwitchRow, { label: t('Pin'), hint: t('Kept above the other chats.'), on: room.pinned === true, onChange: pinned => run(actions.setFlags(room.id, { pinned })) }),
       h(SwitchRow, { label: t('Hide from sidebar'), hint: t('Search still finds it.'), on: room.hidden === true, onChange: hidden => run(actions.setFlags(room.id, { hidden })) })),
@@ -293,4 +295,5 @@ export const GROUP_SETTINGS_CSS = `
 .bt-gt-row .bt-x{flex:none;margin-top:-3px}
 .bt-gt-empty{font-size:12px;line-height:16px;color:var(--bt-ink-3)}
 @media (prefers-reduced-motion:reduce){.bt-gs-pick{animation:none}}
+${TASK_ROLE_SETTINGS_CSS}
 `

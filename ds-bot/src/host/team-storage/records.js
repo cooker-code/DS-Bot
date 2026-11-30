@@ -44,7 +44,7 @@ function record(table, keys, obj) {
     shape[key] = value === null ? 'null' : type
     delete extra[key]
   }
-  if (table === 'tasks' && keys.source_kind === 'project' && !Object.hasOwn(obj, 'status')) {
+  if (table === 'tasks' && keys.source_kind === 'project' && (obj.lifecycle?.schemaVersion === 1 || !Object.hasOwn(obj, 'status'))) {
     row.status = cardStatus(obj)
     shape.status = 'reviewPhase'
   }

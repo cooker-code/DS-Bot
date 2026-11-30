@@ -2,11 +2,25 @@
 // candidate comes from its approved inputs, never from a test report or branch tip.
 import { field, executionNode } from './project-plan.js'
 
+export function validationInputs(card, round) {
+  const seen = new Set(), inputs = []
+  const visit = input => {
+    if (seen.has(input.round)) return
+    seen.add(input.round)
+    const source = card.rounds[input.round - 1]
+    if (!source) throw new Error('The test input round no longer exists.')
+    inputs.push(source)
+    for (const parent of source.planNode?.inputs ?? []) visit(parent)
+  }
+  for (const input of round.planNode?.inputs ?? []) visit(input)
+  return inputs
+}
+
 export function beginValidation(card, round) {
   const binding = round.planNode
   const node = executionNode(card, round)
   if (!node.independentReview || node.mergeToDev || node.writePaths?.length !== 0) return
-  const candidates = [...new Set(binding.inputs.map(input => card.rounds[input.round - 1].mainReview?.commit).filter(Boolean))]
+  const candidates = [...new Set(validationInputs(card, round).map(input => input.mainReview?.commit).filter(Boolean))]
   if (!candidates.length) return
   const prior = card.rounds[binding.previousRound - 1]?.validation
   const sameCandidate = prior && candidates.length === prior.candidates.length && candidates.every(commit => prior.candidates.includes(commit))

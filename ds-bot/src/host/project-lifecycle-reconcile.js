@@ -156,6 +156,7 @@ export function applyLegacyLifecycleReconciliation(card, prepared, verified, act
   const proofRounds = new Set((verified?.proofs ?? []).map(proof => proof.round))
   if (prepared.probes.some(probe => !proofRounds.has(probe.round))) return { applied: false, problems: [{ reason: 'Every historical Git probe needs a successful read-only proof before migration.' }] }
   ensureLifecycle(card, { migration: true, now })
+  if (Object.hasOwn(card, 'status')) { card.lifecycle.legacyStatus = card.status; delete card.status }
   card.lifecycle.adoptedRounds = [...prepared.adoptedRounds]
   card.lifecycle.migratedPlanVersion = Math.max(...prepared.nodes.map(node => node.planVersion))
   const projection = legacyLifecycleProjection(card)

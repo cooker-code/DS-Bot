@@ -51,6 +51,15 @@ function cleanBrowserGrants(input) {
 export function install(rt) {
   const { ctx, defaults, state } = rt
 
+  // Administrator and assistant identity remain authoritative in the existing room
+  // fields.  This is only their audit trail; it is never another appointment source.
+  const recordRoleAppointment = (room, kind, before, after) => {
+    if (before === after) return
+    room.roleConfigEvents = [...(room.roleConfigEvents ?? []), {
+      id: randomUUID(), kind, at: Date.now(), by: 'user', before: before ?? null, after: after ?? null,
+    }]
+  }
+
   let bootstrapping = null
 
   // The team folder is DS Bot's own: deleted, it is made again before a Session needs it.
@@ -678,6 +687,10 @@ export function install(rt) {
         mode: mode ?? 'admin',
         notice: cleanNotice(notice),
         taskManagementEnabled: true,
+        // New groups start with no professional appointment.  Administrators keep
+        // their group identity but do not silently gain development or Git roles.
+        memberRoles: [],
+        memberRoleVersion: 0,
         createdAt: Date.now(),
         createdBy: createdBy ?? null,
       }
@@ -810,15 +823,21 @@ export function install(rt) {
     if (asked === undefined) throw new Error('Unknown group chat')
     planRoomChange(asked, patch, actorId)
     const keys = Object.keys(patch).filter(key => patch[key] !== undefined)
-    if (keys.length && keys.every(key => ['projectAssistantId', 'taskManagementEnabled', 'contextPolicy'].includes(key))) {
+    if (keys.length && keys.every(key => ['admin', 'projectAssistantId', 'taskManagementEnabled', 'contextPolicy'].includes(key))) {
       const changes = []
       await rt.save({ required: true, mutate() {
         if (rt.roomOf(id) !== asked) throw taskError('GROUP_CONTEXT_REQUIRED')
         planRoomChange(asked, patch, actorId)
         const previous = {}
+        const previousRoleEvents = asked.roleConfigEvents
         for (const key of [...keys, 'unresolvedTaskAssistant']) if (Object.hasOwn(asked, key)) previous[key] = asked[key]
         for (const key of keys) asked[key] = patch[key]
+        if (patch.admin !== undefined) {
+          recordRoleAppointment(asked, 'administrator_changed', previous.admin, patch.admin)
+          changes.push(patch.admin ? 'appointed the group administrator' : 'removed the group administrator')
+        }
         if (patch.projectAssistantId !== undefined) {
+          recordRoleAppointment(asked, 'task_assistant_changed', previous.projectAssistantId, patch.projectAssistantId)
           delete asked.unresolvedTaskAssistant
           changes.push(patch.projectAssistantId ? 'appointed the task assistant' : 'removed the task assistant')
         }
@@ -826,6 +845,7 @@ export function install(rt) {
         return () => {
           for (const key of [...keys, 'unresolvedTaskAssistant']) delete asked[key]
           Object.assign(asked, previous)
+          asked.roleConfigEvents = previousRoleEvents
         }
       } })
       if (patch.projectAssistantId !== undefined || patch.taskManagementEnabled === true) rt.scheduleProjectHandoffScan?.(0)
@@ -841,6 +861,9 @@ export function install(rt) {
     const { members, admin, name, notice, permission, assistant } = planRoomChange(room, patch, actorId)
 
     const changes = []
+    const previousAdmin = room.admin ?? null
+    const previousAssistant = room.projectAssistantId ?? null
+    const previousRoleEvents = room.roleConfigEvents
     const names = ids => ids.map(member => liveBot(member)?.name).filter(Boolean).join(', ')
     const added = members.filter(member => !room.members.includes(member))
     const removed = room.members.filter(member => !members.includes(member))
@@ -853,6 +876,7 @@ export function install(rt) {
       rt.dropGroupSession(room, member)
     }
     room.members = members
+    if (removed.length) room.roleConfigEvents = [...(room.roleConfigEvents ?? []), { id: randomUUID(), kind: 'members_removed', at: Date.now(), by: 'user', members: [...removed] }]
     if (admin !== (room.admin ?? null)) changes.push(admin ? `made ${rt.botOf(admin).name} the admin` : 'removed the admin')
     room.admin = admin
     if (patch.projectAssistantId !== undefined) {
@@ -860,6 +884,8 @@ export function install(rt) {
       room.projectAssistantId = assistant
       changes.push(assistant ? 'appointed the task assistant' : 'removed the task assistant')
     }
+    recordRoleAppointment(room, 'administrator_changed', previousAdmin, room.admin ?? null)
+    recordRoleAppointment(room, 'task_assistant_changed', previousAssistant, room.projectAssistantId ?? null)
     if (patch.taskManagementEnabled !== undefined) {
       room.taskManagementEnabled = patch.taskManagementEnabled
       changes.push(patch.taskManagementEnabled ? 'enabled task management' : 'disabled task management')
@@ -919,7 +945,8 @@ export function install(rt) {
         }
       }
     }
-    await rt.save({ required: true })
+    try { await rt.save({ required: true }) }
+    catch (error) { room.roleConfigEvents = previousRoleEvents; throw error }
     return { room, changes }
   }
 

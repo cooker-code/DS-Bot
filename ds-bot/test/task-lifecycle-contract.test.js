@@ -9,6 +9,7 @@ import { createRuntime } from '../index.js'
 import { fakeContext } from './fake-ctx.js'
 import { splitTeamStorage } from '../src/host/team-storage/split.js'
 import { install as installLifecycleProgress } from '../src/host/project-progress.js'
+import { beginValidation } from '../src/host/project-validation.js'
 
 const seed = () => ({ version: 1, mainBotIds: ['a'], revision: 0, agents: {}, exchanges: [], exchangeTurns: {}, questions: {}, prefs: {}, sections: [], capabilities: { items: {} }, works: {}, requests: {}, views: {}, closedCards: {}, switching: {}, privateArchives: [],
   bots: { a: { id: 'a', name: 'Reception', role: 'Reception', sessionId: 'a', createdAt: 1 }, m: { id: 'm', name: 'Assistant', role: 'Assistant', sessionId: 'm', createdAt: 2 }, d: { id: 'd', name: 'Developer', role: 'Developer', sessionId: 'd', createdAt: 3 } },
@@ -81,6 +82,183 @@ const developmentNode = () => ({ title: 'Implement contract', ownerId: 'd', stag
 const integrationNode = () => ({ title: 'Integrate contract', ownerId: 'm', stage: 'integration', deliveryKind: 'other', instructions: 'Integrate only under a saved user grant.', deliverable: 'Integration receipt', acceptance: 'The integration is recorded', dependsOn: [1] })
 const gitPolicy = authorizationId => ({ development: { required: true }, testing: { required: false, reason: 'No separate testing role is configured for this contract check.' }, integration: { required: true, repository: '/repo', targetKind: 'local', targetRef: 'main', ...(authorizationId && { authorizationId }) }, humanAcceptanceRequired: true })
 
+const testNode = () => ({ title: 'Review contract', ownerId: 'm', stage: 'testing', deliveryKind: 'document', independentReview: true, workspaceMode: 'none', writePaths: [],
+  instructions: 'Review the exact upstream deliverable.', deliverable: 'Independent review evidence', acceptance: 'Every input meets the acceptance criteria.', dependsOn: [1] })
+const enableTesting = value => { value.rooms.r.taskRoleBindings.roles.testing = { id: 'testing', version: 1, enabled: true, members: ['m'] }; return value }
+
+test('user role APIs persist multiple roles, immutable prompt adoption, physical SQLite columns and cross-group isolation across restart', async t => {
+  const fixture = await host(t, value => {
+    value.rooms.second = { ...structuredClone(value.rooms.r), id: 'second', name: 'Second group', sessions: { a: 'sga', m: 'sgm', d: 'sgd' }, projectCards: {}, memberRoles: [], memberRoleVersion: 0 }
+    return value
+  })
+  const { call } = fixture
+  let bindings = (await call('get-task-role-bindings', { roomId: 'r' })).value
+  assert.equal((await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.version,
+    members: [{ botId: 'd', roleIds: ['development', 'git-integration'] }, { botId: 'm', roleIds: ['development', 'testing'] }] })).ok, true)
+  assert.equal((await call('get-task-role-bindings', { roomId: 'second' })).value.roles.development.enabled, false)
+  const policy = { development: { required: true }, testing: { required: false, reason: 'A document needs no separate tester.' }, integration: { required: false, reason: 'No repository change.' }, humanAcceptanceRequired: false }
+  const { taskId, manager, current } = await newCard(fixture, policy, [developmentNode()])
+  await fixture.rt.waitForLifecycleIdle()
+  const originalPrompt = current().rounds[0].roleSnapshots[0]
+  const catalog = (await call('task-role-catalog')).value
+  const initial = catalog.prompts.find(prompt => prompt.roleId === 'development' && prompt.version === 1)
+  assert.equal(originalPrompt.promptBody, initial.content)
+  const updated = await call('update-task-role-prompt', { roleId: 'development', expectedVersion: initial.version, content: 'Use the saved requirement and submit exact evidence. Prompt v2.' })
+  assert.equal(updated.ok, true)
+  assert.equal(updated.value.version, 2)
+  assert.equal(current().rounds[0].roleSnapshots[0].promptBody, initial.content)
+  const round = current().rounds[0]
+  const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
+  await fixture.tool({ action: 'start', taskId, round: 1 }, 'gd', execution)
+  await fixture.tool({ action: 'submit', taskId, round: 1, result: 'The first document is complete.' }, 'gd', execution)
+  await fixture.rt.waitForLifecycleIdle()
+  await fixture.tool({ action: 'submit_requirements', taskId, version: 2, requirementsVersion: 3, expectedRevision: current().lifecycle.revision,
+    plan: 'Add the requested follow-up evidence.', acceptance: 'The follow-up evidence is saved.', analysisSources: ['original task and follow-up'], reason: 'The next requirement adds follow-up evidence.',
+    completionPolicy: policy, nodes: [{ ...developmentNode(), instructions: 'Write the follow-up document.' }] }, 'gm', manager)
+  await fixture.rt.waitForLifecycleIdle()
+  assert.equal(current().rounds.length, 2)
+  assert.equal(current().rounds[1].roleSnapshots[0].promptVersion, 2)
+  assert.equal(current().rounds[1].roleSnapshots[0].promptBody, updated.value.content)
+  assert.equal(current().rounds[0].roleSnapshots[0].promptVersion, 1)
+  assert.ok(fixture.rt.taskRolePrompt(current().rounds[1].executionSession).includes(updated.value.content))
+  assert.ok(!fixture.rt.taskRolePrompt(current().rounds[1].executionSession).includes(initial.content))
+  const catalogDb = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  const roomDb = new DatabaseSync(join(fixture.home, 'state', 'rooms', 'id-r', 'room.sqlite'), { readOnly: true })
+  try {
+    const versions = catalogDb.prepare('SELECT prompt_id, version, body FROM role_prompt_versions WHERE role_id = ? ORDER BY version').all('development')
+    assert.deepEqual(versions.map(value => value.version), [1, 2])
+    assert.equal(versions[1].body, updated.value.content)
+    assert.equal(catalogDb.prepare('SELECT count(*) AS n FROM role_api_bindings').get().n, 5)
+    assert.equal(roomDb.prepare('SELECT count(*) AS n FROM group_member_roles WHERE bot_id = ?').get('d').n, 2)
+    const snapshots = roomDb.prepare('SELECT prompt_version, prompt_body, adopted_at, item_id FROM task_role_snapshots WHERE role_id = ? ORDER BY round_no').all('development')
+    assert.deepEqual(snapshots.map(value => value.prompt_version), [1, 2])
+    assert.ok(snapshots.every(value => value.adopted_at > 0 && value.item_id))
+  } finally { catalogDb.close(); roomDb.close() }
+  const before = structuredClone(fixture.rt.state.rolePromptVersions)
+  assert.equal((await call('update-task-role-prompt', { roleId: 'development', expectedVersion: 1, content: 'stale prompt edit' })).ok, false)
+  assert.deepEqual(fixture.rt.state.rolePromptVersions, before)
+  await fixture.restart()
+  await fixture.rt.waitForLifecycleIdle()
+  bindings = (await fixture.call('get-task-role-bindings', { roomId: 'r' })).value
+  assert.deepEqual(bindings.roles.development.members.toSorted(), ['d', 'm'])
+  assert.deepEqual(bindings.roles['git-integration'].members, ['d'])
+  assert.equal((await fixture.call('get-task-role-bindings', { roomId: 'second' })).value.roles.development.enabled, false)
+  const history = (await fixture.call('task-role-history', { roomId: 'r', taskId })).value
+  assert.ok(history.snapshots.some(snapshot => snapshot.roleId === 'coordination'))
+  assert.deepEqual(history.snapshots.filter(snapshot => snapshot.roleId === 'development').map(snapshot => snapshot.promptVersion), [1, 2])
+  assert.ok(history.catalogEvents.some(event => event.kind === 'prompt_changed'))
+})
+
+test('user administrator transfer has one authority and role/Prompt writes roll back memory and SQLite together', async t => {
+  const fixture = await host(t)
+  const { call, rt } = fixture
+  assert.equal((await call('set-task-role-bindings', { roomId: 'r', expectedVersion: rt.getTaskRoleBindings(rt.state.rooms.r).version,
+    members: [{ botId: 'd', roleIds: ['development'] }] })).ok, true)
+  assert.equal((await call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, name: 'Administrator', description: 'A display label cannot grant group authority.' })).ok, true)
+  assert.equal(rt.state.rooms.r.admin, 'a')
+  assert.equal((await call('update-room', { id: 'r', admin: 'd' })).ok, true)
+  assert.equal(rt.state.rooms.r.admin, 'd')
+  assert.deepEqual(rt.getTaskRoleBindings(rt.state.rooms.r).roles.reception.members, ['d'])
+  assert.ok(rt.state.rooms.r.roleConfigEvents.some(event => event.kind === 'administrator_changed' && event.before === 'a' && event.after === 'd'))
+  const before = structuredClone({ roles: rt.state.roleDefinitions, prompts: rt.state.rolePromptVersions, events: rt.state.roleConfigEvents, room: rt.state.rooms.r })
+  const locked = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'))
+  try {
+    locked.exec('BEGIN IMMEDIATE')
+    const prompt = await call('update-task-role-prompt', { roleId: 'development', expectedVersion: 1, content: 'This update must roll back under the writer lock.' })
+    assert.equal(prompt.ok, false)
+    const transfer = await call('update-room', { id: 'r', admin: 'a' })
+    assert.equal(transfer.ok, false)
+    assert.deepEqual({ roles: rt.state.roleDefinitions, prompts: rt.state.rolePromptVersions, events: rt.state.roleConfigEvents, room: rt.state.rooms.r }, before)
+  } finally { locked.close() }
+  await fixture.restart()
+  assert.equal(fixture.rt.state.rooms.r.admin, 'd')
+  assert.equal((await fixture.call('task-role-catalog')).value.prompts.findLast(prompt => prompt.roleId === 'development').version, 1)
+  assert.deepEqual(fixture.rt.getTaskRoleBindings(fixture.rt.state.rooms.r).roles.reception.members, ['d'])
+})
+
+test('removing a required test role or disabling its definition preserves the contract and atomically routes a stable work-item issue to the assistant', async t => {
+  const fixture = await host(t, enableTesting)
+  const policy = { development: { required: true }, testing: { required: true, independent: true }, integration: { required: false, reason: 'No repository change.' }, humanAcceptanceRequired: false }
+  const { taskId, current } = await newCard(fixture, policy, [developmentNode(), testNode()])
+  const roles = (await fixture.call('get-task-role-bindings', { roomId: 'r' })).value
+  const response = await fixture.call('set-task-role-bindings', { roomId: 'r', expectedVersion: roles.version, members: [{ botId: 'd', roleIds: ['development'] }] })
+  assert.equal(response.ok, true)
+  assert.equal(current().lifecycle.policy.completionPolicy.testing.required, true)
+  const issue = current().lifecycle.issues.find(item => item.kind === 'role_removed' && item.stage === 'testing')
+  assert.equal(issue.coordinatorId, 'm')
+  assert.equal(issue.itemId, '1:2')
+  assert.notEqual(current().lifecycle.stages.testing.state, 'not_applicable')
+  const before = structuredClone(fixture.rt.state.roleDefinitions)
+  assert.equal((await fixture.call('update-task-role-definition', { roleId: 'reception', expectedVersion: 1, enabled: false })).ok, false)
+  assert.deepEqual(fixture.rt.state.roleDefinitions, before)
+  assert.equal((await fixture.call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, enabled: false })).ok, true)
+  assert.equal((await fixture.call('get-task-role-bindings', { roomId: 'r' })).value.roles.development.enabled, false)
+  assert.ok(current().lifecycle.issues.some(item => item.kind === 'role_removed' && item.stage === 'development'))
+  assert.equal(current().lifecycle.policy.completionPolicy.development.required, true)
+  assert.equal(current().id, taskId)
+})
+
+test('A08 rejects disconnected tests and uncovered parallel development items', async t => {
+  const policy = { ...gitPolicy(), testing: { required: true, independent: true }, integration: { required: false, reason: 'No integration needed.' } }
+  for (const [nodes, message] of [
+    [[developmentNode(), { ...testNode(), dependsOn: [] }], /Every required test must depend/],
+    [[developmentNode(), { ...developmentNode(), title: 'Second delivery' }, testNode()], /must cover every development artifact/],
+  ]) {
+    const fixture = await host(t, enableTesting)
+    await assert.rejects(newCard(fixture, policy, nodes), message)
+    assert.ok(Object.values(fixture.rt.state.rooms.r.projectCards).every(card => !card.lifecycle.requirements))
+  }
+})
+
+test('independent code validation follows immutable inputs through intermediate work', () => {
+  const card = { plans: [{ version: 1, nodes: [
+    { no: 1, stage: 'development', deliveryKind: 'code', dependsOn: [] },
+    { no: 2, stage: 'development', deliveryKind: 'document', dependsOn: [1] },
+    { no: 3, stage: 'testing', independentReview: true, writePaths: [], dependsOn: [2] },
+  ] }], rounds: [
+    { mainReview: { commit: 'fixed-code-candidate' }, planNode: { version: 1, node: 1, inputs: [] } },
+    { planNode: { version: 1, node: 2, inputs: [{ round: 1 }] } },
+    { planNode: { version: 1, node: 3, inputs: [{ round: 2 }] } },
+  ] }
+  beginValidation(card, card.rounds[2])
+  assert.deepEqual(card.rounds[2].validation, { candidates: ['fixed-code-candidate'], passed: [] })
+})
+
+test('only a saved user scope change permits the assistant to retire required stages or user acceptance', async t => {
+  for (const retired of ['development', 'testing', 'integration', 'humanAcceptance']) await t.test(retired, async t => {
+    const fixture = await host(t, enableTesting)
+    const original = { ...gitPolicy(), testing: { required: true, independent: true } }
+    const originalNodes = [developmentNode(), testNode(), { ...integrationNode(), dependsOn: [1, 2] }]
+    const { taskId, manager, current } = await newCard(fixture, original, originalNodes)
+    let nodes = originalNodes, policy = structuredClone(original)
+    if (retired === 'development') {
+      nodes = []
+      for (const stage of ['development', 'testing', 'integration']) policy[stage] = { required: false, reason: 'The user cancelled implementation and delivery.' }
+    } else if (retired === 'testing') { nodes = [developmentNode(), integrationNode()]; policy.testing = { required: false, reason: 'The user cancelled independent review.' } }
+    else if (retired === 'integration') { nodes = [developmentNode(), testNode()]; policy.integration = { required: false, reason: 'The user only wants the candidate.' } }
+    else policy.humanAcceptanceRequired = false
+    const revise = extra => fixture.tool({ action: 'submit_requirements', taskId, version: 2, expectedRevision: current().lifecycle.revision, requirementsVersion: 3,
+      plan: 'The assistant analyzed the explicit user scope change.', acceptance: 'Only the remaining requested outputs are delivered.', analysisSources: ['saved user scope change'],
+      reason: 'The saved user request narrows this task scope.', completionPolicy: policy, nodes, ...extra }, 'gm', manager)
+    await assert.rejects(revise({ scopeChangeId: 'invented-user-authority' }), /existing unconsumed user scope change/)
+    const edited = await fixture.call('update-project-task-text', { roomId: 'r', taskId, field: 'requirement', previous: current().goal, value: 'The user explicitly cancels ' + retired + ' for this task.' })
+    assert.equal(edited.ok, true)
+    for (const issue of current().lifecycle.issues.filter(item => item.state !== 'resolved')) await fixture.tool({ action: 'resolve_issue', taskId,
+      expectedRevision: current().lifecycle.revision, issueId: issue.id, decision: 'Apply the changed user scope in a new requirement version.', resolved: true,
+      resolutionEvidence: 'The user edit is saved on the original task.' }, 'gm', manager)
+    const read = await fixture.tool({ action: 'read', taskId }, 'gm', manager)
+    const source = read.scopeChanges.find(item => item.kind === 'user_edit')
+    assert.ok(source)
+    await revise({ scopeChangeId: source.id })
+    assert.equal(current().lifecycle.requirements.version, 3)
+    const change = current().lifecycle.policyChanges.at(-1)
+    assert.equal(change.authority.id, source.id)
+    assert.equal(change.authority.kind, 'user_edit')
+    assert.equal(change.requirementsVersion, 3)
+    assert.equal((await fixture.tool({ action: 'read', taskId }, 'gm', manager)).scopeChanges.length, 0)
+  })
+})
+
 test('A08 cannot silently lower a previously required development, integration, or user-acceptance stage', async t => {
   const fixture = await host(t)
   const { taskId, manager, current } = await newCard(fixture, gitPolicy(), [developmentNode(), integrationNode()])
@@ -140,6 +318,38 @@ test('a user requirement edit makes the current lifecycle stale and blocked unti
   assert.equal(current().lifecycle.requirements.version, 3)
   assert.equal(current().lifecycle.stages.requirements.state, 'completed')
   assert.equal(current().lifecycle.pendingRequirementEdit, undefined)
+})
+
+test('a returned user review can re-enter analysis after every technical node was accepted and retains the previous decision', async t => {
+  const fixture = await host(t)
+  const policy = { development: { required: true }, testing: { required: false, reason: 'A document needs no separate tester.' }, integration: { required: false, reason: 'No repository change.' }, humanAcceptanceRequired: true }
+  const { taskId, manager, current } = await newCard(fixture, policy, [developmentNode()])
+  const submit = async (number, result) => {
+    await eventually(() => current().rounds.length === number)
+    const round = current().rounds[number - 1]
+    const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
+    await fixture.tool({ action: 'start', taskId, round: number }, 'gd', execution)
+    await fixture.tool({ action: 'submit', taskId, round: number, result }, 'gd', execution)
+    await eventually(() => current().humanReview?.version === number)
+  }
+  await submit(1, 'Original report is ready.')
+  assert.ok(current().rounds[0].planNode.acceptedAt)
+  const reviewId = current().humanReview.id
+  assert.equal((await fixture.call('project-acceptance', { roomId: 'r', taskId, reviewId, decision: 'return', feedback: 'Explain the source dates in the report.' })).ok, true)
+  const issue = current().lifecycle.issues.find(item => item.kind === 'human_return')
+  await fixture.tool({ action: 'resolve_issue', taskId, expectedRevision: current().lifecycle.revision, issueId: issue.id, resolved: true,
+    decision: 'Revise the original report to address source dates.', resolutionEvidence: 'The requested change is preserved in the user review.' }, 'gm', manager)
+  await fixture.tool({ action: 'submit_requirements', taskId, version: 2, requirementsVersion: 3, expectedRevision: current().lifecycle.revision,
+    plan: 'The report must explain source dates.', acceptance: 'The user can find source dates in the report.', reason: 'The user returned the original report.', analysisSources: ['user review ' + reviewId],
+    completionPolicy: policy, nodes: [{ ...developmentNode(), instructions: 'Add source dates to the report.' }] }, 'gm', manager)
+  await submit(2, 'The corrected report includes source dates.')
+  assert.equal(current().lifecycle.stages.overall.state, 'pending')
+  assert.notEqual(current().humanReview.id, reviewId)
+  assert.equal(current().previousReviews.at(-1).id, reviewId)
+  assert.equal(current().previousReviews.at(-1).status, 'returned')
+  assert.equal(current().previousReviews.at(-1).feedback, 'Explain the source dates in the report.')
+  assert.equal((await fixture.call('project-acceptance', { roomId: 'r', taskId, reviewId: current().humanReview.id, decision: 'approve' })).ok, true)
+  assert.equal(current().lifecycle.stages.overall.state, 'completed')
 })
 
 function legacyRepository(t) {
@@ -236,5 +446,33 @@ test('the SQLite task status index agrees with the API lifecycle when a saved is
   assert.equal(current().lifecycle.issues[0].state, 'open')
   const db = new DatabaseSync(join(fixture.home, 'state', 'rooms', 'id-r', 'room.sqlite'), { readOnly: true })
   try { assert.equal(db.prepare('SELECT status FROM tasks WHERE source_kind = ? AND task_id = ?').get('project', taskId).status, detail.status) }
+  finally { db.close() }
+})
+
+
+test('partial legacy migration relinquishes an explicit done status to the lifecycle API and SQLite index across restart', async t => {
+  const repository = legacyRepository(t)
+  const fixture = await host(t, value => {
+    const card = legacyCard(repository)
+    card.status = 'done'
+    card.plans[0].nodes.push({ no: 2, title: 'Remaining original delivery', ownerId: 'd', instructions: 'Finish the remaining original work.', deliverable: 'Verified additional commit', acceptance: 'The additional original work is verifiable.', writePaths: ['remaining.txt'], dependsOn: [1] })
+    value.rooms.r.projectCards = { 'legacy-card': card }
+    return value
+  })
+  const manager = { kind: 'request', role: 'request', roomId: 'r', taskId: 'legacy-card' }
+  await fixture.tool({ action: 'reconcile_stage', taskId: 'legacy-card', adoptedRounds: [1],
+    plan: 'Preserve the accepted commit and finish the remaining original delivery.', acceptance: 'Both original deliveries have immutable evidence.',
+    analysisSources: ['legacy card and read-only Git proof'], completionPolicy: migrationPolicy }, 'gm', manager)
+  await fixture.rt.waitForLifecycleIdle()
+  await fixture.restart()
+  await fixture.rt.waitForLifecycleIdle()
+  const current = fixture.rt.state.rooms.r.projectCards['legacy-card']
+  assert.equal(Object.hasOwn(current, 'status'), false)
+  assert.equal(current.lifecycle.legacyStatus, 'done', 'the old scalar remains historical evidence')
+  const detail = await fixture.tool({ action: 'read', taskId: 'legacy-card' }, 'gm', manager)
+  assert.notEqual(detail.status, 'done')
+  assert.notEqual(detail.stages.overall.state, 'completed')
+  const db = new DatabaseSync(join(fixture.home, 'state', 'rooms', 'id-r', 'room.sqlite'), { readOnly: true })
+  try { assert.equal(db.prepare('SELECT status FROM tasks WHERE source_kind = ? AND task_id = ?').get('project', 'legacy-card').status, detail.status) }
   finally { db.close() }
 })

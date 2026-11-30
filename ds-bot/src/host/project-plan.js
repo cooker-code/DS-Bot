@@ -62,7 +62,7 @@ function previousPlanNode(card, latest, raw) {
 
 // Identity survives renaming and reordering. Only an unchanged execution contract
 // and the same approved inputs allow old evidence or a live execution to carry.
-function inheritPlanItems(card, latest, nodes, rawNodes, version) {
+function inheritPlanItems(card, latest, nodes, rawNodes, version, requirementsVersion) {
   const links = { ...card.planItemLinks }
   const carried = { ...card.planCarriedRounds }
   const used = new Set()
@@ -80,6 +80,7 @@ function inheritPlanItems(card, latest, nodes, rawNodes, version) {
     const inputRounds = node.dependsOn.map(no => nodes[no - 1].reuseRound).sort((a, b) => a - b)
     if (!round?.planNode || !isDeepStrictEqual(round.planNode.inputs.map(input => input.round).sort((a, b) => a - b), inputRounds)) continue
     if (round.planNode.acceptedAt && !card.lifecycle) node.reuseRound = oldView.round
+    else if (requirementsVersion > lifecycleRequirementsVersion(card)) continue
     else if (node.ownerId === round.ownerId && !(card.humanReview?.status === 'returned' && card.humanReview.round === oldView.round) && !round.planNode.block && !round.planNode.supersededBy && !round.failedAt)
       carried[version + ':' + node.no] = oldView.round
   }
@@ -191,8 +192,10 @@ export function savePlan(card, args, room, actor) {
     }
     return node
   })
-  const itemLinks = inheritPlanItems(card, latest, nodes, args.nodes, v)
+  const itemLinks = inheritPlanItems(card, latest, nodes, args.nodes, v, args.requirementsVersion)
+  const allowedRetiredStages = new Set(args.allowedRetiredStages ?? [])
   if (latest?.nodes.some(old => (old.fixedOwner || old.independentReview) &&
+      !allowedRetiredStages.has(old.stage ?? (old.independentReview ? 'testing' : 'development')) &&
       !nodes.some(node => (itemLinks.links[v + ':' + node.no] ?? v + ':' + node.no) === planItemId(card, latest, old))))
     throw new Error('A plan revision must preserve the existing constrained nodes.')
   for (const node of nodes.filter(n => n.reuseRound)) {
@@ -225,7 +228,7 @@ export function savePlan(card, args, room, actor) {
   if (changesTree || gitNodes.some(n => !sameCheckout(n, first)))
     throw new Error('Use the same task worktree and branch for every Git step.')
   checkParallelScopes(nodes)
-  if (latest && nodeViews(card, latest).every(node => ['verified','omitted'].includes(node.status))) throw new Error('This task is complete.')
+  if (!card.lifecycle && latest && nodeViews(card, latest).every(node => ['verified','omitted'].includes(node.status))) throw new Error('This task is complete.')
   if ((card.humanAcceptanceRequired || (card.humanReview && card.humanReview.status !== 'approved')) && nodes.every(node => node.reuseRound))
     throw new Error('Keep a final deliverable for the requested human acceptance.')
   const at = Date.now()
@@ -294,18 +297,28 @@ export function lifecyclePlanInputs(card) {
   for (const node of nodes) {
     const round = card.rounds[node.round - 1]
     if (!round?.submittedAt || !round.result || node.stage === 'integration' || round.planNode?.block || round.planNode?.supersededBy) continue
-    const boundVersion = round.lifecycleBinding?.requirementsVersion
+    const binding = round.lifecycleBinding ?? {}
+    const sourceRequirementsVersion = binding.requirementsVersion ?? lifecycleRequirementsVersion(card)
+    const sourcePlanVersion = binding.planVersion ?? round.planNode?.version
+    const sourceItemId = binding.itemId ?? node.itemId
+    const sourceStage = binding.stage ?? node.stage
     const explicitReuse = node.reuseRound === node.round && Boolean(round.planNode?.acceptedAt)
-    if (boundVersion !== lifecycleRequirementsVersion(card) && !explicitReuse) continue
     const artifact = round.mainReview?.commit ?? round.validation?.candidates?.[0] ?? round.planNode?.artifact ?? round.dispatchId
-    receipts.push({ receiptId: 'round:' + round.dispatchId, stage: node.stage, effective: true,
-      result: node.stage === 'testing' ? 'passed' : 'completed', itemId: node.itemId, round: node.round,
-      planVersion: plan.version, sourcePlanVersion: round.planNode?.version,
-      requirementsVersion: explicitReuse ? lifecycleRequirementsVersion(card) : boundVersion,
-      ...(explicitReuse && { adoptedFrom: { requirementsVersion: boundVersion, planVersion: round.planNode.version, round: node.round } }),
-      targetKind: node.stage === 'testing' && round.validation ? 'candidate' : node.deliveryKind === 'code' ? 'commit' : node.deliveryKind,
+    const sourceReceiptId = 'round:' + round.dispatchId
+    const source = { receiptId: sourceReceiptId, stage: sourceStage, effective: true,
+      result: sourceStage === 'testing' ? 'passed' : 'completed', itemId: sourceItemId, round: node.round,
+      planVersion: sourcePlanVersion, requirementsVersion: sourceRequirementsVersion,
+      targetKind: sourceStage === 'testing' && round.validation ? 'candidate' : node.deliveryKind === 'code' ? 'commit' : node.deliveryKind,
       independent: Boolean(node.independentReview && round.planNode.inputs.every(input => card.rounds[input.round - 1].ownerId !== round.ownerId)),
-      artifact, at: round.submittedAt })
+      artifact, at: round.submittedAt }
+    receipts.push(source)
+    const targetRequirementsVersion = lifecycleRequirementsVersion(card)
+    const adopted = explicitReuse || sourcePlanVersion !== plan.version || sourceRequirementsVersion !== targetRequirementsVersion || sourceItemId !== node.itemId || sourceStage !== node.stage
+    if (adopted) receipts.push({ ...source,
+      receiptId: ['adoption', round.dispatchId, targetRequirementsVersion, plan.version, node.itemId].join(':'),
+      stage: node.stage, itemId: node.itemId, planVersion: plan.version, requirementsVersion: targetRequirementsVersion,
+      adoptedFrom: { receiptId: sourceReceiptId, requirementsVersion: sourceRequirementsVersion, planVersion: sourcePlanVersion, itemId: sourceItemId, round: node.round },
+    })
   }
   if (card.humanReview?.status === 'approved' && card.humanReview.version === plan?.version)
     receipts.push({ receiptId: 'acceptance:' + card.humanReview.id, stage: 'acceptance', effective: true,

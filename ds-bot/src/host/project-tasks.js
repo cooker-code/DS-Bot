@@ -1,6 +1,6 @@
 import { setProjectQuestions, publicProjectQuestions, questionBlocksNode, openProjectQuestions } from './project-questions.js'
 import { snapshotResultFiles } from './project-result-files.js'
-import { beginValidation, checkpointValidation, validationReceipt } from './project-validation.js'
+import { beginValidation, checkpointValidation, validationReceipt, validationInputs } from './project-validation.js'
 import { taskError, editableProjectStatuses } from '../shared/task-settings.js'
 import { assistantId, decidesGitWorkspace, runsProject, projectNotice } from './project-assistant.js'
 // Project cards belong to the group. Keep small assignment records here and resolve
@@ -307,7 +307,7 @@ export async function updateProjectTaskText(rt, { roomId, taskId, field: key, pr
     if (card.lifecycle) {
       revised.lifecycle = structuredClone(card.lifecycle)
       revised.lifecycle.stages.requirements = { state: 'stale', reason: 'The user changed the ' + key + '; the assistant must analyze the revised scope.' }
-      revised.lifecycle.pendingRequirementEdit = { field: key, at: updatedAt }
+      revised.lifecycle.pendingRequirementEdit = { id: 'user-edit:' + key + ':' + updatedAt, field: key, at: updatedAt, requirementsVersion: lifecycleRequirementsVersion(card) ?? 1 }
       recordLifecycleIssue(rt, room, revised, { kind: 'requirement_edit', stage: 'requirements', reason: 'The user edited the task ' + key + '.',
         evidence: key + ' edited at ' + updatedAt, waitingFor: 'Coordinator analysis and a new requirements submission' }, 'user')
       if (revised.humanReview) { revised.previousReviews = [...(card.previousReviews ?? []), { ...revised.humanReview, supersededAt: updatedAt }]; delete revised.humanReview }
@@ -717,6 +717,7 @@ export function install(rt) {
             const plan = changed.plans.at(-1), node = plan.nodes[round.planNode.node - 1]
             round.lifecycleBinding = { requirementsVersion: lifecycleRequirementsVersion(changed), planVersion: plan.version,
               stage: node.stage, itemId: planItemId(changed, plan, node) }
+            rt.captureTaskRoleSnapshot?.(room, changed, round, rt.taskRoleForNode(node), round.ownerId)
             rt.registerLifecycleDispatch(changed, { roomId: room.id, taskId: changed.id, version: plan.version,
               node: node.no, round: reply.dispatchRound, ownerId: round.ownerId, managerSession: session })
           }
@@ -737,12 +738,15 @@ export function install(rt) {
           if (args.action === 'block' && round?.planNode?.block) rt.stageFormalProjectResult(changed, round, 'Execution blocked; the task assistant must coordinate recovery. ' + round.planNode.block.reason)
           advancePlanLifecycle(changed)
           maybeRequestLifecycleAcceptance(changed)
+          rt.stageLifecycleNotifications?.(room.id, changed)
           result = JSON.stringify({ ...reply, ...projectCardSummary(changed) })
         }
         if (args.action === 'approve' || args.action === 'plan' || (args.action === 'submit' && JSON.parse(result).status === 'done')) completeRelatedCards(draft.projectCards)
+        const undoCatalog = changed?.lifecycle && JSON.parse(result).dispatchRound ? rt.ensureTaskRoleCatalog?.() : undefined
         if (Object.keys(draft.projectCards).length) room.projectCards = draft.projectCards
         if (previousInbox) room.projectInbox = draft.projectInbox
         return () => {
+          undoCatalog?.()
           if (previousCards) room.projectCards = previousCards
           else delete room.projectCards
           if (previousInbox) room.projectInbox = previousInbox
@@ -1056,6 +1060,8 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
           throw new Error('The declared delivery kind differs from this work item. Ask the coordinator to correct the contract.')
         if (card.lifecycle && node?.stage === 'testing' && !round.validation && (args.testVerdict !== 'passed' || !args.cleanupEvidence))
           throw new Error('Submit a passing independent review with testVerdict=passed and verified cleanup evidence.')
+        if (card.lifecycle && node?.stage === 'testing' && !round.validation && validationInputs(card, round).some(input => codeDelivery(card, input)))
+          throw new Error('Code testing must bind the immutable development candidates before it can pass.')
         if (binding && currentBinding(card, round) && executionNode(card, round).mergeToDev && !round.integration)
           throw new Error('Verify the independently tested candidate on dev before submitting.')
         if ((!binding || currentBinding(card, round)) && codeDelivery(card, round) && !round.mainReview)
@@ -1095,6 +1101,7 @@ export async function decideAcceptance(rt, room, args) {
     if (!room || rt.roomOf(room.id) !== room || !review || review.id !== args.reviewId ||
         review.version !== original.plans.at(-1).version) throw new Error('This acceptance request is no longer current.')
     if (review.status === status && review.feedback === feedback) return
+    if (original.lifecycle?.terminal) throw new Error('A stopped task cannot accept a new final review.')
     if (original.completedWithTaskId) throw new Error('This task was completed with its primary task.')
     if (review.status !== 'pending' || original.clarification) throw new Error('This task is not awaiting that decision.')
     const card = structuredClone(original)
@@ -1103,6 +1110,7 @@ export async function decideAcceptance(rt, room, args) {
     if (card.lifecycle) {
       if (!approved) recordLifecycleIssue(rt, room, card, { kind: 'human_return', stage: 'overall', reason: feedback, evidence: review.artifact, waitingFor: 'Coordinator response to the user acceptance feedback' }, 'user')
       advancePlanLifecycle(card)
+      rt.stageLifecycleNotifications?.(room.id, card)
     }
     const previous = room.projectCards
     const cards = { ...previous, [args.taskId]: card }
@@ -1110,7 +1118,10 @@ export async function decideAcceptance(rt, room, args) {
     room.projectCards = cards
     return () => { room.projectCards = previous }
   } })
-  if (room?.projectCards?.[args.taskId]?.lifecycle) await rt.taskLifecycleChanged(room.id, args.taskId)
+  if (room?.projectCards?.[args.taskId]?.lifecycle) {
+    await rt.taskLifecycleChanged(room.id, args.taskId)
+    return true
+  }
   if (approved && assistantId(room)) await projectNotice(rt, room, room.admin, { taskId: args.taskId },
     'accepted:' + review.id, 'Human final acceptance passed. Read the card and use project_task report to tell the user the result.')
   if (!approved) {
