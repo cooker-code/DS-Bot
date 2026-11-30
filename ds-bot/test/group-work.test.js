@@ -4714,3 +4714,18 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   assert.equal((await manager({ action: 'read', taskId })).status, 'done')
   assert.equal(git(repo, 'rev-parse', 'dev'), base)
 })
+
+test('a bounded batch returns the same scoped history as individual reads and rejects malformed ranges', async t => {
+  const host = await start(t)
+  rt.ledger.append('group-r1', { event: 'anchor', id: 'one', from: 1 })
+  rt.logRoom(rt.roomOf('r1'), { who: 'Writer', botId: 'b', text: '完整历史' })
+  rt.ledger.append('group-r1', { event: 'anchor', id: 'two', from: 2 })
+  const ranges = [{ from: 1, anchor: 'one' }, { from: 2, anchor: 'two' }]
+  const single = await Promise.all(ranges.map(range => host.call('group-rows', { roomId: 'r1', ...range })))
+  const batch = await host.call('group-rows-batch', { roomId: 'r1', ranges })
+  assert.deepEqual(batch.value.views, single.map(result => result.value))
+  for (const ranges of [[], Array(65).fill({ from: 1 }), [null], [{ from: '1' }], [{ from: 1, anchor: {} }]]) {
+    const result = await host.call('group-rows-batch', { roomId: 'r1', ranges })
+    assert.equal(result.error.code, 'bot/invalid')
+  }
+})

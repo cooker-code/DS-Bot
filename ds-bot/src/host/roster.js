@@ -1,6 +1,7 @@
 import { taskError } from '../shared/task-settings.js'
 import { memberSettings, setMemberSettings } from './team-storage/member-settings.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
+import { roleBindingsForRoom } from './task-role-plugins.js'
 // Roster: creating, changing, and deleting Bots and group chats, the Main Bot role, and
 // the first Main Bot of a new team.
 import { openSessions } from './threads.js'
@@ -853,7 +854,7 @@ export function install(rt) {
         if (added.length) changes.push(`added ${names(added)}`)
         if (names(removed)) changes.push(`removed ${names(removed)}`)
         const oldRoles = room.memberRoles, explicit = Array.isArray(oldRoles)
-        const legacyRoles = Object.entries(room.taskRoleBindings?.roles ?? {}).flatMap(([roleId, binding]) =>
+        const legacyRoles = Object.entries(roleBindingsForRoom(room, state).roles).flatMap(([roleId, binding]) =>
           ['development', 'testing', 'git-integration'].includes(roleId) && binding?.enabled
             ? (binding.members ?? []).map(botId => ({ botId, roleId, enabled: true, assignedAt: 0, assignedBy: 'legacy', version: room.taskRoleBindings?.version ?? 0, migratedFrom: 'taskRoleBindings' })) : [])
         const sourceRoles = explicit ? oldRoles : legacyRoles

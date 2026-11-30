@@ -1972,12 +1972,12 @@ export function install(rt) {
     return items
   }
 
-  async function partPage(parts, index, cursor, steps = false) {
+  async function partPage(parts, index, cursor, steps = false, storedOnly = false) {
     const part = parts[index]
     const signal = AbortSignal.timeout(HISTORY_TIMEOUT_MS)
-    // An archived earlier part may have no live agent left; its stored events
-    // still page fine, so resolve failure only drops the live-session cap.
-    const agent = await rt.resolveAgent(part.sessionId).catch(() => undefined)
+    // Reading earlier history uses stored public events without restoring an
+    // execution Agent. The current chat still uses its live projection and cap.
+    const agent = storedOnly ? undefined : await rt.resolveAgent(part.sessionId).catch(() => undefined)
     const page = await ctx.sessionController.page({
       address: { kind: 'session', sessionId: part.sessionId },
       ...(agent ? { throughSeq: Number(agent.session.seq) - 1 } : {}),
@@ -2032,7 +2032,7 @@ export function install(rt) {
     // Aside cards belong to the part that was current when they were asked, so
     // they ride along with that part's history instead of the team view.
     const btw = botId === undefined ? [] : (await rt.btwPartCards?.(botId, parts[index].sessionId)) ?? []
-    return { ...(await partPage(parts, index, cursor)), btw, startedAt: parts[at].startedAt }
+    return { ...(await partPage(parts, index, cursor, false, true)), btw, startedAt: parts[at].startedAt }
   }
 
   // A Bot's whole own chat, newest page first: the current part, then the earlier

@@ -39,6 +39,7 @@ import { GROUP_REF, output } from './tools.js'
 import { searchGroupBook } from './group-search.js'
 import { failureLine } from './turns.js'
 import { parseBook } from './ledger.js'
+import { groupHistoryIndex } from './group-history-index.js'
 
 const ROOM_LOG_MAX = 60
 const ROOM_FIRST_LOOK = 12
@@ -336,24 +337,23 @@ export function install(rt) {
   // `to` undefined: up to the next anchor, or to the end while there is none (`open`).
   // `anchor` names the call, so the next call in the book ends its rows even when it starts
   // at the same seq.
+  const historyIndex = groupHistoryIndex()
   const rowsView = (roomId, from, to, anchor) => {
     const room = rt.roomOf(roomId)
     if (room !== undefined) ensureRoomLog(room)
     let end = to
     let anchorKeys
+    const index = historyIndex(rt.ledger.open(bookOf(roomId)))
     if (end === undefined) {
-      const records = rt.ledger.records(bookOf(roomId))
-      const at = anchor === undefined ? -1 : records.findIndex(record => record.event === 'anchor' && record.id === anchor)
-      anchorKeys = records[at]?.scopeKeys
-      const next = at === -1
-        ? records.filter(record => record.event === 'anchor' && record.from > from).map(record => record.from)
-        : [records.slice(at + 1).find(record => record.event === 'anchor' && (!anchorKeys || (anchorKeys.length === 1 && record.scopeKeys?.includes(anchorKeys[0]))))?.from].filter(seq => seq !== undefined)
-      if (next.length > 0) end = Math.min(...next) - 1
+      const entry = anchor === undefined ? undefined : index.byId.get(anchor)
+      anchorKeys = entry?.record.scopeKeys
+      const next = entry === undefined ? index.nextFrom(from) : entry.next
+      if (next !== undefined) end = next - 1
     }
     // Not the messages the group's own Session shows itself.
     const rows = rt.ledger.range(bookOf(roomId), from, end).filter(record => record.session !== true && (!anchorKeys || anchorKeys.includes(scopeOf(record)))).map(rowOf).filter(Boolean)
     const called = new Set()
-    for (const event of rt.ledger.records(bookOf(roomId))) {
+    for (const event of index.rounds) {
       if (event.event === 'round' && event.from >= from && (end === undefined || event.from <= end) &&
           (!anchorKeys || anchorKeys.includes(scopeOf(event)))) {
         for (const id of event.calledIds ?? []) called.add(id)

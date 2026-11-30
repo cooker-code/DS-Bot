@@ -96,7 +96,7 @@ export function install(rt) {
     }
     // An interruption can leave the last line without its end; the next record starts on a
     // line of its own, or it would join the cut one and be lost with it.
-    const entry = { records, bySeq: index(records), size, readOnly: !writes(), torn: text !== undefined && text !== '' && !text.endsWith('\n') }
+    const entry = { records, bySeq: index(records), revision: 0, size, readOnly: !writes(), torn: text !== undefined && text !== '' && !text.endsWith('\n') }
     books.set(book, entry)
     return entry
   }
@@ -105,6 +105,16 @@ export function install(rt) {
   function append(book, record) {
     const entry = open(book)
     entry.records.push(record)
+    entry.revision += 1
+    const sequence = sequences.get(entry)
+    if (sequence) {
+      if (Number.isInteger(record.seq)) {
+        if (sequence.records.length && record.seq < sequence.records.at(-1).seq) sequence.ordered = false
+        sequence.records.push(record)
+        sequence.last = Math.max(sequence.last, record.seq)
+      }
+      sequence.revision = entry.revision
+    }
     if (Number.isInteger(record.seq)) entry.bySeq.set(record.seq, record)
     if (!writes()) return record
     const line = `${entry.torn ? '\n' : ''}${JSON.stringify(record)}\n`
@@ -122,6 +132,8 @@ export function install(rt) {
       if (books.get(book) !== entry) return
       const at = entry.records.indexOf(record)
       if (at !== -1) entry.records.splice(at, 1)
+      entry.revision += 1
+      sequences.delete(entry)
       if (Number.isInteger(record.seq) && entry.bySeq.get(record.seq) === record) entry.bySeq.delete(record.seq)
       entry.torn = true
     }))
@@ -141,6 +153,37 @@ export function install(rt) {
     writing.set(book, run.catch(() => {}))
   }
 
+  // A derived sequence index is rebuilt once after a book changes, rather than
+  // scanning its notices and anchors for every visible reply. Old imports with
+  // unordered seqs keep their original file order through the filter fallback.
+  const sequences = new WeakMap()
+  const sequenceIndex = entry => {
+    let known = sequences.get(entry)
+    if (known?.revision === entry.revision) return known
+    const records = entry.records.filter(record => Number.isInteger(record.seq))
+    let ordered = true, last = 0
+    for (let i = 0; i < records.length; i += 1) {
+      if (i > 0 && records[i].seq < records[i - 1].seq) ordered = false
+      last = Math.max(last, records[i].seq)
+    }
+    known = { revision: entry.revision, records, ordered, last }
+    sequences.set(entry, known)
+    return known
+  }
+  const bound = (records, seq, inclusive) => {
+    let lo = 0, hi = records.length
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if (records[mid].seq < seq || (inclusive && records[mid].seq === seq)) lo = mid + 1
+      else hi = mid
+    }
+    return lo
+  }
+  const range = (book, from, to) => {
+    const { records, ordered } = sequenceIndex(open(book))
+    if (!ordered) return records.filter(record => record.seq >= from && (to === undefined || record.seq <= to))
+    return records.slice(bound(records, from, false), to === undefined ? records.length : bound(records, to, true))
+  }
   const ledger = {
     open,
     append,
@@ -151,12 +194,8 @@ export function install(rt) {
     records: book => open(book).records,
     record: (book, seq) => open(book).bySeq.get(seq),
     after: (book, since) => open(book).records.filter(record => since === undefined || (Number.isInteger(record.seq) && record.seq > since)),
-    range: (book, from, to) => open(book).records.filter(record => Number.isInteger(record.seq) && record.seq >= from && (to === undefined || record.seq <= to)),
-    lastSeq: (book) => {
-      let last = 0
-      for (const record of open(book).records) if (Number.isInteger(record.seq) && record.seq > last) last = record.seq
-      return last
-    },
+    range,
+    lastSeq: book => sequenceIndex(open(book)).last,
     // Newest first: every word has to be in the record's text.
     search: (book, query, pick = record => record.text) => {
       const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
