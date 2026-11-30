@@ -43,7 +43,7 @@ const BY_ROLE = {
   ]),
   testing: roleHeading('P04', 'Testing role', [
     'Review the assigned candidate and acceptance criteria independently of its producer. Submit a passing receipt only with the observed result and evidence; return or report a problem otherwise.',
-    'Do not test a candidate you authored when independent testing is required, even if one Bot has multiple role plugins.',
+    'Do not test a candidate you authored when independent testing is required, even if one Bot has multiple group roles.',
   ]),
   'git-integration': roleHeading('P05', 'Git integration role', [
     'Attempt integration only after required development and testing facts are satisfied and the task references a saved user authorization.',

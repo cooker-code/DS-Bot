@@ -156,6 +156,14 @@ test('user administrator transfer has one authority and role/Prompt writes roll 
     members: [{ botId: 'd', roleIds: ['development'] }] })).ok, true)
   assert.equal((await call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, name: 'Administrator', description: 'A display label cannot grant group authority.' })).ok, true)
   assert.equal(rt.state.rooms.r.admin, 'a')
+  const auditDb = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  try {
+    const event = auditDb.prepare('SELECT actor, entity_id, before_json, after_json FROM role_config_events WHERE entity_type = ?').get('definition_changed')
+    assert.equal(event.actor, 'user')
+    assert.equal(event.entity_id, 'development')
+    assert.equal(JSON.parse(event.before_json).name, 'Development')
+    assert.equal(JSON.parse(event.after_json).name, 'Administrator')
+  } finally { auditDb.close() }
   assert.equal((await call('update-room', { id: 'r', admin: 'd' })).ok, true)
   assert.equal(rt.state.rooms.r.admin, 'd')
   assert.deepEqual(rt.getTaskRoleBindings(rt.state.rooms.r).roles.reception.members, ['d'])

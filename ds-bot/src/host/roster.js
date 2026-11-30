@@ -53,10 +53,10 @@ export function install(rt) {
 
   // Administrator and assistant identity remain authoritative in the existing room
   // fields.  This is only their audit trail; it is never another appointment source.
-  const recordRoleAppointment = (room, kind, before, after) => {
+  const recordRoleAppointment = (room, kind, before, after, actor = 'user') => {
     if (before === after) return
     room.roleConfigEvents = [...(room.roleConfigEvents ?? []), {
-      id: randomUUID(), kind, at: Date.now(), by: 'user', before: before ?? null, after: after ?? null,
+      id: randomUUID(), kind, entityType: kind, entityId: room.id, at: Date.now(), actor, by: actor, before: before ?? null, after: after ?? null,
     }]
   }
 
@@ -833,11 +833,11 @@ export function install(rt) {
         for (const key of [...keys, 'unresolvedTaskAssistant']) if (Object.hasOwn(asked, key)) previous[key] = asked[key]
         for (const key of keys) asked[key] = patch[key]
         if (patch.admin !== undefined) {
-          recordRoleAppointment(asked, 'administrator_changed', previous.admin, patch.admin)
+          recordRoleAppointment(asked, 'administrator_changed', previous.admin, patch.admin, actorId)
           changes.push(patch.admin ? 'appointed the group administrator' : 'removed the group administrator')
         }
         if (patch.projectAssistantId !== undefined) {
-          recordRoleAppointment(asked, 'task_assistant_changed', previous.projectAssistantId, patch.projectAssistantId)
+          recordRoleAppointment(asked, 'task_assistant_changed', previous.projectAssistantId, patch.projectAssistantId, actorId)
           delete asked.unresolvedTaskAssistant
           changes.push(patch.projectAssistantId ? 'appointed the task assistant' : 'removed the task assistant')
         }
@@ -876,7 +876,7 @@ export function install(rt) {
       rt.dropGroupSession(room, member)
     }
     room.members = members
-    if (removed.length) room.roleConfigEvents = [...(room.roleConfigEvents ?? []), { id: randomUUID(), kind: 'members_removed', at: Date.now(), by: 'user', members: [...removed] }]
+    if (removed.length) room.roleConfigEvents = [...(room.roleConfigEvents ?? []), { id: randomUUID(), kind: 'members_removed', entityType: 'members_removed', entityId: room.id, actor: actorId ?? 'user', at: Date.now(), by: actorId ?? 'user', members: [...removed] }]
     if (admin !== (room.admin ?? null)) changes.push(admin ? `made ${rt.botOf(admin).name} the admin` : 'removed the admin')
     room.admin = admin
     if (patch.projectAssistantId !== undefined) {
@@ -884,8 +884,8 @@ export function install(rt) {
       room.projectAssistantId = assistant
       changes.push(assistant ? 'appointed the task assistant' : 'removed the task assistant')
     }
-    recordRoleAppointment(room, 'administrator_changed', previousAdmin, room.admin ?? null)
-    recordRoleAppointment(room, 'task_assistant_changed', previousAssistant, room.projectAssistantId ?? null)
+    recordRoleAppointment(room, 'administrator_changed', previousAdmin, room.admin ?? null, actorId)
+    recordRoleAppointment(room, 'task_assistant_changed', previousAssistant, room.projectAssistantId ?? null, actorId)
     if (patch.taskManagementEnabled !== undefined) {
       room.taskManagementEnabled = patch.taskManagementEnabled
       changes.push(patch.taskManagementEnabled ? 'enabled task management' : 'disabled task management')

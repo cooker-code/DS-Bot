@@ -50,7 +50,8 @@ function activeApiBinding(state, role) {
   return saved ? clone(saved) : { roleId: role, version: 1, actions: ACTIONS[role] ?? [], stages: BUILTINS[role]?.stages ?? [], source: 'builtin', active: true }
 }
 function appendEvent(target, event) {
-  const list = [...(target.roleConfigEvents ?? []), event]
+  const list = [...(target.roleConfigEvents ?? []), { ...event, actor: event.by,
+    entityType: event.kind, entityId: event.roleId ?? target.id, version: event.afterVersion }]
   target.roleConfigEvents = list
 }
 function ensureCatalog(state) {
@@ -241,7 +242,7 @@ export function install(rt) {
           if (body.testingRequired !== undefined && typeof body.testingRequired !== 'boolean') throw new Error('testingRequired must be true or false.')
           current.memberRoles = records; current.memberRoleVersion = currentBindings.version + 1
           current.taskRoleBindings = { version: current.memberRoleVersion, testingRequired: body.testingRequired ?? oldLegacy?.testingRequired === true, integrationAuthorizations }
-          appendEvent(current, { id: randomUUID(), kind: 'member_roles_changed', at: Date.now(), by: 'user', beforeVersion: currentBindings.version, afterVersion: current.memberRoleVersion, members: clone(records) })
+          appendEvent(current, { id: randomUUID(), kind: 'member_roles_changed', at: Date.now(), by: 'user', beforeVersion: currentBindings.version, afterVersion: current.memberRoleVersion, before: clone(currentBindings.roles), after: clone(records), members: clone(records) })
           undoIssues = stageTaskRoleIssues(rt, [current], 'The user saved a changed group role binding.')
           result = bindings(current)
           return () => { undoIssues?.(); current.memberRoles = oldRoles; current.memberRoleVersion = oldVersion; current.taskRoleBindings = oldLegacy; current.roleConfigEvents = oldEvents; rt.state.roleDefinitions = oldDefinitions; rt.state.rolePromptVersions = oldPrompts; rt.state.roleApiBindings = oldApiBindings }
@@ -284,7 +285,8 @@ export function install(rt) {
           result = { ...current, name: body.name === undefined ? current.name : text(body.name, 'Role name', 120), description: body.description === undefined ? current.description : text(body.description, 'Role description', 1000), enabled: body.enabled === undefined ? current.enabled !== false : body.enabled === true, version: current.version + 1, changedAt: Date.now(), changedBy: 'user' }
           rt.state.roleDefinitions = { ...rt.state.roleDefinitions, [id]: result }
           rt.state.roleCatalogVersion = (oldVersion ?? 0) + 1
-          appendEvent(rt.state, { id: randomUUID(), kind: 'definition_changed', roleId: id, at: result.changedAt, by: 'user', beforeVersion: current.version, afterVersion: result.version, enabled: result.enabled })
+          appendEvent(rt.state, { id: randomUUID(), kind: 'definition_changed', roleId: id, at: result.changedAt, by: 'user', beforeVersion: current.version, afterVersion: result.version,
+            before: clone(current), after: clone(result), enabled: result.enabled })
           undoIssues = stageTaskRoleIssues(rt, Object.values(rt.state.rooms ?? {}), 'The user changed the shared role definition.')
           return () => { undoIssues?.(); rt.state.roleDefinitions = oldDefinitions; rt.state.rolePromptVersions = oldPrompts; rt.state.roleApiBindings = oldBindings; rt.state.roleConfigEvents = oldEvents; rt.state.roleCatalogVersion = oldVersion }
         } catch (error) { undoIssues?.(); rt.state.roleDefinitions = oldDefinitions; rt.state.rolePromptVersions = oldPrompts; rt.state.roleApiBindings = oldBindings; rt.state.roleConfigEvents = oldEvents; rt.state.roleCatalogVersion = oldVersion; throw error }

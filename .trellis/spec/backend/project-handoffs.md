@@ -56,3 +56,5 @@
 错误：卡片已从 pendingIntakes 消失，便认为已下发；或者消息返回成功便标记已开工。
 
 正确：扫描已受理原卡，分别验证交接 delivered、助理的 task_plans 和执行者 start 写入的 task_rounds.started_at。隔离验证与日用实际生效分别记录。
+
+群角色与默认Prompt的业务API由 task-role-plugins.js 管理，独立表与历史编解码由 team-storage/project-roles.js 管理。管理员与助理沿原任命，普通专业角色多选。A08/dispatch须在原保存事务内调用ensureTaskRoleCatalog并合并undo；分析与正式轮次分别保存roleSnapshots。新轮次采用当前默认Prompt，旧轮次正文保持不变。移除/停用角色保存role_removed问题而不免除原必需阶段；只有用户真实scopeChange引用可由助理在新A08中变更需求政策。

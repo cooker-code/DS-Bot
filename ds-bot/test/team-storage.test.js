@@ -22,12 +22,14 @@ test('the installed schema and the proposed split schema both cover the legacy r
     attach('team.sqlite', 'installed')
     attach('bots.sqlite', 'bot_base')
     attach('a.sqlite', 'room')
-    db.exec(sql)
+    // A fresh catalog uses its current base DDL. Upgrade blocks are applied only
+    // to an existing old catalog, matching split.js rather than creating twice.
+    db.exec(sql.replace(/-- @catalog-upgrade \d+[\s\S]*?(?=-- @database)/g, ''))
     const tables = schema => db.prepare(`SELECT name FROM ${schema}.sqlite_schema WHERE type='table' ORDER BY name`).all().map(r => r.name)
-    assert.deepEqual(tables('main'), ['room_catalog', 'team_state'])
+    assert.deepEqual(tables('main'), ['role_api_bindings', 'role_config_events', 'role_definitions', 'role_prompt_versions', 'room_catalog', 'team_state'])
     assert.deepEqual(tables('bot_base'), ['bots'])
     const groupTables = ['room_member_settings', 'room_members', 'room_todos', 'rooms', 'task_blocks', 'task_intakes', 'task_notes', 'task_rounds', 'tasks']
-    assert.deepEqual(tables('room'), [...groupTables, 'project_branches', 'project_inbox', 'task_plans', 'task_plan_nodes', 'task_plan_dependencies', 'task_round_plans', 'task_round_inputs', 'task_node_blocks', 'task_recovery_decisions'].sort())
+    assert.deepEqual(tables('room'), [...groupTables, 'project_branches', 'project_inbox', 'task_plans', 'task_plan_nodes', 'task_plan_dependencies', 'task_round_plans', 'task_round_inputs', 'task_node_blocks', 'task_recovery_decisions', 'group_member_roles', 'role_config_events', 'task_role_snapshots'].sort())
     assert.deepEqual(tables('installed'), ['bots', ...groupTables.filter(name => name !== 'room_member_settings'), 'team_state'])
 
     const knownKeys = schema => db.prepare(`SELECT entity, json_key FROM ${schema}.known_json_keys`).all().map(r => r.entity + '.' + r.json_key)

@@ -297,6 +297,7 @@ export function lifecyclePlanInputs(card) {
   for (const node of nodes) {
     const round = card.rounds[node.round - 1]
     if (!round?.submittedAt || !round.result || node.stage === 'integration' || round.planNode?.block || round.planNode?.supersededBy) continue
+    if (legacy && !round.lifecycleBinding) continue
     const binding = round.lifecycleBinding ?? {}
     const sourceRequirementsVersion = binding.requirementsVersion ?? lifecycleRequirementsVersion(card)
     const sourcePlanVersion = binding.planVersion ?? round.planNode?.version
