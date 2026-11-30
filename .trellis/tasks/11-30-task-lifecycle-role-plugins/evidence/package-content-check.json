@@ -1,0 +1,10 @@
+{
+  "displayVersion": "0.3.10.38",
+  "npmVersion": "0.3.10-local.38",
+  "path": "<repo>/.worktrees/codex%2Ftask-lifecycle-role-plan/ds-bot/ds-bot-0.3.10-local.38.tgz",
+  "files": 194,
+  "bytes": 1805066,
+  "sourceFilesMatch": true,
+  "requiredLifecycleAndRoleFilesPresent": true,
+  "sourceCommit": "b326e05ea095a015f9ab61afa62f4a78f41326c9"
+}

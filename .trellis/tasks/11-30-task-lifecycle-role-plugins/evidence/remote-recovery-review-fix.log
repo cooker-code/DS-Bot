@@ -1,0 +1,16 @@
+Remote recovery review fix
+
+Command:
+  cd ds-bot && npm test -- test/project-integration.test.js
+
+Result: 11 passing, 0 failing.
+
+Coverage added by this fix:
+  - A same-ID operation with no saved PR receipt calls provider.find using the fixed
+    authorized base, feature head, and verified candidate.
+  - A push-success/create-failure window remains on its original operation ID; after
+    a saved assistant decision and unchanged target, recovery creates exactly one
+    eventual PR instead of changing identity.
+  - A PR-created/savePull-failure window is recovered by provider.find; the found,
+    matching PR is saved before merge and no second PR is created.
+  - A mismatching recovered PR is rejected by the fixed base/head/candidate checks.

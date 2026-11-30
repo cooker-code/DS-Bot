@@ -1,0 +1,492 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/project-role-membership.test.js test/task-lifecycle-contract.test.js test/roster.test.js test/permissions.test.js
+
+✔ a Bot's preset is set on its chat and its group Sessions (1.447209ms)
+✔ a fresh Session gets the Bot's preset, and a Bot without one keeps the default (0.25925ms)
+✔ an unknown preset is refused and the Bot keeps its own (0.292959ms)
+✔ the catalog lists the presets DSH offers, or nothing without the presets service (0.14025ms)
+✔ Auto review is not offered or kept as a Bot's preset (0.1325ms)
+✔ a preset the Bot's own chat refuses is not kept (0.14225ms)
+✔ the last preset asked for wins when two Bot changes overlap (2.9065ms)
+✔ a failed change does not roll back a newer one that already applied (0.452625ms)
+✔ a failed change rolls back to the last applied preset, not to a failed request (0.455333ms)
+✔ a superseded change leaves no Session on a preset that lost (0.479083ms)
+✔ the last preset asked for wins when two group changes overlap (0.379166ms)
+✔ a change that fails on one part puts the parts already changed back (0.551167ms)
+✔ a rollback that is still applying does not write over a newer, stricter request (0.727583ms)
+✔ a stricter preset reaches the parts opened while the Bot was busy (0.166375ms)
+✔ removing a member disables its professional roles in the same SQLite save, keeps required testing and routes the issue to the appointed assistant (48.258167ms)
+✔ a failed membership save restores members, role records, versions and lifecycle issues together (26.443833ms)
+✔ a combined member and folder request validates the folder before changing any membership (26.98325ms)
+✔ combined membership and other configuration is persisted with one atomic write (28.752334ms)
+[ds-bot] ds-bot: group r, Bot admin, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot assistant, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot developer, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot tester, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: group r, Bot admin, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot assistant, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot developer, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ the update-room API persists a lifecycle role removal and disabled membership across restart (3426.900458ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the first Main Bot waits for the user to pick a model, then greets (167.953291ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ other Bots start on the default model and greet at once (81.889792ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a new name must be one "@" can call; a name saved before the rule still saves (43.653917ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the main kickoff asks in plain text and gives way to the Bot's instructions (60.25075ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ the copy kickoff asks in plain text and gives way to the Bot's instructions (79.846458ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ the made by a Main Bot kickoff asks in plain text and gives way to the Bot's instructions (67.349125ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ the made by the user kickoff asks in plain text and gives way to the Bot's instructions (57.201667ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Writer not ready, greeting on its current model: providers unreadable
+at rt.waitForModel (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:206:41)
+at buildBot (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/roster.js:276:15)
+at async holdName (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/roster.js:143:14)
+at async handle (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:694:23)
+at async Object.fetch (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:1301:22)
+at async call (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:88:22)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:207:16)
+at async Test.run (node:internal/test_runner/test:1409:7)
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a greeting whose model wait fails still goes out, with no unhandled rejection (62.2145ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a first message from the user is helped with, not replaced by an opening question (56.7005ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+✔ a group the user makes without a first message opens with its admin asking what it is for (161.584833ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a Bot takes a thinking level its model serves, applied with the model (157.294375ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Coder not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Plain not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Plain copy not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Tester not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a new Bot inherits the profile default thinking level (108.274459ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the state reports a changed model list without a new revision (32.697208ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ an unchanged state answer skips the live fields a window already holds (29.329125ms)
+✔ a window holding live state gets fresh fields after the host restarts at the same revision (51.715708ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a new team starts with a DeepSeek-blue whale as its Main Bot (36.859959ms)
+✔ a team from before the whale was stored gets it once, on its first Main Bot only (39.821583ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ another Bot takes the Main Bot place in one step (40.670417ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ a Main Bot moves to the front and the others keep their order (59.70225ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ set-main keeps one Main Bot and replaces only a Main Bot (37.685541ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ deleting a Bot or group chat stops its Session, so its tasks are removed (94.363708ms)
+✔ deleting a Bot also stops its past parts' Sessions, where tasks can stay armed (29.434625ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: Bot Writer not archived: archive refused
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:529:100)
+at Test.runInAsyncScope (node:async_hooks:227:14)
+at Test.run (node:internal/test_runner/test:1402:25)
+at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+at Test.postRun (node:internal/test_runner/test:1542:19)
+at Test.run (node:internal/test_runner/test:1467:12)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ an archive failure on delete is warned instead of passing silently (60.935916ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a hidden Bot made Main Bot shows again, and a replaced Chief drops its held greeting (88.942375ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+✔ a model whose provider has no key is never given to a new Bot (76.37975ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a message the user writes before the first Main Bot has a model is answered once it has one (100.940917ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a held greeting goes once a turn answered the user, and a Bot that can answer drops its own (88.147167ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a greeting that fails on a key is held again and goes out once the key is set (130.22975ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a Bot is blocked by the facts of a failure only the user can fix, until it is fixed (205.724792ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ Retry has the Bot answer the user's last message without sending it again, or sends a failed greeting again (139.700875ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a sign-in lifts what a lapsed sign-in blocked and sends the held greeting; a sign-out, a key or a provider does not (136.935ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a held greeting goes out again only on a change that can fix its block: never a balance, a key another provider reads or a key removed (203.782833ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the first Main Bot keeps its greeting when the user writes while a key blocks it, and answers once the key is fixed (108.641084ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ Retry right after a fix adds no turn while the greeting it released waits for its model, is queued or runs (148.681167ms)
+[ds-bot] ds-bot: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-roster-3HY4yh is open in another dsh (Web or Desktop, pid 98114 on blankdeMacBook-Pro.local). This window shows the team but cannot change it; close the other one and reload.
+✔ a host that loses its lock to another dsh refuses changes instead of making a phantom Bot (33.957292ms)
+[ds-bot] ds-bot: state write failed: synthetic disk failure
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:873:54)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+✔ a delete whose save fails still stops the Sessions, and the next save writes it (34.570875ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: rename failed
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:903:27)
+at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:9
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ a rolled-back Bot does not come back with a save queued before the rollback (83.121167ms)
+[ds-bot] ds-bot: state write failed: synthetic disk failure
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:932:56)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: state write failed: synthetic disk failure
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:932:56)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+✔ a write that fails at save time archives the Session it made (34.777125ms)
+[ds-bot] ds-bot: u needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: u needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: u needs the team tools but its Agent cannot register them yet
+✔ a Bot cannot be named or renamed like the user; one named so before keeps working (38.318541ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ Bots created with one name at the same time: one is made, the others are refused (38.985542ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+✔ copies of one Bot made at the same time get different names (63.515333ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+✔ groups created or renamed to one name at the same time: only one gets it (169.77675ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a create that fails lets its name go (37.702709ms)
+✔ create_bot and update_bot advertise an optional thinking level without a fixed enum (29.888208ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ update_bot sets, keeps and clears the thinking level (74.196459ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ update_bot checks a level against the model it names, and a failure changes nothing (69.6465ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ create_bot stores a named thinking level and refuses one without a model (57.013042ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ create_bot with a level but no resolvable model fails before a Session is made (32.415625ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a non-Main Bot still cannot change another Bot’s thinking level (62.43975ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ list_bot_models names the thinking levels of the models a Bot runs on (47.469667ms)
+✔ create_bot and update_bot advertise an optional photo (23.296125ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ create_bot stores a photo, and update_bot changes and clears it (67.170583ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a photo through update_bot keeps the Bot's other avatar fields (66.486959ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a photo in the team's data is refused, and one in the team workspace there is read (35.458875ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a photo that cannot be read changes nothing, and a non-Main Bot cannot set another Bot's (59.351417ms)
+✔ old late-round and relay-limit fields of a group load away; calls it parked stay for the next round (50.583167ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ create_bot uses a named model, then the team default, then its creator’s (48.427417ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a Bot created inside another Bot’s turn gets a Session of its own (64.551334ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ create_bot inherits the creator’s model when no team default is set (42.019375ms)
+✔ set-prefs stores a served default model, clears it, and refuses an unknown one (31.949292ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-roster-esHnXG is open in another dsh (Web or Desktop, pid 98210 on blankdeMacBook-Pro.local). This window shows the team but cannot change it; close the other one and reload.
+✔ a model-less create-bot starts the Bot on the saved team default model (56.565084ms)
+[ds-bot] ds-bot: the other dsh has closed; this one now saves the Bot team
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a window learns that the other dsh closed and takes the team over without a reload (37.130833ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ two configured developers receive distinct work items and TODOs, and both formal results are required (423.297167ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot a, Session sga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot m, Session sgm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot d, Session sgd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Read the current role prompt before changing it.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/task-role-plugins.js:262:110)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot a, Session sga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot m, Session sgm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot d, Session sgd: workspace association left as recorded: The target working folder is unknown
+✔ user role APIs persist multiple roles, immutable prompt adoption, physical SQLite columns and cross-group isolation across restart (333.151583ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: r needs the team tools but its Agent cannot register them yet
+✔ a new group administrator can save raw v1 but cannot act as its missing assistant (62.624542ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ user administrator transfer has one authority and role/Prompt writes roll back memory and SQLite together (6367.790791ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ removing a required test role or disabling its definition preserves the contract and atomically routes a stable work-item issue to the assistant (199.260584ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+✔ A08 rejects disconnected tests and uncovered parallel development items (135.347167ms)
+✔ independent code validation follows immutable inputs through intermediate work (0.299875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:935:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:703:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: TypeError: Cannot read properties of undefined (reading 'map')
+at nodeViews (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:255:21)
+at lifecyclePlanInputs (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:292:24)
+at lifecyclePlanView (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:334:18)
+at cardStatus (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:8:54)
+at decodeTeam (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:133:71)
+at readRoom (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:116:16)
+at readDirectory (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:142:17)
+at readSet (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:159:22)
+[ds-bot] ds-bot: lifecycle advance failed: TypeError: Cannot read properties of undefined (reading 'map')
+at nodeViews (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:255:21)
+at lifecyclePlanInputs (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:292:24)
+at lifecyclePlanView (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:334:18)
+at cardStatus (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:8:54)
+at decodeTeam (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:133:71)
+at readRoom (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:116:16)
+at readDirectory (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:142:17)
+at readSet (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:159:22)
+▶ only a saved user scope change permits the assistant to retire required stages or user acceptance
+  ✔ development (177.707917ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:935:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:703:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+  ✔ testing (322.137833ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:935:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:703:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+  ✔ integration (263.873125ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:935:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:703:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+  ✔ humanAcceptance (204.256666ms)
+✔ only a saved user scope change permits the assistant to retire required stages or user acceptance (968.772625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A08 cannot silently lower a previously required development, integration, or user-acceptance stage (133.836417ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ Git integration remains unassigned until the user saves a matching grant, then assistant resolution dispatches exactly once (201.367958ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ a user requirement edit makes the current lifecycle stale and blocked until a new A08 submission restores it (163.538916ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ a returned user review can re-enter analysis after every technical node was accepted and retains the previous decision (380.861541ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ A29 reconciles an accepted legacy Git delivery through project_task and preserves its stage/TODO projection across restart (310.071541ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ A29 leaves a legacy card without a verified commit blocked and without a half-created lifecycle (263.526834ms)
+✔ recipient pre-step initializes the immutable candidate list for an independent testing round (0.452875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ the SQLite task status index agrees with the API lifecycle when a saved issue blocks an assigned item (164.333875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ partial legacy migration relinquishes an explicit done status to the lifecycle API and SQLite index across restart (306.511459ms)
+ℹ tests 102
+ℹ suites 0
+ℹ pass 102
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19056.307167

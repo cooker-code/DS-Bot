@@ -1,0 +1,12 @@
+Command: cd ds-bot && npm test -- test/task-lifecycle-git-flow.test.js
+Date: 2026-11-30
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/task-lifecycle-git-flow.test.js
+
+✔ V03 drives v1 through requirements, code, independent test and authorized local Git integration with durable SQLite facts
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+Coverage: real createRuntime with SQLite split storage; raw v1 intake, user role-binding save for testing and local-merge authorization, A08 v2 contract, API-created feature worktree, committed development candidate, independent testing checkpoints and cleanup submission, clean main local integration, and temporary Git/runtime cleanup. The task requires human acceptance: integration first leaves overall pending and creates a pending human review whose artifact is the actual merge commit (not the feature candidate). A real `project-acceptance` user approval then persists an acceptance receipt for that merge commit, completes all five stages, and emits exactly one durable delivered A23 completion notification. SQLite persistence also records the Git candidate, merge commit, authorization, and integration checks.

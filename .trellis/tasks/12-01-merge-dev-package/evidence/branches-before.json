@@ -1,0 +1,18 @@
+{
+  "chore/group-directory-package": "b8bba4918d1b169057a997233e74a2ff131d0211",
+  "chore/upstream-review-1129": "69c28722f3889f4de32ab780112d021c0536b13c",
+  "codex/bot-handoff-profiles-1130": "4ce9a4fe41eaf83bcc6d87ccb3f8463cae57dd81",
+  "codex/dev-uncommitted-1201": "f74eeddd3e7a778dd8fcb99a96f15791e6b8c562",
+  "codex/hide-task-lifecycle": "bcf05cfb85ebc7f4d3531d8ef2c8cce70d2ba8be",
+  "codex/merge-dev-package-1201": "a21598fd8b63a9ef120b9724a2817b8ebfc1a0b2",
+  "codex/resume-blocked-tasks-1130": "3d003c10bf65813b6516bff481c7328c692700d5",
+  "codex/role-definitions-settings": "d22c8ab19f9e8f3f30d9af771ab20a03140ff74c",
+  "codex/task-lifecycle-role-plan": "1fdc2d6a4e0ee167b71b2cd9fe5b01a307706b21",
+  "codex/upstream-capture-status-1129": "dd1ffd2156cf488c417edad1c9695253dc57271c",
+  "dev": "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84",
+  "docs/agent-spec-governance": "ec7becf7869cf57cfb121eb5046537f460190ce0",
+  "fix/group-history-first-paint": "fbf8eb6f9a280193f94abc160ae6cd8d4e68d93a",
+  "fix/group-member-directory-constraint": "e53f8c5228662dfefef6a9b04945220309429cd0",
+  "main": "de59261e4cb5c4eaef1dd856372e1643c5f50e57",
+  "test/group-task-archive-removal": "71bb1ce87b2d0f3155cc421ff70f57ec4a6f16b8"
+}

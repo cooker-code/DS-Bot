@@ -1,0 +1,107 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/task-lifecycle-contract.test.js test/project-lifecycle-storage.test.js
+
+✖ storage diagnosis names each lifecycle extension that current fields encoding loses (198.935333ms)
+✖ split group storage round-trips lifecycle, role snapshot, deliveries and unmodelled node facts (9.582708ms)
+✖ failed publication leaves persisted lifecycle TODO, issue and delivery facts unchanged; read-only DB rejects writes (12.460667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A08 cannot silently lower a previously required development, integration, or user-acceptance stage (199.247333ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ Git integration remains unassigned until the user saves a matching grant, then assistant resolution dispatches exactly once (217.024541ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ a user requirement edit makes the current lifecycle stale and blocked until a new A08 submission restores it (179.5085ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ A29 reconciles an accepted legacy Git delivery through project_task and preserves its stage/TODO projection across restart (347.222542ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ A29 leaves a legacy card without a verified commit blocked and without a half-created lifecycle (364.833959ms)
+✔ recipient pre-step initializes the immutable candidate list for an independent testing round (0.735584ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ the SQLite task status index agrees with the API lifecycle when a saved issue blocks an assigned item (171.922416ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1911.912084
+
+✖ failing tests:
+
+test at test/project-lifecycle-storage.test.js:33:1
+✖ storage diagnosis names each lifecycle extension that current fields encoding loses (198.935333ms)
+  AssertionError [ERR_ASSERTION]: fields encoding must preserve: lifecycle
+  + actual - expected
+  
+  + [
+  +   'lifecycle'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-lifecycle-storage.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'lifecycle' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/project-lifecycle-storage.test.js:52:1
+✖ split group storage round-trips lifecycle, role snapshot, deliveries and unmodelled node facts (9.582708ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at derive (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle.js:179:112)
+      at lifecycleView (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle.js:208:10)
+      at lifecyclePlanView (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:320:16)
+      at cardStatus (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:8:54)
+      at record (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:48:18)
+      at encodeTeam (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:71:25)
+      at roomRows (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:168:16)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:247:56)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:273:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:393:30)
+
+test at test/project-lifecycle-storage.test.js:66:1
+✖ failed publication leaves persisted lifecycle TODO, issue and delivery facts unchanged; read-only DB rejects writes (12.460667ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at derive (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle.js:179:112)
+      at lifecycleView (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle.js:208:10)
+      at lifecyclePlanView (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:320:16)
+      at cardStatus (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:8:54)
+      at record (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:48:18)
+      at encodeTeam (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/records.js:71:25)
+      at roomRows (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:168:16)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:247:56)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:273:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:393:30)

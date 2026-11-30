@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { activeLifecycleDelivery, install, lifecycleDeliveryId, missingFormalResult, recordFormalTurnEnd, registerLifecycleDispatch, stageFormalProjectResult } from '../src/host/project-progress.js'
+
+function card() {
+  const nodes = [1, 2, 3].map(no => ({ no, title: 'Step ' + no, dependsOn: [], stage: 'development', deliveryKind: 'document', ownerId: 'developer' }))
+  return { id: 'task', lifecycle: { schemaVersion: 1 }, plans: [{ version: 2, nodes }],
+    rounds: [{ dispatchId: 'dispatch-1', ownerId: 'developer', planNode: { version: 2, node: 3, inputs: [] } }] }
+}
+
+test('formal dispatch persists one delivery obligation for the round and never creates a second one on recovery', () => {
+  const value = card()
+  const input = { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'assistant-session' }
+  const first = registerLifecycleDispatch(value, input, 100)
+  const again = registerLifecycleDispatch(value, input, 200)
+  assert.equal(first, again)
+  assert.equal(first.id, lifecycleDeliveryId({ taskId: 'task', round: 1, dispatchId: 'dispatch-1' }))
+  assert.equal(first.state, 'pending')
+  assert.equal(Object.keys(value.lifecycle.deliveries).length, 1)
+  assert.equal(activeLifecycleDelivery(value, first), true)
+})
+
+test('a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery', () => {
+  const value = card()
+  const delivery = registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'assistant-session' })
+  value.rounds[0].planNode.block = { at: 1 }
+  assert.equal(activeLifecycleDelivery(value, delivery), false)
+  delete value.rounds[0].planNode.block
+  value.rounds[0].result = 'submitted'
+  assert.equal(activeLifecycleDelivery(value, delivery), false)
+  delete value.rounds[0].result
+  value.lifecycle.terminal = { kind: 'stopped', at: 2 }
+  assert.equal(activeLifecycleDelivery(value, delivery), false)
+})
+
+test('a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending', () => {
+  const value = card()
+  const delivery = registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'assistant-session' })
+  value.plans.push({ version: 3, nodes: structuredClone(value.plans[0].nodes) })
+  assert.equal(activeLifecycleDelivery(value, delivery), false)
+})
+
+test('a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both', () => {
+  const value = card(), round = value.rounds[0]
+  assert.equal(missingFormalResult(round), true)
+  assert.equal(recordFormalTurnEnd(value, round, 10).action, 'prompt')
+  assert.equal(round.planNode.p08.promptedAt, 10)
+  assert.equal(recordFormalTurnEnd(value, round, 20).action, 'issue')
+  assert.equal(recordFormalTurnEnd(value, round, 30).action, 'none')
+  round.result = 'formal receipt'
+  assert.equal(recordFormalTurnEnd(value, round, 40).action, 'none')
+})
+
+test('preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that', async () => {
+  const value = { id: 'task', lifecycle: { schemaVersion: 1 }, plans: [{ version: 1, nodes: [{ no: 1, dependsOn: [], title: 'Write', stage: 'development', deliveryKind: 'document', ownerId: 'developer' }] }],
+    rounds: [{ dispatchId: 'dispatch', ownerId: 'developer', planNode: { version: 1, node: 1, inputs: [] } }] }
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 1, node: 1, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  const events = {}, room = { id: 'room', admin: 'manager', members: ['manager', 'developer'], projectCards: { task: value } }
+  const rt = { state: { rooms: { room } }, roomOf: id => id === 'room' ? room : undefined, teamTools: [],
+    ctx: { on: (name, listener) => { events[name] = listener } }, selfOf: id => id === 'developer-session' ? 'developer' : 'manager',
+    resolveAgent: async id => ({ session: { id } }), save: async ({ mutate }) => mutate(), warn: () => {} }
+  install(rt)
+  await rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'developer-session', start: false })
+  assert.equal(value.rounds[0].startedAt, undefined)
+  await rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'developer-session', start: true })
+  assert.equal(typeof value.rounds[0].startedAt, 'number')
+  assert.equal(value.rounds[0].executionSession, 'developer-session')
+  assert.equal(typeof events['agent/pre-step'], 'function')
+})
+
+test('submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart', () => {
+  const value = card(), round = value.rounds[0]
+  round.result = 'fixed and checked'
+  stageFormalProjectResult(value, round, round.result, 10)
+  assert.throws(() => stageFormalProjectResult(value, round, 'different text', 20), /different saved outcome/)
+  assert.deepEqual(value.lifecycle.formalResults, { 'formal-result:dispatch-1': {
+    id: 'formal-result:dispatch-1', dispatchId: 'dispatch-1', text: 'fixed and checked', state: 'pending', createdAt: 10,
+  } })
+})
+
+test('a restarted outbox settles a previously saved formal result exactly once', async () => {
+  const value = card(), round = value.rounds[0]
+  round.result = 'saved submit'
+  stageFormalProjectResult(value, round, round.result, 1)
+  const room = { id: 'room', projectCards: { task: value } }, closed = []
+  const rt = { state: { rooms: { room } }, roomOf: () => room, teamTools: [], ctx: { on() {} },
+    save: async ({ mutate }) => mutate(), completeFormalProjectWork: async (...args) => { closed.push(args) }, warn() {} }
+  install(rt)
+  await rt.flushLifecycleOutbox('room', 'task')
+  await rt.flushLifecycleOutbox('room', 'task')
+  assert.deepEqual(closed, [['dispatch-1', 'saved submit']])
+  assert.equal(value.lifecycle.formalResults['formal-result:dispatch-1'].state, 'settled')
+})

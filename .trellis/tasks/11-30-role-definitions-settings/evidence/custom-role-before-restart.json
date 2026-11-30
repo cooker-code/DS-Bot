@@ -1,0 +1,94 @@
+{
+  "role": {
+    "id": "role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+    "name": "架构工程师",
+    "description": "# 架构审查\n\n- 使用 **源码证据**\n- 交付影响分析\n- **维护边界**",
+    "protocol": "testing",
+    "stages": [
+      "testing"
+    ],
+    "enabled": true,
+    "protected": false,
+    "source": "user",
+    "version": 3,
+    "tools": [
+      "ask_user",
+      "list_bots",
+      "message_bot",
+      "project_task"
+    ],
+    "createdAt": 1796050633344,
+    "createdBy": "user",
+    "changedAt": 1796050634212,
+    "changedBy": "user"
+  },
+  "prompts": [
+    {
+      "id": "prompt:role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+      "roleId": "role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+      "version": 1,
+      "purpose": "default",
+      "content": "# 执行规则\n\n使用正式接口开工、保存检查点和交卷。",
+      "active": true,
+      "source": "user",
+      "createdAt": 1796050633344,
+      "createdBy": "user"
+    },
+    {
+      "id": "prompt:role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+      "roleId": "role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+      "version": 2,
+      "purpose": "default",
+      "content": "# 执行规则\n\n使用正式接口开工、保存检查点和交卷。\n\n保留可复核结果。",
+      "active": true,
+      "source": "user",
+      "createdAt": 1796050633947,
+      "createdBy": "user"
+    }
+  ],
+  "bindings": [
+    {
+      "roleId": "role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+      "version": 1,
+      "protocol": "development",
+      "tool": "project_task",
+      "actions": [
+        "start",
+        "checkpoint",
+        "submit",
+        "block"
+      ],
+      "stages": [
+        "development"
+      ],
+      "active": true,
+      "source": "user",
+      "createdAt": 1796050633344,
+      "createdBy": "user"
+    },
+    {
+      "roleId": "role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+      "version": 2,
+      "protocol": "testing",
+      "tool": "project_task",
+      "actions": [
+        "start",
+        "checkpoint",
+        "submit",
+        "return_for_changes",
+        "record_merge",
+        "block"
+      ],
+      "stages": [
+        "testing"
+      ],
+      "active": true,
+      "source": "user",
+      "createdAt": 1796050634212,
+      "createdBy": "user"
+    }
+  ],
+  "members": [
+    "session-62637247-1e71-4c83-bb23-f3ba99065c1a"
+  ]
+}

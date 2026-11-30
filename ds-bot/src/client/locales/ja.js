@@ -1,6 +1,28 @@
 // Japanese (ja) localization for DS Bot client and DSH settings namespaces.
 
 export const JA = {
+  "Select roles": "役割を選択",
+  "Role definitions": "役割の定義",
+  "Add role": "役割を追加",
+  "Create role": "役割を作成",
+  "Role name": "役割名",
+  "Role description": "役割の説明",
+  "Description for {role}": "{role} の役割の説明",
+  "Work protocol": "担当フロー",
+  "Work interfaces": "作業インターフェース",
+  "Enter a default prompt.": "既定のプロンプトを入力してください。",
+  "Describe the responsibilities and expected results.": "担当する責務と期待する成果を説明してください。",
+  "The work protocol handles task stages and formal results. Tool access is configured separately.": "担当フローはタスクの段階と正式な成果の提出方法を定めます。ツールへのアクセスは別途設定します。",
+  "Reception": "受付担当",
+  "Edit role": "役割を編集",
+  "Use all available tools": "利用可能なすべてのツールを使用",
+  "All available tools": "利用可能なすべてのツール",
+  "Search tools": "ツールを検索",
+  "Allowed tools": "使用可能なツール",
+  "{count} selected tools": "{count} 個のツールを選択済み",
+  "Task, messaging, and question tools remain available. Other permissions still apply. Local agents manage their own native tools.": "タスク、メッセージ、質問のツールは引き続き使用できます。他の権限制限も適用されます。ローカルエージェントは自身の標準ツールを管理します。",
+  "Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "メンバーの役割で、管理者とは別のタスクアシスタントを選択してください。管理者は v1 の依頼を受け付けて結果を伝えますが、タスクの計画や調整は行いません。",
+  "Required": "必須",
   "GPT Fast mode": "GPT 高速モード",
   "Fast mode for {name}": "{name} の高速モード",
   "Requests faster processing at extra cost for everyone using this provider and model. The provider may still use standard processing. Off restores the provider default.": "このプロバイダーとモデルを使うすべてのリクエストで、追加料金を伴う高速処理を要求します。プロバイダーが標準速度で処理する場合もあります。オフにするとプロバイダーの既定の動作に戻ります。",
@@ -2022,7 +2044,31 @@ export const JA = {
   "Open this running session": "実行中のセッションを開く",
   "A running session keeps using model calls in the background.": "実行中のセッションはバックグラウンドでモデル呼び出しを続けます。",
   "This session is still running. Wait for it to finish, or stop it.": "このセッションはまだ実行中です。終了を待つか、停止してください。",
+  "Task lifecycle": "タスクのライフサイクル", "Requirements": "要件", "Requirements v{version}": "要件 v{version}", "Development": "開発", "Testing": "テスト", "Git integration": "Git 統合", "Overall": "全体", "Pending": "保留中", "Completed": "完了", "Stale": "失効", "Not applicable": "該当なし", "Submitted": "提出済み", "Open issue": "未解決の問題", "Decision recorded": "決定を記録済み", "Waiting on a decision": "決定待ち", "Assistant coordination": "アシスタント調整", "Assistant coordination is required": "アシスタントによる調整が必要です", "Assistant must publish requirements v2": "アシスタントは要件 v2 を公開する必要があります", "Assistant must dispatch the ready work": "アシスタントは準備済みの作業を割り当てる必要があります", "Awaiting user final acceptance": "ユーザーの最終受け入れ待ち", "Awaiting a formal delivery receipt": "正式な納品受領待ち", "All required lifecycle stages are complete": "必要なライフサイクル段階はすべて完了しました", "No further lifecycle action": "追加のライフサイクル操作はありません", "No work items are planned yet.": "作業項目はまだ計画されていません。", "Work items ({count})": "作業項目（{count}）", "Owner: {owner}": "担当者: {owner}", "Evidence: {evidence}": "証拠: {evidence}", "Coordinator: {owner}": "調整担当: {owner}", "Waiting for: {value}": "待機中: {value}", "Next action": "次の操作", "Plan version": "計画バージョン", "{completed} of {total} completed": "{total} 件中 {completed} 件完了", "Waiting for dependencies": "依存関係を待機中", "Completed in an earlier plan": "以前の計画で完了", "Plan details": "計画の詳細", "{count} questions need your answer": "{count} 件の質問に回答が必要です", "Task needing an answer": "回答が必要なタスク", "Question {current} of {total}": "質問 {current}/{total}", "Received by {name}; the task coordinator continues the work.": "{name} が受領しました。タスクコーディネーターが作業を続けます。", "Questions and answers": "質問と回答", "Superseded question": "置き換えられた質問", "Answer delivered to the task coordinator": "回答をタスクコーディネーターに配信済み", "Answer saved; delivery pending": "回答を保存しました。配信待ちです",
 }
+
+Object.assign(JA, {
+  'Appointment': '特別な任命',
+  'No special appointment': '特別な任命なし',
+  'Professional roles': '専門ロール',
+  'Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.': '専門ロールは作業を割り当てられる人を示します。管理者またはタスクアシスタントの任命は変更しません。',
+  'Loading roles…': 'ロールを読み込み中…',
+  'No professional roles are available.': '利用可能な専門ロールはありません。',
+  'Professional roles for {name}': '{name} の専門ロール',
+  'Default prompt': '既定のプロンプト',
+  'No default prompt is available.': '既定のプロンプトはありません。',
+  'API protocol v{version}: {actions}': 'API プロトコル v{version}: {actions}',
+  'No actions recorded': '記録された操作はありません',
+  'No API protocol is available.': 'API プロトコルはありません。',
+  'Default prompt for {role}': '{role} の既定のプロンプト',
+  'Save new prompt version': '新しいプロンプト版を保存',
+  'Edit default prompt': '既定のプロンプトを編集',
+  'Prompt history ({count})': 'プロンプト履歴（{count}）',
+  'Stopping task…': 'タスクを停止中…', 'Active task sessions: {count}': 'アクティブなタスクセッション: {count}', 'Stop reason': '停止理由',
+  'Task stop verified': 'タスク停止を確認しました', 'Stop reason: {reason}': '停止理由: {reason}',
+  'Task assistant required': 'タスクアシスタントが必要',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': '「特別な任命」で別のタスクアシスタントを選択してください。管理者は v1 の依頼を受け取り結果を外部に伝えますが、タスク作業の計画や調整は行いません。',
+})
 
 export const HOST_ERRORS_JA = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "メールサーバー $1 に接続できませんでした。サーバーアドレスを確認してください。"],
@@ -2720,4 +2766,5 @@ export const DSH_JA = {
     "subagentModelSelectionConflict": "別の場所で設定が変更されました。変更を破棄して再試行してください。",
     "subagentModelSelectionOff": "サブエージェントは設定されたデフォルトモデルを使用するか、親エージェントのモデルを引き継ぎます。保存済みのモデル選択は保持されます。",
   },
+  "Task lifecycle": "タスクのライフサイクル", "Requirements": "要件", "Requirements v{version}": "要件 v{version}", "Development": "開発", "Testing": "テスト", "Git integration": "Git 統合", "Overall": "全体", "Pending": "保留中", "Completed": "完了", "Stale": "失効", "Not applicable": "該当なし", "Submitted": "提出済み", "Open issue": "未解決の問題", "Decision recorded": "決定を記録済み", "Waiting on a decision": "決定待ち", "Assistant coordination": "アシスタント調整", "Assistant coordination is required": "アシスタントによる調整が必要です", "Assistant must publish requirements v2": "アシスタントは要件 v2 を公開する必要があります", "Assistant must dispatch the ready work": "アシスタントは準備済みの作業を割り当てる必要があります", "Awaiting user final acceptance": "ユーザーの最終受け入れ待ち", "Awaiting a formal delivery receipt": "正式な納品受領待ち", "All required lifecycle stages are complete": "必要なライフサイクル段階はすべて完了しました", "No further lifecycle action": "追加のライフサイクル操作はありません", "No work items are planned yet.": "作業項目はまだ計画されていません。", "Work items ({count})": "作業項目（{count}）", "Owner: {owner}": "担当者: {owner}", "Evidence: {evidence}": "証拠: {evidence}", "Coordinator: {owner}": "調整担当: {owner}", "Waiting for: {value}": "待機中: {value}", "Next action": "次の操作",
 }

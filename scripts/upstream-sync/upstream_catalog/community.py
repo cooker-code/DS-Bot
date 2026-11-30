@@ -186,6 +186,14 @@ def list_entries(store, args):
         r['change_summary']=r['purpose'] or r['title']
         r.update(key='pr:'+str(r['number']),entry_kind='pr',upstream_stage='待核实',effective_stage='待核实',stage_evidence='该PR已合入固定来源；没有设计文档，完整功能阶段需结合实现核实。',scope=scope,limitations='本PR未提供关联设计；限制与差异见本地评估。',local_notes=r['local_difference'],relatedPRs=[dict(row)],counts={s:int(r['status']==s) for s in STATUSES},changed_at=source.get('mergedAt') or r['updated_at'],synced_at=source.get('sourceSyncedAt') or r['updated_at'],needs_review=r['needs_review'],url=r['url'])
         entries.append(r)
+    for item in store.meta('direct_commits', {}).values():
+        entries.append({**item, 'key':'commit:'+item['sha'], 'entry_kind':'commit',
+                        'title':item.get('purpose') or item.get('body','').split('\n')[0] or item['sha'][:8],
+                        'purpose':item.get('purpose',''), 'scenario':item.get('scenario',''),
+                        'effective_stage':'待核实', 'needs_review':not item.get('reviewed'),
+                        'weight':item.get('weight',5), 'scope':'mixed', 'relatedPRs':[],
+                        'counts':{s:int(s==item.get('status','暂缓')) for s in STATUSES},
+                        'changed_at':item.get('mergedAt'), 'url':SOURCE_URL+'/commit/'+item['sha']})
     standalone_count = sum(r['entry_kind']=='pr' for r in entries)
     latest = store.meta('community_last_update',{})
     for field in ('kind','stage','status','q','recent','scope'):
@@ -195,7 +203,7 @@ def list_entries(store, args):
         elif field=='stage':entries=[r for r in entries if r['effective_stage']==value]
         elif field=='status':entries=[r for r in entries if r['counts'].get(value,0)]
         elif field=='scope':entries=[r for r in entries if r['scope']==value]
-        elif field=='recent':entries=[r for r in entries if (r['entry_kind']=='design' and r['id'] in latest.get('changedDesigns',[])) or (r['entry_kind']=='pr' and r['number'] in latest.get('changedPRs',[]))]
+        elif field=='recent':entries=[r for r in entries if (r['entry_kind']=='design' and r['id'] in latest.get('changedDesigns',[])) or (r['entry_kind']=='pr' and r['number'] in latest.get('changedPRs',[])) or (r['entry_kind']=='commit' and r['sha'] in latest.get('changedCommits',[]))]
         elif field=='q':entries=[r for r in entries if value.casefold() in ' '.join(str(r.get(k) or '') for k in ('title','purpose','scenario','local_notes','path')).casefold() or any(str(p['number'])==value.lstrip('#') for p in r['relatedPRs'])]
     entries.sort(key=lambda r:(not bool(r['needs_review']),-r['weight'],r['entry_kind']!='design',r['title']))
     try:offset=int(args.get('offset') or 0);limit=int(args.get('limit') or 50)

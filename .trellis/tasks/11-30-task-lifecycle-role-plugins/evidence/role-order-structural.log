@@ -1,0 +1,18 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/project-roles-storage.test.js
+
+✔ role directory, prompt history, room assignments and adopted snapshots use separate SQLite tables (57.614583ms)
+✔ a structural room save preserves false, true and absent protected role flags (131.908125ms)
+✔ mixed-role versions, configuration events and adoption arrays keep append order through structural rebuilds (104.947709ms)
+✔ explicit empty role collections remain present after structural rebuild (28.682709ms)
+✔ old catalog and room versions upgrade on the next guarded write without rewriting historical prompt adoption (68.521459ms)
+✔ legacy task role bindings migrate only ordinary professional memberships (33.51025ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 500.219833

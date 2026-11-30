@@ -27,15 +27,17 @@ async function loadMeta() {
   panel.append(repository)
   const date = value => value ? new Date(value).toLocaleString('sv-SE', { timeZone: 'Asia/Taipei' }) : '尚未记录'
   if (coverage) {
-    panel.append(element('p', `台账覆盖至：${date(coverage.coveredAt)}（Asia/Taipei） · 提交 ${(coverage.checkpoint || '').slice(0, 8)}`))
+    panel.append(element('p', `完整评估覆盖至：${date(coverage.coveredAt)}（Asia/Taipei）`))
+    panel.append(element('p', `资料采集至上游提交时间：${date(coverage.capturedTipAt)} · 采集时间：${date(coverage.capturedAt)}`))
     panel.append(element('p', `远端最近核对：${date(coverage.checkedAt)} · 当时上游最新提交时间：${date(coverage.checkedTipAt)}`))
-    const state = coverage.error ? `核对异常：${coverage.error}，不能判定当前已同步` : !coverage.checkedAt ? '尚未核对远端，不能判定是否有遗漏。' : coverage.unseenCommits === null ? '无法确认与上游的差距，请重新核对。' : coverage.unseenCommits ? `待同步：${coverage.unseenPRs} 个 PR、${coverage.unseenDirectCommits} 个直接提交（共 ${coverage.unseenCommits} 个主线提交）。已缓存但未评估完整的条目也属于待同步。` : '截至上述核对时间，未同步项为 0；这不是实时检查。'
-    panel.append(element('p', state), element('p', '覆盖指功能盘点和来源资料已完整登记，不代表已把这些功能合入本地。'))
+    const state = coverage.error ? `远端核对异常：${coverage.error}` : !coverage.checkedAt ? '尚未核对上游，资料是否齐全未知' : coverage.uncapturedCommits === null ? '无法确认采集差距' : coverage.uncapturedCommits ? `上游待采集：${coverage.uncapturedPRs} 个 PR、${coverage.uncapturedDirectCommits} 个直接提交` : coverage.missingPRMetadata ? `上游资料待补齐：${coverage.missingPRMetadata} 个 PR 缺标题或原文` : coverage.captureVerified ? '上游资料已采集（截至最近核对时间）' : '完整资料采集终点待核实，请执行上游同步'
+    $('pending').textContent = state
+    panel.append(element('p', state), element('p', `待完成本地评估：${coverage.pendingAnalysis} 个 PR、${coverage.pendingDirectCommits} 个直接提交、${coverage.pendingDesigns} 个设计。采集完成不代表已评估或已合入本地。`))
   }
   $('counts').textContent = Object.entries(meta.statuses).map(([name, count]) => `${name} ${count}`).join(' / ')
-  $('pending').textContent = meta.pendingExport ? `${meta.pendingExport} 次变更待更新记录` : '同步记录已对齐'
+  $('audit').textContent = meta.pendingExport ? `审计记录：${meta.pendingExport} 次变更待导出` : '审计记录：无待导出变更'
   $('export').disabled = !meta.pendingExport || !meta.canExport
-  $('export').title = meta.canExport ? '将台账变更写入同步记录' : '通过同步技能导出审计记录；页面选择会直接保存在 SQLite'
+  $('export').title = meta.canExport ? '将 SQLite 变更导出至本地 Markdown，不抓取 GitHub 更新' : '通过同步技能导出审计记录；页面选择会直接保存在 SQLite'
   $('storage').textContent = `来源：${meta.source.canonical_url}；完整盘点终点：${meta.source.checkpoint_sha || '尚未建立'}。数据库：${meta.database}。`
   if ($('group').options.length === 1) for (const group of meta.groups) $('group').append(element('option', groupLabel(group), { value: group }))
 }
@@ -66,9 +68,9 @@ async function loadRows() {
       open.addEventListener('click', () => showDetail(row.number, true))
       const number = element('td');number.append(open)
       const title = element('td', row.title);title.append(element('span', row.purpose || '功能说明尚待补齐', { class: 'purpose' }))
-      if (row.needs_review) title.append(element('span', '需重新评估', { class: 'stale' }))
+      if (row.needs_review) title.append(element('span', row.purpose ? '需重新评估' : '来源已采集 · 尚未评估', { class: 'stale' }))
       const status = element('td');status.append(element('span', row.status, { class: 'status', 'data-status': row.status }))
-      tr.append(number, title, status, element('td', row.wanted === 0 ? '不需要' : row.wanted === 1 ? '需要' : '待评估'), element('td', row.weight), element('td', groupLabel(row.dependency_group), { class: 'dependency-group' }))
+      tr.append(number, title, status, element('td', row.wanted === 0 ? '不需要' : row.wanted === 1 ? '需要' : '待评估'), element('td', row.purpose ? row.weight : '待评分'), element('td', groupLabel(row.dependency_group), { class: 'dependency-group' }))
       for (const value of [row.pr_created_at, row.pr_merged_at, row.synced_at]) { const cell = element('td');cell.append(timestamp(value));tr.append(cell) }
       return tr
     })
@@ -91,7 +93,7 @@ async function showDetail(number, focus = false) {
     const row = await request('/api/pr/' + number)
     if (selected !== number) return
     const head = element('div', null, { class: 'detail-head' })
-    const titles = element('div');titles.append(element('a', `PR #${number} ↗`, { href: row.url, target: '_blank', rel: 'noopener noreferrer' }), element('h2', row.title), element('p', `${row.status} · 权重 ${row.weight} · ${row.dependency_group ? groupLabel(row.dependency_group) : '未分组'}`))
+    const titles = element('div');titles.append(element('a', `PR #${number} ↗`, { href: row.url, target: '_blank', rel: 'noopener noreferrer' }), element('h2', row.title), element('p', `${row.status} · ${row.purpose ? "权重 " + row.weight : "尚未评估 · 待评分"} · ${row.dependency_group ? groupLabel(row.dependency_group) : '未分组'}`))
     const close = element('button', '关闭', { class: 'secondary' });close.addEventListener('click', () => { selected = null; $('detail').replaceChildren(element('p', '选择一项 PR，查看功能和本地差异。')); loadRows() })
     const dates = element('p', null, { class: 'detail-dates' });dates.append(element('span', 'PR 创建时间（Asia/Taipei）'), timestamp(row.pr_created_at), element('span', '上游合并时间（Asia/Taipei）'), timestamp(row.pr_merged_at), element('span', '来源同步时间（Asia/Taipei）'), timestamp(row.synced_at));titles.append(dates)
     head.append(titles, close)
@@ -113,9 +115,10 @@ async function showDetail(number, focus = false) {
     })
     const contents = [head, choice]
     for (const [label, value] of [['功能作用', row.purpose], ['场景与验证方法', row.scenario], ['效果与限制', row.effect], ['原因', row.reason], ['本地差异与历史已落地内容', row.local_difference], ['完整解决方式与通过条件', row.solution], ['已有验证证据', row.verification]]) {
-      contents.push(element('h3', label), element('p', clean(value) || '尚未记录，本次评估需要补齐。', { class: 'detail-copy' }))
+      contents.push(element('h3', label), element('p', clean(value) || '来源已采集，本地评估尚未补齐；可先阅读下方 PR 原文和设计。', { class: 'detail-copy' }))
     }
     const source = JSON.parse(row.upstream_json || '{}')
+    contents.push(rawSource('阅读 PR 功能说明（GitHub 原文，本地缓存）', source.prBody || source.body || '尚未缓存 PR 原文'))
     contents.push(renderPRDesigns(row, source))
     const files = element('details');files.append(element('summary', '上游来源和涉及文件'), element('p', source.sha || '尚待核对', { class: 'detail-copy' }), element('p', (source.files || []).join('\n'), { class: 'detail-copy' }), element('p', source.body || '', { class: 'detail-copy' }))
     contents.push(files, element('h3', '最近记录'))
@@ -233,7 +236,7 @@ function relationSection(title, rows, empty) {
   if (!rows?.length) { section.append(element('p', empty, { class: 'detail-copy' }));return section }
   for (const row of rows) {
     const item = element('details', null, { class: 'related-pr' })
-    item.append(element('summary', `#${row.number} ${row.title} · ${row.status} · 权重 ${row.weight}`))
+    item.append(element('summary', `#${row.number} ${row.title} · ${row.status} · ${row.purpose ? "权重 " + row.weight : "尚未评估 · 待评分"}`))
     const links = element('div', null, { class: 'source-links' }), local = element('button', '查看本地 PR 与选择', { class: 'secondary', type: 'button' })
     local.addEventListener('click', () => openPRFromCommunity(row.number));links.append(sourceLink('上游 PR ↗', row.url), local);item.append(links)
     if (row.wanted === 0) item.append(element('p', '我的选择：不需要，后续不再推荐采用。', { class: 'stale' }))
@@ -285,12 +288,12 @@ async function loadCommunity() {
     $('community-rows').replaceChildren(...data.rows.map(row => {
       const tr = element('tr');tr.dataset.entryKey = row.key;tr.toggleAttribute('data-selected', row.key === communityState.selected)
       const name = element('td'), button = element('button', row.title, { type: 'button', class: 'pr-open entry-open' })
-      button.addEventListener('click', () => showCommunityEntry(row));name.append(button, element('span', row.purpose || '说明待补齐', { class: 'purpose' }), element('span', row.entry_kind === 'design' ? '功能设计 · ' + row.change_label : '单项功能 / 修复 #' + row.number, { class: 'entry-kind' }))
+      button.addEventListener('click', () => showCommunityEntry(row));name.append(button, element('span', row.purpose || '说明待补齐', { class: 'purpose' }), element('span', row.entry_kind === 'design' ? '功能设计 · ' + row.change_label : row.entry_kind === 'commit' ? '直接提交 ' + row.sha.slice(0, 8) : '单项功能 / 修复 #' + row.number, { class: 'entry-kind' }))
       const phase = element('td', row.effective_stage)
       if (row.needs_review) phase.append(element('span', '待补说明 / 重审', { class: 'stale' }))
       if (row.scope === 'excluded') phase.append(element('span', '本地长期排除', { class: 'stale' }))
       const time = element('td');time.append(timestamp(row.changed_at))
-      tr.append(name, phase, element('td', countsLabel(row), { class: 'local-counts' }), element('td', row.weight), time);return tr
+      tr.append(name, phase, element('td', countsLabel(row), { class: 'local-counts' }), element('td', row.purpose ? row.weight : '待评分'), time);return tr
     }))
     $('community-empty').hidden = data.total !== 0
     $('community-range').textContent = data.total ? `${communityState.offset + 1}–${Math.min(communityState.offset + 50, data.total)} / ${data.total}` : '0 / 0'
@@ -307,6 +310,17 @@ async function openDesign(id) {
   await showCommunityEntry({ entry_kind: 'design', id, key: 'design:' + id })
 }
 async function showCommunityEntry(entry) {
+  if (entry.entry_kind === 'commit') {
+    communityState.selected = entry.key
+    const content = element('section')
+    content.append(element('h2', entry.title), sourceLink('上游直接提交 ↗', entry.url))
+    copySection(content, '功能说明与本地评估', entry.purpose || '来源已采集，尚未完成本地评估。')
+    copySection(content, '原因与解决方式', `${entry.reason || ''}\n${entry.solution || ''}`)
+    content.append(rawSource('提交原文和涉及文件（本地缓存）', `${entry.body || ''}\n${(entry.files || []).join('\n')}`))
+    $('community-detail').replaceChildren(content)
+    return
+  }
+
   const key = entry.key;communityState.selected = key
   try {
     const row = entry.entry_kind === 'design' ? await request('/api/design/' + entry.id) : { ...entry, ...(await request('/api/pr/' + entry.number)) }
@@ -328,7 +342,8 @@ async function showCommunityEntry(entry) {
       section.append(relationSection('设计更新 PR：用于核对文档变化', row.designChanges, '没有已登记的设计变更 PR。'))
       section.append(rawSource('阅读设计原文（本地缓存）', row.body))
     } else {
-      section.append(relationSection('本地 PR 判断与选择入口', [row], '暂无记录'), renderPRDesigns(row, JSON.parse(row.upstream_json || '{}')))
+      const source = JSON.parse(row.upstream_json || '{}')
+      section.append(relationSection('本地 PR 判断与选择入口', [row], '暂无记录'), rawSource('阅读 PR 功能说明（GitHub 原文，本地缓存）', source.prBody || source.body || ''), renderPRDesigns(row, source))
     }
     section.scrollTop = 0
     if (innerWidth <= 1000) section.scrollIntoView({ block: 'start' })

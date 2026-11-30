@@ -1,0 +1,4 @@
+
+> ds-bot@0.3.10-local.37 harness
+> npm install --prefix dev/harness --legacy-peer-deps=false --no-package-lock --no-fund --no-audit
+

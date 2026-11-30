@@ -1,0 +1,3 @@
+mock: stopped
+web: stopped
+home: <repo>/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-release-smoke  web: http://127.0.0.1:3197  mock: 8897

@@ -1,0 +1,3 @@
+mock: running (pid 68863)
+web: running (pid 68871)
+home: <repo>/.worktrees/codex%2Frole-definitions-settings/.dsh-test-role-settings  web: http://127.0.0.1:3196  mock: 8896

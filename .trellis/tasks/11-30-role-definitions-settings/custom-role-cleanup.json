@@ -1,0 +1,27 @@
+{
+  "checkedPids": [
+    91677,
+    91680,
+    81522,
+    81603,
+    35373,
+    35376,
+    26280,
+    26285
+  ],
+  "alivePids": [],
+  "openPorts": [],
+  "runningVerificationScripts": [],
+  "removed": [
+    ".dsh-test-role-settings",
+    "/tmp/ds-role-custom-client.py",
+    "/tmp/ds-role-custom-host.py"
+  ],
+  "browserNewProfiles": [],
+  "browserNewProcesses": [],
+  "retainedProfiles": [
+    "playwright_chromiumdev_profile-hhndTm",
+    "playwright_chromiumdev_profile-lwYJlr"
+  ],
+  "result": "passed"
+}

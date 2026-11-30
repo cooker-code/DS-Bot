@@ -1,0 +1,36 @@
+
+> ds-bot@0.3.10-local.38 test
+> node scripts/test-files.mjs test/task-role-settings.test.js test/bot-settings.test.js test/style-debt.test.js
+
+✔ the Private switch is enabled only for a state the host accepts (1.449458ms)
+✔ a private Bot can always turn privacy off, and cannot become Main or be duplicated (0.204166ms)
+✔ an inline field saves the trimmed text on blur and then reports the edit done (0.673625ms)
+✔ Enter in a single-line field saves; Enter in a multiline one adds a line (0.173208ms)
+✔ Escape drops the typed text, still reports the edit done, and the saved value stays (0.127709ms)
+✔ Markdown settings have exclusive read and edit modes and retain a refused draft for retry (0.79225ms)
+✔ an unchanged or untouched field saves nothing but still reports done (0.098333ms)
+✔ a required field never saves empty (0.099917ms)
+✔ a failed save keeps the typed draft in the field and does not end the edit (0.121375ms)
+✔ a field takes its class from the page it sits in, and defaults to the Settings page look (0.146667ms)
+✔ member role controls share the row menu and keep appointment writes on update-room (1.4895ms)
+✔ Manage opens this group’s archive and offers its session handoff controls before deletion (0.527792ms)
+✔ colors come from the --bt-* variables (0.602125ms)
+✔ corner radii stay on the steps (0.09125ms)
+✔ springs come from motion.js (0.059083ms)
+✔ the checks catch what they look for and pass what they allow (0.692542ms)
+✔ --write only lowers the list (0.198084ms)
+✔ the member menu preserves multiple professional roles and uses separate appointment writes (1.454292ms)
+✔ an unresolved group administrator cannot receive an assistant appointment (0.244042ms)
+✔ a read-only host cannot change either appointments or professional roles (0.145708ms)
+✔ the role menu has one flat checkbox list and no empty-role option (0.153625ms)
+✔ clicking a selected administrator or assistant removes it and preserves professional roles (0.26025ms)
+✔ an invalid assistant binding can still be unchecked when the administrator is missing (0.152292ms)
+✔ an invalid double appointment never enables the assistant option on the administrator (0.132333ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 325.424709

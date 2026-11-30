@@ -1,0 +1,10 @@
+file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/.trellis/tasks/11-30-task-lifecycle-role-plugins/diagnose-role-rebuild.mjs:9
+  const result = await r.json(); if (!result.ok) throw new Error(endpoint + ': ' + result.error.message)
+                                                       ^
+
+Error: create-room: Split team did not reproduce its complete source (paths: /rolePromptVersions/4/roleId, /rolePromptVersions/4/id, /rolePromptVersions/4/version, /rolePromptVersions/4/content, /rolePromptVersions/4/source, /rolePromptVersions/4/createdBy, /rolePromptVersions/4/createdAt, /rolePromptVersions/5/version, /rolePromptVersions/5/content, /rolePromptVersions/5/source, /rolePromptVersions/5/createdBy, /rolePromptVersions/5/createdAt, /rolePromptVersions/6/version, /rolePromptVersions/6/content, /rolePromptVersions/6/createdAt, /rolePromptVersions/7/version, /rolePromptVersions/7/content, /rolePromptVersions/7/createdAt, /rolePromptVersions/8/roleId, /rolePromptVersions/8/id)
+    at api (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/.trellis/tasks/11-30-task-lifecycle-role-plugins/diagnose-role-rebuild.mjs:9:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/.trellis/tasks/11-30-task-lifecycle-role-plugins/diagnose-role-rebuild.mjs:21:12
+
+Node.js v24.21.0

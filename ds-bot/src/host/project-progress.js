@@ -1,0 +1,282 @@
+import { stageTaskRoleIssues } from './task-role-issues.js'
+import { assistantId, stageMissingTaskAssistant } from './project-assistant.js'
+import { advancePlanLifecycle } from './project-plan.js'
+import { checkProjectStart, currentBinding } from './project-recovery.js'
+import { beginValidation } from './project-validation.js'
+import { codeDelivery } from './project-status.js'
+import { reviewBaseline } from './project-branches.js'
+import { SOURCE_KIND } from './constants.js'
+import { P08_MISSING_FORMAL_RESULT } from './task-role-prompts.js'
+
+const clone = value => structuredClone(value)
+export const lifecycleDeliveryId = ({ taskId, round, dispatchId }) => `lifecycle:${taskId}:round:${round}:${dispatchId}`
+
+export function registerLifecycleDispatch(card, input, now = Date.now()) {
+  const lifecycle = card?.lifecycle, round = card?.rounds?.[input.round - 1]
+  if (lifecycle?.schemaVersion !== 1 || !round || round.ownerId !== input.ownerId || !round.dispatchId) return
+  const id = lifecycleDeliveryId({ taskId: input.taskId ?? card.id, round: input.round, dispatchId: round.dispatchId })
+  return (lifecycle.deliveries ??= {})[id] ??= { id, kind: 'execution', roomId: input.roomId, taskId: input.taskId ?? card.id,
+    version: input.version, node: input.node, round: input.round, dispatchId: round.dispatchId, ownerId: input.ownerId,
+    managerSession: input.managerSession, state: 'pending', createdAt: now }
+}
+
+export function activeLifecycleDelivery(card, delivery) {
+  if (!card?.lifecycle || card.lifecycle.schemaVersion !== 1 || card.lifecycle.terminal || card.completedWithTaskId) return false
+  const round = card.rounds?.[delivery.round - 1], binding = round?.planNode
+  if (delivery.kind === 'p08') return delivery.taskId === card.id && delivery.dispatchId === round?.dispatchId &&
+    Boolean(currentBinding(card, round) && missingFormalResult(round))
+  return delivery.taskId === card.id && delivery.dispatchId === round?.dispatchId && delivery.ownerId === round?.ownerId &&
+    Boolean(currentBinding(card, round) && !binding.supersededBy && !binding.block && !round.result)
+}
+
+export function missingFormalResult(round) {
+  const binding = round?.planNode
+  return Boolean(binding && !binding.supersededBy && !binding.block && !round.result && !round.failedAt)
+}
+
+export function recordFormalTurnEnd(card, round, now = Date.now()) {
+  if (card?.lifecycle?.schemaVersion !== 1 || !missingFormalResult(round)) return { action: 'none' }
+  const binding = round.planNode
+  if (!binding.p08) {
+    binding.p08 = { promptedAt: now }
+    return { action: 'prompt', prompt: P08_MISSING_FORMAL_RESULT }
+  }
+  if (!binding.p08.escalatedAt) {
+    binding.p08.escalatedAt = now
+    return { action: 'issue', reason: 'The formal execution turn ended again after the one allowed submit-or-block reminder, without a saved result.' }
+  }
+  return { action: 'none' }
+}
+
+export function stageFormalProjectResult(card, round, text, now = Date.now()) {
+  const lifecycle = card?.lifecycle
+  if (lifecycle?.schemaVersion !== 1 || !round?.dispatchId) return
+  const id = `formal-result:${round.dispatchId}`
+  const results = lifecycle.formalResults ??= {}
+  const existing = results[id]
+  if (existing) {
+    if (existing.text !== String(text ?? round.result ?? '')) throw new Error('This formal dispatch already has a different saved outcome.')
+    return existing
+  }
+  return results[id] = { id, dispatchId: round.dispatchId, text: String(text ?? round.result ?? ''), state: 'pending', createdAt: now }
+}
+
+export function install(rt) {
+  const queued = new Map(), flushing = new Set()
+  let stopped = false
+  const keyOf = (roomId, taskId) => `${roomId}:${taskId}`
+  const locate = (roomId, taskId) => { const room = rt.roomOf(roomId), card = room?.projectCards?.[taskId]; return card ? { room, card } : undefined }
+  const updateDelivery = async (roomId, taskId, id, update) => rt.save({ required: true, mutate() {
+    const delivery = locate(roomId, taskId)?.card.lifecycle?.deliveries?.[id]
+    if (!delivery) return
+    const before = clone(delivery); update(delivery)
+    return () => { for (const key of Object.keys(delivery)) delete delivery[key]; Object.assign(delivery, before) }
+  } })
+  async function flushLifecycleOutbox(roomId, taskId) {
+    if (stopped) return
+    const key = roomId && taskId ? keyOf(roomId, taskId) : undefined
+    if (key && flushing.has(key)) return
+    if (key) flushing.add(key)
+    try {
+      const formal = []
+      for (const room of Object.values(rt.state.rooms ?? {})) for (const card of Object.values(room.projectCards ?? {})) {
+        if (key && keyOf(room.id, card.id) !== key) continue
+        for (const item of Object.values(card.lifecycle?.formalResults ?? {})) if (item.state === 'pending') formal.push({ room, card, item })
+      }
+      for (const { room, card, item } of formal) {
+        try {
+          if (!rt.completeFormalProjectWork) throw new Error('The formal work settlement capability is unavailable.')
+          await rt.completeFormalProjectWork(item.dispatchId, item.text)
+          if (rt.protocolClosed && !rt.protocolClosed(item.dispatchId)) throw new Error('The formal work still has an unresolved question, wait or return obligation.')
+          await rt.save({ required: true, mutate() {
+            const current = locate(room.id, card.id)?.card.lifecycle?.formalResults?.[item.id]
+            if (!current || current.state !== 'pending') return
+            const before = clone(current)
+            current.state = 'settled'; current.settledAt = Date.now()
+            return () => { for (const key of Object.keys(current)) delete current[key]; Object.assign(current, before) }
+          } })
+        } catch (error) {
+          rt.warn('ds-bot: formal project result remains pending: %s', error)
+          await rt.reportTaskIssue?.(room.id, card.id, { kind: 'formal_settlement', reason: String(error.message ?? error), evidence: item.id, waitingFor: 'Coordinator resolution of the saved work return obligation' })
+        }
+      }
+      const pending = []
+      for (const room of Object.values(rt.state.rooms ?? {})) for (const card of Object.values(room.projectCards ?? {})) {
+        if (key && keyOf(room.id, card.id) !== key) continue
+        for (const delivery of Object.values(card.lifecycle?.deliveries ?? {})) if (delivery.state === 'pending' && activeLifecycleDelivery(card, delivery)) pending.push({ room, card, delivery })
+      }
+      for (const { room, card, delivery } of pending) {
+        const stillActive = () => {
+          const current = locate(room.id, card.id)?.card
+          const saved = current?.lifecycle?.deliveries?.[delivery.id]
+          return saved?.state === 'pending' && activeLifecycleDelivery(current, saved)
+        }
+        if (!stillActive()) continue
+        const tool = rt.teamTools.find(item => item.name === 'message_bot'), target = rt.botOf(delivery.ownerId)
+        if (!tool || !target) { await rt.reportTaskIssue?.(room.id, card.id, { kind: 'delivery', reason: 'The saved execution recipient is unavailable.', evidence: delivery.id }); continue }
+        try {
+          // A group conversation can roll over after dispatch. Resolve the current
+          // legal coordinator instead of targeting the old dispatching part.
+          const managerId = assistantId(room)
+          if (!managerId) throw new Error('Appoint a task assistant before delivering the saved task work.')
+          const managerSession = managerId && await rt.memberSession(room, managerId)
+          if (!managerSession) throw new Error('The current project coordinator session is unavailable.')
+          if (!stillActive()) continue
+          const round = card.rounds[delivery.round - 1]
+          const executionSession = rt.protocolWorksView?.().find(work => work.dispatchId === round.dispatchId)?.toSession ?? round.executionSession ?? rt.state.works?.[round.dispatchId]?.toSession
+          if (delivery.kind === 'p08' && !executionSession) throw new Error('The original formal execution session is unavailable for its submission reminder.')
+          if (delivery.kind === 'p08') await rt.deliver({ roomId: room.id, sessionId: executionSession,
+            toId: delivery.ownerId, fromId: managerId, taskId: card.id, role: 'request', exchangeId: delivery.dispatchId,
+            protocolDeliveryId: delivery.id, parentExchangeId: delivery.dispatchId, text: delivery.message, cardRound: delivery.round, resumed: true })
+          else await tool.execute({ to: target.name, taskId: card.id, card_round: delivery.round, request_id: delivery.id, reply_to: 'user', when: 'now', message: 'Execute the saved assignment. The host will provide its durable task handoff.' },
+            { agent: { id: managerSession }, protocolDispatch: true, projectContext: { roomId: room.id, taskId: card.id, role: 'request' } })
+          await updateDelivery(room.id, card.id, delivery.id, current => { if (current.state === 'pending') { current.state = 'sent'; current.sentAt = Date.now() } })
+        } catch (error) {
+          if (!stillActive()) continue
+          if (error?.deliveryUncertain) {
+            await updateDelivery(room.id, card.id, delivery.id, current => { current.state = 'uncertain'; current.error = String(error.message ?? error) })
+            await rt.reportTaskIssue?.(room.id, card.id, { kind: 'delivery', reason: 'The saved execution delivery outcome is uncertain.', evidence: delivery.id })
+          } else await rt.reportTaskIssue?.(room.id, card.id, { kind: 'delivery', reason: String(error?.message ?? error), evidence: delivery.id })
+        }
+      }
+    } finally { if (key) flushing.delete(key) }
+  }
+  async function advanceTask(roomId, taskId) {
+    if (stopped) return
+    let result
+    await rt.save({ required: true, mutate() {
+      const card = locate(roomId, taskId)?.card
+      if (!card || card.lifecycle?.schemaVersion !== 1) return
+      const before = clone(card)
+      const room = locate(roomId, taskId).room
+      stageMissingTaskAssistant(rt, room, card)
+      const undoRoles = stageTaskRoleIssues(rt, [{ ...room, projectCards: { [card.id]: card } }], 'Saved task roles no longer match the current group members or role definition.')
+      try {
+        result = advancePlanLifecycle(card)
+        rt.ensureLifecycleAcceptance?.(card)
+        rt.stageLifecycleNotifications?.(roomId, card)
+      } catch (error) {
+        undoRoles()
+        for (const key of Object.keys(card)) delete card[key]
+        Object.assign(card, before)
+        throw error
+      }
+      return () => { for (const key of Object.keys(card)) delete card[key]; Object.assign(card, before) }
+    } })
+    for (const ready of result?.readyNodes ?? []) {
+      if (stopped) break
+      try { await rt.dispatchLifecycleReady?.(roomId, taskId, ready) }
+      catch (error) {
+        if (!error.issueId) await rt.reportTaskIssue?.(roomId, taskId, { kind: 'dispatch', stage: ready.stage, itemId: ready.itemId,
+          reason: String(error.message ?? error), evidence: 'Automatic ready-node dispatch' })
+      }
+    }
+    await rt.flushTaskIssues?.(roomId, taskId)
+    await flushLifecycleOutbox(roomId, taskId)
+    await rt.flushLifecycleNotifications?.(roomId, taskId)
+    return result
+  }
+  async function prepareLifecycleExecution({ roomId, taskId, round: roundNumber, sessionId, signal, start = false }) {
+    const found = locate(roomId, taskId), round = found?.card.rounds?.[roundNumber - 1]
+    const delivery = Object.values(found?.card.lifecycle?.deliveries ?? {}).find(item => item.kind === 'execution' && item.round === roundNumber)
+    if (!found || !round || !delivery || !activeLifecycleDelivery(found.card, delivery)) throw new Error('The saved lifecycle dispatch is no longer current.')
+    try {
+      if (round.workspace?.workDir) {
+        const service = rt.ctx.workingDirectory ?? rt.ctx.get?.('workingDirectory')
+        if (typeof service?.set !== 'function') throw new Error('The host working-directory service is unavailable for this planned execution.')
+        const agent = await rt.resolveAgent(sessionId)
+        await service.set(agent, round.workspace.workDir, signal)
+      }
+      await checkProjectStart(rt, found.card, round, sessionId)
+      if (!start) return
+      const scope = codeDelivery(found.card, round)
+      const baseline = scope && !round.reviewBase ? await reviewBaseline(rt, found.room, scope.repository, scope.branch) : undefined
+      await rt.save({ required: true, mutate() {
+        const fresh = locate(roomId, taskId)?.card, target = fresh?.rounds?.[roundNumber - 1]
+        const current = Object.values(fresh?.lifecycle?.deliveries ?? {}).find(item => item.id === delivery.id)
+        if (!fresh || !target || !current || !activeLifecycleDelivery(fresh, current) || target.dispatchId !== round.dispatchId) throw new Error('The lifecycle dispatch changed while its execution folder was being prepared.')
+        const before = clone(target)
+        if (!target.startedAt) beginValidation(fresh, target)
+        if (baseline) target.reviewBase ??= baseline
+        target.startedAt ??= Date.now()
+        target.executionSession = sessionId
+        target.planNode.session = sessionId
+        return () => { for (const key of Object.keys(target)) delete target[key]; Object.assign(target, before) }
+      } })
+    } catch (error) {
+      await rt.reportTaskIssue?.(roomId, taskId, { kind: 'worktree', round: roundNumber, reason: String(error?.message ?? error), waitingFor: 'Coordinator verification of the assigned execution folder' })
+      throw error
+    }
+  }
+  function queueProjectAdvance(roomId, taskId) {
+    if (stopped) return
+    const key = keyOf(roomId, taskId)
+    const previous = queued.get(key)
+    if (previous) { previous.dirty = true; return previous.promise }
+    const job = { dirty: true }
+    queued.set(key, job)
+    job.promise = new Promise(resolve => { job.resolve = resolve })
+    job.handle = setImmediate(async () => {
+      job.running = true
+      try {
+        do { job.dirty = false; await advanceTask(roomId, taskId) } while (job.dirty && !stopped)
+      } catch (error) { rt.warn('ds-bot: lifecycle advance failed: %s', error) }
+      finally { queued.delete(key); job.resolve() }
+    })
+    return job.promise
+  }
+  Object.assign(rt, { registerLifecycleDispatch, stageFormalProjectResult, flushLifecycleOutbox, queueProjectAdvance, advanceTask, prepareLifecycleExecution,
+    async lifecycleTurnEnd(roomId, taskId, roundNumber) {
+      let outcome = { action: 'none' }
+      await rt.save({ required: true, mutate() {
+        const card = locate(roomId, taskId)?.card, round = card?.rounds?.[roundNumber - 1]
+        if (!card || !round || card.lifecycle?.schemaVersion !== 1 || !missingFormalResult(round)) return
+        const before = clone(round.planNode), beforeDeliveries = clone(card.lifecycle.deliveries); outcome = recordFormalTurnEnd(card, round)
+        if (outcome.action === 'prompt') {
+          const id = `${round.dispatchId}:p08`
+          ;(card.lifecycle.deliveries ??= {})[id] ??= { id, kind: 'p08', roomId, taskId, round: roundNumber,
+            dispatchId: round.dispatchId, ownerId: round.ownerId, managerSession: Object.values(card.lifecycle.deliveries ?? {})
+              .find(item => item.round === roundNumber && item.kind === 'execution')?.managerSession,
+            state: 'pending', message: outcome.prompt, createdAt: Date.now() }
+          round.planNode.p08.deliveryId = id
+        }
+        return () => { round.planNode = before; if (beforeDeliveries === undefined) delete card.lifecycle.deliveries; else card.lifecycle.deliveries = beforeDeliveries }
+      } })
+      if (outcome.action === 'prompt') {
+        await flushLifecycleOutbox(roomId, taskId)
+      } else if (outcome.action === 'issue') await rt.reportTaskIssue?.(roomId, taskId, { kind: 'missing_submission', reason: outcome.reason, round: roundNumber })
+      if (outcome.action !== 'prompt') await flushLifecycleOutbox(roomId, taskId)
+      return outcome
+    },
+  })
+  rt.ctx.on('agent/pre-step', async ({ agent, signal }, next) => {
+    const decision = await next()
+    if (decision.kind === 'reject' || signal?.aborted) return decision
+    await rt.load()
+    const source = rt.live.get(agent.id)?.info ?? decision.messages?.findLast(message =>
+      message.role === 'user' && message.source?.kind === SOURCE_KIND)?.source
+    if (source?.kind !== SOURCE_KIND || !source.taskId || !source.roomId || !source.exchangeId) return decision
+    const found = locate(source.roomId, source.taskId)
+    const roundNumber = found?.card.rounds?.findIndex(round => round.dispatchId === source.exchangeId) + 1
+    const round = found?.card.rounds?.[roundNumber - 1]
+    if (!roundNumber || !round || round.ownerId !== rt.selfOf(agent.id) || round.startedAt) return decision
+    await prepareLifecycleExecution({ roomId: source.roomId, taskId: source.taskId, round: roundNumber, sessionId: agent.id, signal, start: true })
+    return decision
+  })
+  rt.waitForLifecycleIdle = async () => { while (queued.size) await Promise.all([...queued.values()].map(job => job.promise)) }
+  rt.ctx.effect?.(() => {
+    const timer = setTimeout(() => void rt.load().then(async () => {
+      if (stopped) return
+      for (const room of Object.values(rt.state.rooms ?? {})) for (const card of Object.values(room.projectCards ?? {}))
+        if (card.lifecycle?.schemaVersion === 1) queueProjectAdvance(room.id, card.id)
+      await flushLifecycleOutbox()
+    }).catch(error => rt.warn('ds-bot: lifecycle outbox recovery failed: %s', error)), 0)
+    return async () => {
+      stopped = true; clearTimeout(timer)
+      for (const [key, job] of queued) if (job.handle && !job.running) {
+        clearImmediate(job.handle); queued.delete(key); job.resolve()
+      }
+      await rt.waitForLifecycleIdle()
+    }
+  }, 'ds-bot: restore lifecycle outbox')
+}

@@ -1,0 +1,426 @@
+
+> ds-bot@0.3.10-local.38 test
+> node scripts/test-files.mjs test/scoped-tools-creation.test.js test/project-integration.test.js test/project-roles-storage.test.js test/task-role-settings.test.js
+
+✔ authorized local integration records intent, actual merge, check, receipt and formal Git-node result (387.910833ms)
+✔ integration rejects a model authorization flag and a mismatched tested candidate without changing Git (186.584125ms)
+✔ local integration refuses a checkout whose HEAD is not the authorized target without changing Git (314.303583ms)
+✔ a saved local merge retries only post-merge settlement after its first receipt write fails (432.136167ms)
+✔ an unknown local operation requires a saved assistant decision before target-based recovery (511.820583ms)
+✔ a changed local target cannot create a second intent for an unresolved operation (521.339792ms)
+✔ protocol work identity maps its work id to the dispatched integration round (331.70525ms)
+✔ remote authorization never falls back to a local merge and is escalated to the task assistant (201.138875ms)
+✔ authorized GitHub provider pushes, creates and merges a fixed candidate PR with an isolated real Git merge (298.780083ms)
+✔ a remote PR already merged is inspected and settled without a second merge call (281.309709ms)
+✔ a saved remote PR with a changed head or base remains unknown instead of settling another merge (267.492666ms)
+✔ remote recovery after push succeeds but PR creation fails uses find and one eventual PR (276.462708ms)
+✔ remote recovery finds a PR created before its receipt was saved and does not create another PR (275.8435ms)
+✔ a changed remote target cannot create a second PR intent for an unresolved operation (267.40375ms)
+✔ role directory, prompt history, room assignments and adopted snapshots use separate SQLite tables (56.491458ms)
+✔ a structural room save preserves false, true and absent protected role flags (103.826375ms)
+✔ mixed-role versions, configuration events and adoption arrays keep append order through structural rebuilds (90.459667ms)
+✔ explicit empty role collections remain present after structural rebuild (27.322792ms)
+✔ old catalog and room versions upgrade on the next guarded write without rewriting historical prompt adoption (46.614167ms)
+✔ legacy task role bindings migrate only ordinary professional memberships (25.28525ms)
+✔ a Bot assembly can omit sections and tools (149.509459ms)
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: team tools not served to a: list_bots: not ready
+✔ team tools retry without a step, without registering successful tools twice (2055.039959ms)
+[ds-bot] ds-bot: team tools not served to a: list_bots: unavailable; message_bot: unavailable; stop_bot: unavailable; create_bot: unavailable; update_bot: unavailable; list_bot_models: unavailable; create_group: unavailable; update_group: unavailable; group_todo: unavailable; delete_group: unavailable; post_to_group: unavailable; ask_user: unavailable; show_view: unavailable; list_capabilities: unavailable; save_capability: unavailable; delete_capability: unavailable; attach_capability: unavailable; detach_capability: unavailable; delegate_work: unavailable; ask_back: unavailable; answer_work: unavailable; cancel_work: unavailable; note_bot: unavailable; prepare_ds_bot_issue: unavailable; skip_group_turn: unavailable; group_relay: unavailable; next_group_session: unavailable; read_own_chat: unavailable; read_group_chat: unavailable; group_goal: unavailable; group_task: unavailable; project_task: unavailable; remember: unavailable; forget: unavailable; recall: unavailable; request_secret: [hidden] list_secrets: unavailable; list_connectors: unavailable; request_connector: unavailable; send_im_document: unavailable
+[ds-bot] ds-bot: team tool list_bots not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool message_bot not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool stop_bot not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool create_bot not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool update_bot not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool list_bot_models not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool create_group not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool update_group not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool group_todo not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool delete_group not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool post_to_group not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool ask_user not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool show_view not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool list_capabilities not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool save_capability not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool delete_capability not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool attach_capability not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool detach_capability not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool delegate_work not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool ask_back not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool answer_work not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool cancel_work not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool note_bot not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool prepare_ds_bot_issue not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool skip_group_turn not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool group_relay not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool next_group_session not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool read_own_chat not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool read_group_chat not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool group_goal not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool group_task not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool project_task not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool remember not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool forget not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool recall not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool request_secret not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool list_secrets not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool list_connectors not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool request_connector not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tool send_im_document not added to a: unavailable
+at agent.ctx.tools.register (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:223:56)
+at shareBotTools (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1132:43)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/tools.js:1091:7
+at MockTimers.tick (node:internal/test_runner/mock/mock_timers:705:7)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:228:46)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: team tools not served to b: list_bots: unavailable; message_bot: unavailable; stop_bot: unavailable; create_bot: unavailable; update_bot: unavailable; list_bot_models: unavailable; create_group: unavailable; update_group: unavailable; group_todo: unavailable; delete_group: unavailable; post_to_group: unavailable; ask_user: unavailable; show_view: unavailable; list_capabilities: unavailable; save_capability: unavailable; delete_capability: unavailable; attach_capability: unavailable; detach_capability: unavailable; delegate_work: unavailable; ask_back: unavailable; answer_work: unavailable; cancel_work: unavailable; note_bot: unavailable; prepare_ds_bot_issue: unavailable; skip_group_turn: unavailable; group_relay: unavailable; next_group_session: unavailable; read_own_chat: unavailable; read_group_chat: unavailable; group_goal: unavailable; group_task: unavailable; project_task: unavailable; remember: unavailable; forget: unavailable; recall: unavailable; request_secret: [hidden] list_secrets: unavailable; list_connectors: unavailable; request_connector: unavailable; send_im_document: unavailable
+[ds-bot] ds-bot: team tools not served to r1: group_relay: unavailable
+✔ team tool retries stop at a bound and are cleaned up with their scope (81.366625ms)
+✔ a Bot Session gets every team tool in its own scope (55.748791ms)
+✔ a Bot with no connector off never reads the served schemas for the mask (41.816833ms)
+✔ an off connector masks all its tools in one scope (45.4345ms)
+✔ two prefixes matching the same tool deny it once (42.743291ms)
+✔ a Bot moved onto a local agent route gets the approval bridge, and loses it moving off (42.667708ms)
+✔ a Session ds-bot does not own sees none of the team tools (39.333416ms)
+✔ a group's own Session is scoped to group_relay alone (41.914542ms)
+✔ another plugin's global recall cannot stop ds-bot or shadow its own (40.404083ms)
+[ds-bot] ds-bot: team folder /team not made again: ENOENT: no such file or directory, mkdir '/team'
+at async mkdir (node:internal/fs/promises:1564:10)
+at async keepTeamFolder (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:69:29)
+at async ensureWorkspace (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:75:7)
+at async createSession (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:104:41)
+at async buildBot (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:222:16)
+at async holdName (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:143:14)
+at async handle (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/channel.js:696:23)
+at async Object.fetch (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/channel.js:1303:22)
+✔ a Bot made without a model has the scoped tools before its first step (32.106625ms)
+[ds-bot] ds-bot: team folder /team not made again: ENOENT: no such file or directory, mkdir '/team'
+at async mkdir (node:internal/fs/promises:1564:10)
+at async keepTeamFolder (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:69:29)
+at async ensureWorkspace (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:75:7)
+at async Object.createSession (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:104:41)
+at async groupSessionFor (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/groups.js:565:16)
+at async rt.memberSession (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/groups.js:597:21)
+at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-intake.js:111:23
+at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/requests.js:103:25
+✔ a group Session made for a member has the scoped tools before its first step (65.822666ms)
+[ds-bot] ds-bot: the fresh part of Writer did not start in /private/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-scoped-proj-iEx2Pt; it works in /team
+✔ a fresh part Session has the scoped tools before its first step (54.571333ms)
+✔ a Session ds-bot does not own keeps only the global show_view (44.5525ms)
+[ds-bot] ds-bot: team folder /team not made again: ENOENT: no such file or directory, mkdir '/team'
+at async mkdir (node:internal/fs/promises:1564:10)
+at async keepTeamFolder (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:69:29)
+at async Object.ensureWorkspace (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/roster.js:75:7)
+at async createAgentSession (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/agents.js:39:9)
+at async Object.addAgent (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/agents.js:68:7)
+at async handle (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/channel.js:814:21)
+at async Object.fetch (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/channel.js:1303:22)
+at async Object.call (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/scoped-tools-creation.test.js:153:46)
+✔ a deleted Bot's Session keeps none of the scope when it is adopted as a plain one (51.785625ms)
+[ds-bot] ds-bot: group r1, Bot b, Session sb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r2, Bot b, Session sb2: workspace association left as recorded: DSH cannot read stored session headers
+✔ a member who leaves the group loses the scoped tools (56.407042ms)
+✔ a deleted group loses its relay scope (52.354625ms)
+✔ a Session that becomes a Bot's again gets the scope back (46.178875ms)
+✔ a connector tool schema reaches the model without unions, and other tools are left alone (41.714416ms)
+✔ a group Session the creation path missed is scoped at the step's assemble (36.507833ms)
+✔ a Bot's own Session the creation path missed gets the whole scope at the assemble (40.978208ms)
+✔ the assemble registers nothing twice in an already scoped Session (42.43375ms)
+✔ the assemble passes an unowned Session through unchanged (43.296583ms)
+✔ a Session the load itself scoped still gets its tools into the step's list (40.077625ms)
+✔ a PTC group Session gets its relay scoped but keeps run_code alone in the list (39.143875ms)
+✔ a same-named global in the list is replaced by the scoped schema (40.509875ms)
+✔ the assemble adds the recovered names once, not on every step (42.123958ms)
+✔ a live Bot Session gets its team tools back after a disable and re-enable (49.748542ms)
+✔ the real DSH loop normalizes connector parameters after tool assembly (48.023333ms)
+✔ reapplying a connector mask keeps tools that the current scope already hides (42.996958ms)
+✔ role masks hide dynamically registered tools, keep existing masks and release on a role change (39.43625ms)
+✔ the member menu preserves multiple professional roles and uses separate appointment writes (1.155375ms)
+✔ an unresolved group administrator cannot receive an assistant appointment (0.182958ms)
+✔ a read-only host cannot change either appointments or professional roles (0.117792ms)
+✔ the role menu has one flat checkbox list and no empty-role option (0.12475ms)
+✔ clicking a selected administrator or assistant removes it and preserves professional roles (0.211792ms)
+✔ an invalid assistant binding can still be unchecked when the administrator is missing (0.121875ms)
+✔ an invalid double appointment never enables the assistant option on the administrator (0.113541ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8992.390291

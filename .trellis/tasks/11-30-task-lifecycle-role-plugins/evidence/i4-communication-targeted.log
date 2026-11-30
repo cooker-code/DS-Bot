@@ -1,0 +1,14 @@
+Command:
+cd ds-bot && node --import ./test/harness-resolve.mjs --test --test-name-pattern 'long Bot display post keeps|stream step with @ after|late reply during a running round is logged as display' test/group-work.test.js
+
+Result:
+✔ a late reply during a running round is logged as display and does not call its @ text
+✔ a long Bot display post keeps an opening mention visible without calling it
+✔ a stream step with @ after the round went on is displayed without starting work
+
+tests 3
+pass 3
+fail 0
+cancelled 0
+skipped 0
+todo 0

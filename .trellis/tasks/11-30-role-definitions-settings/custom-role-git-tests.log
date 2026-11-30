@@ -1,0 +1,54 @@
+
+> ds-bot@0.3.10-local.38 test
+> node scripts/test-files.mjs test/task-lifecycle-git-flow.test.js
+
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The task or coordinator changed. Read the current card.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (1532.54975ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The task or coordinator changed. Read the current card.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (1483.074125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3176.375041
+
+✖ failing tests:
+
+test at test/task-lifecycle-git-flow.test.js:49:48
+✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (1532.54975ms)
+  Error: The task or coordinator changed. Read the current card.
+      at mutate (file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
+      at file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28 {
+    issueId: 'issue-2'
+  }
+
+test at test/task-lifecycle-git-flow.test.js:49:48
+✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (1483.074125ms)
+  Error: The task or coordinator changed. Read the current card.
+      at mutate (file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
+      at file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28 {
+    issueId: 'issue-2'
+  }

@@ -1,0 +1,78 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/task-lifecycle-contract.test.js test/project-lifecycle-storage.test.js test/project-lifecycle-reconcile.test.js test/team-storage.test.js test/split-team-storage.test.js
+
+✔ only an accepted historical commit with read-only Git proof can be adopted on its original card (265.346166ms)
+✔ missing immutable Git evidence returns a problem and never creates a half-migrated lifecycle (309.830833ms)
+✔ legacy mergeToDev records testing and integration receipts from one verified historical round (301.687125ms)
+✔ adopting one old round keeps every unadopted canonical item pending (265.762542ms)
+✔ a partial migration accepts a new current-binding submission on the original migration plan (238.644833ms)
+✔ an A08 plan revision exits the legacy migration projection (232.988208ms)
+✔ storage diagnosis names each lifecycle extension that current fields encoding loses (198.241542ms)
+✔ split group storage round-trips lifecycle, role snapshot, deliveries and unmodelled node facts (37.492666ms)
+✔ failed publication leaves persisted lifecycle TODO, issue and delivery facts unchanged; read-only DB rejects writes (37.997625ms)
+✔ the published split schema ships with the plugin (1.422542ms)
+✔ an old submitted code round loads and the next write requires main-branch evidence for review (46.424916ms)
+✔ Finder metadata does not change the team stamp or block opening and saving rooms (33.483875ms)
+✔ bulk import, stable task keys and settings survive publication and recovery (829.550583ms)
+✔ a v1 room upgrades transactionally and keeps plan inputs and old keys across a directory rebuild (137.594416ms)
+✔ a populated v2 room upgrades atomically with its original input, retired round and recovery decision intact (113.955875ms)
+✔ a v4 room keeps its card and branch inventory through rollback, upgrade and rebuild (109.483708ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A08 cannot silently lower a previously required development, integration, or user-acceptance stage (206.332709ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ Git integration remains unassigned until the user saves a matching grant, then assistant resolution dispatches exactly once (191.394916ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ a user requirement edit makes the current lifecycle stale and blocked until a new A08 submission restores it (132.409958ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ A29 reconciles an accepted legacy Git delivery through project_task and preserves its stage/TODO projection across restart (300.805625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ A29 leaves a legacy card without a verified commit blocked and without a half-created lifecycle (274.252833ms)
+✔ recipient pre-step initializes the immutable candidate list for an independent testing round (0.577209ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ the SQLite task status index agrees with the API lifecycle when a saved issue blocks an assigned item (141.099667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ partial legacy migration relinquishes an explicit done status to the lifecycle API and SQLite index across restart (294.710458ms)
+✔ the installed schema and the proposed split schema both cover the legacy records (85.205125ms)
+✔ all ten tables preserve historical types, map keys, order, empty containers and unknown fields (10.744916ms)
+✔ an incompatible field or lost ownership never publishes a partial import (11.855583ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5254.441209

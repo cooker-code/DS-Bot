@@ -121,8 +121,14 @@ export function install(rt) {
     if (wanted === room.permission) return false
     if (wanted === undefined) delete room.permission
     else room.permission = wanted
+    await refreshRoomPermission(room)
+    return true
+  }
+
+  // Apply the latest committed group choice without rewriting configuration.
+  async function refreshRoomPermission(room) {
     const service = presets()
-    if (service === undefined) return true
+    if (service === undefined) return
     for (const [botId, sessionId] of Object.entries(room.sessions ?? {})) {
       const bot = rt.botOf(botId)
       if (bot === undefined) continue
@@ -133,5 +139,5 @@ export function install(rt) {
     return true
   }
 
-  Object.assign(rt, { permissionCatalog, applyPermission, setPermission, cleanRoomPermission, setRoomPermission })
+  Object.assign(rt, { permissionCatalog, applyPermission, setPermission, cleanRoomPermission, setRoomPermission, refreshRoomPermission })
 }

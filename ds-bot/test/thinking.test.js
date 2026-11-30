@@ -106,6 +106,7 @@ const api = (handlers = {}) => {
   const rt = {
     ctx,
     state: { revision: 0, bots: {}, rooms: {}, exchanges: [], questions: {}, agents: {}, secretRequests: {}, prefs: {} },
+    onSaved: () => () => {},
     save: async () => {},
     refresh: async () => {},
     readOnly: () => undefined,

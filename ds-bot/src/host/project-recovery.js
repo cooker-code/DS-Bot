@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { existingProjectDir, verifiedTree } from './project-branches.js'
 import { field, checkOwner, taskWorkspaceFor, pathsOverlap, nodeViews } from './project-plan.js'
+import { isInputProducer } from './project-producers.js'
 
 const run = promisify(execFile)
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -149,15 +150,15 @@ function checkTarget(card, args) {
 
 const requirements = (card, node, round, owner) => {
   if (node.fixedOwner && owner !== node.ownerId) throw new Error('This node requires its designated owner.')
-  if (node.independentReview && round.planNode.inputs.some(input => card.rounds[input.round - 1].ownerId === owner)) throw new Error('Choose a reviewer independent of the upstream producer.')
+  if (node.independentReview && isInputProducer(card, round, owner)) throw new Error('Choose a reviewer independent of the upstream producer.')
 }
 
 export async function inspectRecovery(rt, room, card, args, actor) {
   const round = checkTarget(card, args)
   const b = round.planNode
   if (b.supersededBy) throw new Error('This round has already been replaced.')
-  checkOwner(room, actor, args.ownerId)
   const node = currentPlanNode(card, round)
+  checkOwner(room, actor, args.ownerId, { card, node })
   requirements(card, node, round, args.ownerId)
   const oldSession = b.session ?? round.executionSession ?? rt.chatOf(round.ownerId)
   const nextSession = await rt.memberSession(room, args.ownerId)
@@ -238,7 +239,7 @@ export function recoverNode(room, card, args, actor, observation, assignment) {
   const step = currentPlanNode(card, old)
   const checkout = taskWorkspaceFor(card, step) ?? old.workspace
   const node = { ...step, ...checkout }
-  checkOwner(room, actor, ownerId)
+  checkOwner(room, actor, ownerId, { card, node })
   requirements(card, node, old, ownerId)
   if ((node.writePaths || checkout) && (targetTree.branch !== node.workRef || targetTree.dir !== node.workDir)) throw new Error('Resume in the assigned working tree and branch, or revise the plan.')
   const known = [...facts.artifacts, b.checkpointArtifact].filter(Boolean)

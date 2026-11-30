@@ -11,6 +11,36 @@ import { TaskStatusEditor } from './task-status-editor.js'
 import { stageTaskImage, TaskImage, taskImageTypes } from './task-images.js'
 import { t } from './i18n.js'
 
+function LifecycleStop({ roomId, detail, readOnly, refresh }) {
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  if (!Number.isSafeInteger(detail.lifecycleRevision) || !detail.stages || readOnly) return null
+  const verification = detail.stopVerification
+  const terminal = detail.terminal?.kind === 'stopped' ? detail.terminal : null
+  const verifying = verification?.state === 'unconfirmed'
+  const verified = verification?.state === 'verified'
+  const stop = async () => {
+    setBusy(true); setError('')
+    try {
+      // A saved terminal decision is immutable. Retrying its verification must reuse
+      // its recorded reason instead of accidentally requesting a different decision.
+      const saved = await call('stop-project-task', { roomId, taskId: detail.taskId, expectedRevision: detail.lifecycleRevision,
+        reason: terminal?.reason ?? (reason.trim() || 'Stopped from task details.') })
+      refresh(saved)
+    } catch (failure) { setError(failure.message) } finally { setBusy(false) }
+  }
+  return h('section', { className: 'bt-lifecycle-stop' },
+    verifying ? h('p', { role: 'status' }, t('Stopping task…')) : null,
+    verified ? h('p', { role: 'status' }, t('Task stop verified')) : null,
+    terminal?.reason ? h('p', { className: 'bt-set-hint' }, t('Stop reason: {reason}', { reason: terminal.reason })) : null,
+    verification?.activeSessions?.length ? h('p', null, t('Active task sessions: {count}', { count: verification.activeSessions.length })) : null,
+    verified ? null : h(Fragment, null,
+      terminal ? null : h('textarea', { className: 'bt-input', rows: 2, value: reason, disabled: busy, maxLength: 2000, placeholder: t('Stop reason'), onChange: event => setReason(event.target.value) }),
+      h('button', { type: 'button', className: 'bt-mini bt-danger', disabled: busy, onClick: stop }, t(verifying ? 'Retry stop verification' : 'Stop task'))),
+    error ? h('p', { role: 'alert', className: 'bt-task-error' }, error) : null)
+}
+
 // Preserve authored Markdown blocks. Plain legacy notes can be listed without changing their saved text.
 function taskList(text) {
   if (!text || /^(?: {4}|\t|#{1,6} |>|\x60\x60\x60|~~~|\|| {0,3}(?:[-*+]|\d+[.)])\s)/m.test(text)) return text
@@ -241,6 +271,7 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
         error ? h('div', { role: 'alert' }, h('p', null, error), h('button', { type: 'button', className: 'bt-soft', onClick: () => retry(n => n + 1) }, t('Retry'))) : null,
         detail ? h(Fragment, null,
           h(TaskHandoffs, { detail, roster, history, roomId: room.id, taskId, onAnswer: () => { focusProjectQuestion(room.id, taskId); close() } }),
+          detail.stages ? h(LifecycleStop, { roomId: room.id, detail, readOnly, refresh: saved => { setDetail(saved); retry(n => n + 1) } }) : null,
           h(TaskField, { roomId: room.id, taskId, label: t('Requirement'), readOnly, value: detail.requirement, versions: detail.requirementHistory,
             sources: detail.requirements ?? [], openReference, sourceImages: detail.sourceImages, images: detail.fieldImages?.requirement, onSave: (...args) => save('requirement', ...args) }),
           h(TaskField, { roomId: room.id, taskId, label: t('Acceptance criteria'), readOnly, value: detail.acceptance, required: true, maxLength: 2000,
@@ -249,6 +280,6 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
           detail.acceptanceRequest ? h(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room.id, card: detail, actions, readOnly }) : null,
           h(ValidationProgress, { detail }),
           h(TaskWorkspace, { room, card, readOnly }),
-          h(TaskStatusEditor, { key: room.id + taskId, detail, readOnly, onSave: saveStatus }))
+          detail.stages ? null : h(TaskStatusEditor, { key: room.id + taskId, detail, readOnly, onSave: saveStatus }))
         : !error ? h('p', { role: 'status' }, t('Loading…')) : null)))
 }

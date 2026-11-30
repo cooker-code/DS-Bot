@@ -1,0 +1,45 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/task-plans.test.js test/project-handoffs.test.js test/project-execution.test.js
+
+✔ a direct answer in a reused session is included only in the model input for the task that asked (2.134667ms)
+✔ a compacted dispatch restores the screenshot and edited paths and retains only its later steps (1.020375ms)
+✔ reopening the same failed dispatch clears only in-progress todos and corrects its card once (0.712709ms)
+✔ a text-only copy of the same annotation recovers its original image without borrowing another card (0.268417ms)
+✔ reconciliation keeps the live dispatch across a plugin reload and blocks only unconfirmed work (0.585583ms)
+✔ a replacement for an independent reviewer cannot have produced the approved input (0.428041ms)
+✔ scan explains why accepted work is unassigned and the admin retries the original card (6.019625ms)
+✔ a failed delivery preserves normalized content and can be safely retried (1.695292ms)
+✔ restart reconciles an interrupted receipt with durable delivery instead of sending twice (2.47425ms)
+✔ repeated and concurrent retries deliver once (0.807333ms)
+✔ appointment after acceptance wakes the admin on the original card and preserves active work (1.283958ms)
+✔ a busy admin is not interrupted, and receives the recovery after becoming idle (0.69525ms)
+✔ changing the appointed assistant delivers to the new target without creating execution rounds (1.193167ms)
+✔ waiting for user input and finished cards do not get retry notifications (0.550583ms)
+✔ a worker and a different card execution cannot use admin recovery (1.462667ms)
+✔ saved requirements can be handed off when the original history is unavailable (0.868042ms)
+✔ replacing the admin wakes the new admin even if the old notification was delivered (0.499834ms)
+✔ one scan notification covers several unassigned cards without queuing duplicate admin turns (0.601167ms)
+✔ an in-flight delivery does not produce a false unsent notification (1.117917ms)
+✔ missing original sources notify the admin with a non-retryable reason instead of being silently skipped (0.57475ms)
+✔ an invalid assistant binding remains diagnosable but cannot receive a retry (0.408042ms)
+✔ revised card content gets a new delivery while an identical retry reuses its receipt (0.594792ms)
+✔ normalizing and revising the original card preserves requirement versions through retries (0.584041ms)
+✔ new source images preserve their previous version with changed text: false (1.356125ms)
+✔ new source images preserve their previous version with changed text: true (0.843625ms)
+✔ an exhausted old delivery does not suppress recovery of revised requirements (0.545667ms)
+✔ cleanup waits for a paused scan and prevents further recovery writes (0.406ms)
+✔ complete plans retain every stored field and resolve Bot identities (26.560334ms)
+✔ differences include full before and after values, added and removed nodes (0.363416ms)
+✔ reordered object fields and metadata timestamps do not create content changes (0.140125ms)
+✔ unsent plan notes anchor after the last real handoff with a concise failure explanation (0.385292ms)
+✔ delivered plans never become unsent notes when handoff history is unavailable (0.076125ms)
+✔ unknown failure stays explicit and plans before the first handoff have no invented anchor (0.083542ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 395.253917

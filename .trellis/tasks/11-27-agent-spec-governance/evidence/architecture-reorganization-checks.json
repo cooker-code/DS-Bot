@@ -1,0 +1,17 @@
+{
+  "files": 9,
+  "local_links_checked": 174,
+  "link_errors": [],
+  "whitespace_errors": [],
+  "annotations_addressed": 4,
+  "core_module_groups": 9,
+  "core_requirements_preserved": 10,
+  "common_principles_preserved": 6,
+  "design_targets_preserved": 40,
+  "applied_to_main": true,
+  "main_and_selected_worktree_match": true,
+  "actual_project_spec_nodes": 14,
+  "dangling_ids": 0,
+  "duplicate_ids": 0,
+  "parent_cycles": 0
+}

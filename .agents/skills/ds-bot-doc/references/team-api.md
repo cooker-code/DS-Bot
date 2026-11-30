@@ -4,7 +4,7 @@
 
 ## 名册、目录和群
 
-业务层通过 [team-actions.js](../../../../ds-bot/src/client/team-actions.js) 发请求。[channel.js](../../../../ds-bot/src/host/channel.js) 选择服务。名册服务在 [roster.js](../../../../ds-bot/src/host/roster.js)，工作目录在 [folders.js](../../../../ds-bot/src/host/folders.js)，权限应用到会话的规则在 [permissions.js](../../../../ds-bot/src/host/permissions.js)。下表的目录库、基础库、群库及具体 SQL 见[数据层](storage.md)。
+业务层通过 [team-actions.js](../../../../ds-bot/src/client/team-actions.js) 发请求。[channel.js](../../../../ds-bot/src/host/channel.js) 选择服务。名册服务在 [roster.js](../../../../ds-bot/src/host/roster.js)，工作目录在 [folders.js](../../../../ds-bot/src/host/folders.js)，权限应用到会话的规则在 [permissions.js](../../../../ds-bot/src/host/permissions.js)。下表的目录库、基础库、群库及具体 SQL 见[数据层](../../../../specs/database.md)。
 
 | 操作 | 业务及输入 | 服务、返回与回读 |
 | --- | --- | --- |
@@ -22,6 +22,8 @@
 | `section-save` / `section-order` / `section-delete` | 保存分组用 `id?,name?,collapsed?,color?,items?,add?,remove?`；排序用 `ids` 数组；删除用 `id`。 | `saveSection/reorderSections/deleteSection` 修改目录库的分组与成员归属。保存返回分组，排序与删除返回团队视图。回读 `state.sections`。 |
 | `avatar-library` / `avatar-import` / `avatar-delete` | 读库用 `offset?,limit?`；导入用 `items:[{name,image}]`，image 为受支持图片的 data URL；删除按图片 `id`。 | `avatarLibraryView/Import/Delete` 使用头像索引和图片文件。列表含 `items,total,next`，导入分别报告新增、重复、失败，删除返回布尔值。 |
 
+通过 `update-room` 移除成员或通过 `delete-bot` 删除 Bot 时，`dropGroupSession` 同步清除该成员在本群的目录和模型覆盖（即使尚未创建群成员会话），群库 `room_member_settings` 不再保留该行。移出单个群不影响 Bot 默认设置和其他群覆盖；重新加入本群时从继承开始。通过 `state.rooms[].memberSettings` 和群库按原 ID 回读。
+
 群详情使用 `update-room` 的 `{id,contextPolicy:"summary"}` 启用各成员独立按预警线带摘要换段，`system` 恢复系统判断。未设置时采用 system。通过 `state.rooms[].contextPolicy` 回读。偏好由 `updateRoom` 写入群库 rooms.extra_json。
 
 `update-room` 也提供单成员变更。用 `{id,memberSetting:{botId,model?,workDir?}}` 调 `updateRoomMember`。该分支只处理成员设置，其他群字段分开请求。`workDir:null` 清除成员覆盖以继承，空字符串表示显式采用默认工作目录，`model:null` 清除成员模型。省略某项保留原设置。返回 `{room,changes:[]}`，用 `room.memberSettings` 和实际群成员会话核对。数据位于群库 `room_member_settings`，Bot 私聊的默认配置仍由基础库提供。
@@ -38,7 +40,7 @@
 | `provider-models` / `provider-models-save` | 发现候选用已有 `provider` 或待配置的 `baseURL,api,key?`。保存用 `provider,models,revision?`，revision 来自读取的配置版本。 | `discoverModels` 返回候选数组。`saveProviderModels` 写宿主模型配置，返回供应商视图，版本冲突时重读。 |
 | `local-agents` / `local-agent-refresh` / `local-agent-models` | 前两者 `{}` 列出本地智能体，refresh 重扫；模型查询用 `route`。 | [localAgentsEndpoint](../../../../ds-bot/src/host/local-agents/index.js) 返回 `{available,detected,custom}` 或该路由的模型信息。探测依赖本机可执行文件和实际登录状态。 |
 | `local-agent-add` / `local-agent-update` / `local-agent-remove` | 增加自定义智能体用 `name,command,args?`，更新再传 `id`，删除按 `id`。 | 同一服务写 `team_state.local_agents_json` 并更新宿主模型路由。增改返回含 `id,route` 的条目，删除返回剩余自定义条目。 |
-| `capability-save` | `{name,kind,description}`。`kind:skill` 提供 `content`；`pack` 的 `items` 为已登记的技能或 MCP 名；`mcp` 用 `transport,command,args,env` 或 `transport,url,headers`。同名同类文本条目使用完整配置更新。 | [capabilitySave](../../../../ds-bot/src/host/capabilities.js) 写 `team_state.capabilities_json`，返回保存条目。操作者配置本地 MCP 命令会涉及执行授权。 |
+| `capability-save` | `{name,kind,description}`。`kind:skill` 提供 `content`；`pack` 的 `items` 为已登记的技能或 MCP 名；`mcp` 用 `transport,command,args,env` 或 `transport,url,headers`。同名同类文本条目使用完整配置更新。可选 `existingTextOnly:true` 将操作收窄为更新已有、非导入文件夹的文本技能；不存在、其他类型或请求改为其他类型均拒绝，不创建新条目。 | [capabilitySave](../../../../ds-bot/src/host/capabilities.js) 在加载及写锁检查后校验上述限制，写 `team_state.capabilities_json`，返回保存条目，保留创建者、创建时间及 Bot 绑定。操作者配置本地 MCP 命令会涉及执行授权。 |
 | `capability-import` | `files` 是文件数组，每项含 `path` 和 base64 `bytes`，空目录可用 `{path,directory:true}`。根 `SKILL.md` 必须含 `name,description`。 | `capabilityEndpoint → importSkillFiles` 完整落盘后发布目录，返回技能名。目录键在能力条目 `folderId`，文件在 `skill-folders` 内。重名或导入失败不会覆盖原条目。[文件导入实现](../../../../ds-bot/src/host/skill-folders.js) |
 | `capability-approve` / `capability-delete` | `name` 指定已有能力。批准适用于 stdio MCP，删除适用于能力库条目。 | `capabilityEndpoint/capabilityDelete`，批准返回条目，删除返回 true，并清理相关绑定和目录内容。 |
 | `bot-capability` | `botId,name,attached`，attached 必须显式传布尔值。输入为 Bot ID、共享库中的能力名、所需开关状态。 | `capabilityEndpoint → setAttached` 写 `bots.capabilities_json`，返回该 Bot 完整绑定名数组。`state.capabilityStatuses` 提供运行时状态。 |

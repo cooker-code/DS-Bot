@@ -24,6 +24,11 @@ async function fixture(t) {
   const disposers = []
   const calls = []
   const rt = {
+    state: { capabilities: { items: {
+      'task-guide': { name: 'task-guide', kind: 'skill', description: 'Old guide', content: 'Old text', createdBy: 'b1' },
+      server: { name: 'server', kind: 'mcp', env: { PRIVATE: 'not exported' } },
+      folder: { name: 'folder', kind: 'skill', folderId: 'imported', content: 'Folder entry' },
+    } } },
     home, load: async () => {}, readOnly: () => undefined,
     ctx: { effect: effect => disposers.push(effect()) },
     channelCall: async (endpoint, payload) => {
@@ -33,6 +38,7 @@ async function fixture(t) {
         rooms: [{ id: 'r1', name: 'Room', notice: 'Old notice' }], providers: ['not exported'], secrets: ['not exported'] } }
       if (endpoint === 'update-bot') return { ok: true, value: { id: payload.id, instructions: payload.instructions, privateSession: 'not exported' } }
       if (endpoint === 'update-room') return { ok: true, value: { room: { id: payload.id, notice: payload.notice }, changes: ['not exported'] } }
+      if (endpoint === 'capability-save') return { ok: true, value: { ...payload, createdBy: 'not exported', folderId: undefined } }
       return { ok: true, value: { taskId: payload.taskId, tasks: [], pendingIntakes: [] } }
     },
   }
@@ -155,6 +161,35 @@ test('Python local calls ignore HTTP login environment and verify the writer PID
   })
 })
 
+test('local text-skill reads are projected and updates cannot supply MCP or permission fields', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  const current = await f.send({ endpoint: 'skill-text', payload: { name: 'task-guide' } })
+  assert.deepEqual(current.body.value, { name: 'task-guide', kind: 'skill', description: 'Old guide', content: 'Old text' })
+  for (const name of ['missing', 'server', 'folder', '__proto__'])
+    assert.equal((await f.send({ endpoint: 'skill-text', payload: { name } })).status, 400)
+  for (const extra of [{ kind: 'mcp' }, { command: 'node' }, { env: {} }, { approved: true }, { existingTextOnly: false }]) {
+    assert.equal((await f.send({ endpoint: 'update-skill-text', payload: { name: 'task-guide', description: 'New', content: '中文\n正文', ...extra } })).status, 400)
+  }
+  assert.equal(f.calls.length, 0)
+  const result = await f.send({ endpoint: 'update-skill-text', payload: { name: 'task-guide', description: 'New guide', content: '中文\n正文' } })
+  assert.deepEqual(result.body.value, { name: 'task-guide', kind: 'skill', description: 'New guide', content: '中文\n正文' })
+  assert.deepEqual(f.calls[0], { endpoint: 'capability-save', payload: { name: 'task-guide', description: 'New guide', content: '中文\n正文', kind: 'skill', existingTextOnly: true } })
+})
+
+test('local skill reads recheck access and ownership after loading', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  let release
+  f.rt.load = () => new Promise(resolve => { release = resolve })
+  const reading = f.send({ endpoint: 'skill-text', payload: { name: 'task-guide' } })
+  await until(() => release)
+  f.rt.readOnly = () => 'Another writer'
+  release()
+  assert.equal((await reading).status, 403)
+  assert.equal(f.calls.length, 0)
+})
+
 function captureWatcher(t) {
   const original = fs.watch
   const watchers = []
@@ -207,4 +242,42 @@ test('shutdown awaits watcher-failure cleanup with a partially received request'
   assert.equal(f.calls.length, 0)
   assert.equal(existsSync(f.path()), false)
   assert.equal(existsSync(join(f.home, 'local-access/connection.json')), false)
+})
+
+
+test('local task recovery uses the original workspace selector and task continuation', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  const workspace = { repository: '/repo', workRef: 'feature/task', workDir: '/repo/.worktrees/feature%2Ftask', workspaceMode: 'worktree' }
+  const selection = { roomId: 'r1', taskId: 't1', previous: null, selection: workspace }
+  assert.equal((await f.send({ endpoint: 'project-task-workspace', payload: { roomId: 'r1', taskId: 't1' } })).status, 200)
+  assert.deepEqual(f.calls[0], { endpoint: 'project-task-detail', payload: { roomId: 'r1', taskId: 't1', workspaceChoices: true } })
+  for (const payload of [selection, { ...selection, previous: workspace, selection: null }, { ...selection, selection: { ...workspace, workDir: null } }]) {
+    assert.equal((await f.send({ endpoint: 'select-task-workspace', payload })).status, 200)
+    assert.deepEqual(f.calls.at(-1), { endpoint: 'select-task-workspace', payload })
+  }
+  const payload = { roomId: 'r1', taskId: 't1', text: '@任务助理 沿原卡核实已有成果后继续', requestId: 'resume-t1-v1' }
+  assert.equal((await f.send({ endpoint: 'continue-project-task', payload })).status, 200)
+  assert.deepEqual(f.calls.at(-1), { endpoint: 'continue-project-task', payload })
+  f.rt.channelCall = async () => ({ ok: false, error: { code: 'bot/conflict', message: 'Private details' } })
+  assert.deepEqual((await f.send({ endpoint: 'select-task-workspace', payload: selection })).body,
+    { ok: false, error: { code: 'bot/conflict', message: 'The DS Bot operation was refused.', details: {} } })
+})
+
+test('task recovery grants no extra fields, arbitrary proxy or malformed workspace inputs', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  const workspace = { repository: '/repo', workRef: 'dev', workDir: '/repo', workspaceMode: 'current' }
+  const base = { roomId: 'r1', taskId: 't1', previous: null, selection: workspace }
+  for (const selection of [undefined, [], 'dev', {}, { ...workspace, workDir: 1 }, { ...workspace, repository: '' },
+    { ...workspace, workRef: ' ' }, { ...workspace, workspaceMode: 'none' }, { ...workspace, force: true }]) {
+    assert.equal((await f.send({ endpoint: 'select-task-workspace', payload: { ...base, selection } })).status, 400)
+  }
+  assert.equal((await f.send({ endpoint: 'select-task-workspace', payload: { ...base, previous: [] } })).status, 400)
+  assert.equal((await f.send({ endpoint: 'project-task-detail', payload: { roomId: 'r1', taskId: 't1', workspaceChoices: true } })).status, 400)
+  assert.equal((await f.send({ endpoint: 'project-task-workspace', payload: { roomId: 'r1', taskId: 't1', proxy: 'state' } })).status, 400)
+  const resume = { roomId: 'r1', taskId: 't1', text: '继续', requestId: 'same-task-v1' }
+  for (const extra of [{ text: ' ' }, { requestId: '' }, { taskId: '' }, { status: 'done' }, { botId: 'b1' }, { force: true }])
+    assert.equal((await f.send({ endpoint: 'continue-project-task', payload: { ...resume, ...extra } })).status, 400)
+  assert.equal(f.calls.length, 0)
 })

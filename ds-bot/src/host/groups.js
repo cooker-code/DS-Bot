@@ -39,6 +39,7 @@ import { GROUP_REF, output } from './tools.js'
 import { searchGroupBook } from './group-search.js'
 import { failureLine } from './turns.js'
 import { parseBook } from './ledger.js'
+import { groupHistoryIndex } from './group-history-index.js'
 
 const ROOM_LOG_MAX = 60
 const ROOM_FIRST_LOOK = 12
@@ -336,24 +337,23 @@ export function install(rt) {
   // `to` undefined: up to the next anchor, or to the end while there is none (`open`).
   // `anchor` names the call, so the next call in the book ends its rows even when it starts
   // at the same seq.
+  const historyIndex = groupHistoryIndex()
   const rowsView = (roomId, from, to, anchor) => {
     const room = rt.roomOf(roomId)
     if (room !== undefined) ensureRoomLog(room)
     let end = to
     let anchorKeys
+    const index = historyIndex(rt.ledger.open(bookOf(roomId)))
     if (end === undefined) {
-      const records = rt.ledger.records(bookOf(roomId))
-      const at = anchor === undefined ? -1 : records.findIndex(record => record.event === 'anchor' && record.id === anchor)
-      anchorKeys = records[at]?.scopeKeys
-      const next = at === -1
-        ? records.filter(record => record.event === 'anchor' && record.from > from).map(record => record.from)
-        : [records.slice(at + 1).find(record => record.event === 'anchor' && (!anchorKeys || (anchorKeys.length === 1 && record.scopeKeys?.includes(anchorKeys[0]))))?.from].filter(seq => seq !== undefined)
-      if (next.length > 0) end = Math.min(...next) - 1
+      const entry = anchor === undefined ? undefined : index.byId.get(anchor)
+      anchorKeys = entry?.record.scopeKeys
+      const next = entry === undefined ? index.nextFrom(from) : entry.next
+      if (next !== undefined) end = next - 1
     }
     // Not the messages the group's own Session shows itself.
     const rows = rt.ledger.range(bookOf(roomId), from, end).filter(record => record.session !== true && (!anchorKeys || anchorKeys.includes(scopeOf(record)))).map(rowOf).filter(Boolean)
     const called = new Set()
-    for (const event of rt.ledger.records(bookOf(roomId))) {
+    for (const event of index.rounds) {
       if (event.event === 'round' && event.from >= from && (end === undefined || event.from <= end) &&
           (!anchorKeys || anchorKeys.includes(scopeOf(event)))) {
         for (const id of event.calledIds ?? []) called.add(id)
@@ -2114,8 +2114,14 @@ export function install(rt) {
     if (opener.quiet) return at([])
     if (opener.kickoff || (opener.intakeId && admin)) return at(admin ? [admin] : [])
     if (opener.done) return at(members.filter(bot => bot.id === opener.askedBy))
+    // A saved return address resumes the caller of existing work. The result's
+    // prose and any @mentions cannot create another assignment.
+    if (opener.late && opener.askedBy && opener.batch !== undefined) return at(members.filter(bot => bot.id === opener.askedBy))
     // A goal post — the user's draft ask, an idle goal check, a resume — is the admin's alone.
     if (opener.goal !== undefined) return at(admin ? [admin] : [])
+    // Bot prose is a visible group result, never an implicit new assignment.
+    // Explicit tools attach this server-side bit; users retain @mention routing.
+    if (opener.botId !== undefined && opener.explicitDelegation !== true && opener.explicitDiscussion !== true) return at([])
     const { all, found: named } = mentionsOf(opener, everyone) ?? mentionsIn(opener.text, everyone, opener.references)
     const found = named.filter(bot => bot.id !== opener.botId)
     if (opener.progress) return at(found)
@@ -2261,7 +2267,8 @@ export function install(rt) {
     // The admin asked for this result: its goal task is reported at once, even
     // while the other members of the batch still work.
     if (askedBy === room.admin && (!isPass(text) || shown)) rt.goalTaskReported?.(room.id, member.id)
-    const named = mentionsIn(text, room.members.map(rt.botOf).filter(Boolean)).found.filter(bot => bot.id !== member.id)
+    // A result may mention another Bot, but its only return route is the saved batch.
+    const named = []
     let waitingPeers = false
     let batchDoneBefore = false
     if (batch !== undefined) {
@@ -2331,9 +2338,12 @@ export function install(rt) {
   // in a round, it joins that round. Later, it joins whatever round runs in the group, or
   // posts on its own. Only the members it calls with @ answer it; the member that asked
   // for the work answers the result.
-  async function postStep(sessionId, info, text) {
+  async function postStep(sessionId, info, text, extra = {}) {
     const waiter = info?.role === 'room' ? rt.roomWaiters.get(info.exchangeId) : undefined
-    if (waiter !== undefined) return waiter.say(text)
+    // A normal in-round progress line cannot open more work, but an explicit tool
+    // request must bypass that shortcut so postToRoom/callPost creates its separate
+    // discussion or delegation call.
+    if (waiter !== undefined && extra.explicitDelegation !== true && extra.explicitDiscussion !== true) return waiter.say(text)
     const { room, member } = memberIn(sessionId, info) ?? {}
     if (room === undefined) return
     ensureRoomLog(room)
@@ -2345,7 +2355,7 @@ export function install(rt) {
     }
     const quiet = !calls
     await rt.save()
-    await postToRoom(room, member, text, { ...scopeFields(scopeOf(info)), progress: true, ...(quiet ? { quiet: true } : {}) })
+    await postToRoom(room, member, text, { ...scopeFields(scopeOf(info)), progress: true, ...(quiet ? { quiet: true } : {}), ...(extra.explicitDelegation ? { explicitDelegation: true } : {}), ...(extra.explicitDiscussion ? { explicitDiscussion: true } : {}) })
   }
 
   // Lines a member writes close together reach the group as one message, so a burst of
@@ -2360,9 +2370,9 @@ export function install(rt) {
     entry.timer = undefined
     if (entry.lines.length === 0) return undefined
     entry.last = Date.now()
-    return postStep(sessionId, entry.info, entry.lines.splice(0).join('\n\n'))
+    return postStep(sessionId, entry.info, entry.lines.splice(0).join('\n\n'), entry.extra)
   }
-  rt.roomStepText = async (sessionId, info, raw, first) => {
+  rt.roomStepText = async (sessionId, info, raw, first, extra = {}) => {
     const { room, member } = memberIn(sessionId, info) ?? {}
     if (room === undefined) return
     const text = stripOwnName(member.name, raw)
@@ -2370,6 +2380,7 @@ export function install(rt) {
     const entry = held.get(sessionId) ?? { last: 0, lines: [] }
     held.set(sessionId, entry)
     entry.info = info
+    entry.extra = extra
     entry.lines.push(text)
     if ((first && info?.role === 'room') || callsIn(room, member, text) || Date.now() - entry.last >= ROOM_STEP_GAP_MS) return flushSteps(sessionId)
     entry.timer ??= setTimeout(() => void flushSteps(sessionId)?.catch(error => rt.warn('ds-bot: step lines from %s not posted: %s', member.name, error)), entry.last + ROOM_STEP_GAP_MS - Date.now())

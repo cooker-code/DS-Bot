@@ -1,0 +1,4 @@
+
+> ds-bot@0.3.10-local.37 build
+> node scripts/build-client.mjs
+

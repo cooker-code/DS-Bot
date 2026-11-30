@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { LEGACY_THEMES, MAX_EXCHANGES, ROOM_MODES, SECTION_COLORS, SECTION_NAME_MAX, TEXT_KEPT } from './constants.js'
 import { splitTeamStorage } from './team-storage/split.js'
 import { completeRelatedCards, finishSubmittedPlan } from './project-plan.js'
-import { teamSnapshot } from './team-storage/member-settings.js'
+import { memberSettings, setMemberSettings, teamSnapshot } from './team-storage/member-settings.js'
 import { homeLock } from './home-lock.js'
 import { currentColor, headOf, normalize, unquote } from './text.js'
 import { AMBIGUOUS_OLD_ROUTES, legacyRoute } from './local-agents/engines.js'
@@ -630,6 +630,9 @@ export function install(rt) {
   const groupSessionsOf = botId => Object.values(state.rooms).map(room => room.sessions?.[botId]).filter(Boolean)
   const dropGroupSession = (room, botId) => {
     if (room.memberDirs !== undefined) delete room.memberDirs[botId]
+    const settings = { ...memberSettings(room) }
+    delete settings[botId]
+    setMemberSettings(room, settings)
     const sessionId = room.sessions?.[botId]
     if (sessionId === undefined) return
     delete room.sessions[botId]
@@ -687,6 +690,11 @@ export function install(rt) {
 
   Object.assign(rt, {
     teamStorage: storage, state, load, save, refresh, readOnly, hasLoaded, syncReadOnly, onStoreSynced, own, onSaved, closeCard,
+    async waitForStoreWrites() {
+      // Readers must observe either the committed mutation or its completed undo.
+      let pending
+      do { pending = writing; await pending } while (pending !== writing)
+    },
     botOf, roomOf, isMain, chatOf, sessionOfRoom, selfOf, isBotSession,
     indexSessions, chatOwners, groupOwners, roomOwners, pastOwners,
     groupSessionsOf, dropGroupSession, retireGroupSession, findBot, findRooms, isAdminOf,

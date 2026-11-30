@@ -48,7 +48,7 @@ function start({ pages = {}, services = {}, team = TEAM } = {}) {
     await ctx.dispose()
     rmSync(home, { recursive: true, force: true, maxRetries: 5 })
   }
-  return { call, stop }
+  return { call, stop, ctx }
 }
 
 // Reads Server-Sent Events off a response, one `{ event, data }` per call.
@@ -189,4 +189,19 @@ test('without DSH\'s session projections the run-stats endpoint has nothing to s
   t.after(stop)
   await call('state')
   assert.deepEqual(await call('run-stats', { botId: 'm1' }), { ok: true, value: null })
+})
+
+
+test('reading an earlier page uses public persistence without restoring its archived execution agent', async t => {
+  const { call, stop, ctx } = start({ pages: {
+    'm1:end': { records: [{ event: { ...userMessage('完整旧消息', 5), seq: 3 } }], hasMore: false },
+  } })
+  t.after(stop)
+  await call('state')
+  let restored = 0
+  ctx.sessionController.resolveAgent = async () => { restored++; throw new Error('archived') }
+  const page = await call('earlier', { sessionId: 'm1c' })
+  assert.equal(page.ok, true)
+  assert.equal(page.value.items[0].text, '完整旧消息')
+  assert.equal(restored, 0)
 })

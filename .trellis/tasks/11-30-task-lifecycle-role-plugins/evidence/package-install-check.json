@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-30",
+  "displayVersion": "0.3.10.38",
+  "npmVersion": "0.3.10-local.38",
+  "package": "<repo>/.worktrees/codex%2Ftask-lifecycle-role-plan/ds-bot/ds-bot-0.3.10-local.38.tgz",
+  "bytes": 1805066,
+  "profiles": [
+    {
+      "profile": "desktop",
+      "installedVersion": "0.3.10-local.38",
+      "pluginFiles": 194,
+      "byteComparison": "all_equal",
+      "extraOrMissingPluginFiles": 0,
+      "dependencyTree": "managed_by_pnpm_excluded_from_plugin_file_comparison",
+      "loadedByRunningHost": "not_verified_user_will_reload"
+    },
+    {
+      "profile": "web",
+      "installedVersion": "0.3.10-local.38",
+      "pluginFiles": 194,
+      "byteComparison": "all_equal",
+      "extraOrMissingPluginFiles": 0,
+      "dependencyTree": "managed_by_pnpm_excluded_from_plugin_file_comparison",
+      "loadedByRunningHost": "not_verified_user_will_reload"
+    }
+  ],
+  "hostRestartedByCodex": false
+}

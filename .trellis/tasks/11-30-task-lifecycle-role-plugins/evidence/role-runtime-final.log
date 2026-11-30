@@ -1,0 +1,293 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/task-role-plugins.test.js test/roster.test.js
+
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the first Main Bot waits for the user to pick a model, then greets (190.389167ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ other Bots start on the default model and greet at once (82.530958ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a new name must be one "@" can call; a name saved before the rule still saves (46.341917ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the main kickoff asks in plain text and gives way to the Bot's instructions (62.282083ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ the copy kickoff asks in plain text and gives way to the Bot's instructions (95.014083ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ the made by a Main Bot kickoff asks in plain text and gives way to the Bot's instructions (60.099ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ the made by the user kickoff asks in plain text and gives way to the Bot's instructions (54.94525ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Writer not ready, greeting on its current model: providers unreadable
+at rt.waitForModel (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:206:41)
+at buildBot (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/roster.js:275:15)
+at async holdName (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/roster.js:142:14)
+at async handle (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:694:23)
+at async Object.fetch (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:1301:22)
+at async call (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:88:22)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:207:16)
+at async Test.run (node:internal/test_runner/test:1409:7)
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a greeting whose model wait fails still goes out, with no unhandled rejection (61.976417ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a first message from the user is helped with, not replaced by an opening question (57.131917ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+✔ a group the user makes without a first message opens with its admin asking what it is for (166.193ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a Bot takes a thinking level its model serves, applied with the model (146.727625ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Coder not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Plain not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Plain copy not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: model for Tester not applied: TypeError: defaults.saveSelection is not a function
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/models.js:401:24
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a new Bot inherits the profile default thinking level (101.96225ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the state reports a changed model list without a new revision (32.093625ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ an unchanged state answer skips the live fields a window already holds (38.49025ms)
+✔ a window holding live state gets fresh fields after the host restarts at the same revision (55.953041ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a new team starts with a DeepSeek-blue whale as its Main Bot (43.667375ms)
+✔ a team from before the whale was stored gets it once, on its first Main Bot only (43.678084ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ another Bot takes the Main Bot place in one step (39.589208ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ a Main Bot moves to the front and the others keep their order (63.571166ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ set-main keeps one Main Bot and replaces only a Main Bot (37.5165ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ deleting a Bot or group chat stops its Session, so its tasks are removed (91.669666ms)
+✔ deleting a Bot also stops its past parts' Sessions, where tasks can stay armed (30.123875ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: Bot Writer not archived: archive refused
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:529:100)
+at Test.runInAsyncScope (node:async_hooks:227:14)
+at Test.run (node:internal/test_runner/test:1402:25)
+at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+at Test.postRun (node:internal/test_runner/test:1542:19)
+at Test.run (node:internal/test_runner/test:1467:12)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ an archive failure on delete is warned instead of passing silently (62.635209ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a hidden Bot made Main Bot shows again, and a replaced Chief drops its held greeting (92.081958ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+✔ a model whose provider has no key is never given to a new Bot (79.819833ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a message the user writes before the first Main Bot has a model is answered once it has one (109.004875ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a held greeting goes once a turn answered the user, and a Bot that can answer drops its own (91.9045ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a greeting that fails on a key is held again and goes out once the key is set (145.14125ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a Bot is blocked by the facts of a failure only the user can fix, until it is fixed (202.275125ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ Retry has the Bot answer the user's last message without sending it again, or sends a failed greeting again (139.918041ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a sign-in lifts what a lapsed sign-in blocked and sends the held greeting; a sign-out, a key or a provider does not (128.612833ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a held greeting goes out again only on a change that can fix its block: never a balance, a key another provider reads or a key removed (195.588292ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ the first Main Bot keeps its greeting when the user writes while a key blocks it, and answers once the key is fixed (104.507ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ Retry right after a fix adds no turn while the greeting it released waits for its model, is queued or runs (161.999042ms)
+[ds-bot] ds-bot: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-roster-OmtmXB is open in another dsh (Web or Desktop, pid 52784 on blankdeMacBook-Pro.local). This window shows the team but cannot change it; close the other one and reload.
+✔ a host that loses its lock to another dsh refuses changes instead of making a phantom Bot (43.832458ms)
+[ds-bot] ds-bot: state write failed: synthetic disk failure
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:873:54)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+✔ a delete whose save fails still stops the Sessions, and the next save writes it (36.366125ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: rename failed
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:903:27)
+at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:9
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ a rolled-back Bot does not come back with a save queued before the rollback (82.751417ms)
+[ds-bot] ds-bot: state write failed: synthetic disk failure
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:932:56)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: state write failed: synthetic disk failure
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/roster.test.js:932:56)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+✔ a write that fails at save time archives the Session it made (32.29275ms)
+[ds-bot] ds-bot: u needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: u needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: u needs the team tools but its Agent cannot register them yet
+✔ a Bot cannot be named or renamed like the user; one named so before keeps working (40.015167ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ Bots created with one name at the same time: one is made, the others are refused (35.028958ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+✔ copies of one Bot made at the same time get different names (66.484459ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s5 needs the team tools but its Agent cannot register them yet
+✔ groups created or renamed to one name at the same time: only one gets it (169.051ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a create that fails lets its name go (32.533958ms)
+✔ create_bot and update_bot advertise an optional thinking level without a fixed enum (21.451292ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ update_bot sets, keeps and clears the thinking level (69.524041ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ update_bot checks a level against the model it names, and a failure changes nothing (74.0435ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ create_bot stores a named thinking level and refuses one without a model (58.457042ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ create_bot with a level but no resolvable model fails before a Session is made (34.276916ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a non-Main Bot still cannot change another Bot’s thinking level (61.470083ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ list_bot_models names the thinking levels of the models a Bot runs on (37.265291ms)
+✔ create_bot and update_bot advertise an optional photo (24.499541ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ create_bot stores a photo, and update_bot changes and clears it (66.215375ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a photo through update_bot keeps the Bot's other avatar fields (69.657792ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a photo in the team's data is refused, and one in the team workspace there is read (35.7335ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a photo that cannot be read changes nothing, and a non-Main Bot cannot set another Bot's (61.808625ms)
+✔ old late-round and relay-limit fields of a group load away; calls it parked stay for the next round (51.404791ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+✔ create_bot uses a named model, then the team default, then its creator’s (48.860167ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a Bot created inside another Bot’s turn gets a Session of its own (57.526292ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ create_bot inherits the creator’s model when no team default is set (40.573583ms)
+✔ set-prefs stores a served default model, clears it, and refuses an unknown one (35.540083ms)
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s4 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-roster-DwN7Xb is open in another dsh (Web or Desktop, pid 52819 on blankdeMacBook-Pro.local). This window shows the team but cannot change it; close the other one and reload.
+✔ a model-less create-bot starts the Bot on the saved team default model (82.789833ms)
+[ds-bot] ds-bot: the other dsh has closed; this one now saves the Bot team
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a window learns that the other dsh closed and takes the team over without a reload (32.331375ms)
+✔ default bindings put intake and coordination in their configured management roles (0.89875ms)
+✔ an explicit empty professional-role relation does not grant a new group default execution roles (0.123667ms)
+✔ snapshot validates stage owner, freezes required testing and rejects its producer (0.564292ms)
+✔ snapshot freezes a referenced user integration authorization but lets independent development start while authorization is pending (0.227416ms)
+✔ an invalid appointed assistant does not silently become an administrator coordinator (0.08ms)
+✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (0.959958ms)
+✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.274875ms)
+✔ execution role prompt is resolved from its own card when two cards reuse a plan version (0.232416ms)
+✔ ordinary roles and default prompts are versioned independently from dispatched round snapshots (0.690208ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4895.308458

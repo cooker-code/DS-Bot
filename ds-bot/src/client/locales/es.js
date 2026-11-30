@@ -1,6 +1,28 @@
 // Spanish (es) localization for DS Bot client and DSH settings namespaces.
 
 export const ES = {
+  "Select roles": "Seleccionar roles",
+  "Role definitions": "Definiciones de roles",
+  "Add role": "Añadir rol",
+  "Create role": "Crear rol",
+  "Role name": "Nombre del rol",
+  "Role description": "Descripción del rol",
+  "Description for {role}": "Descripción del rol {role}",
+  "Work protocol": "Flujo de trabajo",
+  "Work interfaces": "Interfaces de trabajo",
+  "Enter a default prompt.": "Introduce una instrucción predeterminada.",
+  "Describe the responsibilities and expected results.": "Describe las responsabilidades y los resultados esperados.",
+  "The work protocol handles task stages and formal results. Tool access is configured separately.": "El flujo de trabajo define las etapas de la tarea y la entrega formal de resultados. El acceso a herramientas se configura por separado.",
+  "Reception": "Recepción",
+  "Edit role": "Editar rol",
+  "Use all available tools": "Usar todas las herramientas disponibles",
+  "All available tools": "Todas las herramientas disponibles",
+  "Search tools": "Buscar herramientas",
+  "Allowed tools": "Herramientas permitidas",
+  "{count} selected tools": "{count} herramientas seleccionadas",
+  "Task, messaging, and question tools remain available. Other permissions still apply. Local agents manage their own native tools.": "Las herramientas de tareas, mensajes y preguntas siguen disponibles. Se aplican los demás permisos. Los agentes locales gestionan sus propias herramientas nativas.",
+  "Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "Elige un asistente de tareas distinto del administrador en los roles de miembros. El administrador recibe las solicitudes v1 y comunica los resultados; no planifica ni coordina el trabajo.",
+  "Required": "Obligatorio",
   "GPT Fast mode": "Modo rápido de GPT",
   "Fast mode for {name}": "Modo rápido para {name}",
   "Requests faster processing at extra cost for everyone using this provider and model. The provider may still use standard processing. Off restores the provider default.": "Solicita un procesamiento más rápido con un coste adicional para todas las solicitudes que utilicen este proveedor y modelo. El proveedor puede seguir usando el procesamiento estándar. Al desactivarlo se restaura el comportamiento predeterminado del proveedor.",
@@ -2051,7 +2073,22 @@ export const ES = {
   "Open this running session": "Abrir esta sesión en ejecución",
   "A running session keeps using model calls in the background.": "Una sesión en ejecución sigue usando llamadas al modelo en segundo plano.",
   "This session is still running. Wait for it to finish, or stop it.": "Esta sesión sigue en ejecución. Espera a que termine o detenla.",
+  'Plan version': 'Versión del plan', '{completed} of {total} completed': '{completed} de {total} completados', 'Waiting for dependencies': 'En espera de dependencias', 'Completed in an earlier plan': 'Completado en un plan anterior', 'Plan details': 'Detalles del plan', '{count} questions need your answer': '{count} preguntas necesitan tu respuesta', 'Task needing an answer': 'Tarea que necesita respuesta', 'Question {current} of {total}': 'Pregunta {current} de {total}', 'Received by {name}; the task coordinator continues the work.': 'Recibido por {name}; el coordinador de la tarea continúa el trabajo.', 'Questions and answers': 'Preguntas y respuestas', 'Superseded question': 'Pregunta sustituida', 'Answer delivered to the task coordinator': 'Respuesta entregada al coordinador de la tarea', 'Answer saved; delivery pending': 'Respuesta guardada; entrega pendiente',
+  'Task lifecycle': 'Ciclo de vida de la tarea', 'Requirements': 'Requisitos', 'Requirements v{version}': 'Requisitos v{version}', 'Development': 'Desarrollo', 'Testing': 'Pruebas', 'Git integration': 'Integración de Git', 'Overall': 'General', 'Pending': 'Pendiente', 'Completed': 'Completado', 'Stale': 'Obsoleto', 'Not applicable': 'No aplicable', 'Submitted': 'Enviado', 'Open issue': 'Incidencia abierta', 'Decision recorded': 'Decisión registrada', 'Waiting on a decision': 'En espera de una decisión', 'Assistant coordination': 'Coordinación del asistente', 'Assistant coordination is required': 'Se requiere coordinación del asistente', 'Assistant must publish requirements v2': 'El asistente debe publicar los requisitos v2', 'Assistant must dispatch the ready work': 'El asistente debe despachar el trabajo preparado', 'Awaiting user final acceptance': 'En espera de la aceptación final del usuario', 'Awaiting a formal delivery receipt': 'En espera de un comprobante formal de entrega', 'All required lifecycle stages are complete': 'Se completaron todas las etapas requeridas del ciclo de vida', 'No further lifecycle action': 'No hay más acciones del ciclo de vida', 'No work items are planned yet.': 'Aún no hay elementos de trabajo planificados.', 'Work items ({count})': 'Elementos de trabajo ({count})', 'Owner: {owner}': 'Responsable: {owner}', 'Evidence: {evidence}': 'Evidencia: {evidence}', 'Coordinator: {owner}': 'Coordinador: {owner}', 'Waiting for: {value}': 'En espera de: {value}', 'Next action': 'Siguiente acción',
 }
+
+Object.assign(ES, {
+  'Appointment': 'Nombramiento', 'No special appointment': 'Sin nombramiento especial', 'Professional roles': 'Funciones profesionales',
+  'Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.': 'Las funciones profesionales indican quién puede recibir trabajo asignado. No cambian el nombramiento del administrador ni del asistente de tareas.',
+  'Loading roles…': 'Cargando funciones…', 'No professional roles are available.': 'No hay funciones profesionales disponibles.', 'Professional roles for {name}': 'Funciones profesionales de {name}',
+  'Default prompt': 'Instrucción predeterminada', 'No default prompt is available.': 'No hay una instrucción predeterminada disponible.', 'API protocol v{version}: {actions}': 'Protocolo API v{version}: {actions}',
+  'No actions recorded': 'No hay acciones registradas', 'No API protocol is available.': 'No hay un protocolo API disponible.', 'Default prompt for {role}': 'Instrucción predeterminada para {role}',
+  'Save new prompt version': 'Guardar nueva versión de la instrucción', 'Edit default prompt': 'Editar instrucción predeterminada', 'Prompt history ({count})': 'Historial de instrucciones ({count})',
+  'Stopping task…': 'Deteniendo tarea…', 'Active task sessions: {count}': 'Sesiones de tarea activas: {count}', 'Stop reason': 'Motivo para detener',
+  'Task stop verified': 'Detención de tarea verificada', 'Stop reason: {reason}': 'Motivo para detener: {reason}',
+  'Task assistant required': 'Se requiere asistente de tareas',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': 'Elige un asistente de tareas distinto en Nombramientos especiales. El administrador recibe las solicitudes v1 y comunica los resultados, no planifica ni coordina el trabajo de la tarea.',
+})
 
 export const HOST_ERRORS_ES = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, 'No se pudo conectar con el servidor de correo en $1. Comprueba la dirección del servidor.'],
@@ -2750,4 +2787,5 @@ export const DSH_ES = {
     subagentModelSelectionConflict: 'Los ajustes cambiaron en otro lugar. Descarta tu borrador e inténtalo de nuevo.',
     subagentModelSelectionOff: 'Los subagentes usan los valores predeterminados configurados o heredan el modelo del agente padre. Las selecciones de modelos guardadas se conservan.',
   },
+  'Task lifecycle': 'Ciclo de vida de la tarea', 'Requirements': 'Requisitos', 'Requirements v{version}': 'Requisitos v{version}', 'Development': 'Desarrollo', 'Testing': 'Pruebas', 'Git integration': 'Integración de Git', 'Overall': 'General', 'Pending': 'Pendiente', 'Completed': 'Completado', 'Stale': 'Obsoleto', 'Not applicable': 'No aplicable', 'Submitted': 'Enviado', 'Open issue': 'Incidencia abierta', 'Decision recorded': 'Decisión registrada', 'Waiting on a decision': 'En espera de una decisión', 'Assistant coordination': 'Coordinación del asistente', 'Assistant coordination is required': 'Se requiere coordinación del asistente', 'Assistant must publish requirements v2': 'El asistente debe publicar los requisitos v2', 'Assistant must dispatch the ready work': 'El asistente debe despachar el trabajo preparado', 'Awaiting user final acceptance': 'En espera de la aceptación final del usuario', 'Awaiting a formal delivery receipt': 'En espera de un comprobante formal de entrega', 'All required lifecycle stages are complete': 'Se completaron todas las etapas requeridas del ciclo de vida', 'No further lifecycle action': 'No hay más acciones del ciclo de vida', 'No work items are planned yet.': 'Aún no hay elementos de trabajo planificados.', 'Work items ({count})': 'Elementos de trabajo ({count})', 'Owner: {owner}': 'Responsable: {owner}', 'Evidence: {evidence}': 'Evidencia: {evidence}', 'Coordinator: {owner}': 'Coordinador: {owner}', 'Waiting for: {value}': 'En espera de: {value}', 'Next action': 'Siguiente acción',
 }
