@@ -57,7 +57,7 @@ async function host(t, prepareSeed = value => value) {
     await ctx.dispose()
     rmSync(home, { recursive: true, force: true })
   })
-  return { get rt() { return rt }, tool, call, home, async restart() {
+  return { get rt() { return rt }, tool, call, home, agent, async restart() {
     await ctx.dispose()
     ctx = context()
     rt = createRuntime(ctx, { home })
@@ -85,6 +85,35 @@ const gitPolicy = authorizationId => ({ development: { required: true }, testing
 const testNode = () => ({ title: 'Review contract', ownerId: 'm', stage: 'testing', deliveryKind: 'document', independentReview: true, workspaceMode: 'none', writePaths: [],
   instructions: 'Review the exact upstream deliverable.', deliverable: 'Independent review evidence', acceptance: 'Every input meets the acceptance criteria.', dependsOn: [1] })
 const enableTesting = value => { value.rooms.r.taskRoleBindings.roles.testing = { id: 'testing', version: 1, enabled: true, members: ['m'] }; return value }
+
+test('two configured developers receive distinct work items and TODOs, and both formal results are required', async t => {
+  const fixture = await host(t)
+  await fixture.rt.setTaskRoleBindings('r', { expectedVersion: fixture.rt.getTaskRoleBindings(fixture.rt.state.rooms.r).version,
+    members: [{ botId: 'd', roleIds: ['development', 'git-integration'] }, { botId: 'm', roleIds: ['development'] }] })
+  fixture.agent('gm').status = 'running'
+  const policy = { development: { required: true }, testing: { required: false, reason: 'These two documents have no independent test requirement.' }, integration: { required: false, reason: 'No Git changes.' }, humanAcceptanceRequired: false }
+  const { taskId, manager, current } = await newCard(fixture, policy, [developmentNode(), { ...developmentNode(), title: 'Write the second document', ownerId: 'm', instructions: 'Write a separate requested document.' }])
+  await fixture.rt.waitForLifecycleIdle()
+  assert.equal(current().rounds.length, 2)
+  const detail = await fixture.tool({ action: 'read', taskId }, 'gm', manager)
+  assert.deepEqual(detail.todos.map(todo => todo.ownerId), ['d', 'm'])
+  assert.equal(new Set(detail.todos.map(todo => todo.itemId)).size, 2)
+  assert.ok(detail.todos.every(todo => todo.status === 'assigned' && todo.round))
+  const sessions = current().rounds.map(round => fixture.rt.state.works[round.dispatchId].toSession)
+  assert.notEqual(sessions[0], sessions[1])
+  assert.notEqual(sessions[1], 'gm')
+  fixture.agent('gm').status = 'idle'
+  for (const number of [1, 2]) {
+    const round = current().rounds[number - 1]
+    const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
+    await fixture.tool({ action: 'start', taskId, round: number }, sessions[number - 1], execution)
+    await fixture.tool({ action: 'submit', taskId, round: number, result: 'Document ' + number + ' has its requested evidence.' }, sessions[number - 1], execution)
+    await fixture.rt.waitForLifecycleIdle()
+    if (number === 1) assert.notEqual(current().lifecycle.stages.overall.state, 'completed')
+  }
+  assert.equal(current().lifecycle.stages.development.state, 'completed')
+  assert.equal(current().lifecycle.stages.overall.state, 'completed')
+})
 
 test('user role APIs persist multiple roles, immutable prompt adoption, physical SQLite columns and cross-group isolation across restart', async t => {
   const fixture = await host(t, value => {
