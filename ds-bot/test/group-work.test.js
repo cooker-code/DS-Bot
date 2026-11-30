@@ -3909,12 +3909,20 @@ test('the Main Bot prepares Git assignments and reserves disjoint files across c
   assert.ok(feature.refAt > 0)
   assert.equal(git(feature.workDir, 'symbolic-ref', '--short', 'HEAD'), feature.branch)
   const intake = async title => {
+    const before = new Set(host.agentOf('ga').calls)
     const done = host.round(title, host.say(title))
     await until(() => done() !== undefined)
-    host.begin('ga')
+    const message = host.agentOf('ga').calls.find(call => !before.has(call) && text(call).includes(title))
+    assert.ok(message, 'the manager takes the group intake, not an asynchronous lifecycle notice')
+    host.begin('ga', message)
+    return message
   }
   await intake('Split work by path')
   await project({ action: 'reply', acceptWork: true, classificationReason: 'Preserve the imported Git planning fixture.', message: 'I will preserve this imported Git planning fixture.' })
+  // This fixture deliberately turns its freshly accepted lifecycle card into an imported
+  // legacy card.  Let lifecycle notifications/handoffs finish first so none can later
+  // save a clone that restores the lifecycle while this test uses the legacy contract.
+  await rt.waitForLifecycleIdle()
   const legacyGit = Object.values(rt.roomOf('r1').projectCards)[0]
   delete legacyGit.lifecycle
   legacyGit.legacy = true

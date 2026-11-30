@@ -13,6 +13,24 @@ const array = value => Array.isArray(value)
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
 const text = value => typeof value === 'string' && value.length > 0
 
+// Collection order belongs to the existing shape metadata; values stay in their
+// dedicated rows.  Primary-key order is not the caller's append/adoption order.
+const collectionKeys = (row, key) => JSON.parse(row.shape_json).roleCollections?.[key]
+const rememberCollection = (row, key, values, identity) => {
+  const shape = JSON.parse(row.shape_json)
+  ;(shape.roleCollections ??= {})[key] = values.map(identity)
+  row.shape_json = JSON.stringify(shape)
+}
+const orderedCollection = (row, key, values, identity) => {
+  const keys = collectionKeys(row, key)
+  if (!keys) return values
+  const positions = new Map(keys.map((id, index) => [id, index]))
+  return values.toSorted((a, b) => (positions.get(identity(a)) ?? keys.length) - (positions.get(identity(b)) ?? keys.length))
+}
+const promptKey = value => JSON.stringify([value.roleId, value.id, value.version])
+const bindingKey = value => JSON.stringify([value.roleId, value.version])
+const memberKey = value => JSON.stringify([value.botId, value.roleId])
+
 export const roleCatalogTables = {
   role_definitions: ['role_id'],
   role_prompt_versions: ['role_id', 'prompt_id', 'version'],
@@ -29,7 +47,7 @@ export const roleRoomTables = {
 const definition = value => ({
   role_id: value.id, name: value.name ?? null, description: value.description ?? null,
   role_version: value.version ?? null, enabled: value.enabled === false ? 0 : 1,
-  source: value.source ?? null, protected: value.protected ? 1 : null,
+  source: value.source ?? null, protected: value.protected === undefined ? null : Number(value.protected === true),
   extra_json: JSON.stringify(Object.fromEntries(Object.entries(value).filter(([key]) => !['id', 'name', 'description', 'version', 'enabled', 'source', 'protected'].includes(key)))),
 })
 const prompt = value => ({
@@ -66,11 +84,19 @@ const snapshot = (task_pk, round_no, value, fallback) => ({
 export function encodeRoleCatalog(rows) {
   for (const table of Object.keys(roleCatalogTables)) rows[table] = []
   const root = rows.team_state[0]
-  const definitions = take(root, 'roleDefinitions', object) ?? {}
-  rows.role_definitions = Object.values(definitions).filter(value => object(value) && text(value.id)).map(definition)
-  rows.role_prompt_versions = (take(root, 'rolePromptVersions', array) ?? []).filter(value => object(value) && text(value.roleId) && text(value.promptId ?? value.id) && Number.isSafeInteger(value.version)).map(prompt)
-  rows.role_api_bindings = (take(root, 'roleApiBindings', array) ?? []).filter(value => object(value) && text(value.roleId) && Number.isSafeInteger(value.protocolVersion ?? value.version)).map(binding)
-  rows.role_config_events = (take(root, 'roleConfigEvents', array) ?? []).filter(value => object(value) && text(value.id)).map(value => event(value))
+  const definitions = take(root, 'roleDefinitions', object)
+  rows.role_definitions = Object.values(definitions ?? {}).filter(value => object(value) && text(value.id)).map(definition)
+  if (definitions) rememberCollection(root, 'roleDefinitions', Object.keys(definitions), value => value)
+  const collections = [
+    ['rolePromptVersions', 'role_prompt_versions', prompt, value => JSON.stringify([value.roleId, value.promptId ?? value.id, value.version]), value => object(value) && text(value.roleId) && text(value.promptId ?? value.id) && Number.isSafeInteger(value.version)],
+    ['roleApiBindings', 'role_api_bindings', binding, value => JSON.stringify([value.roleId, value.protocolVersion ?? value.version]), value => object(value) && text(value.roleId) && Number.isSafeInteger(value.protocolVersion ?? value.version)],
+    ['roleConfigEvents', 'role_config_events', value => event(value), value => value.id, value => object(value) && text(value.id)],
+  ]
+  for (const [key, table, encode, identity, valid] of collections) {
+    const values = take(root, key, array)
+    rows[table] = (values ?? []).filter(valid).map(encode)
+    if (values) rememberCollection(root, key, values, identity)
+  }
 }
 
 export function decodeRoleCatalog(rows) {
@@ -78,7 +104,7 @@ export function decodeRoleCatalog(rows) {
   const definitions = Object.fromEntries((rows.role_definitions ?? []).map(row => [row.role_id, {
     ...JSON.parse(row.extra_json), id: row.role_id, ...(row.name !== null && { name: row.name }),
     ...(row.description !== null && { description: row.description }), ...(row.role_version !== null && { version: row.role_version }),
-    enabled: Boolean(row.enabled), ...(row.source !== null && { source: row.source }), ...(row.protected && { protected: true }),
+    enabled: Boolean(row.enabled), ...(row.source !== null && { source: row.source }), ...(row.protected !== null && { protected: Boolean(row.protected) }),
   }]))
   const prompts = (rows.role_prompt_versions ?? []).map(row => ({ ...JSON.parse(row.extra_json), roleId: row.role_id, id: row.prompt_id, version: row.version,
     ...(row.purpose !== null && { purpose: row.purpose }), ...(row.body !== null && { content: row.body }), ...(row.source !== null && { source: row.source }),
@@ -89,10 +115,10 @@ export function decodeRoleCatalog(rows) {
     ...(row.entity_type !== null && { entityType: row.entity_type }), ...(row.entity_id !== null && { entityId: row.entity_id }),
     ...(row.version !== null && { version: row.version }), ...(row.actor !== null && { actor: row.actor }), ...(row.at !== null && { at: row.at }),
     ...(row.before_json !== null && { before: JSON.parse(row.before_json) }), ...(row.after_json !== null && { after: JSON.parse(row.after_json) }) }))
-  if (Object.keys(definitions).length) put(root, { roleDefinitions: definitions })
-  if (prompts.length) put(root, { rolePromptVersions: prompts })
-  if (bindings.length) put(root, { roleApiBindings: bindings })
-  if (events.length) put(root, { roleConfigEvents: events })
+  if (Object.keys(definitions).length || collectionKeys(root, 'roleDefinitions')) put(root, { roleDefinitions: definitions })
+  if (prompts.length || collectionKeys(root, 'rolePromptVersions')) put(root, { rolePromptVersions: orderedCollection(root, 'rolePromptVersions', prompts, promptKey) })
+  if (bindings.length || collectionKeys(root, 'roleApiBindings')) put(root, { roleApiBindings: orderedCollection(root, 'roleApiBindings', bindings, bindingKey) })
+  if (events.length || collectionKeys(root, 'roleConfigEvents')) put(root, { roleConfigEvents: orderedCollection(root, 'roleConfigEvents', events, value => value.id) })
 }
 
 export function encodeRoomRoles(rows, roomId, sourceRoom = {}) {
@@ -119,18 +145,25 @@ export function encodeRoomRoles(rows, roomId, sourceRoom = {}) {
   }
   rows.group_member_roles = members.filter(value => object(value) && text(value.botId) && text(value.roleId)).map(value => memberRole(roomId, value))
   if (explicitMembers) {
+    rememberCollection(root, 'memberRoles', members, memberKey)
     const shape = JSON.parse(root.shape_json)
     shape.memberRoles = 'array'
     root.shape_json = JSON.stringify(shape)
   }
-  rows.role_config_events = (take(root, 'roleConfigEvents', array) ?? []).filter(value => object(value) && text(value.id)).map(value => event(value, roomId))
+  const events = take(root, 'roleConfigEvents', array)
+  rows.role_config_events = (events ?? []).filter(value => object(value) && text(value.id)).map(value => event(value, roomId))
+  if (events) rememberCollection(root, 'roleConfigEvents', events, value => value.id)
   for (const task of rows.tasks.filter(row => row.source_kind === 'project')) {
-    const cardSnapshots = take(task, 'roleSnapshots', array) ?? []
-    cardSnapshots.filter(object).forEach((value, index) => rows.task_role_snapshots.push(snapshot(task.task_pk, null, value, 'card:' + task.task_pk + ':' + index)))
+    const cardSnapshots = take(task, 'roleSnapshots', array)
+    const values = (cardSnapshots ?? []).filter(object).map((value, index) => snapshot(task.task_pk, null, value, 'card:' + task.task_pk + ':' + index))
+    rows.task_role_snapshots.push(...values)
+    if (cardSnapshots) rememberCollection(root, 'cardSnapshots:' + task.task_pk, values, row => row.snapshot_id)
   }
   for (const round of rows.task_rounds) {
-    const values = take(round, 'roleSnapshots', array) ?? []
-    values.filter(object).forEach((value, index) => rows.task_role_snapshots.push(snapshot(round.task_pk, round.round_no, value, 'round:' + round.task_pk + ':' + round.round_no + ':' + index)))
+    const snapshots = take(round, 'roleSnapshots', array)
+    const values = (snapshots ?? []).filter(object).map((value, index) => snapshot(round.task_pk, round.round_no, value, 'round:' + round.task_pk + ':' + round.round_no + ':' + index))
+    rows.task_role_snapshots.push(...values)
+    if (snapshots) rememberCollection(root, 'roundSnapshots:' + round.task_pk + ':' + round.round_no, values, row => row.snapshot_id)
   }
 }
 
@@ -144,10 +177,12 @@ export function decodeRoomRoles(rows) {
     ...(row.version !== null && { version: row.version }), ...(row.actor !== null && { actor: row.actor }), ...(row.at !== null && { at: row.at }),
     ...(row.before_json !== null && { before: JSON.parse(row.before_json) }), ...(row.after_json !== null && { after: JSON.parse(row.after_json) }) }))
   const shape = JSON.parse(root.shape_json)
-  if (members.length || shape.memberRoles === 'array') put(root, { memberRoles: members })
-  if (events.length) put(root, { roleConfigEvents: events })
+  if (members.length || shape.memberRoles === 'array') put(root, { memberRoles: orderedCollection(root, 'memberRoles', members, memberKey) })
+  if (events.length || collectionKeys(root, 'roleConfigEvents')) put(root, { roleConfigEvents: orderedCollection(root, 'roleConfigEvents', events, value => value.id) })
   const tasks = new Map(rows.tasks.map(row => [row.task_pk, row]))
   const rounds = new Map(rows.task_rounds.map(row => [row.task_pk + ':' + row.round_no, row]))
+  for (const [id, target] of tasks) if (collectionKeys(root, 'cardSnapshots:' + id)) put(target, { roleSnapshots: [] })
+  for (const [id, target] of rounds) if (collectionKeys(root, 'roundSnapshots:' + id)) put(target, { roleSnapshots: [] })
   for (const row of rows.task_role_snapshots ?? []) {
     const value = { ...JSON.parse(row.extra_json), id: row.snapshot_id, ...(row.role_id !== null && { roleId: row.role_id }),
       ...(row.role_version !== null && { roleVersion: row.role_version }), ...(row.prompt_id !== null && { promptId: row.prompt_id }),
@@ -159,5 +194,13 @@ export function decodeRoomRoles(rows) {
     const extra = JSON.parse(target.extra_json)
     ;(extra.roleSnapshots ??= []).push(value)
     target.extra_json = JSON.stringify(extra)
+  }
+  for (const [id, target] of tasks) {
+    const values = JSON.parse(target.extra_json).roleSnapshots
+    if (values) put(target, { roleSnapshots: orderedCollection(root, 'cardSnapshots:' + id, values, value => value.id) })
+  }
+  for (const [id, target] of rounds) {
+    const values = JSON.parse(target.extra_json).roleSnapshots
+    if (values) put(target, { roleSnapshots: orderedCollection(root, 'roundSnapshots:' + id, values, value => value.id) })
   }
 }

@@ -15,7 +15,7 @@ const make = t => {
 const team = () => ({
   version: 1,
   roleDefinitions: {
-    development: { id: 'development', name: 'Development', version: 2, source: 'built-in', enabled: true },
+    development: { id: 'development', name: 'Development', version: 2, source: 'built-in', enabled: true, protected: false },
     testing: { id: 'testing', name: 'Testing', version: 1, enabled: false, protected: true },
   },
   rolePromptVersions: [
@@ -46,6 +46,7 @@ test('role directory, prompt history, room assignments and adopted snapshots use
   const value = team()
   storage.import(value, guard)
   assert.deepEqual(storage.read(), value)
+  assert.equal(storage.read().roleDefinitions.development.protected, false)
   const catalog = new DatabaseSync(join(dir, 'catalog.sqlite'), { readOnly: true })
   const a = new DatabaseSync(join(dir, 'rooms', 'id-a', 'room.sqlite'), { readOnly: true })
   const b = new DatabaseSync(join(dir, 'rooms', 'id-b', 'room.sqlite'), { readOnly: true })
@@ -60,6 +61,48 @@ test('role directory, prompt history, room assignments and adopted snapshots use
     assert.equal(a.prepare('SELECT count(*) AS count FROM role_config_events').get().count, 1)
     assert.equal(a.prepare('SELECT admin_bot_id FROM rooms').get().admin_bot_id, 'admin')
   } finally { catalog.close(); a.close(); b.close() }
+})
+
+test('a structural room save preserves false, true and absent protected role flags', t => {
+  const { storage } = make(t)
+  const value = team()
+  value.roleDefinitions['git-integration'] = { id: 'git-integration', version: 1, enabled: true }
+  storage.import(value, guard)
+  value.rooms.c = { id: 'c', members: ['admin', 'dev'], admin: 'admin', memberRoles: [] }
+  storage.write(value, guard)
+  assert.deepEqual(storage.read(), value)
+  assert.equal(storage.read().roleDefinitions.development.protected, false)
+  assert.equal(storage.read().roleDefinitions.testing.protected, true)
+  assert.equal(Object.hasOwn(storage.read().roleDefinitions['git-integration'], 'protected'), false)
+})
+
+test('mixed-role versions, configuration events and adoption arrays keep append order through structural rebuilds', t => {
+  const { storage } = make(t)
+  const value = team()
+  value.rolePromptVersions.reverse()
+  value.rolePromptVersions.push({ roleId: 'testing', id: 'test-default', version: 1, content: 'Test prompt' })
+  value.roleApiBindings.push({ roleId: 'testing', version: 1, actions: ['submit'], stages: ['testing'] })
+  value.roleApiBindings.reverse()
+  value.roleConfigEvents = [{ id: 'z-event', actor: 'user' }, { id: 'a-event', actor: 'user' }]
+  value.rooms.a.roleConfigEvents = [{ id: 'z-room-event' }, { id: 'a-room-event' }]
+  value.rooms.a.memberRoles.reverse()
+  value.rooms.a.projectCards.p.roleSnapshots = [{ id: 'z-adoption' }, { id: 'a-adoption' }]
+  value.rooms.a.projectCards.p.rounds[0].roleSnapshots = [{ id: 'z-round-adoption' }, { id: 'a-round-adoption' }]
+  storage.import(value, guard)
+  assert.deepEqual(storage.read(), value)
+  value.rolePromptVersions.push({ roleId: 'development', id: 'default', version: 3, content: 'Another appended version' })
+  value.rooms.c = { id: 'c', members: [], memberRoles: [] }
+  storage.write(value, guard)
+  assert.deepEqual(storage.read(), value)
+})
+
+test('explicit empty role collections remain present after structural rebuild', t => {
+  const { storage } = make(t)
+  const value = { version: 1, roleDefinitions: {}, rolePromptVersions: [], roleApiBindings: [], roleConfigEvents: [], bots: {}, rooms: {
+    a: { id: 'a', members: [], memberRoles: [], roleConfigEvents: [], projectCards: { p: { id: 'p', roleSnapshots: [], rounds: [{ roleSnapshots: [] }] } } },
+  } }
+  storage.import(value, guard)
+  assert.deepEqual(storage.read(), value)
 })
 
 test('old catalog and room versions upgrade on the next guarded write without rewriting historical prompt adoption', t => {
