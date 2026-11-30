@@ -1,0 +1,17 @@
+{
+  "scannedSourceSnapshot": "a0f70126696cf5267bda4735f581f559263a00f3",
+  "scannerExitCode": 1,
+  "findingsAfterMachinePathNormalization": {
+    "old-package-name": 16,
+    "old-project-name": 1,
+    "not-public-path-in-docs": 4
+  },
+  "secretsFound": 0,
+  "machinePathCorrection": "One remaining unrelated project-directory example was normalized after the scan. Final delivery evidence paths were also normalized.",
+  "reviewedBenignFindings": [
+    "Historical migration test names in archived output.",
+    "Comment names the DSH host Bot runtime.",
+    "Architecture and Git specs document prohibited or local output directory names."
+  ],
+  "note": "The scanner itself exits 1 on those 21 benign findings; this is manual classification, not an all-green scanner result."
+}

@@ -15,5 +15,10 @@
     ".dsh-test-merge-1201-na",
     ".dsh-test-merge-1201-general"
   ],
-  "browserCreated": false
+  "browserCreated": false,
+  "removedTemporaryArchives": [
+    "ds-bot-final-scan-1201-7qxke0p8",
+    "ds-bot-scan-1201-haj6edm0",
+    "ds-bot-merge-1201-8lcpdhoo"
+  ]
 }

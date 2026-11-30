@@ -5380,7 +5380,7 @@
     "id": "personal-path",
     "file": "docs/bot-and-group-writing.zh.md",
     "line": 74,
-    "text": "- 项目目录为`/Users/blank/wangliang/gitcode/data-analysis-template…",
+    "text": "- 项目目录为`/Users/<user>/wangliang/gitcode/data-analysis-template…",
     "summary": false
   },
   {

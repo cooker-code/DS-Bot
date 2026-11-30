@@ -71,5 +71,5 @@ Bot 简介以一句岗位定位起头，再分条写清接单输入、工作步�
 
 **环境与授权**
 
-- 项目目录为`/Users/blank/wangliang/gitcode/data-analysis-template`，执行前确认实际目录。加载适用技能，使用真实元数据及项目允许的MCP或CLI，禁止回退到TablePro MCP。
+- 项目目录为`<project-directory>`，执行前确认实际目录。加载适用技能，使用真实元数据及项目允许的MCP或CLI，禁止回退到TablePro MCP。
 - 生产数据、回刷、调度、发布、删除和Git操作按具体授权，保留无关改动。不默认创建Trellis任务；平台或环境不明先核对，不扩大原需求和操作范围。

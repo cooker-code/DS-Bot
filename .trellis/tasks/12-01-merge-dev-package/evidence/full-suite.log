@@ -203,8 +203,8 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201
 ✔ a settled page leaves a text excerpt, shown or hidden, and no tab is ever captured (31.914417ms)
 ✔ serveBrowserReads answers each request once and re-polls when the open pages change (1.53425ms)
 [ds-bot] browser result Error: offline
-    at post (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/bot-browsers.test.js:328:42)
-    at answer (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/src/client/bot-browsers.js:488:11)
+    at post (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/bot-browsers.test.js:328:42)
+    at answer (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/src/client/bot-browsers.js:488:11)
 ✔ serveBrowserReads answers a resend from the cache when the first submit failed (0.697541ms)
 ✔ browserAddress opens hosts over https, local addresses over http, and searches the rest (0.286ms)
 ✔ the page reader is one valid expression (0.404042ms)
@@ -10365,7 +10365,7 @@ test at test/i18n.test.js:53:1
   + ]
   - []
 
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/i18n.test.js:66:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/i18n.test.js:66:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -10492,7 +10492,7 @@ test at test/i18n.test.js:69:1
   + ]
   - []
 
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/i18n.test.js:77:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/i18n.test.js:77:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -10511,36 +10511,36 @@ test at test/settings-shell.test.js:75:1
 ✖ the seat declares every child slot DSH's own settings shell declares, alike (0.807417ms)
   Error: Cannot find module '@deepseek-ai/dsh-client-ui-settings-general/package.json'
   Require stack:
-  - /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json
+  - <repo>/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json
       at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
       at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
       at defaultResolve (node:internal/modules/cjs/loader:1199:20)
       at nextStep (node:internal/modules/customization_hooks:189:26)
-      at resolve (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/harness-resolve.mjs:68:14)
+      at resolve (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/harness-resolve.mjs:68:14)
       at nextStep (node:internal/modules/customization_hooks:189:26)
       at resolveWithHooks (node:internal/modules/customization_hooks:417:10)
       at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1212:25)
       at require.resolve (node:internal/modules/helpers:175:31)
-      at packageFile (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/settings-shell.test.js:48:52) {
+      at packageFile (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/settings-shell.test.js:48:52) {
     code: 'MODULE_NOT_FOUND',
-    requireStack: [ '/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json' ]
+    requireStack: [ '<repo>/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json' ]
   }
 
 test at test/settings-shell.test.js:84:1
 ✖ the bundle patch turns off the DSH settings shell row that dsh-web-app mounts (0.150209ms)
   Error: Cannot find module '@deepseek-ai/dsh-web-app/package.json'
   Require stack:
-  - /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json
+  - <repo>/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json
       at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
       at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
       at defaultResolve (node:internal/modules/cjs/loader:1199:20)
       at nextStep (node:internal/modules/customization_hooks:189:26)
-      at resolve (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/harness-resolve.mjs:68:14)
+      at resolve (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/harness-resolve.mjs:68:14)
       at nextStep (node:internal/modules/customization_hooks:189:26)
       at resolveWithHooks (node:internal/modules/customization_hooks:417:10)
       at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1212:25)
       at require.resolve (node:internal/modules/helpers:175:31)
-      at packageFile (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/settings-shell.test.js:48:52) {
+      at packageFile (file://<repo>/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/test/settings-shell.test.js:48:52) {
     code: 'MODULE_NOT_FOUND',
-    requireStack: [ '/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json' ]
+    requireStack: [ '<repo>/.worktrees/codex%2Fmerge-dev-package-1201/ds-bot//dev/harness/package.json' ]
   }
