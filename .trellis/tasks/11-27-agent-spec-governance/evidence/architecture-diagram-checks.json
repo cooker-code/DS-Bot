@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "copy": "main",
+      "diagram_count": 1,
+      "new_image_and_anchor_links": "valid",
+      "svg_xml": "valid, accessible title and desc, no script or external asset",
+      "original_body": "byte-exact after removing only new block and reading-order entry",
+      "original_final_newline_preserved": true,
+      "document_lines": 337
+    },
+    {
+      "copy": "docs/agent-spec-governance worktree",
+      "diagram_count": 1,
+      "new_image_and_anchor_links": "valid",
+      "svg_xml": "valid, accessible title and desc, no script or external asset",
+      "original_body": "byte-exact after removing only new block and reading-order entry",
+      "original_final_newline_preserved": true,
+      "document_lines": 233
+    }
+  ],
+  "diagram_block_and_asset_identical_across_copies": true,
+  "rendering": {
+    "renderer": "installed Puppeteer + system Chrome, isolated profile",
+    "widths": [
+      1440,
+      1000
+    ],
+    "self_read_width": 1000,
+    "result": "boundary labels, arrows, model choices, tool loop, data ownership and return path readable"
+  },
+  "code_or_runtime_changes": false,
+  "cleanup": {
+    "owned_browser_or_render_processes": [],
+    "new_system_chrome_pids_since_baseline": [],
+    "render_script_exit_codes": [
+      0,
+      0
+    ],
+    "dedicated_profile_exists_before_cleanup": true,
+    "profile_location": "explicit task-owned userDataDir; user browser not connected",
+    "temporary_render_directory_and_profile_removed": true
+  }
+}

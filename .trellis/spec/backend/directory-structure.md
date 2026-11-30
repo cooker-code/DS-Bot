@@ -1,3 +1,12 @@
+---
+id: trellis-spec-backend-directory
+type: submodule-design
+status: draft
+title: Backend 目录结构
+parent: trellis-spec-backend
+tags: [trellis, spec, backend]
+---
+
 # 目录结构
 
 > 本项目的 Backend 代码如何组织。
