@@ -665,7 +665,7 @@ flowchart TD
 **I7 查询和指引；依赖对应业务 API 已实现，禁止先发布不存在的工具。**
 
 - [x] **TD-19** 扩展 A03/A26 和任务详情，展示五阶段、TODO 负责人／状态／证据及下一动作，覆盖 V20。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；UI /root/group_role_ui；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
-- [x] **TD-20** 按实际注册工具更新简介、群公告、角色默认 Prompt 和共享技能，删除重复派工与靠文字结单的旧指令。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [ ] **TD-20** 按实际注册工具更新简介、群公告、角色默认 Prompt 和共享技能，删除重复派工与靠文字结单的旧指令。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。 **2026-11-30日用实测核对回标：需补齐。** 实际已启用`ds-bot-task-slicing`仍指导受理保存验收、无助理管理员统筹、手工`plan→dispatch→message_bot`及管理者派后继，未按新生命周期/旧卡兼容分流；原自动证据只证明代码默认Prompt与模拟链，不证明日用Skill已同步。本次观察负责人Codex主会话，修复与协调归原任务助理；详见[实测OBS-02](../../.trellis/tasks/11-30-group-task-archive-removal/report.md)。尚未改日用Skill，真实新需求尚未投递，不以其他已完成项代替本项。
 - [x] **TD-21** 同步设计、架构与数据库／API 文档、运行接口表和角色说明，核对行为与接口状态一致。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I8 旧卡与交付；迁移依赖 I2/I5/I6，整体交付依赖 I1–I7。**
@@ -786,3 +786,5 @@ flowchart TD
 - 2026-11-30：最终源码固定为 `b326e05ea095a015f9ab61afa62f4a78f41326c9`。修复实际宿主的角色布尔三态及多角色历史数组顺序保真、并发测试的原 intake 选择；全仓3707/3707、两条rc.5模拟模型主线、实际多角色／Prompt界面、独立复核和资源清理完成，24项TODO全部按证据回标。本地分支交付，不表示已合入dev或用户验收。
 
 - 2026-11-30：按后续“打包，我在本地重新加载”授权发布本地0.3.10.38，desktop/web已安装并分别核对194个插件文件与同一包一致；未主动重启，运行实例待用户重新加载。详见[打包回执](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/package-delivery.md)。
+
+- 2026-11-30（日用真实需求核验）：保留TD-20原完成及验证历史，依据实际启用Skill的正式API回读将其重开为需补齐；其余代码/自动验证结论沿原适用范围保留。新的删除菜单需求尚未成功投递，日用接收至结单未实测，不宣称新的真实业务验收通过。
