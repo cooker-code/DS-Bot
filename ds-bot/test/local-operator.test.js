@@ -243,3 +243,41 @@ test('shutdown awaits watcher-failure cleanup with a partially received request'
   assert.equal(existsSync(f.path()), false)
   assert.equal(existsSync(join(f.home, 'local-access/connection.json')), false)
 })
+
+
+test('local task recovery uses the original workspace selector and task continuation', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  const workspace = { repository: '/repo', workRef: 'feature/task', workDir: '/repo/.worktrees/feature%2Ftask', workspaceMode: 'worktree' }
+  const selection = { roomId: 'r1', taskId: 't1', previous: null, selection: workspace }
+  assert.equal((await f.send({ endpoint: 'project-task-workspace', payload: { roomId: 'r1', taskId: 't1' } })).status, 200)
+  assert.deepEqual(f.calls[0], { endpoint: 'project-task-detail', payload: { roomId: 'r1', taskId: 't1', workspaceChoices: true } })
+  for (const payload of [selection, { ...selection, previous: workspace, selection: null }, { ...selection, selection: { ...workspace, workDir: null } }]) {
+    assert.equal((await f.send({ endpoint: 'select-task-workspace', payload })).status, 200)
+    assert.deepEqual(f.calls.at(-1), { endpoint: 'select-task-workspace', payload })
+  }
+  const payload = { roomId: 'r1', taskId: 't1', text: '@任务助理 沿原卡核实已有成果后继续', requestId: 'resume-t1-v1' }
+  assert.equal((await f.send({ endpoint: 'continue-project-task', payload })).status, 200)
+  assert.deepEqual(f.calls.at(-1), { endpoint: 'continue-project-task', payload })
+  f.rt.channelCall = async () => ({ ok: false, error: { code: 'bot/conflict', message: 'Private details' } })
+  assert.deepEqual((await f.send({ endpoint: 'select-task-workspace', payload: selection })).body,
+    { ok: false, error: { code: 'bot/conflict', message: 'The DS Bot operation was refused.', details: {} } })
+})
+
+test('task recovery grants no extra fields, arbitrary proxy or malformed workspace inputs', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  const workspace = { repository: '/repo', workRef: 'dev', workDir: '/repo', workspaceMode: 'current' }
+  const base = { roomId: 'r1', taskId: 't1', previous: null, selection: workspace }
+  for (const selection of [undefined, [], 'dev', {}, { ...workspace, workDir: 1 }, { ...workspace, repository: '' },
+    { ...workspace, workRef: ' ' }, { ...workspace, workspaceMode: 'none' }, { ...workspace, force: true }]) {
+    assert.equal((await f.send({ endpoint: 'select-task-workspace', payload: { ...base, selection } })).status, 400)
+  }
+  assert.equal((await f.send({ endpoint: 'select-task-workspace', payload: { ...base, previous: [] } })).status, 400)
+  assert.equal((await f.send({ endpoint: 'project-task-detail', payload: { roomId: 'r1', taskId: 't1', workspaceChoices: true } })).status, 400)
+  assert.equal((await f.send({ endpoint: 'project-task-workspace', payload: { roomId: 'r1', taskId: 't1', proxy: 'state' } })).status, 400)
+  const resume = { roomId: 'r1', taskId: 't1', text: '继续', requestId: 'same-task-v1' }
+  for (const extra of [{ text: ' ' }, { requestId: '' }, { taskId: '' }, { status: 'done' }, { botId: 'b1' }, { force: true }])
+    assert.equal((await f.send({ endpoint: 'continue-project-task', payload: { ...resume, ...extra } })).status, 400)
+  assert.equal(f.calls.length, 0)
+})

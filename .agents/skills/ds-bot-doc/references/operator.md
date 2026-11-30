@@ -22,6 +22,9 @@ python3 .agents/skills/ds-bot-doc/scripts/local_access.py disable --desktop
 | `update-room` | `id:string,notice:string`，两项必填 | `{room}` 仅上述群字段；按 ID 用 `state` 回读 `notice` 全文。其他群设置不在此授权内。 |
 | `project-task-list` | `roomId:string` | 沿用[项目工作接口](runtime-api.md)的任务列表、待处理收件与修订号。 |
 | `project-task-detail` | `roomId:string,taskId:string` | 沿用项目卡详情，只查询，不派工或改变卡状态。 |
+| `project-task-workspace` | `roomId:string,taskId:string` | 原 `project-task-detail` 的 `workspaceChoices:true` 投影：实际可选分支、工作树、当前绑定及策略。 |
+| `select-task-workspace` | `roomId:string,taskId:string,previous:Workspace或null,selection:Workspace或null`，四项必填 | `Workspace` 恰含 `repository:string,workRef:string,workDir:string或null,workspaceMode:current或worktree`。必须从上项真实候选选择；原服务核对 previous、工作树、活动轮和策略，不能强制覆盖。返回保存后的工作区或 null。 |
+| `continue-project-task` | `roomId:string,taskId:string,text:string,requestId:string`，四项非空必填 | 沿原群、原卡注入用户补充并调用原续跑流程。requestId 使用稳定且不超过 200 字符的编号，原服务去重；成功 true 只表示受理。随后按原卡轮次的 startedAt、checkpoint、提交和复核核实实际执行。不能借此手改状态或代替验收。 |
 | `skill-text` | `name:string` | 只读取已登记且非导入文件夹的文本技能，返回 `name,kind,description,content`；未知名称、MCP、能力包和文件夹技能拒绝。 |
 | `update-skill-text` | `name:string,description:string,content:string`，三项必填 | 只更新已有文本技能。内部固定 `kind:skill,existingTextOnly:true` 调用原 `capability-save`，保留创建者、创建时间及 Bot 绑定；不能创建技能、改 MCP、能力包、文件夹或授权。以 `skill-text` 按名称全文回读。 |
 

@@ -11,6 +11,9 @@ const INPUTS = {
   'update-room': ['id', 'notice'],
   'project-task-list': ['roomId'],
   'project-task-detail': ['roomId', 'taskId'],
+  'project-task-workspace': ['roomId', 'taskId'],
+  'select-task-workspace': ['roomId', 'taskId', 'previous', 'selection'],
+  'continue-project-task': ['roomId', 'taskId', 'text', 'requestId'],
   'skill-text': ['name'],
   'update-skill-text': ['name', 'description', 'content'],
 }
@@ -19,6 +22,22 @@ const botView = bot => pick(bot, ['id', 'name', 'role', 'instructions'])
 const roomView = room => pick(room, ['id', 'name', 'notice', 'members', 'admin'])
 const skillView = skill => pick(skill, ['name', 'kind', 'description', 'content'])
 const denied = (code, message) => ({ ok: false, error: { code, message, details: {} } })
+
+function workspaceInput(value) {
+  if (value === null) return true
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const fields = ['repository', 'workRef', 'workDir', 'workspaceMode']
+  return Object.keys(value).length === fields.length
+    && Object.keys(value).every(key => fields.includes(key))
+    && ['repository', 'workRef'].every(key => typeof value[key] === 'string' && value[key].trim())
+    && (value.workDir === null || (typeof value.workDir === 'string' && value.workDir.trim()))
+    && ['current', 'worktree'].includes(value.workspaceMode)
+}
+
+function inputField(endpoint, key, value) {
+  if (endpoint === 'select-task-workspace' && ['previous', 'selection'].includes(key)) return workspaceInput(value)
+  return typeof value === 'string' && (!['id', 'roomId', 'taskId', 'name', 'text', 'requestId'].includes(key) || value.trim())
+}
 
 function privateDirectory(path) {
   mkdirSync(path, { recursive: true, mode: 0o700 })
@@ -130,8 +149,7 @@ export function install(rt) {
       const fields = INPUTS[body.endpoint]
       if (!payload || typeof payload !== 'object' || Array.isArray(payload)
           || Object.keys(payload).some(key => !fields.includes(key))
-          || fields.some(key => typeof payload[key] !== 'string')
-          || fields.some(key => ['id', 'roomId', 'taskId', 'name'].includes(key) && !payload[key])) {
+          || fields.some(key => !inputField(body.endpoint, key, payload[key]))) {
         reply(res, 400, denied('bot/local-scope', 'Only the documented fields are granted.')); return
       }
       // The grant may have been removed while a client was sending its body.
@@ -149,7 +167,9 @@ export function install(rt) {
       }
       const result = body.endpoint === 'update-skill-text'
         ? await rt.channelCall('capability-save', { ...payload, kind: 'skill', existingTextOnly: true })
-        : await rt.channelCall(body.endpoint, payload)
+        : body.endpoint === 'project-task-workspace'
+          ? await rt.channelCall('project-task-detail', { ...payload, workspaceChoices: true })
+          : await rt.channelCall(body.endpoint, payload)
       reply(res, 200, result.ok ? { ok: true, value: projection(body.endpoint, result.value) }
         : denied(result.error.code, 'The DS Bot operation was refused.'))
     }
