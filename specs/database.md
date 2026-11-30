@@ -97,3 +97,14 @@ def rehearse_intro(copy_root, bot_id, proposed_intro):
 ## 任务解释的派生缓存
 
 插件 home 下 `task-explanations/<群与卡的 SHA-256>/<消息 key 与语言的 SHA-256>.json` 保存 `{messageKey,sourceHash,language,text,generatedAt}`。sourceHash 包含原文、说话人上下文、语言与规则版本；生成成功才原子替换，失败不保存。不参与任务状态、模型输入输出或 SQLite 修订。只读宿主可读有效缓存，生成受团队写锁约束。宿主停止后可仅删除此派生目录，下次点击重新生成，原消息不受影响。
+
+
+## 生命周期事实与投递恢复
+
+新卡在原 `tasks.extra_json.lifecycle` 保存版本、五阶段事实、角色／政策快照、问题及决定、阶段 receipt、派工 deliveries、正式结果 formalResults 和面向小圈的 notifications。阶段和 TODO 视图由原 plan／round 与有效 receipt 推导，不建另一套可任意勾选的 TODO 表。普通专业角色绑定保存到群库 `group_member_roles`，目录、Prompt正文/历史和协议版本分别保存到 catalog 的 `role_definitions/role_prompt_versions/role_api_bindings`；`task_role_snapshots` 保存每次分析与执行采用的角色、Prompt版本和正文。`role_config_events` 按共享或群归属保存变更。原 `taskRoleBindings` 只保留 testingRequired 和用户Git授权等政策，旧 roles 导入后不再作为新真值；授权带稳定ID、具体仓库／目标／操作和用户来源，模型参数不能创建授权。
+
+群库升级 `@room-upgrade 9` 为 `task_plan_nodes` 和 `task_round_plans` 增加 `extra_json`，编码还原保留 stage、deliveryKind、生命周期 binding 和未知扩展键。规范列优先，不让 extra_json 覆盖列中的身份及依赖。升级复用现有写锁和保存事务。
+
+发布分析、轮次与 delivery、交卷与 formalResults 都分别在同次保存中提交。投递和 Git 在事务外执行；成功后保存回执，重启恢复原义务并去重。存储失败必须恢复完整内存草稿，不能遗留已开工、已提交或已通知的假状态。历史卡只有 `reconcile_stage` 核实原 accepted round 与只读 Git 证明后才迁移，读取、父卡完成或旧 status=done 都不自动补齐阶段。
+
+角色目录库升级为 v2，群库升级为 v10，沿原事务升级。管理员仍以 rooms.admin_bot_id、任务助理仍以 projectAssistantId 为唯一任命；专业表不复制这两种身份。新群 memberRoles=[] 与未迁移的旧群须区分，显式空关系重启后不得回退全员专业权限。角色配置、问题和通知义务同次提交，Prompt 的 id/content 映射物理 prompt_id/body，协议 version 映射 protocol_version；跨库引用由业务层验证。旧阶段 receipt 不可改写，跨版本合法复用追加 adoption receipt；新需求不得自动 carry 旧轮次。

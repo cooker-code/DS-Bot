@@ -1,0 +1,25 @@
+[2026-11-30T00:00:00.000Z] PENDING: candidate-specific browser URL and Chromium executable are supplied by the rc.5 validation run; see verify-role-ui.mjs.
+[2026-11-30T08:39:45.306Z] SKIPPED: set DSH_ROLE_UI_URL and DSH_ROLE_UI_CHROMIUM for a candidate-specific browser check.
+[2026-11-30T08:45:00.000Z] STATIC: node --check passed for task-role-settings.js and project-task-detail.js; i18n test passed 3/3; project-stop and task-role tests passed 15/15 with --test-force-exit; git diff --check passed.
+[2026-11-30T08:45:00.000Z] PENDING: no rc.5 candidate URL or Chromium executable was supplied in this task; browser acceptance remains unverified and SKIPPED is not a pass.
+[2026-11-30T08:48:00.000Z] CLEANUP: verified stale non-force-exit project-stop test parent/child pairs 46512/46516 and 46733/46741 belonged to this UI task's earlier commands; sent TERM only to those four PIDs. Exact PID and project-stop process rechecks were empty.
+[2026-11-30T09:06:58.129Z] FAIL 1d8f4de9: browser.process is not a function
+[2026-11-30T09:06:58.390Z] CLEANUP PASS 1d8f4de9: browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T09:07:30.263Z] FAIL 1d8f4de9: locator.waitFor: Error: strict mode violation: getByText(/专业角色|Professional roles/) resolved to 2 elements:
+    1) <h3>专业角色</h3> aka getByRole('heading', { name: '专业角色' })
+    2) <p class="bt-set-hint bt-role-intro">专业角色说明谁可以接受任务分配，不会改变管理员或任务助理任命。</p> aka getByText('专业角色说明谁可以接受任务分配，不会改变管理员或任务助理任命。')
+
+Call log:
+[2m  - waiting for getByText(/专业角色|Professional roles/) to be visible[22m
+
+[2026-11-30T09:07:30.555Z] CLEANUP PASS 1d8f4de9: browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T09:07:54.251Z] FAIL 1d8f4de9: locator.waitFor: Error: strict mode violation: locator('.bt-role-card').filter({ hasText: /开发|Development/ }).first().getByText(/版本 2|Version 2/) resolved to 2 elements:
+    1) <span class="bt-tag">版本 2</span> aka getByText('版本').first()
+    2) <span>版本 2</span> aka getByRole('list').getByText('版本 2')
+
+Call log:
+[2m  - waiting for locator('.bt-role-card').filter({ hasText: /开发|Development/ }).first().getByText(/版本 2|Version 2/) to be visible[22m
+
+[2026-11-30T09:07:54.524Z] CLEANUP PASS 1d8f4de9: browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T09:08:21.756Z] PASS 1d8f4de9: rendered lifecycle/TODO/evidence; saved multi-role bindings with API readback; preserved special appointments; viewed and versioned the default prompt and opened history.
+[2026-11-30T09:08:22.170Z] CLEANUP PASS 1d8f4de9: browser context and browser closed; no new Chrome temporary profile remains.

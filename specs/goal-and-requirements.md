@@ -28,7 +28,7 @@ DS Bot 把用户的一项需求交给有分工的 Bot 团队，在 DeepSeek Harn
 
 本例假定 B 空闲；B 忙碌且选择 `when=now` 时，委托协议可能创建独立执行会话，应查本轮实际执行会话记录。任务身份、轮次、会话和 CLI thread 分别管理。
 
-图中①～⑨对应的工具、内部函数和源码文件见 [API 调用链](#a-给-b-派任务的-api-调用链)。
+图中①～⑨对应的工具、内部函数和源码文件见 [API 调用链](#旧卡-a-给-b-派任务的-api-调用链)。
 
 阅读顺序：[整体架构图](#整体架构图) → [系统定位与边界](#系统定位与边界) → [核心模块与依赖](#核心模块与依赖) → [关键 API 与源码入口](#关键-api-与源码入口) → [核心对象](#核心对象与协作记录) → [通信与执行流程](#群与-bot-的通信机制) → [工程使用与项目观察](#工程协作如何使用这些能力)。具体主题从[现行设计索引](#现行设计索引)展开。
 
@@ -102,7 +102,7 @@ Bot 身份与成员名册的实现见 [roster.js](../ds-bot/src/host/roster.js)�
 | 团队界面与业务 API | 前端 `call(endpoint, payload, signal)` 请求统一路由；宿主用 `ctx.connection.fetch.register` 注册 `/api/bot`，由 `handle` / `rt.channelCall` 分派。`state` 提供界面状态；`send` 经 `sendUser` 调用 `ctx.sessionController.prompt`，把用户输入交给 DSH 会话控制器。 | [client/api.js](../ds-bot/src/client/api.js)、[host/channel.js](../ds-bot/src/host/channel.js) |
 | 任务与轮次：Bot 工具 | `project_task` 保存计划、登记轮次、开工、提交和认可；`savePlan`、`dispatchNode`、`approveRound` 保存计划并校验节点依赖与产物认可。对应派工图①、⑥、⑨。 | [project-tasks.js](../ds-bot/src/host/project-tasks.js)、[project-plan.js](../ds-bot/src/host/project-plan.js) |
 | 任务与轮次：界面动作 | `project-task-list` / `project-task-detail` 查询任务；`update-project-task-text` / `update-project-task-status` 修改内容或状态；`project-acceptance` 调用 `decideAcceptance` 处理用户人工终验。节点产物的 `approve` 与人工终验分别保存各自结果。 | [channel.js](../ds-bot/src/host/channel.js)、[project-tasks.js](../ds-bot/src/host/project-tasks.js) |
-| 委托工作：协议与回传 | `delegate_work` 建立委托；`ask_back` / `answer_work` 处理追问；`cancel_work` 取消委托。正式轮次走 `message_bot`；`rt.protocolExecutionSession` 按忙碌状态选择执行会话，`rt.registerProtocolDispatch` 保存等待关联；`rt.completeProtocolWork` 和回传队列保存并投递结果。对应②、③、⑦、⑧。 | [work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)、[turns.js](../ds-bot/src/host/turns.js) |
+| 委托工作：协议与回传 | `delegate_work` 建立委托；`ask_back` / `answer_work` 处理追问；`cancel_work` 取消委托。正式轮次走 `message_bot`；`rt.protocolExecutionSession` 为正式管理角色兼职执行始终创建独立会话，其他委派按忙碌状态选择执行会话，`rt.registerProtocolDispatch` 保存等待关联；`rt.completeProtocolWork` 和回传队列保存并投递结果。对应②、③、⑦、⑧。 | [work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)、[turns.js](../ds-bot/src/host/turns.js) |
 | 委托工作：界面控制 | `answer-work` / `resume-work` / `cancel-work` 分别调用 `rt.answerDelegatedWork`、`rt.resumePausedWork`、`rt.cancelDelegatedWork`，沿原 work 处理答复、继续和取消。 | [channel.js](../ds-bot/src/host/channel.js)、[work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js) |
 | 群路由与消息交接 | `message_bot` 核对调用者、群成员、任务和正式派工合同；`developmentHandoff` 读取原卡与轮次合同；`rt.memberSession(room, botId)` 经 `groupSessionFor` 取得或创建该成员在本群的当前会话。对应③。 | [tools.js](../ds-bot/src/host/tools.js)、[groups.js](../ds-bot/src/host/groups.js)、[project-tasks.js](../ds-bot/src/host/project-tasks.js) |
 | 统一消息投递 | `rt.deliver(...)` 封装 `source`、正文和附件，保存交接账本并核对目标；调用 DSH Agent 的 `followup` / `steer` 后，等待 `ctx.sessions.flush`，再保存送达及本轮实际执行会话。对应④、⑤，⑧回传复用同一服务。 | [delivery.js](../ds-bot/src/host/delivery.js) |
@@ -113,7 +113,7 @@ Bot 身份与成员名册的实现见 [roster.js](../ds-bot/src/host/roster.js)�
 
 DSH 负责会话、模型循环和工具执行；上表中的 DSH 符号对应本仓库的调用位置。界面 `send`、Bot 派工工具和内部 `rt.deliver` 分别承担用户输入、业务交接和会话投递，使用时沿对应入口的权限与状态校验执行。
 
-### A 给 B 派任务的 API 调用链
+### 旧卡 A 给 B 派任务的 API 调用链
 
 以下编号与前面的[派工时序图](#示例a-给-b-派任务)一致，沿用 A 为任务助理、B 当前空闲、开发后还有验收节点的前提。
 
@@ -175,7 +175,7 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 | 插件工具 | 负责的动作 | 本例中的作用 |
 | --- | --- | --- |
 | `project_task` | 保存任务需求与计划，登记派发、开工、检查点、阻塞、提交和认可等状态。 | A 登记开发轮次；B 确认开工并提交；A 核验产物，放行验收节点。 |
-| `message_bot` | 解析目标 Bot、核对群与任务上下文、组织要发出的输入，调用投递层。 | 把已登记轮次的派工合同送给 B；仅保存轮次不会自动完成这一步。 |
+| `message_bot` | 解析目标 Bot、核对群与任务上下文、组织要发出的输入，调用投递层。 | 旧卡显式投递已登记的合同；新生命周期卡由宿主持久投递义务完成此步。 |
 | `delegate_work` | 委托具体工作，建立等待、追问和结果回传关系；带正式轮次时沿用 `message_bot` 的派工合同。 | A 委托 B 完成开发节点，并跟踪结果交回。它仍需使用原任务卡的提交和认可流程。 |
 
 **投递服务是宿主端 `delivery.js` 中的统一投递实现，入口是运行时函数 `rt.deliver`。** 它根据目标和群成员关系解析或核对实际 Session，封装消息的 `source`、正文与附件，写交接账本，把消息放入 DSH Agent 的 `followup` 或 `steer` 输入队列，再刷新会话并记录送达。
@@ -194,7 +194,27 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 
 本地 Codex 适配器通过标准输入输出交换 JSON-RPC（结构化远程调用消息），一个引擎进程可以复用多个 thread。CLI thread、Bot 身份和 DSH Session 分别管理，团队工具校验沿原群和任务上下文执行。[Codex 适配](../ds-bot/src/host/local-agents/codex.js) · [MCP 桥](../ds-bot/src/host/local-agents/mcp.js)
 
-### 从正式派工到结果认可
+### 新卡的需求、交卷与自动推进
+
+新受理卡保存 `lifecycle.schemaVersion=1`。小圈通过 `reply/acceptWork` 或 `delegate` 保存原话 v1，不制定验收。助理先读原卡、已启用 skill 与源码证据，通过 `submit_requirements` 原子保存 v2、验收、执行链、角色快照、Git 安排与完成政策。无生命周期的历史卡继续使用下节旧协议，不能在读卡时自动迁移。
+
+| 事实 | 正式入口与宿主保证 |
+| --- | --- |
+| 需求完成 | `submit_requirements` 校验当前 revision、角色、版本、完整阶段链和来源，保存需求／验收及原 canonical plan；已要求的阶段和用户终验不能由模型降级。 |
+| 派工与开工 | 宿主按依赖创建 round，同时保存唯一 delivery；自动投递并核对当前群、会话、目录及分支。收件者 pre-step 或显式 `start` 校验成功后才保存 startedAt。调用者不再补一次 message_bot。 |
+| 开发完成 | `submit` 保存固定 commit 或文档／调查产物，正式 work 的回传义务与提交同次保存；普通最终文字不结单。 |
+| 测试完成 | 指定非作者对同一候选保存正式通过回执；`return_for_changes` 保存问题交助理。允许无测试时只显示 not_applicable 及理由。 |
+| Git 合并完成 | 已存用户授权、目标和上游交付全部匹配后才派 Git 角色；`integrate` 在事务外执行实际操作并保存真实回执，后置检查满足才认可集成。 |
+| 整体完成 | `advancePlanLifecycle` 只依据当前有效版本、各必需阶段、未解决问题及适用的用户终验派生；持久事实通知到小圈。任一子阶段完成都不能替代整体条件。 |
+| 问题与返工 | API 校验、投递、执行、测试、Git 与用户退回问题均保存到原卡并通知助理。`resolve_issue` 保存决定；恢复前核实真实条件，保留 itemId 和历史 round，新候选不得沿用旧测试。 |
+
+群角色保存职责、默认 Prompt／版本与受信任 API 工作协议，支持同 Bot 多角色及普通角色多人，管理员保留特殊身份。角色、Prompt 与关系分别保存到 catalog/群库明确表；代码常量只做初始默认种子。旧 JSON 关系经存储适配导入后，当前专业关系以 memberRoles 为准，管理员与助理仍沿原唯一任命。HTTP `set-task-role-bindings` 由用户配置，模型只能读取角色，不能凭简介自任命或授予 Git 权限。分析、取舍和具体修复由 Bot 判断；版本、权限、持久投递、阶段状态和 TODO 回标由宿主校验。普通 Bot 群消息里的 @ 仅展示，显式 `message_bot` 委派与 `post_to_group report_back:true` 讨论分别携带意图标记；用户 @ 仍会调用成员。
+
+实现见 [生命周期核心](../ds-bot/src/host/project-lifecycle.js)、[推进与投递](../ds-bot/src/host/project-progress.js)、[角色合同](../ds-bot/src/host/task-role-plugins.js)及[完整 Plan 与 API／Prompt 对照](../docs/plans/2026-11-30-task-lifecycle-role-plugins.md)。
+
+### 旧卡从正式派工到结果认可
+
+以下五步适用于尚未受控迁移的历史卡。
 
 1. 管理员受理原需求、保存验收条件；已任命任务助理时，经持久管理交接把协调责任交给助理。咨询在原问题答复，需要跟踪的工作沿同一任务卡推进。
 2. 协调者用 `project_task plan` 保存节点与显式依赖；用 `dispatch` 为就绪节点登记轮次和 `dispatchId`。保存计划和登记轮次都还不能证明输入送达。
@@ -244,14 +264,14 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 
 | 岗位 | 负责的结果 | 交付与工作方式 |
 | --- | --- | --- |
-| 群管理员 | 接收需求、解释项目、明确需要用户决定的事项，对初始化与对外答复负责。 | 核对用户原话和现状，把目标与验收条件写入产品需求文档（PRD），将工作交给任务助理。 |
-| 任务助理 | 每个 task 都有下一步、负责人和可查的结果。 | 用 `project_task` 记录计划、派工与轮次，用 `message_bot` 交接；根据失败原因协调等待、重试、接管或改计划，在原卡汇总验收证据并维护关联文档。 |
+| 群管理员 | 接收需求、解释项目、明确需要用户决定的事项，对初始化与对外答复负责。 | 保存用户原话 v1 与必要上下文，只判断新建或合并原 task，将工作交任务助理；不在接收阶段预设 v2 或最终验收。 |
+| 任务助理 | 每个 task 都有下一步、负责人和可查的结果。 | 用 `project_task` 保存分析、计划、正式结果和决定；新卡由宿主自动派发，旧卡通过 `message_bot` 交接；根据失败原因协调等待、重试、接管或改计划，在原卡汇总验收证据并维护关联文档。 |
 | 开发负责人 | 在指定版本与环境完成改动，交付可复验的候选。 | 工程群交付代码、测试和复验方法；数据群核对表与字段，在授权环境验证作业，交付候选和自测结果。 |
 | 验收负责人 | 按原条件独立复核同一候选，给出通过、退回或证据不足的结论。 | 工程群核对测试与真实入口；数据群用只读查询核对分区、字段值和重复次数。失败时给样本，交回原节点修复。 |
 | 架构责任人 | 维护对应版本的项目全貌，说明变化的依赖与影响。 | 工程侧用 GitNexus 定位代码关系、用源码核实、用 Diffmap 维护导览；数据侧核对物理字段、作业和上下游。向开发交影响范围，向验收交覆盖路径，向用户交变化说明。 |
 | 报告工程师 | 用多个 task 的原始记录回答积压、返工、分工等管理问题。 | 写明统计口径、原因和可追溯证据；已有数仓报告模板按对应技能使用。日常单 task 进度由任务助理答复。 |
 
-人数少时可兼任岗位，但须满足共同规则中的独立复核条件。未任命独立任务助理时，由管理员统筹；已由用户任命时，按本群保存的成员身份派工。
+人数少时可兼任岗位，但须满足共同规则中的独立复核条件。新群及采用生命周期的群必须任命不同于管理员的任务助理；缺任命时保留 v1 与配置问题，不由管理员代行分析。仅完全未迁移旧群保留原兼容统筹行为。
 
 例如，某次改动把写入从接口移到后台作业，开发负责人交实现，验收负责人复验结果，架构责任人查其他写入入口、读取方和历史数据过渡，并更新对应版本的导览。只改显示文案时，由开发与验收完成相应检查。是否设独立报告工程师，取决于是否持续需要跨 task 分析；代码依赖问题和返工统计应各自使用合适的证据。
 
@@ -355,6 +375,7 @@ DS Bot 的产品方向、已定设计的变更、协作规则、发版和架构�
 
 | 文档 | 内容 |
 |---|---|
+| [群任务执行与群内多角色体系 Plan](../docs/plans/2026-11-30-task-lifecycle-role-plugins.md) | 小圈需求 v1、助理需求 v2、群内多角色、管理员特殊职责、SQLite Prompt 版本及可选测试、五阶段完成、问题统一归助理；逐节点 API、完整 Prompt、可回标实施 TODO 与验收计划，隔离实施与验证中；验收证据和逐项状态见 Plan 的 TODO，不代表已安装到日用群 |
 | [后门（Backdoor）](../docs/plans/2026-11-26-backdoor.md) | 本机受限操作入口；从这里定位宿主白名单、Codex 调用、启停命令、测试和后续扩展 |
 | [本地上游适配](../scripts/upstream-sync/plans/2026-11-25-local-upstream-decisions.md) | 保留并行会话和任务卡；协作完整流程交付条件及.27断点、设置搜索与预览、二开缺陷报告 |
 | [DSH 让步总账](../docs/plans/2026-10-13-dsh-concessions.md) | 因 DSH 本身的限制而做的妥协。判断「是 DS Bot 的 bug 还是 DSH 的限制」先看这里 |

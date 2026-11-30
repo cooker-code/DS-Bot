@@ -1,0 +1,22 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/project-roles-storage.test.js test/split-team-storage.test.js
+
+✔ role directory, prompt history, room assignments and adopted snapshots use separate SQLite tables (52.109708ms)
+✔ old catalog and room versions upgrade on the next guarded write without rewriting historical prompt adoption (68.249791ms)
+✔ legacy task role bindings migrate only ordinary professional memberships (34.044084ms)
+✔ the published split schema ships with the plugin (1.559542ms)
+✔ an old submitted code round loads and the next write requires main-branch evidence for review (41.662833ms)
+✔ Finder metadata does not change the team stamp or block opening and saving rooms (34.809333ms)
+✔ bulk import, stable task keys and settings survive publication and recovery (883.7605ms)
+✔ a v1 room upgrades transactionally and keeps plan inputs and old keys across a directory rebuild (137.946708ms)
+✔ a populated v2 room upgrades atomically with its original input, retired round and recovery decision intact (108.628625ms)
+✔ a v4 room keeps its card and branch inventory through rollback, upgrade and rebuild (121.970916ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1604.563416
