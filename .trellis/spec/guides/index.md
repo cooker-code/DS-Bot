@@ -1,3 +1,12 @@
+---
+id: trellis-spec-guides
+type: module-design
+status: draft
+title: 思考指南
+parent: dsbot-architecture
+tags: [trellis, spec, guides]
+---
+
 # 思考指南
 
 > **目的**：拓展思考范围，发现可能遗漏的问题。

@@ -1,6 +1,10 @@
 <!--
 Base branch: dev. Hotfixes and releases only: main.
 目标分支选 dev。只有热修和发版才选 main。
+新提交说明、PR 标题和正文使用简体中文，保留必要英文标识；参见 [git.md](../specs/git.md)。
+需求：填写原项目卡 ID 或 Issue 编号；未建 Issue 不要伪造 Fixes。
+合入 dev 前：填写固定候选 SHA、目标 dev SHA、完整变更文件清单和独立验证结果。
+dev 合入 main 前：列出需求 / PR / 文件对应表，同一文件可对应多个需求。
 -->
 
 ## Issue
