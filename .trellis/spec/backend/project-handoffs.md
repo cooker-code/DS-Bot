@@ -58,3 +58,13 @@
 正确：扫描已受理原卡，分别验证交接 delivered、助理的 task_plans 和执行者 start 写入的 task_rounds.started_at。隔离验证与日用实际生效分别记录。
 
 群角色与默认Prompt的业务API由 task-role-plugins.js 管理，独立表与历史编解码由 team-storage/project-roles.js 管理。管理员与助理沿原任命，普通专业角色多选。A08/dispatch须在原保存事务内调用ensureTaskRoleCatalog并合并undo；分析与正式轮次分别保存roleSnapshots。新轮次采用当前默认Prompt，旧轮次正文保持不变。移除/停用角色保存role_removed问题而不免除原必需阶段；只有用户真实scopeChange引用可由助理在新A08中变更需求政策。
+
+## 本次固定候选的边界补充
+
+- 新群有显式专业角色配置或群内含新生命周期卡时，管理员与任务助理必须是有效的不同任命。缺助理仍保存原需求 v1，并记录 `assistant_missing`；管理员不能代助理提交 v2。原卡通过合法任命及问题处理继续，不重建 task。
+- 管理员或助理兼职专业执行者时，即使管理会话空闲，正式派工也创建独立执行会话。角色 Prompt 从真实协议 work 对应的原卡／轮次加载冻结版本；管理会话不能代该执行会话调用 start、submit、checkpoint 或 integrate。漏交卷的 P08 提醒回原执行会话。
+- 必需独立测试沿正式输入递归寻找开发产出者，穿透中间测试／文档节点；以节点和轮次去重，不能以 Bot ID 跳过另一分叉。派发、复用、恢复、认可和历史采用沿同一判定。
+- 移除群成员时，成员、角色禁用、配置审计、任务问题、会话引用及组合设置在同一保存事务内提交，失败一起回滚。提交后归档旧会话并同步工具作用域；不得清除同 Bot 在其他群仍有效的作用域。
+- Git unknown 恢复复用原 operationId 和首次目标基线；更换 expectedTargetCommit 不能创建第二次意图。保存过 PR 的恢复也核对固定候选与目标分支，`MERGED` 状态本身不足以确认本 task 已合并。
+
+默认 Prompt 更新沿用稳定 ID、递增版本；历史列表以 ID+version 区分记录，实际采用保存两者和正文。不能每次编辑生成新的 Prompt 身份；既有已采用历史不重写。

@@ -2948,7 +2948,8 @@ test('Z site clarification creates one durable card and an explicit supplement r
   await host.tool('project_task', { action: 'reply', acceptWork: true, classificationReason: 'Deliver a site investigation', message: 'I will investigate Z site.' }, 'ga')
   const clarify = () => host.tool('project_task', { action: 'clarify', reason: 'Which site URL?', title: 'Z site' }, 'ga').then(JSON.parse)
   const [card, replay] = await Promise.all([clarify(), clarify()])
-  assert.equal(card.status, 'planning')
+  assert.equal(card.status, 'blocked')
+  assert.equal(card.issues.find(issue => issue.kind === 'assistant_missing')?.state, 'open')
   assert.equal(replay.taskId, card.taskId)
   host.finish('ga', 'Which site URL?')
   const input = { roomId: room.id, taskId: card.taskId, text: 'Use the staging Z site.', requestId: 'one-supplement' }

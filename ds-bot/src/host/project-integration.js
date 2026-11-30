@@ -299,7 +299,7 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
         }
         if (recovered?.number) {
           const checked = await provider.inspect({ repository: authorization.repository, number: recovered.number })
-          if (checked.state === 'MERGED' && checked.mergeCommit?.oid) {
+          if (checked.state === 'MERGED' && checked.mergeCommit?.oid && checked.headRefOid === candidate.commit && checked.baseRefName === authorization.targetRef) {
             await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = checked.mergeCommit.oid; saved.recoveredAt = Date.now() })
           } else if (checked.state === 'OPEN' && checked.headRefOid === candidate.commit && checked.baseRefName === authorization.targetRef) {
             const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit, localRepository, card, initialPull: checked, onPull: savePull })

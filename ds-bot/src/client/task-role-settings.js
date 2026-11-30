@@ -100,7 +100,7 @@ function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated }) {
       version: protocol.version ?? protocol.protocolVersion ?? 1, actions: (protocol.actions ?? []).join(', ') || t('No actions recorded'),
     })) : h('p', { className: 'bt-set-hint' }, t('No API protocol is available.')),
     history.length > 1 ? h('details', { className: 'bt-role-history' }, h('summary', null, t('Prompt history ({count})', { count: history.length })),
-      h('ol', null, history.map(item => h('li', { key: item.id ?? item.version }, h('span', null, t('Version {version}', { version: item.version })), item.purpose ? h('span', null, ' · ', item.purpose) : null)))) : null,
+      h('ol', null, history.map(item => h('li', { key: `${item.id}:${item.version}` }, h('span', null, t('Version {version}', { version: item.version })), item.purpose ? h('span', null, ' · ', item.purpose) : null)))) : null,
     editor,
     error ? h('p', { role: 'alert', className: 'bt-task-error' }, error) : null))
 }

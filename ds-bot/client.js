@@ -35490,7 +35490,7 @@ function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated }) {
         "details",
         { className: "bt-role-history" },
         (0, import_react44.createElement)("summary", null, t("Prompt history ({count})", { count: history.length })),
-        (0, import_react44.createElement)("ol", null, history.map((item) => (0, import_react44.createElement)("li", { key: item.id ?? item.version }, (0, import_react44.createElement)("span", null, t("Version {version}", { version: item.version })), item.purpose ? (0, import_react44.createElement)("span", null, " · ", item.purpose) : null)))
+        (0, import_react44.createElement)("ol", null, history.map((item) => (0, import_react44.createElement)("li", { key: `${item.id}:${item.version}` }, (0, import_react44.createElement)("span", null, t("Version {version}", { version: item.version })), item.purpose ? (0, import_react44.createElement)("span", null, " · ", item.purpose) : null)))
       ) : null,
       editor,
       error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null

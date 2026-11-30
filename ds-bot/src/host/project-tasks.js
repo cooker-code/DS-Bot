@@ -18,7 +18,7 @@ import { taskMessage } from '../shared/task-message.js'
 import { speakerOf } from '../shared/mentions.js'
 import { excerpt } from './text.js'
 import { output } from './tools.js'
-import { ensureLifecycle, lifecycleRequirementsVersion } from './project-lifecycle.js'
+import { ensureLifecycle, lifecycleRequirementsVersion, resolveLifecycleIssue } from './project-lifecycle.js'
 import { installLifecycleActions, executeLifecycleAction, lifecycleParameters, lifecycleSummary, recordLifecycleIssue, maybeRequestLifecycleAcceptance } from './project-lifecycle-actions.js'
 
 export const relatedTaskGuidance = 'Before planning, list the group cards and read plausible matches. Compare the actual fix, deliverables and acceptance criteria. If one implementation can satisfy both cards, call relate with taskId for the child and parentTaskId for the primary card. Inspect existing plans and rounds. Coordinate the shared fix once on the primary card and track both acceptance criteria; do not dispatch duplicate work on the child. When a new card implements a specific previous planning delivery, pass its taskId as followsTaskId in the plan. Both cards keep independent completion. Keep independent work separate; a similar title alone is insufficient.'
@@ -461,6 +461,22 @@ export function install(rt) {
         if (!card) throw new Error('Choose an existing card in this group.')
         if (!assistant) throw new Error('Appoint a task assistant in group settings, then continue this original card.')
         if (card.plans?.length || card.rounds?.length) throw new Error('Continue the saved plan and execution rounds; do not repeat the handoff.')
+        const missingAssistant = card.lifecycle?.issues.find(issue => issue.kind === 'assistant_missing' && issue.state !== 'resolved')
+        if (missingAssistant) {
+          await rt.save({ required: true, mutate() {
+            const current = room.projectCards?.[card.id]
+            const issue = current?.lifecycle?.issues.find(item => item.id === missingAssistant.id && item.kind === 'assistant_missing' && item.state !== 'resolved')
+            if (!current || !assistantId(room) || !issue) return
+            const previous = structuredClone(current)
+            resolveLifecycleIssue(current, {
+              issueId: issue.id,
+              decision: 'A valid task assistant is now appointed; resume this original card through its durable handoff.',
+              resolved: true,
+              resolutionEvidence: 'The group settings now appoint the task assistant before retry_handoff delivers this original card.',
+            }, actor)
+            return () => { room.projectCards[current.id] = previous }
+          } })
+        }
         if (args.plan !== undefined || args.acceptance !== undefined || args.title !== undefined) {
           const document = { goal: field(args.plan ?? card.goal, 'the requirement', 4000),
             ...((args.acceptance ?? card.acceptance) && { acceptance: field(args.acceptance ?? card.acceptance, 'acceptance conditions', 2000) }) }

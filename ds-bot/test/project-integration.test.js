@@ -189,6 +189,37 @@ test('a remote PR already merged is inspected and settled without a second merge
   assert.equal(merges, 1)
 })
 
+test('a saved remote PR with a changed head or base remains unknown instead of settling another merge', async t => {
+  const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
+  Object.assign(value.room.taskRoleBindings.integrationAuthorizations[0], { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  Object.assign(value.task.lifecycle.roleSnapshot.integrationAuthorization, { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  const pull = { number: 8, state: 'OPEN', baseRefName: 'dev', headRefName: 'feature', headRefOid: value.candidate, url: 'https://github.test/pr/8' }
+  let merges = 0
+  let mismatch, mergeCommit
+  value.rt.githubIntegrationProvider = {
+    target: async () => mergeCommit ?? value.base, find: async () => undefined, push: async () => {}, create: async () => ({ ...pull }),
+    inspect: async () => mismatch
+      ? ({ ...pull, state: 'MERGED', baseRefName: mismatch === 'base' ? 'other-target' : pull.baseRefName,
+        headRefOid: mismatch === 'head' ? 'b'.repeat(40) : pull.headRefOid, mergeCommit: { oid: 'a'.repeat(40) } })
+      : ({ ...pull, state: 'OPEN' }),
+    merge: async () => { merges++; mergeCommit = 'c'.repeat(40); return { ...pull, state: 'MERGED', mergeCommit: { oid: mergeCommit } } },
+  }
+  await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
+  const operation = value.task.lifecycle.integrationOperations[0]
+  value.task.rounds[2].result = undefined; value.task.rounds[2].submittedAt = undefined; value.task.lifecycle.receipts = []
+  operation.state = 'unknown'; delete operation.mergeCommit
+  value.task.lifecycle.issues = [{ evidence: operation.id, state: 'resolved', decisions: [{ decision: 'Inspect the original pull request.' }] }]
+  mismatch = 'head'
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /previous remote integration intent remains unresolved/)
+  mismatch = 'base'
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /previous remote integration intent remains unresolved/)
+  assert.equal(operation.state, 'unknown')
+  assert.equal(operation.mergeCommit, undefined)
+  assert.equal(operation.pullRequest.number, pull.number)
+  assert.equal(merges, 1)
+  assert.equal(value.issues.at(-1)[2].kind, 'remote_integration_unknown')
+})
+
 test('remote recovery after push succeeds but PR creation fails uses find and one eventual PR', async t => {
   const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
   Object.assign(value.room.taskRoleBindings.integrationAuthorizations[0], { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })

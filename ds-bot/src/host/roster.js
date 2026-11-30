@@ -940,6 +940,10 @@ export function install(rt) {
       return restore
     } })
     for (const member of removed) rt.dropGroupSession(retiredRoom, member)
+    // `indexSessions()` synchronized scopes before this committed mutation.  Retiring
+    // the saved member Sessions above changes the live ownership index, so lift their
+    // scoped team tools now without touching Sessions the Bot still owns in another group.
+    if (removed.length) rt.syncScopedTools?.()
     if (folderChanged) await rt.followFolder({ roomId: asked.id }).catch(error => rt.warn('ds-bot: group folder follow-up failed: %s', error))
     if (permissionChanged) await rt.refreshRoomPermission?.(asked)
     if (renamed) await retitleRoom(asked)

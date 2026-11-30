@@ -262,7 +262,7 @@ export function install(rt) {
           ensureCatalog(rt.state)
           const current = activePrompt(rt.state, role)
           if (!Number.isSafeInteger(body.expectedVersion) || body.expectedVersion !== current.version) throw new Error('Read the current role prompt before changing it.')
-          result = { id: randomUUID(), roleId: role, version: current.version + 1, purpose: body.purpose === undefined ? current.purpose : text(body.purpose, 'Prompt purpose', 200), content, active: true, source: 'user', createdAt: Date.now(), createdBy: 'user' }
+          result = { id: current.id, roleId: role, version: current.version + 1, purpose: body.purpose === undefined ? current.purpose : text(body.purpose, 'Prompt purpose', 200), content, active: true, source: 'user', createdAt: Date.now(), createdBy: 'user' }
           rt.state.rolePromptVersions = [...catalog(rt.state).prompts, result]; rt.state.roleCatalogVersion = (oldVersion ?? 0) + 1
           appendEvent(rt.state, { id: randomUUID(), kind: 'prompt_changed', roleId: role, at: result.createdAt, by: 'user', beforeVersion: current.version, afterVersion: result.version,
             before: clone(current), after: clone(result), promptId: result.id })

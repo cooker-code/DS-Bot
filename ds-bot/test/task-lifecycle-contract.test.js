@@ -157,6 +157,7 @@ test('user role APIs persist multiple roles, immutable prompt adoption, physical
   try {
     const versions = catalogDb.prepare('SELECT prompt_id, version, body FROM role_prompt_versions WHERE role_id = ? ORDER BY version').all('development')
     assert.deepEqual(versions.map(value => value.version), [1, 2])
+    assert.deepEqual(versions.map(value => value.prompt_id), [initial.id, initial.id])
     assert.equal(versions[1].body, updated.value.content)
     const promptChange = catalogDb.prepare('SELECT actor, before_json, after_json FROM role_config_events WHERE entity_type = ?').get('prompt_changed')
     assert.equal(promptChange.actor, 'user')
@@ -164,8 +165,9 @@ test('user role APIs persist multiple roles, immutable prompt adoption, physical
     assert.equal(JSON.parse(promptChange.after_json).content, updated.value.content)
     assert.equal(catalogDb.prepare('SELECT count(*) AS n FROM role_api_bindings').get().n, 5)
     assert.equal(roomDb.prepare('SELECT count(*) AS n FROM group_member_roles WHERE bot_id = ?').get('d').n, 2)
-    const snapshots = roomDb.prepare('SELECT prompt_version, prompt_body, adopted_at, item_id FROM task_role_snapshots WHERE role_id = ? ORDER BY round_no').all('development')
+    const snapshots = roomDb.prepare('SELECT prompt_id, prompt_version, prompt_body, adopted_at, item_id FROM task_role_snapshots WHERE role_id = ? ORDER BY round_no').all('development')
     assert.deepEqual(snapshots.map(value => value.prompt_version), [1, 2])
+    assert.deepEqual(snapshots.map(value => value.prompt_id), [initial.id, initial.id])
     assert.ok(snapshots.every(value => value.adopted_at > 0 && value.item_id))
   } finally { catalogDb.close(); roomDb.close() }
   const before = structuredClone(fixture.rt.state.rolePromptVersions)
@@ -183,6 +185,10 @@ test('user role APIs persist multiple roles, immutable prompt adoption, physical
   const change = history.catalogEvents.find(event => event.kind === 'prompt_changed')
   assert.equal(change.before.content, initial.content)
   assert.equal(change.after.content, updated.value.content)
+  assert.equal(change.before.id, change.after.id)
+  assert.deepEqual(history.snapshots.filter(snapshot => snapshot.roleId === 'development').map(snapshot => snapshot.promptId), [initial.id, initial.id])
+  const restartedCatalog = (await fixture.call('task-role-catalog')).value
+  assert.deepEqual(restartedCatalog.prompts.filter(prompt => prompt.roleId === 'development').map(prompt => prompt.id), [initial.id, initial.id])
 })
 
 test('a new group administrator can save raw v1 but cannot act as its missing assistant', async t => {

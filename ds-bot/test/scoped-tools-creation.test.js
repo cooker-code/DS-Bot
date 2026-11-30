@@ -430,17 +430,23 @@ test('a member who leaves the group loses the scoped tools', async (t) => {
   const team = {
     ...TEAM,
     bots: { ...TEAM.bots, c: { id: 'c', name: 'Scout', role: 'Scout', sessionId: 'c', createdAt: 3 } },
-    rooms: { r1: { ...TEAM.rooms.r1, members: ['a', 'b', 'c'], sessions: { b: 'sb' } } },
+    rooms: {
+      r1: { ...TEAM.rooms.r1, members: ['a', 'b', 'c'], sessions: { b: 'sb' } },
+      r2: { id: 'r2', name: 'Elsewhere', members: ['a', 'b'], admin: 'a', mode: 'admin', sessions: { b: 'sb2' } },
+    },
   }
   const host = start(team)
   t.after(host.stop)
   await host.call('state', {})
   await host.agentCreated('sb')
+  await host.agentCreated('sb2')
   assert.ok(hasShowView(host, 'sb'))
   assert.ok(denied(host, 'sb'))
+  assert.ok(hasShowView(host, 'sb2'))
   assert.equal((await host.call('update-room', { id: 'r1', remove: ['b'] })).ok, true)
   assert.deepEqual(scopedNames(host, 'sb'), [])
   assert.equal(host.restricted.some(entry => entry.sessionId === 'sb'), false)
+  assert.ok(hasShowView(host, 'sb2'), 'leaving one group must not unscope the Bot in another group')
   // Resolving the archived Session again does not bring the tools back.
   await host.agentCreated('sb')
   assert.deepEqual(scopedNames(host, 'sb'), [])
