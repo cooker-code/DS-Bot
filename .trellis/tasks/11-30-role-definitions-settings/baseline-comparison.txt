@@ -1,0 +1,13 @@
+同一 DSH 0.2.2-rc.5、同样的模拟模型和环境参数，未修改 e6848adc 与本任务代码各跑完整 dev/smoke.mjs。
+失败汇总逐字一致：True
+
+9 failed
+the big view survives a re-read of the part: no view card in the part (1)
+Writer condensed in place, not switched: Writer switched (5 -> 8 earlier parts)
+DS Bot dispatches a project card with the original image: expected one project card
+admin hands an image requirement to the assistant and reports its verified result: the assistant did not dispatch the worker or final submission did not complete the task
+a marked task quote with 推进任务 stays on the selected card: Cannot convert undefined or null to object
+Chief sees its attached MCP and skill: Chief reported undefined
+Chief first group turn sees its attached MCP and skill: Chief reported undefined in the group
+Coder does not inherit Chief capabilities: Coder reported undefined
+detached capabilities disappear from Chief: Chief reported undefined

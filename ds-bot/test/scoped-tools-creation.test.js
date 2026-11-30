@@ -686,3 +686,27 @@ test('reapplying a connector mask keeps tools that the current scope already hid
   rt.reapplyToolMasks()
   assert.equal(host.restricted.some(entry => entry.sessionId === 'a' && entry.deny.includes(name)), false)
 })
+
+
+test('role masks hide dynamically registered tools, keep existing masks and release on a role change', async t => {
+  const host = start()
+  t.after(host.stop)
+  await host.call('state', {})
+  await host.agentCreated('a')
+  let allowed = ['project_task', 'message_bot', 'ask_user', 'read_file']
+  rt.taskRoleTools = id => id === 'a' ? allowed : null
+  const served = ['read_file', 'write_file']
+  host.ctx.tools.schemas = agent => served.filter(name => !host.restricted.some(entry => entry.sessionId === agent.id && entry.deny.includes(name))).map(name => ({ name }))
+  const visible = () => host.ctx.tools.schemas(host.agentOf('a')).map(tool => tool.name)
+  rt.reapplyToolMasks()
+  assert.deepEqual(visible(), ['read_file'])
+  served.push('mcp__new__write')
+  host.ctx.emit('tools/change', {})
+  assert.deepEqual(visible(), ['read_file'])
+  assert.equal(rt.taskRoleToolAllowed('a', 'mcp__new__write'), false)
+  host.ctx.emit('tools/change', {})
+  assert.deepEqual(visible(), ['read_file'])
+  allowed = null
+  rt.reapplyToolMasks()
+  assert.deepEqual(visible(), served)
+})

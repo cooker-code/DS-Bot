@@ -1,0 +1,12 @@
+{
+  "beforeProfiles": [
+    "playwright_chromiumdev_profile-hhndTm",
+    "playwright_chromiumdev_profile-lwYJlr"
+  ],
+  "afterProfiles": [
+    "playwright_chromiumdev_profile-hhndTm",
+    "playwright_chromiumdev_profile-lwYJlr"
+  ],
+  "newProfiles": [],
+  "newProcesses": []
+}

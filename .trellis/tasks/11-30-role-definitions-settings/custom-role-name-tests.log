@@ -1,0 +1,20 @@
+✔ default bindings put intake and coordination in their configured management roles (0.886292ms)
+✔ an explicit empty professional-role relation does not grant a new group default execution roles (0.117292ms)
+✔ snapshot validates stage owner, freezes required testing and rejects its producer (0.765416ms)
+✔ snapshot freezes a referenced user integration authorization but lets independent development start while authorization is pending (0.417791ms)
+✔ an invalid appointed assistant does not silently become an administrator coordinator (0.07225ms)
+✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (1.981917ms)
+✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.339666ms)
+✔ execution role prompt is resolved from its own card when two cards reuse a plan version (0.36975ms)
+✔ ordinary roles and default prompts are versioned independently from dispatched round snapshots (8.211666ms)
+✔ role tool lists validate, preserve mandatory workflow tools and adopt per dispatched round (0.942417ms)
+✔ legacy binding versions retain coordinator compatibility until an explicit role save (0.232958ms)
+✔ custom test roles satisfy independent testing, reject mismatched stages, and version their protocol (1.237417ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.36425

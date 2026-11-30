@@ -252,7 +252,7 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
     throw new Error('Use the current dispatched integration node assigned to this role.')
   if (sourceDispatch(rt, source, actor, taskId) !== round.dispatchId) throw new Error('Use the dispatched integration work, not an unrelated chat.')
   const policy = policyOf(card), authorization = authorizationOf(room, card, policy)
-  if (typeof rt.taskRoleAllows !== 'function' || !rt.taskRoleAllows(card.lifecycle.roleSnapshot, 'git-integration', actor))
+  if (typeof rt.taskRoleAllows !== 'function' || !rt.taskRoleAllows(card.lifecycle.roleSnapshot, rt.taskRoleForNode?.(node) ?? 'git-integration', actor, 'git-integration'))
     throw new Error('The current actor is not enabled for the Git integration role.')
   const candidates = developmentCandidates(card, round)
   if (candidates.length !== 1) throw new Error('The integration inputs must resolve to exactly one verified development commit.')

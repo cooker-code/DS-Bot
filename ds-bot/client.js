@@ -16909,7 +16909,26 @@ var HOST_ZH = {
   "Help needed on the computer": "需要你在电脑上帮忙",
   "You control the computer": "你在操控电脑",
   "Appointment": "特殊任命",
-  "No special appointment": "无特殊任命",
+  "Select roles": "选择角色",
+  "Role definitions": "角色定义",
+  "Add role": "新增角色",
+  "Create role": "创建角色",
+  "Role name": "角色名称",
+  "Role description": "角色简介",
+  "Description for {role}": "{role} 的角色简介",
+  "Work protocol": "承接流程",
+  "Work interfaces": "承接接口",
+  "Enter a default prompt.": "请填写默认提示词。",
+  "Describe the responsibilities and expected results.": "说明这个角色的职责和交付要求。",
+  "The work protocol handles task stages and formal results. Tool access is configured separately.": "承接流程决定任务阶段与正式交卷方式，可用工具单独配置。",
+  "Reception": "管理员",
+  "Edit role": "编辑角色",
+  "Use all available tools": "使用全部可用工具",
+  "All available tools": "全部可用工具",
+  "Search tools": "搜索工具",
+  "Allowed tools": "可用工具",
+  "{count} selected tools": "已选择 {count} 个工具",
+  "Task, messaging, and question tools remain available. Other permissions still apply. Local agents manage their own native tools.": "任务、消息和提问工具始终可用，其他权限限制仍然生效。本地智能体自行管理其原生工具。",
   "Professional roles": "专业角色",
   "Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.": "专业角色说明谁可以接受任务分配，不会改变管理员或任务助理任命。",
   "Loading roles…": "正在读取角色…",
@@ -16930,7 +16949,7 @@ var HOST_ZH = {
   "Task stop verified": "任务已停止并完成核验",
   "Stop reason: {reason}": "停止原因：{reason}",
   "Task assistant required": "需要任务助理",
-  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "请在「特殊任命」中选择另一位任务助理。管理员接收 v1 需求并对外沟通结果，不负责规划或协调任务工作。"
+  "Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "请在成员角色中选择另一位任务助理。管理员接收 v1 需求并对外沟通结果，不负责规划或协调任务工作。"
 };
 Object.assign(ZH, HOST_ZH);
 var ZH_TW = convertDict(ZH);
@@ -22183,7 +22202,8 @@ function MarkdownField({
   children,
   headerControl,
   tools,
-  error
+  error,
+  showActions = true
 }) {
   const previewHeight = (0, import_react17.useRef)(0);
   const body = (0, import_react17.useRef)(null);
@@ -22238,7 +22258,7 @@ function MarkdownField({
       value ? (0, import_react17.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: value, labels: mdLabels(), variant: "compact" }) : placeholder
     ),
     children,
-    editing ? (0, import_react17.createElement)(
+    editing && showActions ? (0, import_react17.createElement)(
       "div",
       { className: "bt-task-actions" },
       (0, import_react17.createElement)("button", { type: "button", className: "bt-soft-sm", disabled: busy || !onEdit || disableSave, onClick: onSave }, busy ? t("Saving…") : t("Save")),
@@ -23572,6 +23592,7 @@ var SETTINGS_SEARCH_EVENT = "ds-bot:settings-search";
 var KEYWORDS = {
   overview: "overview team attention 概览 团队 待处理",
   general: "appearance theme accent layout width motion font 外观 主题 颜色 布局 宽度 字体 动效",
+  roles: "role definitions prompt tools professional 角色 定义 提示词 工具 专业",
   models: "provider model api key 模型 服务商 密钥",
   "local-agents": "cli codex claude 本地 智能体",
   bots: "bot instructions role work folder 机器人 简介 角色 工作目录",
@@ -35325,40 +35346,45 @@ function PermissionPicker({ catalog, saved, onPick, repick = false }) {
   );
 }
 
+// src/shared/task-roles.js
+var REQUIRED_ROLE_TOOLS = Object.freeze(["project_task", "message_bot", "ask_user"]);
+
 // src/client/task-role-settings.js
 var import_react44 = require("react");
-var ORDINARY_ROLE_IDS = /* @__PURE__ */ new Set(["development", "testing", "git-integration"]);
+var import_react_dom7 = require("react-dom");
 var asList = (value) => Array.isArray(value) ? value : Object.values(value ?? {});
 var roleLabel = (role) => role.name ?? role.label ?? role.id;
 var promptBody = (prompt) => prompt.content ?? prompt.body ?? "";
 function latestPrompt(prompts, roleId) {
   return prompts.filter((prompt) => prompt.roleId === roleId && prompt.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
 }
-function RoleDefinition({ role, readOnly, onUpdated }) {
+function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
   const [editing, setEditing] = (0, import_react44.useState)(false);
   const [name, setName] = (0, import_react44.useState)(role.name ?? "");
-  const [description, setDescription] = (0, import_react44.useState)(role.description ?? "");
+  const [protocol, setProtocol] = (0, import_react44.useState)(role.protocol ?? role.id);
   const [enabled, setEnabled] = (0, import_react44.useState)(role.enabled !== false);
+  const [selected, setSelected] = (0, import_react44.useState)(role.tools ?? null);
+  const [search, setSearch] = (0, import_react44.useState)("");
   const [busy, setBusy] = (0, import_react44.useState)(false);
   const [error, setError] = (0, import_react44.useState)("");
-  const cancel = () => {
+  const reset = () => {
     setName(role.name ?? "");
-    setDescription(role.description ?? "");
+    setProtocol(role.protocol ?? role.id);
     setEnabled(role.enabled !== false);
+    setSelected(role.tools ?? null);
+    setSearch("");
     setError("");
-    setEditing(false);
   };
   const save = async () => {
-    if (busy || !name.trim()) return;
+    if (readOnly || busy || !name.trim()) return;
     setBusy(true);
     setError("");
     try {
       await call("update-task-role-definition", {
         roleId: role.id,
         expectedVersion: role.version,
-        name: name.trim(),
-        description: description.trim(),
-        enabled
+        tools: selected,
+        ...!role.protected && { name: name.trim(), enabled, ...role.source === "user" && { protocol } }
       });
       setEditing(false);
       onUpdated();
@@ -35368,163 +35394,221 @@ function RoleDefinition({ role, readOnly, onUpdated }) {
       setBusy(false);
     }
   };
+  const names = [.../* @__PURE__ */ new Set([...tools.map((tool) => tool.name), ...selected ?? []])].sort();
+  const required = REQUIRED_ROLE_TOOLS;
+  const pick2 = (tool) => setSelected((current) => current.includes(tool) ? current.filter((name2) => name2 !== tool) : [...current, tool]);
   return (0, import_react44.createElement)(
-    "details",
+    "section",
     { className: "bt-role-definition" },
-    (0, import_react44.createElement)("summary", null, t(roleLabel(role)), (0, import_react44.createElement)("span", { className: "bt-tag" }, t(role.enabled === false ? "Disabled" : "Enabled"))),
+    (0, import_react44.createElement)(
+      "div",
+      { className: "bt-role-heading" },
+      (0, import_react44.createElement)("h3", null, t(roleLabel(role))),
+      !role.protected ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t(role.enabled === false ? "Disabled" : "Enabled")) : null,
+      !readOnly && !editing ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: () => {
+        reset();
+        setEditing(true);
+      } }, t("Edit role")) : null
+    ),
+    editing ? (0, import_react44.createElement)(
+      "div",
+      { className: "bt-role-definition-body" },
+      !role.protected ? (0, import_react44.createElement)(
+        import_react44.Fragment,
+        null,
+        (0, import_react44.createElement)("label", { className: "bt-role-field" }, (0, import_react44.createElement)("span", null, t("Name")), (0, import_react44.createElement)("input", { className: "bt-input", value: name, disabled: busy || !!readOnly, maxLength: 120, onChange: (event) => setName(event.target.value) })),
+        role.source === "user" ? (0, import_react44.createElement)(ProtocolPicker, { protocols, value: protocol, disabled: busy || !!readOnly, onChange: setProtocol }) : null,
+        (0, import_react44.createElement)("label", { className: "bt-role-enabled" }, (0, import_react44.createElement)("input", { type: "checkbox", checked: enabled, disabled: busy || !!readOnly, onChange: (event) => setEnabled(event.target.checked) }), t("Enabled"))
+      ) : null,
+      (0, import_react44.createElement)("label", { className: "bt-role-enabled" }, (0, import_react44.createElement)("input", {
+        type: "checkbox",
+        checked: selected === null,
+        disabled: busy || !!readOnly,
+        onChange: (event) => setSelected(event.target.checked ? null : [...required])
+      }), t("Use all available tools")),
+      selected !== null ? (0, import_react44.createElement)(
+        "div",
+        { className: "bt-role-tool-picker" },
+        (0, import_react44.createElement)("input", { className: "bt-input", type: "search", value: search, placeholder: t("Search tools"), "aria-label": t("Search tools"), onChange: (event) => setSearch(event.target.value) }),
+        (0, import_react44.createElement)(
+          "div",
+          { className: "bt-role-tool-list", role: "group", "aria-label": t("Allowed tools") },
+          names.filter((name2) => name2.toLowerCase().includes(search.toLowerCase())).map((name2) => (0, import_react44.createElement)(
+            "label",
+            { key: name2, className: "bt-role-enabled" },
+            (0, import_react44.createElement)("input", { type: "checkbox", checked: required.includes(name2) || selected.includes(name2), disabled: busy || !!readOnly || required.includes(name2), onChange: () => pick2(name2) }),
+            (0, import_react44.createElement)("span", null, name2),
+            required.includes(name2) ? (0, import_react44.createElement)("span", { className: "bt-set-hint" }, t("Required")) : null
+          ))
+        )
+      ) : null,
+      (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("Task, messaging, and question tools remain available. Other permissions still apply. Local agents manage their own native tools.")),
+      (0, import_react44.createElement)(
+        "div",
+        { className: "bt-role-prompt-actions" },
+        (0, import_react44.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", disabled: busy || !!readOnly || !name.trim(), onClick: save }, t("Save changes")),
+        (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy || !!readOnly, onClick: () => {
+          reset();
+          setEditing(false);
+        } }, t("Cancel"))
+      )
+    ) : (0, import_react44.createElement)(
+      "div",
+      { className: "bt-role-definition-body" },
+      (0, import_react44.createElement)("span", { className: "bt-set-hint" }, role.tools == null ? t("All available tools") : t("{count} selected tools", { count: (/* @__PURE__ */ new Set([...role.tools, ...required])).size }))
+    ),
+    (0, import_react44.createElement)(MarkdownSetting, { title: t("Role description"), label: t("Description for {role}", { role: t(roleLabel(role)) }), settings: true, value: role.description ?? "", maxLength: 2e4, readOnly: readOnly || busy, placeholder: t("Describe the responsibilities and expected results."), onSave: async (description) => {
+      await call("update-task-role-definition", { roleId: role.id, expectedVersion: role.version, description });
+      onUpdated();
+    } }),
+    error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null
+  );
+}
+function RolePrompt({ role, prompts, apiBindings, protocols, readOnly, onUpdated }) {
+  const prompt = latestPrompt(prompts, role.id);
+  const protocol = apiBindings.filter((binding) => binding.roleId === role.id && binding.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
+  const history = prompts.filter((item) => item.roleId === role.id).sort((a, b) => (b.version ?? 0) - (a.version ?? 0));
+  const definition = protocols.find((item) => item.id === (role.protocol ?? role.id));
+  return (0, import_react44.createElement)(
+    "div",
+    { className: "bt-role-prompt" },
+    (0, import_react44.createElement)(
+      "details",
+      null,
+      (0, import_react44.createElement)("summary", null, t("Default prompt"), prompt ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: prompt.version })) : null),
+      (0, import_react44.createElement)(MarkdownSetting, {
+        key: role.id,
+        title: t("Default prompt"),
+        label: t("Default prompt for {role}", { role: t(roleLabel(role)) }),
+        settings: true,
+        value: promptBody(prompt),
+        maxLength: 2e4,
+        readOnly: readOnly || !prompt,
+        headerControl: prompt ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: prompt.version })) : null,
+        onSave: async (content) => {
+          if (!content.trim()) throw new Error(t("Enter a default prompt."));
+          await call("update-task-role-prompt", { roleId: role.id, expectedVersion: prompt.version, content });
+          onUpdated();
+        }
+      })
+    ),
     (0, import_react44.createElement)(
       "div",
       { className: "bt-role-definition-body" },
-      editing ? (0, import_react44.createElement)(
-        import_react44.Fragment,
-        null,
-        (0, import_react44.createElement)("label", { className: "bt-role-field" }, (0, import_react44.createElement)("span", null, t("Name")), (0, import_react44.createElement)("input", {
-          className: "bt-input",
-          value: name,
-          disabled: busy,
-          maxLength: 120,
-          "aria-label": t("Name"),
-          onChange: (event) => setName(event.target.value)
-        })),
-        (0, import_react44.createElement)("label", { className: "bt-role-field" }, (0, import_react44.createElement)("span", null, t("Description")), (0, import_react44.createElement)("textarea", {
-          className: "bt-input",
-          value: description,
-          disabled: busy,
-          maxLength: 1e3,
-          rows: 3,
-          "aria-label": t("Description"),
-          onChange: (event) => setDescription(event.target.value)
-        })),
-        (0, import_react44.createElement)("label", { className: "bt-role-enabled" }, (0, import_react44.createElement)("input", { type: "checkbox", checked: enabled, disabled: busy, onChange: (event) => setEnabled(event.target.checked) }), t("Enabled")),
-        (0, import_react44.createElement)(
-          "div",
-          { className: "bt-role-prompt-actions" },
-          (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy || !name.trim(), onClick: save }, t("Save changes")),
-          (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: cancel }, t("Cancel"))
-        )
-      ) : (0, import_react44.createElement)(
-        import_react44.Fragment,
-        null,
-        role.description ? (0, import_react44.createElement)("p", { className: "bt-set-hint" }, role.description) : null,
-        !readOnly && !role.protected ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: () => {
-          setError("");
-          setEditing(true);
-        } }, t("Edit")) : null
+      (0, import_react44.createElement)(
+        "div",
+        { className: "bt-role-heading" },
+        (0, import_react44.createElement)("h3", null, t("Work interfaces")),
+        definition ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t(definition.name)) : null,
+        protocol ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: protocol.version })) : null
       ),
-      error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null
+      protocol ? (0, import_react44.createElement)("div", { className: "bt-role-api-list" }, protocol.actions.map((action) => (0, import_react44.createElement)("code", { key: action }, `${protocol.tool ?? "project_task"} · ${action}`))) : (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No API protocol is available.")),
+      (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("The work protocol handles task stages and formal results. Tool access is configured separately.")),
+      history.length > 1 ? (0, import_react44.createElement)(
+        "details",
+        { className: "bt-role-history" },
+        (0, import_react44.createElement)("summary", null, t("Prompt history ({count})", { count: history.length })),
+        history.map((item) => (0, import_react44.createElement)(
+          "details",
+          { key: `${item.id}:${item.version}` },
+          (0, import_react44.createElement)("summary", null, t("Version {version}", { version: item.version })),
+          (0, import_react44.createElement)(MarkdownSetting, { title: t("Default prompt"), settings: true, value: promptBody(item), readOnly: true })
+        ))
+      ) : null
     )
   );
 }
-function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated }) {
-  const [open, setOpen] = (0, import_react44.useState)(false);
-  const prompt = latestPrompt(prompts, role.id);
-  const [draft, setDraft] = (0, import_react44.useState)("");
+function ProtocolPicker({ protocols, value, disabled, onChange }) {
+  return (0, import_react44.createElement)(
+    "label",
+    { className: "bt-role-field" },
+    (0, import_react44.createElement)("span", null, t("Work protocol")),
+    (0, import_react44.createElement)(
+      "select",
+      { className: "bt-select", "aria-label": t("Work protocol"), value, disabled, onChange: (event) => onChange(event.target.value) },
+      protocols.filter((item) => item.assignable).map((item) => (0, import_react44.createElement)("option", { key: item.id, value: item.id }, t(item.name)))
+    )
+  );
+}
+function CreateRole({ protocols, readOnly, onCreated, onCancel }) {
+  const [name, setName] = (0, import_react44.useState)("");
+  const [protocol, setProtocol] = (0, import_react44.useState)("development");
+  const [description, setDescription] = (0, import_react44.useState)("");
+  const [content, setContent] = (0, import_react44.useState)(protocols.find((item) => item.id === "development")?.defaultPrompt ?? "");
   const [busy, setBusy] = (0, import_react44.useState)(false);
   const [error, setError] = (0, import_react44.useState)("");
-  const protocol = apiBindings.filter((binding) => binding.roleId === role.id && binding.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
-  const history = prompts.filter((item) => item.roleId === role.id).sort((a, b) => (b.version ?? 0) - (a.version ?? 0));
-  const show2 = () => {
-    setDraft(promptBody(prompt));
-    setError("");
-    setOpen(true);
-  };
   const save = async () => {
-    if (!prompt || busy || !draft.trim()) return;
+    if (busy || readOnly || !name.trim() || !content.trim()) return;
     setBusy(true);
     setError("");
     try {
-      await call("update-task-role-prompt", {
-        roleId: role.id,
-        expectedVersion: prompt.version,
-        content: draft.trim(),
-        ...prompt.purpose ? { purpose: prompt.purpose } : {}
-      });
-      setOpen(false);
-      onUpdated();
+      await call("create-task-role-definition", { name: name.trim(), protocol, description, content });
+      onCreated();
     } catch (failure) {
       setError(failure.message);
     } finally {
       setBusy(false);
     }
   };
-  const editor = prompt && !readOnly ? (0, import_react44.createElement)(
-    "div",
-    { className: "bt-role-prompt-edit" },
-    open ? (0, import_react44.createElement)("textarea", {
-      className: "bt-input",
-      value: draft,
-      rows: 6,
+  return (0, import_react44.createElement)(
+    Card,
+    { title: t("Add role") },
+    (0, import_react44.createElement)(
+      "div",
+      { className: "bt-role-definition-body" },
+      (0, import_react44.createElement)("label", { className: "bt-role-field" }, (0, import_react44.createElement)("span", null, t("Name")), (0, import_react44.createElement)("input", { className: "bt-input", "aria-label": t("Role name"), value: name, disabled: busy || readOnly, maxLength: 120, autoFocus: true, onChange: (event) => setName(event.target.value) })),
+      (0, import_react44.createElement)(ProtocolPicker, { protocols, value: protocol, disabled: busy || readOnly, onChange: (next) => {
+        setProtocol(next);
+        if (content === protocols.find((item) => item.id === protocol)?.defaultPrompt) setContent(protocols.find((item) => item.id === next)?.defaultPrompt ?? "");
+      } })
+    ),
+    (0, import_react44.createElement)(MarkdownField, {
+      title: t("Role description"),
+      label: t("Role description"),
+      settings: true,
+      draft: description,
+      value: description,
       maxLength: 2e4,
-      disabled: busy,
-      "aria-label": t("Default prompt for {role}", { role: roleLabel(role) }),
-      onChange: (event) => setDraft(event.target.value)
-    }) : null,
+      busy: busy || readOnly,
+      onEdit: () => {
+      },
+      onChange: setDescription,
+      onCancel,
+      showActions: false
+    }),
+    (0, import_react44.createElement)(MarkdownField, {
+      title: t("Default prompt"),
+      label: t("Default prompt"),
+      settings: true,
+      draft: content,
+      value: content,
+      maxLength: 2e4,
+      busy: busy || readOnly,
+      onEdit: () => {
+      },
+      onChange: setContent,
+      onCancel,
+      showActions: false
+    }),
     (0, import_react44.createElement)(
       "div",
-      { className: "bt-role-prompt-actions" },
-      (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: open ? save : show2 }, t(open ? "Save new prompt version" : "Edit default prompt")),
-      open ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: () => {
-        setOpen(false);
-        setError("");
-      } }, t("Cancel")) : null
-    )
-  ) : null;
-  return (0, import_react44.createElement)(
-    "details",
-    { className: "bt-role-prompt", open: open || void 0, onToggle: (event) => {
-      if (!event.currentTarget.open) {
-        setOpen(false);
-        setError("");
-      }
-    } },
-    (0, import_react44.createElement)("summary", null, t("Default prompt"), prompt?.version ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: prompt.version })) : null),
-    (0, import_react44.createElement)(
-      "div",
-      { className: "bt-role-prompt-body" },
-      prompt ? (0, import_react44.createElement)("p", { className: "bt-role-copy" }, promptBody(prompt)) : (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No default prompt is available.")),
-      protocol ? (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("API protocol v{version}: {actions}", {
-        version: protocol.version ?? protocol.protocolVersion ?? 1,
-        actions: (protocol.actions ?? []).join(", ") || t("No actions recorded")
-      })) : (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No API protocol is available.")),
-      history.length > 1 ? (0, import_react44.createElement)(
-        "details",
-        { className: "bt-role-history" },
-        (0, import_react44.createElement)("summary", null, t("Prompt history ({count})", { count: history.length })),
-        (0, import_react44.createElement)("ol", null, history.map((item) => (0, import_react44.createElement)("li", { key: `${item.id}:${item.version}` }, (0, import_react44.createElement)("span", null, t("Version {version}", { version: item.version })), item.purpose ? (0, import_react44.createElement)("span", null, " · ", item.purpose) : null)))
-      ) : null,
-      editor,
-      error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null
-    )
+      { className: "bt-role-prompt-actions bt-role-definition-body" },
+      (0, import_react44.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", disabled: busy || readOnly || !name.trim() || !content.trim(), onClick: save }, t("Create role")),
+      (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: onCancel }, t("Cancel"))
+    ),
+    error ? (0, import_react44.createElement)("p", { className: "bt-error", role: "alert" }, error) : null
   );
 }
-function RoleChips({ member, roles, selected, disabled, onToggle }) {
-  return (0, import_react44.createElement)(
-    "div",
-    { className: "bt-role-member" },
-    (0, import_react44.createElement)("span", { className: "bt-role-member-name" }, member.name),
-    (0, import_react44.createElement)("div", { className: "bt-role-chips", role: "group", "aria-label": t("Professional roles for {name}", { name: member.name }) }, roles.map((role) => {
-      const checked = selected.includes(role.id);
-      return (0, import_react44.createElement)("button", {
-        key: role.id,
-        type: "button",
-        className: "bt-role-chip",
-        role: "checkbox",
-        "aria-checked": checked,
-        disabled,
-        onClick: () => onToggle(member.id, role.id)
-      }, t(roleLabel(role)));
-    }))
-  );
-}
-function TaskRoleSettings({ room: room2, roster, readOnly }) {
+function useMemberRoles(room2) {
   const [catalog, setCatalog] = (0, import_react44.useState)(null);
   const [bindings, setBindings] = (0, import_react44.useState)(null);
   const [error, setError] = (0, import_react44.useState)("");
   const [busy, setBusy] = (0, import_react44.useState)(false);
   const [reload, setReload] = (0, import_react44.useState)(0);
+  const flight = (0, import_react44.useRef)(false);
   (0, import_react44.useEffect)(() => {
     const abort = new AbortController();
-    setError("");
+    setBindings(null);
     Promise.all([call("task-role-catalog", void 0, abort.signal), call("get-task-role-bindings", { roomId: room2.id }, abort.signal)]).then(([nextCatalog, nextBindings]) => {
       if (!abort.signal.aborted) {
         setCatalog(nextCatalog);
@@ -35534,75 +35618,159 @@ function TaskRoleSettings({ room: room2, roster, readOnly }) {
       if (!abort.signal.aborted) setError(failure.message);
     });
     return () => abort.abort();
-  }, [room2.id, reload]);
-  const roleDefinitions = (0, import_react44.useMemo)(() => asList(catalog?.roles).filter((role) => role?.id), [catalog]);
-  const roles = (0, import_react44.useMemo)(() => roleDefinitions.filter((role) => ORDINARY_ROLE_IDS.has(role.id) && role.enabled !== false), [roleDefinitions]);
-  const prompts = (0, import_react44.useMemo)(() => asList(catalog?.prompts), [catalog]);
-  const apiBindings = (0, import_react44.useMemo)(() => asList(catalog?.apiBindings), [catalog]);
-  const membersForBindings = (current) => {
-    if (Array.isArray(current?.members)) return current.members.map((member) => ({ botId: member.botId, roleIds: [...member.roleIds ?? []] }));
-    const ids = /* @__PURE__ */ new Map();
-    for (const [roleId, binding] of Object.entries(current?.roles ?? {})) {
-      if (!ORDINARY_ROLE_IDS.has(roleId)) continue;
-      for (const botId of binding?.members ?? []) ids.set(botId, [...ids.get(botId) ?? [], roleId]);
-    }
-    return [...ids.entries()].map(([botId, roleIds]) => ({ botId, roleIds }));
-  };
-  const selectedFor = (botId) => membersForBindings(bindings).find((member) => member.botId === botId)?.roleIds ?? [];
+  }, [room2.id, room2.memberRoleVersion, room2.members.join("\0"), reload]);
+  const roles = asList(catalog?.roles).filter((role) => !role.protected && !["reception", "coordination"].includes(role.id));
+  const selectedFor = (botId) => Object.entries(bindings?.roles ?? {}).filter(([id, role]) => roles.some((role2) => role2.id === id) && role.members?.includes(botId)).map(([id]) => id);
   const toggle = async (botId, roleId) => {
-    if (!bindings || busy || readOnly) return;
-    const members2 = membersForBindings(bindings);
-    const row = members2.find((member) => member.botId === botId) ?? { botId, roleIds: [] };
-    if (!members2.includes(row)) members2.push(row);
-    row.roleIds = row.roleIds.includes(roleId) ? row.roleIds.filter((id) => id !== roleId) : [...row.roleIds, roleId];
+    if (!bindings || flight.current) return;
+    flight.current = true;
     setBusy(true);
     setError("");
+    const members = room2.members.map((id) => ({ botId: id, roleIds: selectedFor(id) }));
+    const member = members.find((member2) => member2.botId === botId);
+    member.roleIds = member.roleIds.includes(roleId) ? member.roleIds.filter((id) => id !== roleId) : [...member.roleIds, roleId];
     try {
-      const saved = await call("set-task-role-bindings", { roomId: room2.id, expectedVersion: bindings.version, members: members2 });
-      setBindings(saved);
+      setBindings(await call("set-task-role-bindings", { roomId: room2.id, expectedVersion: bindings.version, members }));
     } catch (failure) {
       setError(failure.message);
       setReload((value) => value + 1);
     } finally {
+      flight.current = false;
       setBusy(false);
     }
   };
-  const members = room2.members.map((id) => roster.byId[id]).filter(Boolean);
+  return { roles, bindings, selectedFor, toggle, error, busy, retry: () => {
+    setError("");
+    setReload((value) => value + 1);
+  } };
+}
+function MemberRoleMenu({ member, room: room2, roleState, disabled, hasAdmin, update }) {
+  const { isOpen, shownPlace, leaving, button, menu, open, close } = useAnchoredMenu();
+  const admin = room2.admin === member.id, assistant = room2.projectAssistantId === member.id;
+  const [saving, setSaving] = (0, import_react44.useState)(false);
+  const current = admin ? "admin" : assistant ? "assistant" : "member";
+  const appointments = [["admin", "Admin"], ["assistant", "Task assistant"]];
+  const selected = roleState.selectedFor(member.id);
+  const labels3 = [current !== "member" && t(appointments.find(([id]) => id === current)[1]), ...roleState.roles.filter((role) => selected.includes(role.id)).map((role) => t(roleLabel(role)))].filter(Boolean);
+  const appointment = async (value) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await update(value === current ? admin ? { admin: null, projectAssistantId: null } : { projectAssistantId: null } : value === "assistant" ? { projectAssistantId: member.id } : value === "admin" ? { admin: member.id, ...assistant && { projectAssistantId: null } } : admin ? { admin: null, projectAssistantId: null } : { projectAssistantId: null });
+    } finally {
+      setSaving(false);
+    }
+  };
+  const tick = (checked) => (0, import_react44.createElement)("span", { className: "bt-model-tick", "aria-hidden": true }, checked ? (0, import_react44.createElement)(CheckIcon) : null);
   return (0, import_react44.createElement)(
-    Card,
-    { title: t("Professional roles") },
-    (0, import_react44.createElement)("p", { className: "bt-set-hint bt-role-intro" }, t("Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.")),
-    bindings && !bindings.coordinatorBotId ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.")) : null,
-    error ? (0, import_react44.createElement)("div", { className: "bt-role-error", role: "alert" }, (0, import_react44.createElement)("span", null, error), (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: () => setReload((value) => value + 1) }, t("Retry"))) : null,
-    !catalog || !bindings ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Loading roles…")) : roles.length === 0 ? (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No professional roles are available.")) : (0, import_react44.createElement)("div", { className: "bt-role-members", "aria-busy": busy || void 0 }, members.map((member) => (0, import_react44.createElement)(RoleChips, { key: member.id, member, roles, selected: selectedFor(member.id), disabled: readOnly || busy, onToggle: toggle }))),
-    catalog ? (0, import_react44.createElement)("div", { className: "bt-role-prompts" }, roleDefinitions.map((role) => (0, import_react44.createElement)(
-      "section",
-      { key: role.id, className: "bt-role-card" },
-      (0, import_react44.createElement)(RoleDefinition, { role, readOnly: readOnly || role.protected, onUpdated: () => setReload((value) => value + 1) }),
-      (0, import_react44.createElement)(RolePrompt, { role, prompts, apiBindings, readOnly, onUpdated: () => setReload((value) => value + 1) })
-    ))) : null
+    import_react44.Fragment,
+    null,
+    (0, import_react44.createElement)(
+      "button",
+      {
+        type: "button",
+        ref: button,
+        className: "bt-model-trigger bt-role-trigger",
+        disabled,
+        "aria-label": `${member.name} · ${t("Role")}`,
+        "aria-haspopup": "menu",
+        "aria-expanded": isOpen,
+        onClick: isOpen ? close : open,
+        title: labels3.join(", ")
+      },
+      (0, import_react44.createElement)("span", { className: "bt-model-name" }, labels3.join(", ") || t("Select roles")),
+      (0, import_react44.createElement)(Caret)
+    ),
+    shownPlace ? (0, import_react_dom7.createPortal)((0, import_react44.createElement)(
+      "div",
+      { ref: menu, role: "menu", className: "bt-menu bt-model-menu", "aria-label": `${member.name} · ${t("Role")}`, style: shownPlace, "data-leaving": leaving || void 0 },
+      appointments.map(([id, label]) => (0, import_react44.createElement)(
+        "button",
+        {
+          key: id,
+          type: "button",
+          role: "menuitemcheckbox",
+          "aria-checked": current === id,
+          disabled: disabled || saving || roleState.busy || id === "assistant" && (admin || !assistant && !hasAdmin),
+          onClick: () => {
+            void appointment(id);
+          }
+        },
+        (0, import_react44.createElement)("span", { className: "bt-menu-label" }, t(label)),
+        tick(current === id)
+      )),
+      !roleState.bindings ? (0, import_react44.createElement)("div", { className: "bt-model-none", role: "status" }, t("Loading roles…")) : null,
+      roleState.roles.filter((role) => role.enabled !== false || selected.includes(role.id)).map((role) => (0, import_react44.createElement)(
+        "button",
+        {
+          key: role.id,
+          type: "button",
+          role: "menuitemcheckbox",
+          "aria-checked": selected.includes(role.id),
+          disabled: disabled || saving || roleState.busy || !roleState.bindings,
+          onClick: () => {
+            void roleState.toggle(member.id, role.id);
+          }
+        },
+        (0, import_react44.createElement)("span", { className: "bt-menu-label" }, t(roleLabel(role))),
+        role.enabled === false ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Disabled")) : null,
+        tick(selected.includes(role.id))
+      ))
+    ), document.body) : null
+  );
+}
+function RoleDefinitionsPage({ readOnly }) {
+  const [creating, setCreating] = (0, import_react44.useState)(false);
+  const [catalog, setCatalog] = (0, import_react44.useState)(null);
+  const [error, setError] = (0, import_react44.useState)("");
+  const [reload, setReload] = (0, import_react44.useState)(0);
+  (0, import_react44.useEffect)(() => {
+    const abort = new AbortController();
+    call("task-role-catalog", void 0, abort.signal).then((value) => {
+      if (!abort.signal.aborted) {
+        setCatalog(value);
+        setError("");
+      }
+    }, (failure) => {
+      if (!abort.signal.aborted) setError(failure.message);
+    });
+    return () => abort.abort();
+  }, [reload]);
+  const refresh = () => setReload((value) => value + 1);
+  return (0, import_react44.createElement)(
+    "div",
+    { className: "bt-role-definitions" },
+    catalog && !readOnly && !creating ? (0, import_react44.createElement)("div", { className: "bt-role-page-actions" }, (0, import_react44.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => setCreating(true) }, t("Add role"))) : null,
+    creating && catalog ? (0, import_react44.createElement)(CreateRole, { protocols: catalog.protocols ?? [], readOnly, onCreated: () => {
+      setCreating(false);
+      refresh();
+    }, onCancel: () => setCreating(false) }) : null,
+    error ? (0, import_react44.createElement)("div", { className: "bt-role-error", role: "alert" }, error, (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: refresh }, t("Retry"))) : null,
+    !catalog && !error ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Loading roles…")) : null,
+    asList(catalog?.roles).map((role) => (0, import_react44.createElement)(
+      Card,
+      { key: role.id },
+      (0, import_react44.createElement)(RoleDefinition, { role, tools: catalog.tools ?? [], protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh }),
+      (0, import_react44.createElement)(RolePrompt, { role, prompts: asList(catalog.prompts), apiBindings: asList(catalog.apiBindings), protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh })
+    ))
   );
 }
 var TASK_ROLE_SETTINGS_CSS = `
-.bt-role-intro{margin:0 0 10px}
-.bt-role-members{display:flex;flex-direction:column;gap:8px}
-.bt-role-member{display:flex;align-items:center;gap:8px;min-width:0}
-.bt-role-member-name{flex:0 1 132px;min-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px;color:var(--bt-ink)}
-.bt-role-chips{display:flex;flex:1;flex-wrap:wrap;gap:4px;min-width:0}
-.bt-role-chip{height:28px;padding:0 8px;border:1px solid var(--bt-line);border-radius:999px;background:var(--bt-card);color:var(--bt-ink-2);font:inherit;font-size:12px;line-height:16px;cursor:pointer;transition:background-color .12s ease,color .12s ease,border-color .12s ease}
-.bt-role-chip:hover:not(:disabled){background:var(--bt-hover);color:var(--bt-ink)}
-.bt-role-chip[aria-checked=true]{background:var(--bt-active);border-color:var(--bt-line-2);color:var(--bt-ink);font-weight:500}
-.bt-role-chip:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px}
-.bt-role-chip:disabled{cursor:default;opacity:.58}
+.bt-role-page-actions{display:flex;justify-content:flex-end}
+.bt-role-api-list{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;line-height:18px}
+.bt-role-api-list code{padding:2px 6px;border-radius:4px;background:var(--bt-hover);color:var(--bt-ink-2)}
+.bt-role-definitions{display:flex;flex-direction:column;gap:16px}
+.bt-role-trigger{max-width:300px;min-width:140px}
+.bt-role-trigger .bt-model-name{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.bt-role-heading{display:flex;align-items:center;gap:8px;padding:4px 6px}
+.bt-role-heading h3{margin:0;font-size:13px;line-height:18px;font-weight:600}
+.bt-role-heading .bt-mini{margin-left:auto}
+.bt-role-tool-picker{display:flex;flex-direction:column;gap:8px}
+.bt-role-tool-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
+.bt-role-tool-list label{min-height:28px;overflow-wrap:anywhere}
 .bt-role-error{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--bt-danger) 28%,var(--bt-line));border-radius:8px;background:color-mix(in srgb,var(--bt-danger) 7%,var(--bt-card));color:var(--bt-danger);font-size:12px;line-height:16px}
 .bt-role-error .bt-mini{flex:none}
-.bt-role-prompts{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bt-line)}
-.bt-role-card{padding:2px 0;border-bottom:1px solid var(--bt-line)}
-.bt-role-card:last-child{border-bottom:0}
 .bt-role-definition{border-radius:8px}
-.bt-role-definition>summary{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 6px;color:var(--bt-ink);font-size:13px;line-height:18px;cursor:pointer}
-.bt-role-definition>summary:hover{background:var(--bt-hover)}
-.bt-role-definition>summary .bt-tag{margin-left:auto}
 .bt-role-definition-body{display:flex;flex-direction:column;gap:8px;padding:4px 6px 8px}
 .bt-role-field{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;color:var(--bt-ink-2)}
 .bt-role-enabled{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--bt-ink)}
@@ -35611,9 +35779,10 @@ var TASK_ROLE_SETTINGS_CSS = `
 .bt-role-prompt>summary:hover{background:var(--bt-hover);color:var(--bt-ink)}
 .bt-role-prompt-body{padding:4px 6px 8px}
 .bt-role-copy{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:16px;color:var(--bt-ink)}
+.bt-role-field textarea{height:auto;min-height:80px;resize:vertical}
+.bt-role-prompt-edit textarea{height:auto;min-height:160px;resize:vertical}
 .bt-role-prompt-edit{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .bt-role-prompt-actions{display:flex;align-items:center;gap:6px}
-@media (max-width:520px){.bt-role-member{align-items:flex-start;flex-direction:column;gap:4px}.bt-role-member-name{flex:none}.bt-role-chips{width:100%}}
 `;
 
 // src/client/group-settings.js
@@ -35722,33 +35891,12 @@ function ProjectWorkspacePolicy({ room: room2, roster, actions, run: run2, disab
     }, Object.entries(workspacePolicies).map(([value, label]) => (0, import_react45.createElement)("option", { key: value, value }, t(label))))
   );
 }
-var memberViews = [["role", "Appointment"], ["workspace", "Member workspace"], ["model", "Model"]];
-function MemberControl({ view, member, room: room2, roster, actions, run: run2, update }) {
+var memberViews = [["role", "Role"], ["workspace", "Member workspace"], ["model", "Model"]];
+function MemberControl({ view, member, room: room2, roster, actions, run: run2, update, roleState }) {
   const setting = Object.hasOwn(room2.memberSettings ?? {}, member.id) ? room2.memberSettings[member.id] : {};
   const change = (patch) => update({ memberSetting: { botId: member.id, ...patch } });
   const disabled = !!roster.readOnly;
-  if (view === "role") {
-    let setRole = function(role) {
-      if (role === "assistant") return update({ projectAssistantId: member.id });
-      if (role === "admin") return update({ admin: member.id, ...assistant && { projectAssistantId: null } });
-      return update(admin ? { admin: null, projectAssistantId: null } : { projectAssistantId: null });
-    };
-    const admin = room2.admin === member.id;
-    const assistant = room2.projectAssistantId === member.id;
-    return (0, import_react45.createElement)(
-      "select",
-      {
-        className: "bt-select",
-        disabled,
-        "aria-label": `${member.name} · ${t("Role")}`,
-        value: admin ? "admin" : assistant ? "assistant" : "member",
-        onChange: (e) => setRole(e.target.value)
-      },
-      (0, import_react45.createElement)("option", { value: "member" }, t("No special appointment")),
-      (0, import_react45.createElement)("option", { value: "admin" }, t("Admin")),
-      (0, import_react45.createElement)("option", { value: "assistant", disabled: !roster.byId[room2.admin] || admin }, t("Task assistant"))
-    );
-  }
+  if (view === "role") return (0, import_react45.createElement)(MemberRoleMenu, { member, room: room2, roleState, disabled, hasAdmin: room2.members.includes(room2.admin) && !!roster.byId[room2.admin], update });
   if (view === "model") return (0, import_react45.createElement)(
     "select",
     {
@@ -35773,6 +35921,7 @@ function MemberControl({ view, member, room: room2, roster, actions, run: run2, 
 }
 function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted }) {
   const [memberView, setMemberView] = (0, import_react45.useState)("role");
+  const roleState = useMemberRoles(room2);
   const [adding, setAdding] = (0, import_react45.useState)(false);
   const [confirming, setConfirming] = (0, import_react45.useState)(false);
   (0, import_react45.useEffect)(() => {
@@ -35784,8 +35933,8 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
   const outside = roster.bots.filter((bot) => !room2.members.includes(bot.id));
   const admin = roster.byId[room2.admin];
   const enabled = taskManagementEnabled(room2);
-  const requiresTaskAssistant = Object.hasOwn(room2, "memberRoles");
-  const assistantInvalid = room2.unresolvedTaskAssistant ? "The previous assistant name could not be matched to one member." : requiresTaskAssistant && !room2.projectAssistantId ? "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work." : !room2.projectAssistantId ? void 0 : !members.some((member) => member.id === room2.projectAssistantId) ? "The appointed assistant has left the group." : !admin ? "Choose a group admin to activate the assistant." : room2.projectAssistantId === admin.id ? "The appointed assistant is now the group admin." : void 0;
+  const requiresTaskAssistant = Array.isArray(room2.memberRoles) || roleState.bindings?.requiresTaskAssistant === true;
+  const assistantInvalid = room2.unresolvedTaskAssistant ? "The previous assistant name could not be matched to one member." : requiresTaskAssistant && !room2.projectAssistantId ? "Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work." : !room2.projectAssistantId ? void 0 : !members.some((member) => member.id === room2.projectAssistantId) ? "The appointed assistant has left the group." : !admin ? "Choose a group admin to activate the assistant." : room2.projectAssistantId === admin.id ? "The appointed assistant is now the group admin." : void 0;
   const mode = shownMode(room2, roster);
   const modeHint = ROOM_MODES.find(([id]) => id === mode)?.[2] ?? "";
   const update = (patch) => run2(actions.updateRoom(room2.id, patch));
@@ -35901,6 +36050,7 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
           (0, import_react45.createElement)("option", { value: "member" }, t("Member"))
         )
       ) : null,
+      memberView === "role" && roleState.error ? (0, import_react45.createElement)("div", { className: "bt-role-error", role: "alert" }, roleState.error, (0, import_react45.createElement)("button", { type: "button", className: "bt-mini", onClick: roleState.retry }, t("Retry"))) : null,
       members.map((member) => {
         const leads = room2.admin === member.id;
         return (0, import_react45.createElement)(
@@ -35913,7 +36063,7 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
             (0, import_react45.createElement)("span", { className: "bt-row-title" }, member.name),
             memberView !== "role" && !assistantInvalid && member.id === room2.projectAssistantId ? (0, import_react45.createElement)("span", { className: "bt-tag" }, t("Task assistant")) : null
           ),
-          (0, import_react45.createElement)(MemberControl, { view: memberView, member, room: room2, roster, actions, run: run2, update }),
+          (0, import_react45.createElement)(MemberControl, { view: memberView, member, room: room2, roster, actions, run: run2, update, roleState }),
           members.length > 2 ? (0, import_react45.createElement)("button", { type: "button", className: "bt-x", "aria-label": t("Remove {name} from the group", { name: member.name }), title: t("Remove from group"), onClick: () => update({ remove: [member.id] }) }, "×") : null
         );
       }),
@@ -35934,10 +36084,9 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
         "span",
         { className: "bt-set-hint" },
         // The host checks for two members on every change, even a rename.
-        members.length < 2 ? t("Add a Bot first: a group chat needs at least two.") : requiresTaskAssistant && !room2.projectAssistantId ? t("Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.") : admin ? t("{name} leads this group: it can call members with @Name, change the group, and post here.", { name: admin.name }) : t("No admin yet. An admin can call members with @Name, change the group, and post here.")
+        members.length < 2 ? t("Add a Bot first: a group chat needs at least two.") : requiresTaskAssistant && !room2.projectAssistantId ? t("Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.") : admin ? t("{name} leads this group: it can call members with @Name, change the group, and post here.", { name: admin.name }) : t("No admin yet. An admin can call members with @Name, change the group, and post here.")
       ))
     ),
-    (0, import_react45.createElement)(TaskRoleSettings, { key: room2.id, room: room2, roster, readOnly: roster.readOnly }),
     (0, import_react45.createElement)(
       Card,
       { title: t("Sidebar") },
@@ -39119,7 +39268,7 @@ var stringToBytes = qrcode.stringToBytes;
 
 // src/client/im-page.js
 var import_react50 = require("react");
-var import_react_dom7 = require("react-dom");
+var import_react_dom8 = require("react-dom");
 var BRAND = { telegram: "telegram", weixin: "wechat", qq: "qq", discord: "discord", slack: "slack" };
 var MONO = { feishu: "飞", dingtalk: "钉", wecom: "企" };
 var GUIDES = {
@@ -39209,7 +39358,7 @@ function TargetMenu({ value, roster, rooms = false, direct = false, label, onPic
       (0, import_react50.createElement)("span", { className: "bt-model-name" }, bot?.name ?? room2?.name ?? (value ? t("Not bound") : emptyLabel)),
       (0, import_react50.createElement)(Caret)
     ),
-    shownPlace ? (0, import_react_dom7.createPortal)((0, import_react50.createElement)(
+    shownPlace ? (0, import_react_dom8.createPortal)((0, import_react50.createElement)(
       "div",
       { ref: menu, className: `bt-menu bt-model-menu bt-im-menu${shownPlace.bottom !== void 0 ? " bt-menu-up" : ""}`, role: "menu", "aria-label": label, style: shownPlace, "data-leaving": leaving || void 0 },
       rooms ? (0, import_react50.createElement)("button", { type: "button", role: "menuitemradio", "aria-checked": !value, onClick: () => pick2(null) }, (0, import_react50.createElement)("span", { className: "bt-menu-label" }, emptyLabel), (0, import_react50.createElement)(Tick2, { on: !value })) : null,
@@ -40528,7 +40677,7 @@ function PromptsPage({ roster, actions, run: run2, Section: Section2, Row: Row4 
 var import_react57 = require("react");
 var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
 var capitalize2 = (word) => word[0].toUpperCase() + word.slice(1);
-var SETTINGS_PAGES = [["overview", "Overview"], ["general", "General"], ["models", "Models"], ["local-agents", "Local agents"], ["bots", "Bots"], ["bot-models", "Bot models"], ["prompts", "Prompts"], ["groups", "Group chats"], ["connectors", "Connectors"], ["im", "IM"], ["capabilities", "Capabilities"], ["browser", "Browser"], ["computer", "Computer use"], ["schedules", "Scheduled tasks"], ["usage", "Usage"], ["secrets", "Secrets"], ["feedback", "Feedback"], ["about", "About DS Bot"]];
+var SETTINGS_PAGES = [["overview", "Overview"], ["general", "General"], ["roles", "Role definitions"], ["models", "Models"], ["local-agents", "Local agents"], ["bots", "Bots"], ["bot-models", "Bot models"], ["prompts", "Prompts"], ["groups", "Group chats"], ["connectors", "Connectors"], ["im", "IM"], ["capabilities", "Capabilities"], ["browser", "Browser"], ["computer", "Computer use"], ["schedules", "Scheduled tasks"], ["usage", "Usage"], ["secrets", "Secrets"], ["feedback", "Feedback"], ["about", "About DS Bot"]];
 var LAST_PAGES = /* @__PURE__ */ new Set(["feedback", "about"]);
 var MERGED_SECTIONS = /* @__PURE__ */ new Set(["general", "models"]);
 var LOOK_ITEMS = ["appearance", "font-size"];
@@ -40536,7 +40685,7 @@ var DSH_ICONS = { account: import_dsh_client_ui_primitives2.IconUserOutlineMediu
 var dshPages = (dsh) => (dsh?.sections ?? []).filter((row) => row.id !== "" && !MERGED_SECTIONS.has(row.id));
 var hasSection = (dsh, id) => (dsh?.sections ?? []).some((row) => row.id === id);
 var dshItem = (dsh, id) => (0, import_react57.createElement)("div", { key: id, className: "bt-dsh-item", "data-item": id }, dsh.renderSlot("settings.general.item", {}, { only: id }));
-var PAGE_ICONS = { ...SETTINGS_ICONS, overview: SlidersIcon, prompts: SlidersIcon, models: SlidersIcon, "bot-models": import_dsh_client_ui_primitives2.IconPersonalizationOutlineMedium, "local-agents": TerminalIcon, connectors: ConnectorIcon, im: ChatsIcon, capabilities: PlugIcon, browser: GlobeIcon, computer: MonitorIcon, schedules: ClockIcon, secrets: KeyIcon, feedback: FeedbackIcon, about: InfoIcon };
+var PAGE_ICONS = { ...SETTINGS_ICONS, overview: SlidersIcon, roles: import_dsh_client_ui_primitives2.IconUserOutlineMedium, prompts: SlidersIcon, models: SlidersIcon, "bot-models": import_dsh_client_ui_primitives2.IconPersonalizationOutlineMedium, "local-agents": TerminalIcon, connectors: ConnectorIcon, im: ChatsIcon, capabilities: PlugIcon, browser: GlobeIcon, computer: MonitorIcon, schedules: ClockIcon, secrets: KeyIcon, feedback: FeedbackIcon, about: InfoIcon };
 var MEMORY_SIZES = [
   { scope: "group", label: "Group memory size", size: 12e3 },
   { scope: "bot", label: "Bot memory size", size: 8e3 },
@@ -41006,6 +41155,8 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
     switch (part) {
       case "overview":
         return (0, import_react57.createElement)(SettingsOverview, { roster, actions, run: run2, pages, Section: SetSection, Row: SetRow });
+      case "roles":
+        return (0, import_react57.createElement)(RoleDefinitionsPage, { readOnly: roster.readOnly });
       case "general":
         return (0, import_react57.createElement)(GeneralPage, { roster, actions, run: run2, dsh });
       case "models":
@@ -41216,7 +41367,7 @@ function createConnectionFeedback(onChange, {
 
 // src/client/settings-shell.js
 var import_react58 = require("react");
-var import_react_dom8 = require("react-dom");
+var import_react_dom9 = require("react-dom");
 var import_dsh_client_ui_primitives3 = require("@deepseek-ai/dsh-client-ui-primitives");
 var SETTINGS_CHILDREN = {
   "settings.launcher": { kind: "single", scope: "root" },
@@ -41486,7 +41637,7 @@ function SettingsShell(props) {
       }),
       wide ? (0, import_react58.createElement)(DesktopUpdatePill, { view: update, hidden: indicator !== void 0 && !installing, onOpen: openDesktopUpdate }) : null
     ),
-    kept ? (0, import_react_dom8.createPortal)((0, import_react58.createElement)(SettingsDialog, {
+    kept ? (0, import_react_dom9.createPortal)((0, import_react58.createElement)(SettingsDialog, {
       page: kept.page,
       id: kept.id,
       roster,
@@ -41820,7 +41971,7 @@ var SETTINGS_SHELL_CSS = `
 
 // src/client/header.js
 var import_react59 = require("react");
-var import_react_dom9 = require("react-dom");
+var import_react_dom10 = require("react-dom");
 var GoArrow = () => (0, import_react59.createElement)("svg", { width: 14, height: 14, viewBox: "-12 -12 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, (0, import_react59.createElement)("path", { d: "M-7 0H7M2 -5L7 0L2 5" }));
 var MEMORY_NOTICE_MS = 3200;
 var noNews = (select) => select({});
@@ -42067,7 +42218,7 @@ function NewMessagePills({ sessionId, useSessions, useUi, useTurnClock }) {
     else scroller?.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
   };
   const toDivider = () => document.querySelector("[data-conversation-scroll] .bt-new-sep")?.scrollIntoView({ block: "center", behavior: "smooth" });
-  return (0, import_react_dom9.createPortal)(
+  return (0, import_react_dom10.createPortal)(
     (0, import_react59.createElement)(
       import_react59.Fragment,
       null,
@@ -42098,7 +42249,7 @@ var steerQueued = async (session) => {
 
 // src/client/composer.js
 var import_react60 = require("react");
-var import_react_dom10 = require("react-dom");
+var import_react_dom11 = require("react-dom");
 var speechApi = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;
 var keepComposerFocus = (event) => event.preventDefault();
 function useDictation(onText) {
@@ -42330,7 +42481,7 @@ function ComposerPlus({ sessionId, inputActions, useInput, useRoster, actions })
       onMouseDown: keepComposerFocus,
       onClick: toggle
     }, (0, import_react60.createElement)(PlusIcon)),
-    shown ? (0, import_react_dom10.createPortal)((0, import_react60.createElement)(
+    shown ? (0, import_react_dom11.createPortal)((0, import_react60.createElement)(
       "div",
       {
         ref: menu,
@@ -42638,7 +42789,7 @@ function atSources({ roster, sessions, launched, iconFor }) {
 
 // src/client/task-board.js
 var import_react62 = require("react");
-var import_react_dom11 = require("react-dom");
+var import_react_dom12 = require("react-dom");
 var BOARD_STATES = {
   clarify: "The task needs more information from you to continue.",
   planning: "The manager is preparing or correcting the execution plan.",
@@ -42698,7 +42849,7 @@ function TaskStatusFilter({ statuses, onChange, disabled }) {
         }
       }
     }, t("Tasks"), (0, import_react62.createElement)(ChevronDownIcon)),
-    shownPlace ? (0, import_react_dom11.createPortal)(
+    shownPlace ? (0, import_react_dom12.createPortal)(
       (0, import_react62.createElement)(
         "div",
         {
@@ -47043,7 +47194,7 @@ function TaskExecutionStatus({ detail, onAnswer }) {
 
 // src/client/task-handoffs.js
 var import_react82 = require("react");
-var import_react_dom12 = require("react-dom");
+var import_react_dom13 = require("react-dom");
 function retryReason(retry) {
   if (retry.restart) return t("The host restarted during execution.");
   if (retry.input === RETRY_TEXT) return t("The Bot wrote the tool call as text, so the tool did not run.");
@@ -47163,7 +47314,7 @@ function HandoffContext({ edge, onPlan, note }) {
         if (version) onPlan(version);
       }
     }, (0, import_react82.createElement)(InfoIcon)),
-    place && (0, import_react_dom12.createPortal)((0, import_react82.createElement)("div", {
+    place && (0, import_react_dom13.createPortal)((0, import_react82.createElement)("div", {
       ref: tooltip,
       id,
       role: "tooltip",
@@ -48869,7 +49020,7 @@ function rectsOverlap(a, b) {
 
 // src/client/browser-pane.js
 var import_react90 = require("react");
-var import_react_dom13 = require("react-dom");
+var import_react_dom14 = require("react-dom");
 var PANEL_LINGER_MS = 300;
 var WIDTH_KEY = STORAGE.browserWidth;
 var READ_FLASH_MS = 2400;
@@ -49520,7 +49671,7 @@ function BotPanel({ pane, SessionProvider, renderSlot, memberChat, memberSession
     leaving || overlay ? null : (0, import_react90.createElement)("div", { className: "bt-panel-grip", role: "separator", "aria-orientation": "vertical", "aria-label": t("Resize panel"), onPointerDown: startResize }),
     // Over the whole window while dragging: the cursor stays a resize cursor and the
     // pages underneath (the chat, the guest) see no pointer.
-    dragging ? (0, import_react_dom13.createPortal)((0, import_react90.createElement)("div", { className: "bt-drag-shield", "aria-hidden": true }), document.body) : null,
+    dragging ? (0, import_react_dom14.createPortal)((0, import_react90.createElement)("div", { className: "bt-drag-shield", "aria-hidden": true }), document.body) : null,
     hasStrip ? (0, import_react90.createElement)(PanelStrip, { bot, viewingMember, memberSessionId, archivedReason, subject: pane.id, view, ids: tabState.ids, active, sides: sideChats, side: pane.side, canBrowse, reading, onView: switchView, actions: panelActions, useBrowserPages }) : null,
     view === "browser" && bot ? (0, import_react90.createElement)(BrowserView, { key: `browser:${active}`, bot, tabId: active, leaving, landed: landed && !settling, actions, useBrowserPages }) : view === "side" && sideChat ? (0, import_react90.createElement)("div", { key: `side:${sideChat.id}`, className: "bt-panel-view" }, (0, import_react90.createElement)(SideChatView, { subject: pane.id, chat: sideChat, roster, actions: panelActions })) : (0, import_react90.createElement)(
       "div",
@@ -49720,7 +49871,7 @@ var OPENING_CSS = `
 
 // src/client/overlays.js
 var import_react92 = require("react");
-var import_react_dom14 = require("react-dom");
+var import_react_dom15 = require("react-dom");
 var DIALOG_EXIT_MS2 = 160;
 var MENU_EXIT_MS3 = 120;
 function Overlays({ SessionProvider, renderSlot, useRoster, useUi, useSessions, useSessionStatus, useActivity, useWork, useComputer, useRegistry, useBrowserPages, useBrowserTabs, useUpdate, useFrame, useSidebarPref, useSettingsShellHeld, actions }) {
@@ -49778,9 +49929,9 @@ function Overlays({ SessionProvider, renderSlot, useRoster, useUi, useSessions, 
   return (0, import_react92.createElement)(
     import_react92.Fragment,
     null,
-    opening ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(OpeningCover, { model: opening, column: layout.column }), document.body) : null,
+    opening ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(OpeningCover, { model: opening, column: layout.column }), document.body) : null,
     // The panel must precede its CSS-anchored transcript, including after reopening it.
-    (0, import_react_dom14.createPortal)((0, import_react92.createElement)(
+    (0, import_react_dom15.createPortal)((0, import_react92.createElement)(
       import_react92.Fragment,
       null,
       pane ? (0, import_react92.createElement)(BotPanel, {
@@ -49817,9 +49968,9 @@ function Overlays({ SessionProvider, renderSlot, useRoster, useUi, useSessions, 
         actions
       }) : null
     ), document.body),
-    ui2.newChat ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(NewChat, { key: `${ui2.newChat}:${ui2.newChatSection ?? ""}`, mode: ui2.newChat, sectionId: ui2.newChatSection ?? null, paneLeft: layout.column, roster, actions }), document.body) : null,
-    ui2.palette ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(CommandPalette, { key: ui2.palette.token, start: ui2.palette.query, token: ui2.palette.token, roster, actions, useSessions }), document.body) : null,
-    ui2.groupArchive && roster.roomsById[ui2.groupArchive.roomId] ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(DiscussionArchive, {
+    ui2.newChat ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(NewChat, { key: `${ui2.newChat}:${ui2.newChatSection ?? ""}`, mode: ui2.newChat, sectionId: ui2.newChatSection ?? null, paneLeft: layout.column, roster, actions }), document.body) : null,
+    ui2.palette ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(CommandPalette, { key: ui2.palette.token, start: ui2.palette.query, token: ui2.palette.token, roster, actions, useSessions }), document.body) : null,
+    ui2.groupArchive && roster.roomsById[ui2.groupArchive.roomId] ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(DiscussionArchive, {
       key: ui2.groupArchive.token,
       room: roster.roomsById[ui2.groupArchive.roomId],
       request: ui2.groupArchive,
@@ -49827,12 +49978,12 @@ function Overlays({ SessionProvider, renderSlot, useRoster, useUi, useSessions, 
       roster,
       useUi
     }), document.body) : null,
-    ui2.groupSearch && roster.roomsById[ui2.groupSearch.roomId] ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(GroupSearch, { key: ui2.groupSearch.token, room: roster.roomsById[ui2.groupSearch.roomId], roster, token: ui2.groupSearch.token, actions }), document.body) : null,
-    ui2.exchange ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(ExchangeDialog, { pair: ui2.exchange, paneLeft: layout.column, roster, actions, useWork }), document.body) : null,
-    ui2.voice ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(VoiceMode, { key: ui2.voice, sessionId: ui2.voice, paneLeft: layout.column, roster, actions, useSessions, useSessionStatus }), document.body) : null,
-    menu ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(ContextMenu, { key: `${menu.kind ?? ""}:${menu.id}:${menu.x}:${menu.y}`, menu, roster, actions, useWork, leaving: menuLeaving }), document.body) : null,
-    settings ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(SettingsDialog, { page: settings.page, id: settings.id, roster, actions, useUpdate, leaving: settingsLeaving }), document.body) : null,
-    owner ? (0, import_react_dom14.createPortal)((0, import_react92.createElement)(MemoryDialog, { key: owner.id, owner, actions, leaving: memoryLeaving }), document.body) : null
+    ui2.groupSearch && roster.roomsById[ui2.groupSearch.roomId] ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(GroupSearch, { key: ui2.groupSearch.token, room: roster.roomsById[ui2.groupSearch.roomId], roster, token: ui2.groupSearch.token, actions }), document.body) : null,
+    ui2.exchange ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(ExchangeDialog, { pair: ui2.exchange, paneLeft: layout.column, roster, actions, useWork }), document.body) : null,
+    ui2.voice ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(VoiceMode, { key: ui2.voice, sessionId: ui2.voice, paneLeft: layout.column, roster, actions, useSessions, useSessionStatus }), document.body) : null,
+    menu ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(ContextMenu, { key: `${menu.kind ?? ""}:${menu.id}:${menu.x}:${menu.y}`, menu, roster, actions, useWork, leaving: menuLeaving }), document.body) : null,
+    settings ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(SettingsDialog, { page: settings.page, id: settings.id, roster, actions, useUpdate, leaving: settingsLeaving }), document.body) : null,
+    owner ? (0, import_react_dom15.createPortal)((0, import_react92.createElement)(MemoryDialog, { key: owner.id, owner, actions, leaving: memoryLeaving }), document.body) : null
   );
 }
 

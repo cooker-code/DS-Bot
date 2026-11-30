@@ -11,6 +11,7 @@ export const SETTINGS_SEARCH_EVENT = 'ds-bot:settings-search'
 const KEYWORDS = {
   overview: 'overview team attention 概览 团队 待处理',
   general: 'appearance theme accent layout width motion font 外观 主题 颜色 布局 宽度 字体 动效',
+  roles: 'role definitions prompt tools professional 角色 定义 提示词 工具 专业',
   models: 'provider model api key 模型 服务商 密钥',
   'local-agents': 'cli codex claude 本地 智能体',
   bots: 'bot instructions role work folder 机器人 简介 角色 工作目录',

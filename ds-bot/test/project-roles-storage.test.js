@@ -15,7 +15,7 @@ const make = t => {
 const team = () => ({
   version: 1,
   roleDefinitions: {
-    development: { id: 'development', name: 'Development', version: 2, source: 'built-in', enabled: true, protected: false },
+    development: { id: 'development', name: 'Development', version: 2, source: 'built-in', enabled: true, protected: false, tools: ['read_file', 'project_task'] },
     testing: { id: 'testing', name: 'Testing', version: 1, enabled: false, protected: true },
   },
   rolePromptVersions: [
@@ -47,6 +47,7 @@ test('role directory, prompt history, room assignments and adopted snapshots use
   storage.import(value, guard)
   assert.deepEqual(storage.read(), value)
   assert.equal(storage.read().roleDefinitions.development.protected, false)
+  assert.deepEqual(storage.read().roleDefinitions.development.tools, ['read_file', 'project_task'])
   const catalog = new DatabaseSync(join(dir, 'catalog.sqlite'), { readOnly: true })
   const a = new DatabaseSync(join(dir, 'rooms', 'id-a', 'room.sqlite'), { readOnly: true })
   const b = new DatabaseSync(join(dir, 'rooms', 'id-b', 'room.sqlite'), { readOnly: true })
@@ -72,6 +73,7 @@ test('a structural room save preserves false, true and absent protected role fla
   storage.write(value, guard)
   assert.deepEqual(storage.read(), value)
   assert.equal(storage.read().roleDefinitions.development.protected, false)
+  assert.deepEqual(storage.read().roleDefinitions.development.tools, ['read_file', 'project_task'])
   assert.equal(storage.read().roleDefinitions.testing.protected, true)
   assert.equal(Object.hasOwn(storage.read().roleDefinitions['git-integration'], 'protected'), false)
 })

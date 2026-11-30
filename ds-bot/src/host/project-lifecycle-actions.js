@@ -202,7 +202,7 @@ export function validateExecutionStages(nodes, policy) {
 
 export async function executeLifecycleAction(rt, args, context) {
   const { room, card, actor, session, source, manager, reviseRequirement, projectSources, summary } = context
-  if (args.action === 'roles') return { catalog: rt.taskRoleCatalog(), bindings: rt.getTaskRoleBindings(room), skills: rt.taskKnowledgeSkills(actor) }
+  if (args.action === 'roles') return { catalog: await rt.readTaskRoleCatalog(), bindings: rt.getTaskRoleBindings(room), skills: rt.taskKnowledgeSkills(actor) }
   if (args.action === 'block' && card?.lifecycle && manager) {
     await rt.reportTaskIssue(room.id, card.id, { kind: 'coordination', stage: 'requirements', reason: args.reason, evidence: args.evidence, waitingFor: args.waitingFor }, actor)
     return summary(getCard(rt, room.id, card.id))
@@ -257,7 +257,7 @@ export async function executeLifecycleAction(rt, args, context) {
     const draft = structuredClone(current)
     if (args.action === 'submit_requirements') {
       if (draft.lifecycle.issues.some(issue => issue.state !== 'resolved' && issue.blocksCompletion !== false)) throw new Error('Resolve the recorded planning problems before publishing execution.')
-      if (rt.getTaskRoleBindings(room).version !== roleSnapshot.version) throw new Error('Role bindings changed during analysis. Read the current configuration.')
+      if (rt.getTaskRoleBindings(room).version !== roleSnapshot.version || (rt.state.roleCatalogVersion ?? 0) !== roleSnapshot.catalogRevision) throw new Error('Role configuration changed during analysis. Read the current configuration.')
       const originals = projectSources(rt, room, draft.intakes, draft.id)
       const initial = !draft.lifecycle.requirements
       const previousText = draft.goal

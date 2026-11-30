@@ -441,14 +441,15 @@ export function install(rt) {
           args = { ...args, round: index + 1 }
         }
       }
-      if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'integrate'].includes(args.action)) {
+      if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action)) {
         const round = card.rounds[args.round - 1], node = round && executionNode(card, round)
+        rt.assertTaskRoleAction(card, round, node, actor, args.action)
         const work = round && rt.protocolWorksView?.().find(work => work.dispatchId === round.dispatchId && work.to === actor)
         const execution = work?.toSession ?? round?.executionSession ?? round?.planNode?.session
         if (round && !round.planNode?.supersededBy && !round.planNode?.block && execution && session !== execution)
           throw new Error('Use the original formal execution conversation for this round.')
         if (node && (!rt.taskRoleAllows(card.lifecycle.roleSnapshot, rt.taskRoleForNode(node), actor) ||
-            !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), actor)))
+            !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), actor, rt.taskRoleForNode({ ...node, roleId: undefined }))))
           throw new Error('The assigned task role is no longer available. Ask the coordinator to restore or reassign it.')
       }
       const lifecycleResult = await executeLifecycleAction(rt, args, { room, card, actor, session, source, manager,
@@ -964,7 +965,7 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
                 card.lifecycle.issues.some(issue => issue.stage === 'integration' && issue.state !== 'resolved' && issue.blocksCompletion !== false))
               throw new Error('Resolve integration issues and save a matching user authorization before dispatching the Git role.')
           }
-          if (!node || !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), node.ownerId))
+          if (!node || !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), node.ownerId, rt.taskRoleForNode({ ...node, roleId: undefined })))
             throw new Error('The planned role is unavailable. Restore the capability or revise this work item.')
         }
         if (questionBlocksNode(card, args.node)) throw new Error('Answer the question blocking this node before dispatch.')
