@@ -13,6 +13,7 @@ description: 配置 DS Bot 或修改其 API 前查找业务动作、请求与响
 | 接入已登录的宿主，查名册，批量改简介、导入或启用技能 | [认证、命令与可执行示例](references/operator.md) |
 | 配置 Bot、群成员、目录、分组、模型、全局偏好、共享能力和定时任务 | [团队设置接口](references/team-api.md) |
 | 配置连接器、邮件、即时通信、密钥、浏览器、电脑权限及记忆 | [集成与权限接口](references/integration-api.md) |
+| 配置角色定义、默认 Prompt、可用工具与群成员专业角色 | [项目工作与角色接口](references/runtime-api.md) |
 | 查看 task 或处理执行轮次、会话、批准、诊断与版本更新 | [项目工作与运行接口](references/runtime-api.md) |
 | 找对库、核对锁、按 ID 查询或维护停机副本 | [SQLite 操作与一致性](references/storage.md) |
 

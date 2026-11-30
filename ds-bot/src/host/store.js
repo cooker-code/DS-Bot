@@ -690,6 +690,11 @@ export function install(rt) {
 
   Object.assign(rt, {
     teamStorage: storage, state, load, save, refresh, readOnly, hasLoaded, syncReadOnly, onStoreSynced, own, onSaved, closeCard,
+    async waitForStoreWrites() {
+      // Readers must observe either the committed mutation or its completed undo.
+      let pending
+      do { pending = writing; await pending } while (pending !== writing)
+    },
     botOf, roomOf, isMain, chatOf, sessionOfRoom, selfOf, isBotSession,
     indexSessions, chatOwners, groupOwners, roomOwners, pastOwners,
     groupSessionsOf, dropGroupSession, retireGroupSession, findBot, findRooms, isAdminOf,

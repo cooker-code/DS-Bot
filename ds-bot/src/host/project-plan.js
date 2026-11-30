@@ -29,6 +29,7 @@ export const planParameters = {
     items: { type: 'object', additionalProperties: false, properties: {
       itemId: { type: 'string', description: 'Preserve this stable work item ID from read when revising or reordering a plan. Omit for new work.' },
       stage: { type: 'string', enum: ['development', 'testing', 'integration'], description: 'The task stage this work item delivers. Requirements are submitted by the coordinator, outside execution nodes.' },
+      roleId: { type: 'string', description: 'The configured role ID returned by project_task roles. Select the exact custom role for this work item; its work protocol must handle this stage.' },
       deliveryKind: { type: 'string', enum: ['code', 'document', 'investigation', 'other'], description: 'Code requires an immutable delivery commit. Documents and investigations use their recorded artifacts and evidence.' },
       ...Object.fromEntries(['title', 'ownerId', 'instructions', 'deliverable', 'acceptance'].map(key => [key, { type: 'string', required: true }])),
       dependsOn: { type: 'array', items: { type: 'integer' }, description: 'Earlier node numbers whose approved artifacts this node needs.' },
@@ -159,6 +160,7 @@ export function savePlan(card, args, room, actor) {
       if (!['development', 'testing', 'integration'].includes(stage)) throw new Error('Choose a supported task stage.')
       node.stage = stage
     }
+    if (raw.roleId !== undefined) node.roleId = field(raw.roleId, 'an existing role ID', 64)
     if (raw.deliveryKind !== undefined) {
       if (!['code', 'document', 'investigation', 'other'].includes(raw.deliveryKind)) throw new Error('Choose a supported delivery kind.')
       node.deliveryKind = raw.deliveryKind

@@ -566,3 +566,256 @@ test('partial legacy migration relinquishes an explicit done status to the lifec
   try { assert.equal(db.prepare('SELECT status FROM tasks WHERE source_kind = ? AND task_id = ?').get('project', 'legacy-card').status, detail.status) }
   finally { db.close() }
 })
+
+
+test('role tools are persisted by API, guarded during execution and restored after restart', async t => {
+  const fixture = await host(t)
+  const { call } = fixture
+  const saved = await call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, tools: ['read_file'] })
+  assert.equal(saved.ok, true)
+  assert.deepEqual(saved.value.tools, ['read_file'])
+  const policy = { development: { required: true }, testing: { required: false, reason: 'Document only' }, integration: { required: false, reason: 'No Git' } }
+  const { current } = await newCard(fixture, policy, [developmentNode()])
+  await fixture.rt.waitForLifecycleIdle()
+  const sessionId = current().rounds[0].executionSession
+  assert.deepEqual(current().rounds[0].roleSnapshots[0].tools, ['read_file'])
+  const refuse = name => fixture.rt.ctx.guards.map(guard => guard({ name, arguments: {}, agent: { id: sessionId } })).find(Boolean)
+  assert.match(refuse('write_file'), /current task role does not allow/)
+  assert.equal(refuse('project_task'), undefined)
+  assert.equal(refuse('read_file'), undefined)
+  await fixture.restart()
+  const catalog = (await call('task-role-catalog')).value
+  assert.deepEqual(catalog.roles.find(role => role.id === 'development').tools, ['read_file'])
+  assert.equal(fixture.rt.taskRoleToolAllowed(sessionId, 'write_file'), false)
+  assert.equal((await call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, tools: null })).ok, false)
+  const db = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  try {
+    assert.deepEqual(JSON.parse(db.prepare('SELECT extra_json FROM role_definitions WHERE role_id = ?').get('development').extra_json).tools, ['read_file'])
+  } finally { db.close() }
+})
+
+test('a custom role persists its Markdown and protocol and completes a task using that exact role after dispatch', async t => {
+  const fixture = await host(t), { call } = fixture
+  assert.equal((await call('task-role-catalog')).ok, true)
+  const db = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  try {
+    for (const table of ['role_definitions', 'role_prompt_versions', 'role_api_bindings']) assert.equal(db.prepare('SELECT count(*) AS n FROM ' + table).get().n, 5)
+  } finally { db.close() }
+  const description = '# Architecture\n\n- Trace **real calls**\n- Deliver an impact review'
+  const created = await call('create-task-role-definition', { name: 'Architecture reviewer', description, protocol: 'development', content: 'Inspect the current source and submit checkable evidence.', tools: ['read_file'] })
+  assert.equal(created.ok, true, JSON.stringify(created))
+  const role = created.value
+  assert.equal(role.source, 'user')
+  assert.equal(role.protected, false)
+  assert.equal((await call('create-task-role-definition', { name: role.name, protocol: 'development' })).ok, false)
+  assert.equal((await call('create-task-role-definition', { name: 'Fake manager', protocol: 'coordination' })).ok, false)
+  const bindings = (await call('get-task-role-bindings', { roomId: 'r' })).value
+  assert.equal((await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.version, members: [{ botId: 'd', roleIds: [role.id] }] })).ok, true)
+  const policy = { development: { required: true }, testing: { required: false, reason: 'Architecture document only' }, integration: { required: false, reason: 'No Git' } }
+  const { taskId, current } = await newCard(fixture, policy, [{ ...developmentNode(), roleId: role.id, deliveryKind: 'investigation' }])
+  await fixture.rt.waitForLifecycleIdle()
+  const round = current().rounds[0], session = round.executionSession
+  assert.equal(current().plans[0].nodes[0].roleId, role.id)
+  assert.equal(round.roleSnapshots[0].roleId, role.id)
+  assert.equal(round.roleSnapshots[0].protocol, 'development')
+  assert.equal(round.roleSnapshots[0].description, description)
+  assert.deepEqual(round.roleSnapshots[0].apiActions, ['start', 'checkpoint', 'submit', 'block'])
+  assert.match(fixture.rt.taskRolePrompt(session), /Trace \*\*real calls\*\*/)
+  assert.match(fixture.rt.taskRolePrompt(session), /project_task actions start, checkpoint, submit, block/)
+  assert.equal((await call('update-task-role-definition', { roleId: role.id, expectedVersion: 1, description: '# Future description' })).ok, true)
+  assert.equal((await call('update-task-role-prompt', { roleId: role.id, expectedVersion: 1, content: 'Future prompt' })).ok, true)
+  assert.equal(round.roleSnapshots[0].description, description)
+  assert.doesNotMatch(fixture.rt.taskRolePrompt(session), /Future prompt|Future description/)
+  const source = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
+  await fixture.tool({ action: 'start', taskId, round: 1 }, session, source)
+  await fixture.tool({ action: 'submit', taskId, round: 1, result: 'The architecture review is saved with verified source evidence.' }, session, source)
+  await fixture.rt.waitForLifecycleIdle()
+  assert.equal(current().lifecycle.stages.overall.state, 'completed')
+  await fixture.restart()
+  const catalog = (await call('task-role-catalog')).value
+  assert.equal(catalog.roles.find(item => item.id === role.id).description, '# Future description')
+  assert.equal(catalog.prompts.filter(item => item.roleId === role.id).at(-1).content, 'Future prompt')
+  assert.equal(catalog.apiBindings.find(item => item.roleId === role.id).tool, 'project_task')
+  const restored = fixture.rt.state.rooms.r.projectCards[taskId]
+  assert.equal(restored.plans[0].nodes[0].roleId, role.id)
+  assert.equal(restored.rounds[0].roleSnapshots[0].description, description)
+  assert.deepEqual(restored.rounds[0].roleSnapshots[0].tools, ['read_file'])
+  const savedDb = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  try {
+    assert.equal(savedDb.prepare('SELECT name FROM role_definitions WHERE role_id=?').get(role.id).name, role.name)
+    assert.equal(savedDb.prepare('SELECT count(*) AS n FROM role_prompt_versions WHERE role_id=?').get(role.id).n, 2)
+    assert.deepEqual(JSON.parse(savedDb.prepare('SELECT actions_json FROM role_api_bindings WHERE role_id=?').get(role.id).actions_json), ['start', 'checkpoint', 'submit', 'block'])
+  } finally { savedDb.close() }
+})
+
+test('a queued role catalog change atomically rejects a plan computed from its old revision', async t => {
+  const fixture = await host(t), { rt, call, tool } = fixture
+  await call('task-role-catalog')
+  const intake = { kind: 'user', role: 'request', roomId: 'r', intakeId: 'intake', intakeSeq: 1 }
+  const delegated = await tool({ action: 'delegate', plan: 'Review the architecture.', classificationReason: 'A source review has checkable evidence.' }, 'ga', intake)
+  const taskId = delegated.taskId, manager = { kind: 'request', role: 'request', roomId: 'r', taskId }
+  const card = rt.state.rooms.r.projectCards[taskId]
+  const save = rt.save
+  let release, queued = 0, tail = Promise.resolve()
+  const gate = new Promise(resolve => { release = resolve })
+  rt.save = options => {
+    queued++
+    const result = tail.then(() => gate).then(() => save(options))
+    tail = result.catch(() => {})
+    return result
+  }
+  let change, publish
+  try {
+    change = call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, enabled: false })
+    await eventually(() => queued === 1)
+    publish = tool({ action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycle.revision, requirementsVersion: 2,
+      plan: 'Perform a source architecture review.', acceptance: 'Submit the source evidence.', analysisSources: ['current source'],
+      completionPolicy: { development: { required: true }, testing: { required: false, reason: 'Document only' }, integration: { required: false, reason: 'No Git' } }, nodes: [developmentNode()] }, 'gm', manager)
+    // Observe rejection immediately so the controlled queue never leaves an unhandled promise.
+    const rejected = assert.rejects(publish, /Role configuration changed during analysis/)
+    await eventually(() => queued >= 2)
+    release()
+    assert.equal((await change).ok, true)
+    await rejected
+    assert.equal(rt.state.rooms.r.projectCards[taskId].lifecycle.requirements, undefined)
+    assert.equal(rt.state.rooms.r.projectCards[taskId].rounds.length, 0)
+  } finally {
+    release()
+    await Promise.allSettled([change, publish])
+    rt.save = save
+  }
+})
+
+for (const failWrite of [false, true]) test(`concurrent catalog initialization waits for one SQLite commit (${failWrite ? 'rollback' : 'success'})`, async t => {
+  const fixture = await host(t), { call, rt } = fixture
+  const write = rt.teamStorage.write.bind(rt.teamStorage)
+  let release, entered, writes = 0
+  const gate = new Promise(resolve => { release = resolve })
+  const began = new Promise(resolve => { entered = resolve })
+  rt.teamStorage.write = async (...args) => {
+    writes++
+    entered()
+    await gate
+    if (failWrite) throw new Error('Injected role catalog write failure')
+    return write(...args)
+  }
+  let first, second
+  try {
+    first = call('task-role-catalog')
+    await began
+    let settled = false
+    second = call('task-role-catalog').then(value => { settled = true; return value })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal(settled, false, 'The second request must not treat uncommitted in-memory seeds as saved')
+    release()
+    const results = await Promise.all([first, second])
+    assert.equal(writes, 1)
+    assert.ok(results.every(result => result.ok === !failWrite))
+    const db = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+    try { assert.equal(db.prepare('SELECT count(*) AS n FROM role_definitions').get().n, failWrite ? 0 : 5) } finally { db.close() }
+  } finally {
+    release()
+    await Promise.allSettled([first, second])
+    rt.teamStorage.write = write
+  }
+  if (failWrite) assert.equal((await call('task-role-catalog')).ok, true, 'Initialization can be retried after rollback')
+})
+
+for (const change of ['create', 'definition', 'prompt']) for (const failWrite of [false, true]) test(`catalog reads await ${change} SQLite ${failWrite ? 'rollback' : 'commit'}`, async t => {
+  const fixture = await host(t), { call, rt } = fixture
+  const before = (await call('task-role-catalog')).value
+  const write = rt.teamStorage.write.bind(rt.teamStorage)
+  let release, entered
+  const gate = new Promise(resolve => { release = resolve })
+  const began = new Promise(resolve => { entered = resolve })
+  rt.teamStorage.write = async (...args) => {
+    entered(); await gate
+    if (failWrite) throw new Error('Injected role mutation failure')
+    return write(...args)
+  }
+  let mutation, reading, modelReading
+  try {
+    mutation = change === 'create' ? call('create-task-role-definition', { name: 'Commit visibility role', protocol: 'development' }) :
+      change === 'definition' ? call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, description: 'Committed description', tools: [] }) :
+        call('update-task-role-prompt', { roleId: 'development', expectedVersion: 1, content: 'Committed prompt' })
+    await began
+    let settled = false
+    reading = call('task-role-catalog').then(result => { settled = true; return result })
+    let modelSettled = false
+    modelReading = fixture.tool({ action: 'roles' }, 'gm', { kind: 'user', roomId: 'r' }).then(result => { modelSettled = true; return result })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal(settled, false, 'Catalog must not expose a pending in-memory mutation')
+    assert.equal(modelSettled, false, 'The assistant roles interface must also wait for commit or rollback')
+    release()
+    assert.equal((await mutation).ok, !failWrite)
+    const after = await reading
+    assert.equal(after.ok, true)
+    assert.deepEqual((await modelReading).catalog, after.value)
+    if (failWrite) assert.deepEqual(after.value, before, 'Failed writes cannot publish a ghost catalog version')
+    else {
+      assert.equal(after.value.revision, before.revision + 1)
+      if (change === 'create') assert.ok(after.value.roles.some(role => role.name === 'Commit visibility role'))
+      if (change === 'definition') assert.equal(after.value.roles.find(role => role.id === 'development').description, 'Committed description')
+      if (change === 'prompt') assert.equal(after.value.prompts.filter(prompt => prompt.roleId === 'development').at(-1).content, 'Committed prompt')
+    }
+  } finally {
+    release(); await Promise.allSettled([mutation, reading, modelReading]); rt.teamStorage.write = write
+  }
+})
+
+test('persisted testing protocols publish the missing legacy merge receipt as a new SQLite version', async t => {
+  const fixture = await host(t), { call, rt } = fixture
+  await call('task-role-catalog')
+  const custom = (await call('create-task-role-definition', { name: 'Legacy testing', protocol: 'testing' })).value
+  await rt.save({ required: true, mutate() {
+    const previous = rt.state.roleApiBindings
+    rt.state.roleApiBindings = previous.map(binding => ['testing', custom.id].includes(binding.roleId) ? { ...binding, actions: binding.actions.filter(action => action !== 'record_merge') } : binding)
+    return () => { rt.state.roleApiBindings = previous }
+  } })
+  const beforeRevision = rt.state.roleCatalogVersion
+  const value = (await call('task-role-catalog')).value
+  assert.equal(value.revision, beforeRevision + 1, 'The corrected API contract advances the catalog revision once')
+  for (const id of ['testing', custom.id]) {
+    const versions = value.apiBindings.filter(binding => binding.roleId === id)
+    assert.deepEqual(versions.map(binding => binding.version), [1, 2])
+    assert.equal(versions[0].actions.includes('record_merge'), false)
+    assert.equal(versions[1].actions.includes('record_merge'), true)
+  }
+  const db = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  try { assert.equal(db.prepare('SELECT count(*) AS n FROM role_api_bindings WHERE protocol_version = 2').get().n, 2) } finally { db.close() }
+  const repeated = (await call('task-role-catalog')).value
+  assert.equal(repeated.apiBindings.length, value.apiBindings.length, 'The repair is idempotent')
+  assert.equal(repeated.revision, value.revision)
+})
+
+test('formal execution refuses actions outside its frozen role protocol', async t => {
+  const fixture = await host(t)
+  const policy = { development: { required: true }, testing: { required: false, reason: 'Document only' }, integration: { required: false, reason: 'No Git' } }
+  const { taskId, current } = await newCard(fixture, policy, [developmentNode()])
+  await fixture.rt.waitForLifecycleIdle()
+  const round = current().rounds[0]
+  const source = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
+  await assert.rejects(fixture.tool({ action: 'return_for_changes', taskId, round: 1, feedback: 'Not a tester action', evidence: 'No tester role' }, round.executionSession, source), /work protocol does not allow project_task return_for_changes/)
+  assert.equal(round.result, undefined)
+  assert.equal(round.planNode.block, undefined)
+})
+
+test('repeated dispatch reuses the first frozen prompt, tools and interface actions', async t => {
+  const fixture = await host(t), { call, rt } = fixture
+  await call('update-task-role-definition', { roleId: 'development', expectedVersion: 1, tools: ['read_file'] })
+  const policy = { development: { required: true }, testing: { required: false, reason: 'Document only' }, integration: { required: false, reason: 'No Git' } }
+  const { taskId, manager, current } = await newCard(fixture, policy, [developmentNode()])
+  await rt.waitForLifecycleIdle()
+  const round = current().rounds[0], original = structuredClone(round.roleSnapshots[0])
+  await call('update-task-role-prompt', { roleId: 'development', expectedVersion: 1, content: 'Future dispatch prompt only' })
+  await call('update-task-role-definition', { roleId: 'development', expectedVersion: 2, tools: [] })
+  await fixture.tool({ action: 'dispatch', taskId, version: 1, node: 1 }, 'gm', manager)
+  await rt.waitForLifecycleIdle()
+  assert.equal(current().rounds.length, 1)
+  assert.equal(current().rounds[0].roleSnapshots.length, 1)
+  assert.deepEqual(current().rounds[0].roleSnapshots[0], original)
+  assert.match(rt.taskRolePrompt(round.executionSession), /Development role/)
+  assert.doesNotMatch(rt.taskRolePrompt(round.executionSession), /Future dispatch prompt only/)
+  assert.equal(rt.taskRoleToolAllowed(round.executionSession, 'read_file'), true)
+  assert.equal(rt.taskRoleToolAllowed(round.executionSession, 'write_file'), false)
+})

@@ -455,8 +455,7 @@ export function install(rt) {
           return task ? ok(task) : fail('No such task', 'bot/not-found')
         }
         case 'task-role-catalog':
-          await rt.load()
-          return ok(rt.taskRoleCatalog())
+          return ok(await rt.readTaskRoleCatalog())
         case 'get-task-role-bindings': {
           await rt.load()
           const room = rt.roomOf(body.roomId)
@@ -467,6 +466,8 @@ export function install(rt) {
           return ok(await rt.setTaskRoleBindings(body.roomId, body))
         case 'update-task-role-prompt':
           return ok(await rt.updateTaskRolePrompt(body))
+        case 'create-task-role-definition':
+          return ok(await rt.createTaskRoleDefinition(body))
         case 'update-task-role-definition':
           return ok(await rt.updateTaskRoleDefinition(body))
         case 'task-role-history': {

@@ -79,6 +79,8 @@
 
 ### 2.3 谁配置、谁选择、如何加载 Prompt
 
+后续角色目录扩展见[需求补充7.4](2026-11-30-group-roles-and-prompts-requirements.md#74-新增角色正式承接与首次保存)：用户可新增普通角色，选择既有承接流程；计划节点通过 roleId 指定实际角色，简介和 Prompt 使用 Markdown，派工同时冻结简介、协议和工具范围。该扩展的候选与验证记录在[角色设置任务](../../.trellis/tasks/11-30-role-definitions-settings/report.md)，不能用本 Plan 既往验证或已安装版本代替本轮交付状态。
+
 - 用户或现有授权允许的管理入口维护群角色；管理员和任务助理任命仍复用合法任命校验，不通过改简介、改 Prompt 或自行绑定角色提权。
 - 群角色界面由互斥单选改为普通业务角色多选／标签；管理员单独展示特殊身份和移交入口。一个 Bot 可有多个角色，同群可有多名开发、测试等普通角色成员。
 - 助理从本群有效角色成员中选择节点负责人。同一 task 可有多个开发工作项，每个工作项当前轮次有一名主负责人；辅助委托不复制 TODO。
@@ -434,7 +436,7 @@ flowchart TD
 | A27 | `project_task stop` 与 `/api/bot` 的 `stop-project-task`，新增 | 用户或获准协调者明确停止范围 | 先阻止新派发，再停对应执行、等待退出；未核实停止时显示停止中，不能只改卡片显示 |
 | A28 | `project_task plan`，现有扩展 | 助理修改执行安排；保留稳定工作项与可沿用结果 | 单改执行链路只增计划版本；需求含义变化走 A08。新计划不复活已删除或停止的 task |
 | A29 | `project_task reconcile_stage`，新增受控修复 | 助理或获授权操作者对旧卡提供历史版本、候选、验证／合并／用户决定及理由 | 校验并登记真实阶段，不能伪造测试或合并，不提供任意 `setDone` 入口 |
-| A30 | `/api/bot` 的角色定义与 Prompt 版本管理，已实现 `task-role-catalog`、`update-task-role-definition`、`update-task-role-prompt` | 用户入口读取目录，按 expectedVersion 保存既有普通角色定义或默认 Prompt 新版本；协议引用为宿主固定白名单 | SQLite 独立对象持久化并回读；角色定义更新增加版本；Prompt 沿同一稳定 ID 追加版本历史；管理员身份、沙盒及Git权限不可由文本编辑改变。写入口仅供用户，不加入模型工具清单 |
+| A30 | `/api/bot` 的角色定义与 Prompt 版本管理，已实现 `task-role-catalog`、`create-task-role-definition`、`update-task-role-definition`、`update-task-role-prompt` | 用户读取目录或新增普通角色，按 expectedVersion 保存定义或默认 Prompt 新版本；工具范围与受信任承接流程分别配置 | SQLite 独立对象持久化并回读；新增角色生成稳定 ID 和初始 Prompt／协议，更新增加版本；Markdown 简介和 Prompt 复用现有编辑展示组件；管理员身份、沙盒及Git权限不可由文本编辑改变。写入口仅供用户，不加入模型工具清单 |
 | A31 | `/api/bot` 的 `task-role-history`，已实现 | 按 room、Bot、task／轮次读取实际角色、Prompt 版本与采用／变更记录 | 返回 catalogEvents、roomEvents、taskPolicy、共同协议及 snapshots；每条采用记录含 Bot、角色/Prompt/协议版本、正文、阶段、itemId、轮次及采用时间，不把当前默认配置冒充过去执行 |
 
 角色 API 的实际调用示例：
@@ -445,10 +447,13 @@ flowchart TD
 
 这是用户设置入口。管理员与任务助理通过现有 `update-room` 的 `admin`、`projectAssistantId` 合法任命，不包含在普通 roleIds 中；单管理员、互斥及群成员条件仍由服务验证。新群专业角色初始为空，旧群按既有有效配置迁移。
 
-- `task-role-catalog`：无参数，返回 `{revision,roles,prompts,apiBindings}`；Prompt 记录包含 id、roleId、version、content、purpose 和来源。
-- `update-task-role-definition`：`roleId,expectedVersion` 加实际要改的 `name,description,enabled`，仅既有普通角色；不能借此编辑管理员身份或动态注册工具。
+- `task-role-catalog`：无参数，返回 `{revision,roles,prompts,apiBindings,tools,protocols}`；可写宿主首次读取物化内置种子，HTTP 与模型 roles 读取均等待保存提交或回滚。Prompt 记录包含 id、roleId、version、content、purpose 和来源。
+- `create-task-role-definition`：`name,protocol`，可选 `description,content,tools`；创建普通角色并原子保存定义、Prompt 和受信任协议。protocol 选择 development/testing/git-integration，不新增任意任务阶段或执行权限。
+- `update-task-role-definition`：`roleId,expectedVersion` 加实际要改的 `name,description,enabled,tools,protocol`；自定义普通角色可改变承接流程，内置角色保持协议。管理员／任务助理仅可编辑简介、Prompt 和工具范围，不能借此改变任命或注册工具。
 - `update-task-role-prompt`：`roleId,expectedVersion,content,purpose?`；沿用同一 Prompt ID 追加新版本，旧版本及已派轮次正文保留。新轮次采用当前默认版本。
 - `task-role-history`：`roomId,taskId?`；查询真实采用和配置事件。角色移除／停用保留必需阶段，问题与设置在同次保存中登记，再可靠通知原助理。
+
+实际执行节点用可选 `roleId` 指定目录角色，未指定时使用阶段默认角色。派工冻结简介、Prompt、工具及接口动作；重试复用同轮首份快照，正式动作先检查接口清单。testing 协议保留旧测试合并的 record_merge，旧协议修复追加版本；新增任务仍分离测试与 Git 集成。当前扩展的验证状态见角色设置任务，既往已安装版本不代表包含本轮扩展。
 
 ### 9.4 共通输入输出和错误
 

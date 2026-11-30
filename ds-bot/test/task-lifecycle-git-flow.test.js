@@ -46,7 +46,7 @@ async function host(t) {
   return { rt, tool, call, agent, home }
 }
 
-test('V03 drives v1 through requirements, code, independent test and authorized local Git integration with durable SQLite facts', async t => {
+for (const customIntegration of [false, true]) test(`V03 drives requirements, code, independent test and authorized Git integration (${customIntegration ? 'custom role' : 'built-in role'})`, async t => {
   const fixture = await host(t), { rt, tool, call, agent, home } = fixture
   const repository = mkdtempSync(join(tmpdir(), 'ds-bot-v03-git-'))
   t.after(() => rmSync(repository, { recursive: true, force: true }))
@@ -70,10 +70,11 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
   const intake = { kind: 'user', role: 'request', roomId: 'r', intakeId: 'intake', intakeSeq: 1 }
   const delegated = await tool({ action: 'delegate', plan: 'Implement, independently test, and merge the reviewed change.', classificationReason: 'The complete Git lifecycle has independently checkable facts.' }, 'ga', intake)
   const taskId = delegated.taskId, manager = { kind: 'request', role: 'request', roomId: 'r', taskId }
+  const integrationRole = customIntegration ? (await call('create-task-role-definition', { name: 'Release integrator', protocol: 'git-integration' })).value.id : 'git-integration'
   const bindings = await call('get-task-role-bindings', { roomId: 'r' })
   assert.equal(bindings.ok, true)
   const saved = await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.value.version,
-    members: [{ botId: 'd', roleIds: ['development'] }, { botId: 't', roleIds: ['testing'] }, { botId: 'm', roleIds: ['git-integration'] }],
+    members: [{ botId: 'd', roleIds: ['development'] }, { botId: 't', roleIds: ['testing'] }, { botId: 'm', roleIds: [integrationRole] }],
     integrationAuthorizations: [{ repository, targetKind: 'local', targetRef: 'main', operations: ['local-merge'] }] })
   assert.equal(saved.ok, true)
   const authorizationId = saved.value.integrationAuthorizations[0].id
@@ -81,7 +82,7 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
   const nodes = [
     { title: 'Implement Git change', ownerId: 'd', stage: 'development', deliveryKind: 'code', instructions: 'Change report.txt and commit it on the feature branch.', deliverable: 'Verified Git commit', acceptance: 'The candidate commit changes report.txt', dependsOn: [], workspaceMode: 'worktree', repository, workRef: 'feature/v03-flow', baseRef: 'main', writePaths: ['report.txt'], workspaceReason: 'The feature worktree isolates development from main.' },
     { title: 'Independently test candidate', ownerId: 't', stage: 'testing', deliveryKind: 'other', instructions: 'Read and test the fixed feature candidate without editing it.', deliverable: 'Independent passing review', acceptance: 'A non-author records named checks and cleanup evidence', dependsOn: [1], independentReview: true, workspaceMode: 'worktree', repository, workRef: 'feature/v03-flow', baseRef: 'main', writePaths: [], workspaceReason: 'The tester reads the exact feature candidate in the same isolated checkout.' },
-    { title: 'Merge approved candidate', ownerId: 'm', stage: 'integration', deliveryKind: 'other', instructions: 'Merge only the tested candidate using the saved user authorization.', deliverable: 'Actual local merge receipt', acceptance: 'The candidate becomes an ancestor of main', dependsOn: [2], workspaceMode: 'none' },
+    { title: 'Merge approved candidate', ownerId: 'm', stage: 'integration', roleId: integrationRole, deliveryKind: 'other', instructions: 'Merge only the tested candidate using the saved user authorization.', deliverable: 'Actual local merge receipt', acceptance: 'The candidate becomes an ancestor of main', dependsOn: [2], workspaceMode: 'none' },
   ]
   await tool({ action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycle.revision, requirementsVersion: 2,
     plan: 'Use the prepared feature worktree, independently test its fixed commit, then merge it into main under the user grant.', acceptance: 'All five lifecycle stages have receipts, the feature commit is merged into main, and the user accepts the actual merge result.', analysisSources: ['original group intake', 'prepared local Git repository'], completionPolicy: { development: { required: true, targetKind: 'commit' }, testing: { required: true, independent: true, targetKind: 'candidate' }, integration: { required: true, repository, targetKind: 'local', targetRef: 'main', authorizationId }, humanAcceptanceRequired: true }, nodes }, 'gm', manager)
@@ -109,6 +110,7 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
 
   await eventually(() => current().rounds.length === 3)
   const integration = current().rounds[2], integrationSource = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: integration.dispatchId }
+  assert.equal(integration.roleSnapshots[0].roleId, integrationRole)
   assert.equal(integration.ownerId, 'm'); assert.equal(integration.workspace?.workspaceMode, undefined)
   await eventually(() => Object.values(current().lifecycle.deliveries).some(item => item.round === 3 && item.state === 'sent') && rt.state.works[integration.dispatchId])
   assert.equal(git('branch', '--show-current'), 'main'); assert.equal(git('status', '--porcelain'), '')
@@ -117,6 +119,11 @@ test('V03 drives v1 through requirements, code, independent test and authorized 
   assert.match(rt.taskRolePrompt(integrationSession), /Git integration role/)
   assert.doesNotMatch(rt.taskRolePrompt(integrationSession), /Coordinator role/)
   await tool({ action: 'start', taskId, round: 3 }, integrationSession, integrationSource)
+  await assert.rejects(tool({ action: 'checkpoint', taskId, round: 3, checkpoint: 'This is not a Git integration action.' }, integrationSession, integrationSource), /work protocol does not allow project_task checkpoint/)
+  await rt.waitForLifecycleIdle()
+  const protocolIssue = current().lifecycle.issues.find(issue => issue.state !== 'resolved' && issue.reason.includes('work protocol'))
+  assert.ok(protocolIssue, 'The invalid execution action is reported to the coordinator')
+  await tool({ action: 'resolve_issue', taskId, expectedRevision: current().lifecycle.revision, issueId: protocolIssue.id, decision: 'The unsupported checkpoint did not execute; continue with the integration protocol.', resolved: true, resolutionEvidence: 'The rejected action is recorded; the existing integration round remains active.' }, 'gm', manager)
   await tool({ action: 'integrate', taskId, round: 3, expectedTargetCommit: base, authorized: true }, integrationSession, integrationSource)
   await rt.waitForLifecycleIdle()
   await new Promise(resolve => setTimeout(resolve, 100))

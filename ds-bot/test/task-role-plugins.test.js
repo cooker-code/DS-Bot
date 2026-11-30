@@ -8,6 +8,18 @@ const policy = (overrides = {}) => ({
   development: { required: true }, testing: { required: false, reason: 'Not selected' }, integration: { required: false, reason: 'No Git' }, ...overrides,
 })
 
+test('the known old testing snapshot retains its legacy merge receipt without widening arbitrary interfaces', () => {
+  const rt = { state: {}, load: async () => {}, save: async ({ mutate }) => mutate() }
+  install(rt)
+  const snapshot = { roleId: 'testing', botId: 'tester', protocol: 'testing', apiActions: ['start', 'checkpoint', 'submit', 'return_for_changes', 'block'] }
+  const round = { ownerId: 'tester', roleSnapshots: [snapshot] }
+  const node = { stage: 'testing', mergeToDev: true }
+  assert.doesNotThrow(() => rt.assertTaskRoleAction({}, round, node, 'tester', 'record_merge'))
+  assert.throws(() => rt.assertTaskRoleAction({}, round, { ...node, mergeToDev: false }, 'tester', 'record_merge'), /does not allow/)
+  assert.throws(() => rt.assertTaskRoleAction({}, { ...round, roleSnapshots: [{ ...snapshot, apiActions: ['start', 'submit'] }] }, node, 'tester', 'record_merge'), /does not allow/)
+  assert.equal(snapshot.apiActions.includes('record_merge'), false, 'Stored historical evidence is retained verbatim')
+})
+
 test('default bindings put intake and coordination in their configured management roles', () => {
   const bindings = roleBindingsForRoom(room())
   assert.deepEqual(bindings.roles.reception.members, ['admin'])
@@ -136,4 +148,80 @@ test('ordinary roles and default prompts are versioned independently from dispat
   assert.equal(definition.enabled, false)
   assert.equal(roleBindingsForRoom(configured, rt.state).roles.development.enabled, false)
   await assert.rejects(() => rt.updateTaskRoleDefinition({ roleId: 'coordination', expectedVersion: 1, enabled: false }), /ordinary/)
+})
+
+
+test('role tool lists validate, preserve mandatory workflow tools and adopt per dispatched round', async () => {
+  const shared = room({ projectCards: {}, sessions: { admin: 'ga', assistant: 'gm', dev: 'gd' } })
+  const rt = { state: { rooms: { room: shared } }, groupOwners: new Map([['gd', { roomId: 'room' }], ['ga', { roomId: 'room' }]]), pastOwners: new Map(),
+    roomOf: id => id === 'room' ? shared : undefined, selfOf: id => id === 'gd' ? 'dev' : id === 'ga' ? 'admin' : undefined,
+    botOf: () => undefined, load: async () => {}, save: async ({ mutate }) => mutate() }
+  install(rt)
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 1, tools: 'read_file' }), /list of tool/)
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 1, tools: ['bad tool'] }), /tool names/)
+  const saved = await rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 1, tools: ['read_file', 'read_file'], description: '' })
+  assert.deepEqual(saved.tools, ['read_file'])
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 1, tools: null }), /current role definition/)
+  const card = { id: 'card', plans: [{ version: 1, nodes: [{ stage: 'development' }] }], rounds: [] }
+  shared.projectCards.card = card
+  const round = { ownerId: 'dev', executionSession: 'gd', planNode: { version: 1, node: 1 } }
+  card.rounds.push(round)
+  rt.captureTaskRoleSnapshot(shared, card, round, 'development', 'dev')
+  assert.equal(rt.taskRoleToolAllowed('gd', 'read_file'), true)
+  assert.equal(rt.taskRoleToolAllowed('gd', 'write_file'), false)
+  assert.equal(rt.taskRoleToolAllowed('gd', 'project_task'), true)
+  assert.equal(rt.taskRoleToolAllowed('private-chat', 'write_file'), true)
+  await rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 2, tools: null })
+  assert.equal(rt.taskRoleToolAllowed('gd', 'write_file'), false)
+  assert.deepEqual(round.roleSnapshots[0].tools, ['read_file'])
+  round.result = 'Complete'
+  const next = { ownerId: 'dev', executionSession: 'gd', planNode: { version: 1, node: 1 } }
+  card.rounds.push(next)
+  rt.captureTaskRoleSnapshot(shared, card, next, 'development', 'dev')
+  assert.equal(rt.taskRoleToolAllowed('gd', 'write_file'), true)
+  await rt.updateTaskRoleDefinition({ roleId: 'reception', expectedVersion: 1, tools: [] })
+  assert.equal(rt.taskRoleToolAllowed('ga', 'write_file'), false)
+  assert.equal(rt.taskRoleToolAllowed('ga', 'message_bot'), true)
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: 'reception', expectedVersion: 2, tools: [], enabled: false }), /protected/)
+})
+
+
+test('legacy binding versions retain coordinator compatibility until an explicit role save', async () => {
+  const configured = room({ projectAssistantId: undefined, taskRoleBindings: { version: 7, roles: {} } })
+  const rt = { state: { rooms: { room: configured } }, groupOwners: new Map(), pastOwners: new Map(),
+    roomOf: id => id === 'room' ? configured : undefined, selfOf: () => undefined, botOf: () => undefined,
+    load: async () => {}, save: async ({ mutate }) => mutate() }
+  install(rt)
+  const before = rt.getTaskRoleBindings(configured)
+  assert.equal(before.version, 7)
+  assert.equal(before.requiresTaskAssistant, false)
+  assert.equal(before.coordinatorBotId, 'admin')
+  const after = await rt.setTaskRoleBindings('room', { expectedVersion: 7, members: [{ botId: 'dev', roleIds: ['development'] }] })
+  assert.equal(after.requiresTaskAssistant, true)
+  assert.equal(after.coordinatorBotId, undefined)
+})
+
+test('custom test roles satisfy independent testing, reject mismatched stages, and version their protocol', async () => {
+  const configured = room({ memberRoles: [] })
+  const rt = { state: { rooms: { room: configured } }, groupOwners: new Map(), pastOwners: new Map(), roomOf: id => id === 'room' ? configured : undefined,
+    selfOf: () => undefined, botOf: () => undefined, load: async () => {}, save: async ({ mutate }) => mutate() }
+  install(rt)
+  const tester = await rt.createTaskRoleDefinition({ name: 'Independent reviewer', protocol: 'testing', description: '**Independent** review' })
+  await rt.setTaskRoleBindings('room', { members: [{ botId: 'dev', roleIds: ['development'] }, { botId: 'tester', roleIds: [tester.id] }] })
+  const nodes = [{ stage: 'development', ownerId: 'dev', dependsOn: [] }, { stage: 'testing', roleId: tester.id, ownerId: 'tester', dependsOn: [1] }]
+  const snapshot = rt.snapshotTaskRoles(configured, policy({ testing: { required: true } }), nodes)
+  assert.equal(snapshot.roles.testing.enabled, false)
+  assert.equal(snapshot.roles[tester.id].enabled, true)
+  assert.equal(taskRoleForNode(nodes[1]), tester.id)
+  assert.throws(() => rt.snapshotTaskRoles(configured, policy(), [{ ...nodes[1], stage: 'development' }]), /does not handle/)
+  await rt.setTaskRoleBindings('room', { members: [{ botId: 'dev', roleIds: ['development', tester.id] }] })
+  assert.throws(() => rt.snapshotTaskRoles(configured, policy({ testing: { required: true } }), [nodes[0], { ...nodes[1], ownerId: 'dev' }]), /independent/)
+  await rt.updateTaskRoleDefinition({ roleId: tester.id, expectedVersion: 1, protocol: 'development' })
+  assert.equal(rt.taskRoleCatalog().apiBindings.filter(binding => binding.roleId === tester.id).at(-1).version, 2)
+  assert.equal(rt.taskRoleAllows(rt.getTaskRoleBindings(configured), tester.id, 'dev', 'testing'), false)
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: tester.id, expectedVersion: 2, protocol: 'coordination' }), /supported execution/)
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: tester.id, expectedVersion: 2, name: 'DeVeLoPmEnT' }), /already exists/)
+  await rt.createTaskRoleDefinition({ name: 'Source auditor', protocol: 'development' })
+  await assert.rejects(rt.updateTaskRoleDefinition({ roleId: tester.id, expectedVersion: 2, name: 'source AUDITOR' }), /already exists/)
+  assert.equal(rt.taskRoleCatalog().roles.find(role => role.id === tester.id).name, 'Independent reviewer')
 })

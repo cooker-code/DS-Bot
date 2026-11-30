@@ -1294,10 +1294,38 @@ export function install(rt) {
       }
     }
   }
+  // Role restrictions narrow the existing tool scope; guards also cover tools
+  // registered directly on the Agent, which restrict() cannot mask.
+  const maskRoleTools = (agent, held) => {
+    if (held.roleMasking) return
+    const allowed = rt.taskRoleTools?.(agent.session?.id)
+    const before = held.roleDenied ?? new Set()
+    if (allowed == null && before.size === 0) return
+    const served = new Set([...ctx.tools.schemas(agent).map(tool => tool.name), ...before])
+    const deny = new Set(allowed == null ? [] : [...served].filter(name => !allowed.includes(name)))
+    if (deny.size === before.size && [...deny].every(name => before.has(name))) return
+    held.roleMasking = true
+    held.roleDenied = deny
+    try {
+      for (const lift of held.roleToolLifts ?? []) lift()
+      held.roleToolLifts = []
+      if (typeof agent.ctx?.tools?.restrict === 'function') for (const name of deny) {
+        try {
+          const lift = agent.ctx.tools.restrict({ deny: [name] })
+          if (typeof lift === 'function') held.roleToolLifts.push(lift)
+        } catch { /* agent-owned tools remain guarded */ }
+      }
+      if (!held.roleToolCleanup) {
+        held.roleToolCleanup = true
+        held.disposers.push(() => { for (const lift of held.roleToolLifts.splice(0)) lift() })
+      }
+    } finally { held.roleMasking = false }
+  }
   const reapplyToolMasks = () => {
     for (const held of scoped.values()) {
       if (held.agent === undefined) continue
       try { maskConnectorTools(held.agent, held) } catch (error) { rt.warn('ds-bot: connector mask failed: %s', error) }
+      try { maskRoleTools(held.agent, held) } catch (error) { rt.warn('ds-bot: role tool mask failed: %s', error) }
     }
   }
 
@@ -1354,6 +1382,7 @@ export function install(rt) {
       maskHiddenTools(agent, held, new Set(ctx.tools.schemas(agent).map(schema => schema.name)))
     }
     maskConnectorTools(agent, held)
+    maskRoleTools(agent, held)
   }
   ctx.on('tools/change', () => reapplyToolMasks())
   // A new Bot, part, or group Session gets its Agent before ds-bot records it, so the
@@ -1362,6 +1391,7 @@ export function install(rt) {
   // goal made there is blocked.
   ctx.tools.guard((exec) => {
     if (!rt.isBotSession(exec.agent?.id)) return undefined
+    if (rt.taskRoleToolAllowed?.(exec.agent?.id, exec.name) === false) return `The current task role does not allow ${exec.name}. Ask the task assistant to arrange the required work.`
     if (exec.name === BLOCKING_QUESTION_TOOL) return `Bots cannot use ${BLOCKING_QUESTION_TOOL}. Ask with ask_user in your own chat, or ask in your reply.`
     if (exec.name === 'schedule_edit' && exec.arguments?.action === 'update') {
       const unsupported = Object.keys(exec.arguments).filter(field => !SCHEDULE_UPDATE_FIELDS.has(field))
