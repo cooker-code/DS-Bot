@@ -12,15 +12,30 @@ import { t } from './i18n.js'
 // deliberately stay on their existing, separately validated room fields.
 
 const asList = value => Array.isArray(value) ? value : Object.values(value ?? {})
-const roleLabel = role => role.name ?? role.label ?? role.id
-const promptBody = prompt => prompt.content ?? prompt.body ?? ''
+const roleLabel = role => role.id === 'reception' ? 'Admin' : role.name ?? role.label ?? role.id
+const promptBody = prompt => prompt?.content ?? prompt?.body ?? ''
+const orderedRoles = roles => asList(roles).sort((a, b) => {
+  const rank = role => role.id === 'reception' ? 0 : role.id === 'coordination' ? 1 : 2
+  return rank(a) - rank(b)
+})
+const ACTION_LABELS = {
+  read: 'Read task', roles: 'View team roles', reply: 'Reply to user',
+  delegate: 'Hand off task to assistant', retry_handoff: 'Retry task handoff', report: 'Report task progress',
+  submit_requirements: 'Define requirements', resolve_issue: 'Resolve issues', inspect_recovery: 'Inspect recovery',
+  resume: 'Resume work', takeover: 'Reassign work', clarify: 'Ask for clarification',
+  start: 'Start work', checkpoint: 'Save progress', submit: 'Submit result', block: 'Report blocker',
+  return_for_changes: 'Request changes', record_merge: 'Record merge result', integrate: 'Merge approved changes',
+}
+const PROTOCOL_LABELS = {
+  development: 'Implementation and research', testing: 'Independent review', 'git-integration': 'Git merge',
+}
 
 function latestPrompt(prompts, roleId) {
   return prompts.filter(prompt => prompt.roleId === roleId && prompt.active !== false)
     .sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0]
 }
 
-function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
+function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditingChange }) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(role.name ?? '')
   const [protocol, setProtocol] = useState(role.protocol ?? role.id)
@@ -40,6 +55,7 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
       await call('update-task-role-definition', { roleId: role.id, expectedVersion: role.version, tools: selected,
         ...(!role.protected && { name: name.trim(), enabled, ...(role.source === 'user' && { protocol }) }) })
       setEditing(false)
+      onEditingChange('definition', false)
       onUpdated()
     } catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
@@ -49,7 +65,7 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
   return h('section', { className: 'bt-role-definition' },
     h('div', { className: 'bt-role-heading' }, h('h3', null, t(roleLabel(role))),
       !role.protected ? h('span', { className: 'bt-tag' }, t(role.enabled === false ? 'Disabled' : 'Enabled')) : null,
-      !readOnly && !editing ? h('button', { type: 'button', className: 'bt-mini', onClick: () => { reset(); setEditing(true) } }, t('Edit role')) : null),
+      !readOnly && !editing ? h('button', { type: 'button', className: 'bt-mini', onClick: () => { reset(); setEditing(true); onEditingChange('definition', true) } }, t('Edit role')) : null),
     editing ? h('div', { className: 'bt-role-definition-body' },
       !role.protected ? h(Fragment, null,
         h('label', { className: 'bt-role-field' }, h('span', null, t('Name')), h('input', { className: 'bt-input', value: name, disabled: busy || !!readOnly, maxLength: 120, onChange: event => setName(event.target.value) })),
@@ -66,42 +82,44 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
       h('p', { className: 'bt-set-hint' }, t('Task, messaging, and question tools remain available. Other permissions still apply. Local agents manage their own native tools.')),
       h('div', { className: 'bt-role-prompt-actions' },
         h('button', { type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy || !!readOnly || !name.trim(), onClick: save }, t('Save changes')),
-        h('button', { type: 'button', className: 'bt-mini', disabled: busy || !!readOnly, onClick: () => { reset(); setEditing(false) } }, t('Cancel'))))
+        h('button', { type: 'button', className: 'bt-mini', disabled: busy || !!readOnly, onClick: () => { reset(); setEditing(false); onEditingChange('definition', false) } }, t('Cancel'))))
       : h('div', { className: 'bt-role-definition-body' },
-        h('span', { className: 'bt-set-hint' }, role.tools == null ? t('All available tools') : t('{count} selected tools', { count: new Set([...role.tools, ...required]).size }))),
-    h(MarkdownSetting, { title: t('Role description'), label: t('Description for {role}', { role: t(roleLabel(role)) }), settings: true, value: role.description ?? '', maxLength: 20000, readOnly: readOnly || busy, placeholder: t('Describe the responsibilities and expected results.'), onSave: async description => {
+        h('span', { className: 'bt-set-hint' }, t('Allowed tools') + ': ' + (role.tools == null ? t('All available tools') : t('{count} selected tools', { count: new Set([...role.tools, ...required]).size })))),
+    h(MarkdownSetting, { title: t('Role description'), label: t('Description for {role}', { role: t(roleLabel(role)) }), settings: true, value: role.description ?? '', maxLength: 20000, readOnly: readOnly || busy, placeholder: t('No role description yet.'), onEditingChange: active => onEditingChange('description', active), onSave: async description => {
       await call('update-task-role-definition', { roleId: role.id, expectedVersion: role.version, description }); onUpdated()
     } }),
     error ? h('p', { role: 'alert', className: 'bt-task-error' }, error) : null)
 }
 
-function RolePrompt({ role, prompts, apiBindings, protocols, readOnly, onUpdated }) {
+function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditingChange }) {
   const prompt = latestPrompt(prompts, role.id)
   const protocol = apiBindings.filter(binding => binding.roleId === role.id && binding.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0]
   const history = prompts.filter(item => item.roleId === role.id).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))
-  const definition = protocols.find(item => item.id === (role.protocol ?? role.id))
+  const [version, setVersion] = useState('current')
+  const [editing, setEditing] = useState(false)
+  const displayed = version === 'current' ? prompt : history.find(item => String(item.version) === version) ?? prompt
+  const historical = displayed !== prompt
   return h('div', { className: 'bt-role-prompt' },
-    h('details', null, h('summary', null, t('Default prompt'), prompt ? h('span', { className: 'bt-tag' }, t('Version {version}', { version: prompt.version })) : null),
-    h(MarkdownSetting, { key: role.id, title: t('Default prompt'), label: t('Default prompt for {role}', { role: t(roleLabel(role)) }), settings: true, value: promptBody(prompt), maxLength: 20000,
-      readOnly: readOnly || !prompt, headerControl: prompt ? h('span', { className: 'bt-tag' }, t('Version {version}', { version: prompt.version })) : null,
+    h(MarkdownSetting, { key: `${role.id}:${version}`, title: t('Role instructions'), label: t('Default prompt for {role}', { role: t(roleLabel(role)) }), settings: true, value: promptBody(displayed), maxLength: 20000,
+      readOnly: readOnly || !prompt || historical, hint: historical ? t('Historical instructions, read only.') : undefined,
+      headerControl: history.length > 1 ? h('select', { className: 'bt-select', value: version, disabled: editing, 'aria-label': t('Instruction history'), onChange: event => setVersion(event.target.value) },
+        h('option', { value: 'current' }, t('Current instructions')),
+        history.filter(item => item !== prompt).map(item => h('option', { key: item.version, value: String(item.version) }, t('Version {version}', { version: item.version })))) : null,
+      onEditingChange: active => { setEditing(active); onEditingChange('prompt', active) },
       onSave: async content => {
         if (!content.trim()) throw new Error(t('Enter a default prompt.'))
         await call('update-task-role-prompt', { roleId: role.id, expectedVersion: prompt.version, content }); onUpdated()
-      } })),
-    h('div', { className: 'bt-role-definition-body' },
-      h('div', { className: 'bt-role-heading' }, h('h3', null, t('Work interfaces')), definition ? h('span', { className: 'bt-tag' }, t(definition.name)) : null,
-        protocol ? h('span', { className: 'bt-tag' }, t('Version {version}', { version: protocol.version })) : null),
-      protocol ? h('div', { className: 'bt-role-api-list' }, protocol.actions.map(action => h('code', { key: action }, `${protocol.tool ?? 'project_task'} · ${action}`))) : h('p', { className: 'bt-set-hint' }, t('No API protocol is available.')),
-      h('p', { className: 'bt-set-hint' }, t('The work protocol handles task stages and formal results. Tool access is configured separately.')),
-      history.length > 1 ? h('details', { className: 'bt-role-history' }, h('summary', null, t('Prompt history ({count})', { count: history.length })),
-        history.map(item => h('details', { key: `${item.id}:${item.version}` }, h('summary', null, t('Version {version}', { version: item.version })),
-          h(MarkdownSetting, { title: t('Default prompt'), settings: true, value: promptBody(item), readOnly: true })))) : null))
+      } }),
+    h('section', { className: 'bt-set-row bt-bs-stack', 'aria-label': t('Task actions') },
+      h('h3', { className: 'bt-bs-label' }, t('Task actions')),
+      protocol ? h('ul', { className: 'bt-role-action-list' }, protocol.actions.map(action => h('li', { key: action }, t(ACTION_LABELS[action] ?? action))))
+        : h('p', { className: 'bt-set-hint' }, t('No task actions are available.'))))
 }
 
 function ProtocolPicker({ protocols, value, disabled, onChange }) {
-  return h('label', { className: 'bt-role-field' }, h('span', null, t('Work protocol')),
-    h('select', { className: 'bt-select', 'aria-label': t('Work protocol'), value, disabled, onChange: event => onChange(event.target.value) },
-      protocols.filter(item => item.assignable).map(item => h('option', { key: item.id, value: item.id }, t(item.name)))))
+  return h('label', { className: 'bt-role-field' }, h('span', null, t('Task type')),
+    h('select', { className: 'bt-select', 'aria-label': t('Task type'), value, disabled, onChange: event => onChange(event.target.value) },
+      protocols.filter(item => item.assignable).map(item => h('option', { key: item.id, value: item.id }, t(PROTOCOL_LABELS[item.id] ?? item.name)))))
 }
 
 function CreateRole({ protocols, readOnly, onCreated, onCancel }) {
@@ -114,7 +132,7 @@ function CreateRole({ protocols, readOnly, onCreated, onCancel }) {
   const save = async () => {
     if (busy || readOnly || !name.trim() || !content.trim()) return
     setBusy(true); setError('')
-    try { await call('create-task-role-definition', { name: name.trim(), protocol, description, content }); onCreated() }
+    try { const created = await call('create-task-role-definition', { name: name.trim(), protocol, description, content }); onCreated(created.id) }
     catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
   return h(Card, { title: t('Add role') },
@@ -199,28 +217,45 @@ export function RoleDefinitionsPage({ readOnly }) {
   const [catalog, setCatalog] = useState(null)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [selected, setSelected] = useState('')
+  const [editors, setEditors] = useState({})
   useEffect(() => {
     const abort = new AbortController()
     call('task-role-catalog', undefined, abort.signal).then(value => {
-      if (!abort.signal.aborted) { setCatalog(value); setError('') }
+      if (!abort.signal.aborted) {
+        setCatalog(value); setError('')
+        const roles = orderedRoles(value.roles)
+        setSelected(current => roles.some(role => role.id === current) ? current : roles[0]?.id ?? '')
+      }
     }, failure => { if (!abort.signal.aborted) setError(failure.message) })
     return () => abort.abort()
   }, [reload])
   const refresh = () => setReload(value => value + 1)
+  const roles = orderedRoles(catalog?.roles)
+  const role = roles.find(item => item.id === selected)
+  const editing = Object.values(editors).some(Boolean)
+  const onEditingChange = (field, active) => setEditors(current => ({ ...current, [field]: active }))
   return h('div', { className: 'bt-role-definitions' },
-    catalog && !readOnly && !creating ? h('div', { className: 'bt-role-page-actions' }, h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: () => setCreating(true) }, t('Add role'))) : null,
-    creating && catalog ? h(CreateRole, { protocols: catalog.protocols ?? [], readOnly, onCreated: () => { setCreating(false); refresh() }, onCancel: () => setCreating(false) }) : null,
+    catalog ? h('div', { className: 'bt-role-page-actions' },
+      h('label', { className: 'bt-role-field' }, h('span', null, t('Current role')),
+        h('select', { className: 'bt-select', 'aria-label': t('Current role'), value: selected, disabled: creating || editing, onChange: event => setSelected(event.target.value) },
+          roles.map(item => h('option', { key: item.id, value: item.id }, t(roleLabel(item)))))),
+      !readOnly ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', disabled: creating || editing, onClick: () => setCreating(true) }, t('Add role')) : null) : null,
+    editing ? h('p', { className: 'bt-set-hint', role: 'status' }, t('Save or cancel your edits before switching roles.')) : null,
+    creating && catalog ? h(CreateRole, { protocols: catalog.protocols ?? [], readOnly, onCreated: id => { setSelected(id); setCreating(false); refresh() }, onCancel: () => setCreating(false) }) : null,
     error ? h('div', { className: 'bt-role-error', role: 'alert' }, error, h('button', { type: 'button', className: 'bt-mini', onClick: refresh }, t('Retry'))) : null,
     !catalog && !error ? h('p', { className: 'bt-set-hint', role: 'status' }, t('Loading roles…')) : null,
-    asList(catalog?.roles).map(role => h(Card, { key: role.id },
-      h(RoleDefinition, { role, tools: catalog.tools ?? [], protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh }),
-      h(RolePrompt, { role, prompts: asList(catalog.prompts), apiBindings: asList(catalog.apiBindings), protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh }))))
+    role && !creating ? h(Card, { key: role.id },
+      h(RoleDefinition, { role, tools: catalog.tools ?? [], protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh, onEditingChange }),
+      h(RolePrompt, { role, prompts: asList(catalog.prompts), apiBindings: asList(catalog.apiBindings), readOnly, onUpdated: refresh, onEditingChange })) : null)
 }
 
 export const TASK_ROLE_SETTINGS_CSS = `
-.bt-role-page-actions{display:flex;justify-content:flex-end}
-.bt-role-api-list{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;line-height:18px}
-.bt-role-api-list code{padding:2px 6px;border-radius:4px;background:var(--bt-hover);color:var(--bt-ink-2)}
+.bt-role-page-actions{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.bt-role-page-actions .bt-role-field{flex:1;min-width:160px}
+.bt-role-page-actions .bt-select{width:100%}
+.bt-role-page-actions .bt-soft{flex:none;min-height:36px}
+.bt-role-action-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 24px;margin:0;padding-left:18px;font-size:13px;line-height:18px;color:var(--bt-ink-2)}
 .bt-role-definitions{display:flex;flex-direction:column;gap:16px}
 .bt-role-trigger{max-width:300px;min-width:140px}
 .bt-role-trigger .bt-model-name{white-space:normal;overflow-wrap:anywhere;text-align:left}

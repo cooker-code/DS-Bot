@@ -85,3 +85,64 @@ test('an invalid double appointment never enables the assistant option on the ad
   assert.equal(item.props.disabled, true)
   assert.equal(item.props['aria-checked'], false)
 })
+
+function rolePage(readOnly = false) {
+  const catalog = {
+    roles: [
+      { id: 'development', name: 'Development' }, { id: 'testing', name: 'Testing' },
+      { id: 'coordination', name: 'Task assistant', protected: true }, { id: 'reception', name: 'Reception', protected: true },
+    ],
+    prompts: [{ roleId: 'development', version: 1, content: 'Current instructions' }],
+    apiBindings: [{ roleId: 'development', version: 1, actions: ['start', 'checkpoint', 'submit', 'block'] }],
+  }
+  const cells = [], original = react.useState
+  let slot = 0
+  react.useState = initial => {
+    const index = slot++
+    if (!(index in cells)) cells[index] = index === 1 ? catalog : index === 4 ? 'reception' : initial
+    return [cells[index], next => { cells[index] = typeof next === 'function' ? next(cells[index]) : next }]
+  }
+  const render = () => { slot = 0; return walk(module.exports.RoleDefinitionsPage({ readOnly })) }
+  return { render, restore: () => { react.useState = original } }
+}
+
+test('role definitions show one selected role and put administrator and assistant first', () => {
+  const page = rolePage()
+  try {
+    const selector = () => page.render().find(node => node.type === 'select')
+    assert.deepEqual(selector().props.children.map(node => node.props.value), ['reception', 'coordination', 'development', 'testing'])
+    const roles = () => page.render().filter(node => node.type.name === 'RoleDefinition')
+    assert.equal(roles().length, 1)
+    assert.equal(roles()[0].props.role.id, 'reception')
+    selector().props.onChange({ target: { value: 'development' } })
+    assert.equal(roles().length, 1)
+    assert.equal(roles()[0].props.role.id, 'development')
+  } finally { page.restore() }
+})
+
+test('switching roles waits for every open editor, and read-only users can still browse', () => {
+  const page = rolePage(true)
+  try {
+    const selector = () => page.render().find(node => node.type === 'select')
+    const change = page.render().find(node => node.type.name === 'RoleDefinition').props.onEditingChange
+    assert.equal(selector().props.disabled, false)
+    assert.equal(page.render().some(node => node.type === 'button' && node.props.children.includes('Add role')), false)
+    change('description', true); change('prompt', true); change('description', false)
+    assert.equal(selector().props.disabled, true)
+    change('prompt', false)
+    assert.equal(selector().props.disabled, false)
+  } finally { page.restore() }
+})
+
+test('current instructions are directly readable and task actions use user-facing names', () => {
+  const page = rolePage()
+  try {
+    page.render().find(node => node.type === 'select').props.onChange({ target: { value: 'development' } })
+    const prompt = page.render().find(node => node.type.name === 'RolePrompt')
+    react.useState = initial => [initial, () => {}]
+    const nodes = walk(prompt.type(prompt.props))
+    assert.equal(nodes.some(node => node.type === 'details' || node.type === 'summary' || node.type === 'code'), false)
+    assert.equal(nodes.find(node => node.type.name === 'MarkdownSetting').props.value, 'Current instructions')
+    assert.deepEqual(nodes.filter(node => node.type === 'li').map(node => node.props.children[0]), ['Start work', 'Save progress', 'Submit result', 'Report blocker'])
+  } finally { page.restore() }
+})

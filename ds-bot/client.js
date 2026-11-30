@@ -531,6 +531,36 @@ function convertHostErrors(pairs) {
 
 // src/client/locales/ja.js
 var JA = {
+  "Hand off task to assistant": "タスクアシスタントに引き継ぐ",
+  "Retry task handoff": "タスクの引き継ぎを再試行",
+  "Report task progress": "タスクの進捗を報告",
+  "No role description yet.": "役割の説明はまだありません。",
+  "Role instructions": "作業指示",
+  "Historical instructions, read only.": "過去の指示、閲覧のみ。",
+  "Instruction history": "指示の履歴",
+  "Current instructions": "現在の指示",
+  "Task actions": "タスク操作",
+  "No task actions are available.": "タスク操作はまだ設定されていません。",
+  "Task type": "タスクの種類",
+  "Current role": "現在の役割",
+  "Save or cancel your edits before switching roles.": "役割を切り替える前に編集を保存または取り消してください。",
+  "Read task": "タスクを確認",
+  "View team roles": "メンバーの役割を確認",
+  "Reply to user": "ユーザーに回答",
+  "Define requirements": "要件と受入条件を定義",
+  "Resolve issues": "問題を調整・解決",
+  "Inspect recovery": "再開条件を確認",
+  "Resume work": "作業を再開",
+  "Reassign work": "作業を再割り当て",
+  "Ask for clarification": "確認事項を質問",
+  "Start work": "作業を開始",
+  "Save progress": "進捗を保存",
+  "Submit result": "結果を提出",
+  "Report blocker": "阻害要因を報告",
+  "Record merge result": "マージ結果を記録",
+  "Merge approved changes": "承認済みの変更をマージ",
+  "Implementation and research": "開発・文書作成・調査",
+  "Git merge": "Git マージ",
   "Select roles": "役割を選択",
   "Role definitions": "役割の定義",
   "Add role": "役割を追加",
@@ -3368,6 +3398,36 @@ var DSH_JA = {
 
 // src/client/locales/ko.js
 var KO = {
+  "Hand off task to assistant": "작업 도우미에게 인계",
+  "Retry task handoff": "작업 인계 재시도",
+  "Report task progress": "작업 진행 상황 보고",
+  "No role description yet.": "아직 역할 설명이 없습니다.",
+  "Role instructions": "작업 지침",
+  "Historical instructions, read only.": "이전 지침, 읽기 전용.",
+  "Instruction history": "지침 기록",
+  "Current instructions": "현재 지침",
+  "Task actions": "작업 동작",
+  "No task actions are available.": "아직 작업 동작이 설정되지 않았습니다.",
+  "Task type": "작업 유형",
+  "Current role": "현재 역할",
+  "Save or cancel your edits before switching roles.": "역할을 바꾸기 전에 편집 내용을 저장하거나 취소하세요.",
+  "Read task": "작업 확인",
+  "View team roles": "멤버 역할 확인",
+  "Reply to user": "사용자에게 답변",
+  "Define requirements": "요구사항과 검수 기준 정의",
+  "Resolve issues": "문제 조정 및 해결",
+  "Inspect recovery": "재개 조건 확인",
+  "Resume work": "작업 재개",
+  "Reassign work": "작업 재할당",
+  "Ask for clarification": "확인 질문하기",
+  "Start work": "작업 시작",
+  "Save progress": "진행 상황 저장",
+  "Submit result": "결과 제출",
+  "Report blocker": "차단 사유 보고",
+  "Record merge result": "병합 결과 기록",
+  "Merge approved changes": "승인된 변경 병합",
+  "Implementation and research": "개발, 문서 및 조사",
+  "Git merge": "Git 병합",
   "Select roles": "역할 선택",
   "Role definitions": "역할 정의",
   "Add role": "역할 추가",
@@ -6250,6 +6310,36 @@ var DSH_KO = {
 
 // src/client/locales/es.js
 var ES = {
+  "Hand off task to assistant": "Transferir al asistente de tareas",
+  "Retry task handoff": "Reintentar transferencia de tarea",
+  "Report task progress": "Informar del progreso",
+  "No role description yet.": "Aún no hay descripción del rol.",
+  "Role instructions": "Instrucciones de trabajo",
+  "Historical instructions, read only.": "Instrucciones anteriores, solo lectura.",
+  "Instruction history": "Historial de instrucciones",
+  "Current instructions": "Instrucciones actuales",
+  "Task actions": "Acciones de tarea",
+  "No task actions are available.": "Aún no hay acciones de tarea configuradas.",
+  "Task type": "Tipo de tarea",
+  "Current role": "Rol actual",
+  "Save or cancel your edits before switching roles.": "Guarda o cancela los cambios antes de cambiar de rol.",
+  "Read task": "Consultar tarea",
+  "View team roles": "Consultar roles del equipo",
+  "Reply to user": "Responder al usuario",
+  "Define requirements": "Definir requisitos y criterios de aceptación",
+  "Resolve issues": "Coordinar y resolver problemas",
+  "Inspect recovery": "Comprobar condiciones de reanudación",
+  "Resume work": "Reanudar trabajo",
+  "Reassign work": "Reasignar trabajo",
+  "Ask for clarification": "Solicitar aclaraciones",
+  "Start work": "Iniciar trabajo",
+  "Save progress": "Guardar progreso",
+  "Submit result": "Entregar resultado",
+  "Report blocker": "Informar de un bloqueo",
+  "Record merge result": "Registrar resultado de fusión",
+  "Merge approved changes": "Fusionar cambios autorizados",
+  "Implementation and research": "Desarrollo, documentación e investigación",
+  "Git merge": "Fusión de Git",
   "Select roles": "Seleccionar roles",
   "Role definitions": "Definiciones de roles",
   "Add role": "Añadir rol",
@@ -9132,6 +9222,36 @@ var DSH_ES = {
 
 // src/client/locales/fr.js
 var FR = {
+  "Hand off task to assistant": "Transmettre à l’assistant de tâches",
+  "Retry task handoff": "Réessayer la transmission",
+  "Report task progress": "Communiquer la progression",
+  "No role description yet.": "Aucune description du rôle pour le moment.",
+  "Role instructions": "Consignes de travail",
+  "Historical instructions, read only.": "Anciennes consignes, lecture seule.",
+  "Instruction history": "Historique des consignes",
+  "Current instructions": "Consignes actuelles",
+  "Task actions": "Actions de tâche",
+  "No task actions are available.": "Aucune action de tâche n’est configurée.",
+  "Task type": "Type de tâche",
+  "Current role": "Rôle actuel",
+  "Save or cancel your edits before switching roles.": "Enregistrez ou annulez vos modifications avant de changer de rôle.",
+  "Read task": "Consulter la tâche",
+  "View team roles": "Consulter les rôles de l’équipe",
+  "Reply to user": "Répondre à l’utilisateur",
+  "Define requirements": "Définir les exigences et critères d’acceptation",
+  "Resolve issues": "Coordonner la résolution des problèmes",
+  "Inspect recovery": "Vérifier les conditions de reprise",
+  "Resume work": "Reprendre le travail",
+  "Reassign work": "Réattribuer le travail",
+  "Ask for clarification": "Demander des précisions",
+  "Start work": "Commencer le travail",
+  "Save progress": "Enregistrer la progression",
+  "Submit result": "Remettre le résultat",
+  "Report blocker": "Signaler un blocage",
+  "Record merge result": "Enregistrer le résultat de fusion",
+  "Merge approved changes": "Fusionner les modifications autorisées",
+  "Implementation and research": "Développement, documentation et recherche",
+  "Git merge": "Fusion Git",
   "Select roles": "Sélectionner les rôles",
   "Role definitions": "Définitions des rôles",
   "Add role": "Ajouter un rôle",
@@ -11969,6 +12089,36 @@ var DSH_FR = {
 
 // src/client/locales/de.js
 var DE = {
+  "Hand off task to assistant": "An den Aufgabenassistenten übergeben",
+  "Retry task handoff": "Aufgabenübergabe erneut versuchen",
+  "Report task progress": "Aufgabenfortschritt melden",
+  "No role description yet.": "Noch keine Rollenbeschreibung vorhanden.",
+  "Role instructions": "Arbeitsanweisungen",
+  "Historical instructions, read only.": "Frühere Anweisungen, nur lesbar.",
+  "Instruction history": "Anweisungsverlauf",
+  "Current instructions": "Aktuelle Anweisungen",
+  "Task actions": "Aufgabenaktionen",
+  "No task actions are available.": "Noch keine Aufgabenaktionen konfiguriert.",
+  "Task type": "Aufgabentyp",
+  "Current role": "Aktuelle Rolle",
+  "Save or cancel your edits before switching roles.": "Speichere oder verwerfe deine Änderungen, bevor du die Rolle wechselst.",
+  "Read task": "Aufgabe ansehen",
+  "View team roles": "Teamrollen ansehen",
+  "Reply to user": "Dem Benutzer antworten",
+  "Define requirements": "Anforderungen und Abnahmekriterien festlegen",
+  "Resolve issues": "Probleme koordinieren und lösen",
+  "Inspect recovery": "Bedingungen für die Fortsetzung prüfen",
+  "Resume work": "Arbeit fortsetzen",
+  "Reassign work": "Arbeit neu zuweisen",
+  "Ask for clarification": "Rückfragen stellen",
+  "Start work": "Arbeit beginnen",
+  "Save progress": "Fortschritt speichern",
+  "Submit result": "Ergebnis einreichen",
+  "Report blocker": "Blockierung melden",
+  "Record merge result": "Merge-Ergebnis erfassen",
+  "Merge approved changes": "Genehmigte Änderungen zusammenführen",
+  "Implementation and research": "Entwicklung, Dokumentation und Recherche",
+  "Git merge": "Git-Merge",
   "Select roles": "Rollen auswählen",
   "Role definitions": "Rollendefinitionen",
   "Add role": "Rolle hinzufügen",
@@ -16924,6 +17074,36 @@ var HOST_ERRORS = [
   [/^Memory cannot change now: [\s\S]*$/, "现在不能修改记忆：另一个 dsh 正在使用这个 Bot 团队"]
 ];
 var HOST_ZH = {
+  "Hand off task to assistant": "交给任务助理",
+  "Retry task handoff": "重试任务交接",
+  "Report task progress": "汇报任务进展",
+  "No role description yet.": "尚未填写角色简介。",
+  "Role instructions": "工作指引",
+  "Historical instructions, read only.": "历史指引，仅供查看。",
+  "Instruction history": "指引历史",
+  "Current instructions": "当前指引",
+  "Task actions": "任务操作",
+  "No task actions are available.": "尚未配置任务操作。",
+  "Task type": "任务类型",
+  "Current role": "当前角色",
+  "Save or cancel your edits before switching roles.": "保存或取消编辑后可切换角色。",
+  "Read task": "查看任务",
+  "View team roles": "查看成员角色",
+  "Reply to user": "答复用户",
+  "Define requirements": "明确需求和验收",
+  "Resolve issues": "协调解决问题",
+  "Inspect recovery": "核对恢复条件",
+  "Resume work": "继续执行",
+  "Reassign work": "重新分配工作",
+  "Ask for clarification": "提出澄清问题",
+  "Start work": "开始执行",
+  "Save progress": "保存进展",
+  "Submit result": "提交结果",
+  "Report blocker": "报告阻塞",
+  "Record merge result": "登记合并结果",
+  "Merge approved changes": "合并已获准的改动",
+  "Implementation and research": "开发、文档与调研",
+  "Git merge": "Git 合并",
   "This dsh runs on a Node without WebSocket": "这个 dsh 用的 Node 不支持 WebSocket",
   "Request failed": "请求失败",
   "Permissions are not available in this DeepSeek Harness": "这个 DeepSeek Harness 不支持权限设置",
@@ -22379,13 +22559,14 @@ function MarkdownField({
     error ? (0, import_react17.createElement)("p", { className: "bt-error", role: "alert" }, error) : null
   );
 }
-function MarkdownSetting({ onSave, readOnly, value = "", ...props }) {
+function MarkdownSetting({ onSave, onEditingChange, readOnly, value = "", ...props }) {
   const [draft, setDraft] = (0, import_react17.useState)(null);
   const [busy, setBusy] = (0, import_react17.useState)(false);
   const [error, setError] = (0, import_react17.useState)("");
   const finish = () => {
     setDraft(null);
     setError("");
+    onEditingChange?.(false);
   };
   const save = async () => {
     setBusy(true);
@@ -22405,7 +22586,10 @@ function MarkdownSetting({ onSave, readOnly, value = "", ...props }) {
     draft,
     busy,
     error,
-    onEdit: onSave && !readOnly ? () => setDraft(value) : void 0,
+    onEdit: onSave && !readOnly ? () => {
+      setDraft(value);
+      onEditingChange?.(true);
+    } : void 0,
     onChange: setDraft,
     onSave: save,
     onCancel: finish
@@ -35506,12 +35690,42 @@ var REQUIRED_ROLE_TOOLS = Object.freeze(["project_task", "message_bot", "ask_use
 var import_react44 = require("react");
 var import_react_dom7 = require("react-dom");
 var asList = (value) => Array.isArray(value) ? value : Object.values(value ?? {});
-var roleLabel = (role) => role.name ?? role.label ?? role.id;
-var promptBody = (prompt) => prompt.content ?? prompt.body ?? "";
+var roleLabel = (role) => role.id === "reception" ? "Admin" : role.name ?? role.label ?? role.id;
+var promptBody = (prompt) => prompt?.content ?? prompt?.body ?? "";
+var orderedRoles = (roles) => asList(roles).sort((a, b) => {
+  const rank = (role) => role.id === "reception" ? 0 : role.id === "coordination" ? 1 : 2;
+  return rank(a) - rank(b);
+});
+var ACTION_LABELS = {
+  read: "Read task",
+  roles: "View team roles",
+  reply: "Reply to user",
+  delegate: "Hand off task to assistant",
+  retry_handoff: "Retry task handoff",
+  report: "Report task progress",
+  submit_requirements: "Define requirements",
+  resolve_issue: "Resolve issues",
+  inspect_recovery: "Inspect recovery",
+  resume: "Resume work",
+  takeover: "Reassign work",
+  clarify: "Ask for clarification",
+  start: "Start work",
+  checkpoint: "Save progress",
+  submit: "Submit result",
+  block: "Report blocker",
+  return_for_changes: "Request changes",
+  record_merge: "Record merge result",
+  integrate: "Merge approved changes"
+};
+var PROTOCOL_LABELS = {
+  development: "Implementation and research",
+  testing: "Independent review",
+  "git-integration": "Git merge"
+};
 function latestPrompt(prompts, roleId) {
   return prompts.filter((prompt) => prompt.roleId === roleId && prompt.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
 }
-function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
+function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditingChange }) {
   const [editing, setEditing] = (0, import_react44.useState)(false);
   const [name, setName] = (0, import_react44.useState)(role.name ?? "");
   const [protocol, setProtocol] = (0, import_react44.useState)(role.protocol ?? role.id);
@@ -35540,6 +35754,7 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
         ...!role.protected && { name: name.trim(), enabled, ...role.source === "user" && { protocol } }
       });
       setEditing(false);
+      onEditingChange("definition", false);
       onUpdated();
     } catch (failure) {
       setError(failure.message);
@@ -35561,6 +35776,7 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
       !readOnly && !editing ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: () => {
         reset();
         setEditing(true);
+        onEditingChange("definition", true);
       } }, t("Edit role")) : null
     ),
     editing ? (0, import_react44.createElement)(
@@ -35603,71 +35819,62 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated }) {
         (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy || !!readOnly, onClick: () => {
           reset();
           setEditing(false);
+          onEditingChange("definition", false);
         } }, t("Cancel"))
       )
     ) : (0, import_react44.createElement)(
       "div",
       { className: "bt-role-definition-body" },
-      (0, import_react44.createElement)("span", { className: "bt-set-hint" }, role.tools == null ? t("All available tools") : t("{count} selected tools", { count: (/* @__PURE__ */ new Set([...role.tools, ...required])).size }))
+      (0, import_react44.createElement)("span", { className: "bt-set-hint" }, t("Allowed tools") + ": " + (role.tools == null ? t("All available tools") : t("{count} selected tools", { count: (/* @__PURE__ */ new Set([...role.tools, ...required])).size })))
     ),
-    (0, import_react44.createElement)(MarkdownSetting, { title: t("Role description"), label: t("Description for {role}", { role: t(roleLabel(role)) }), settings: true, value: role.description ?? "", maxLength: 2e4, readOnly: readOnly || busy, placeholder: t("Describe the responsibilities and expected results."), onSave: async (description) => {
+    (0, import_react44.createElement)(MarkdownSetting, { title: t("Role description"), label: t("Description for {role}", { role: t(roleLabel(role)) }), settings: true, value: role.description ?? "", maxLength: 2e4, readOnly: readOnly || busy, placeholder: t("No role description yet."), onEditingChange: (active) => onEditingChange("description", active), onSave: async (description) => {
       await call("update-task-role-definition", { roleId: role.id, expectedVersion: role.version, description });
       onUpdated();
     } }),
     error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null
   );
 }
-function RolePrompt({ role, prompts, apiBindings, protocols, readOnly, onUpdated }) {
+function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditingChange }) {
   const prompt = latestPrompt(prompts, role.id);
   const protocol = apiBindings.filter((binding) => binding.roleId === role.id && binding.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
   const history = prompts.filter((item) => item.roleId === role.id).sort((a, b) => (b.version ?? 0) - (a.version ?? 0));
-  const definition = protocols.find((item) => item.id === (role.protocol ?? role.id));
+  const [version, setVersion] = (0, import_react44.useState)("current");
+  const [editing, setEditing] = (0, import_react44.useState)(false);
+  const displayed = version === "current" ? prompt : history.find((item) => String(item.version) === version) ?? prompt;
+  const historical = displayed !== prompt;
   return (0, import_react44.createElement)(
     "div",
     { className: "bt-role-prompt" },
+    (0, import_react44.createElement)(MarkdownSetting, {
+      key: `${role.id}:${version}`,
+      title: t("Role instructions"),
+      label: t("Default prompt for {role}", { role: t(roleLabel(role)) }),
+      settings: true,
+      value: promptBody(displayed),
+      maxLength: 2e4,
+      readOnly: readOnly || !prompt || historical,
+      hint: historical ? t("Historical instructions, read only.") : void 0,
+      headerControl: history.length > 1 ? (0, import_react44.createElement)(
+        "select",
+        { className: "bt-select", value: version, disabled: editing, "aria-label": t("Instruction history"), onChange: (event) => setVersion(event.target.value) },
+        (0, import_react44.createElement)("option", { value: "current" }, t("Current instructions")),
+        history.filter((item) => item !== prompt).map((item) => (0, import_react44.createElement)("option", { key: item.version, value: String(item.version) }, t("Version {version}", { version: item.version })))
+      ) : null,
+      onEditingChange: (active) => {
+        setEditing(active);
+        onEditingChange("prompt", active);
+      },
+      onSave: async (content) => {
+        if (!content.trim()) throw new Error(t("Enter a default prompt."));
+        await call("update-task-role-prompt", { roleId: role.id, expectedVersion: prompt.version, content });
+        onUpdated();
+      }
+    }),
     (0, import_react44.createElement)(
-      "details",
-      null,
-      (0, import_react44.createElement)("summary", null, t("Default prompt"), prompt ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: prompt.version })) : null),
-      (0, import_react44.createElement)(MarkdownSetting, {
-        key: role.id,
-        title: t("Default prompt"),
-        label: t("Default prompt for {role}", { role: t(roleLabel(role)) }),
-        settings: true,
-        value: promptBody(prompt),
-        maxLength: 2e4,
-        readOnly: readOnly || !prompt,
-        headerControl: prompt ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: prompt.version })) : null,
-        onSave: async (content) => {
-          if (!content.trim()) throw new Error(t("Enter a default prompt."));
-          await call("update-task-role-prompt", { roleId: role.id, expectedVersion: prompt.version, content });
-          onUpdated();
-        }
-      })
-    ),
-    (0, import_react44.createElement)(
-      "div",
-      { className: "bt-role-definition-body" },
-      (0, import_react44.createElement)(
-        "div",
-        { className: "bt-role-heading" },
-        (0, import_react44.createElement)("h3", null, t("Work interfaces")),
-        definition ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t(definition.name)) : null,
-        protocol ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t("Version {version}", { version: protocol.version })) : null
-      ),
-      protocol ? (0, import_react44.createElement)("div", { className: "bt-role-api-list" }, protocol.actions.map((action) => (0, import_react44.createElement)("code", { key: action }, `${protocol.tool ?? "project_task"} · ${action}`))) : (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No API protocol is available.")),
-      (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("The work protocol handles task stages and formal results. Tool access is configured separately.")),
-      history.length > 1 ? (0, import_react44.createElement)(
-        "details",
-        { className: "bt-role-history" },
-        (0, import_react44.createElement)("summary", null, t("Prompt history ({count})", { count: history.length })),
-        history.map((item) => (0, import_react44.createElement)(
-          "details",
-          { key: `${item.id}:${item.version}` },
-          (0, import_react44.createElement)("summary", null, t("Version {version}", { version: item.version })),
-          (0, import_react44.createElement)(MarkdownSetting, { title: t("Default prompt"), settings: true, value: promptBody(item), readOnly: true })
-        ))
-      ) : null
+      "section",
+      { className: "bt-set-row bt-bs-stack", "aria-label": t("Task actions") },
+      (0, import_react44.createElement)("h3", { className: "bt-bs-label" }, t("Task actions")),
+      protocol ? (0, import_react44.createElement)("ul", { className: "bt-role-action-list" }, protocol.actions.map((action) => (0, import_react44.createElement)("li", { key: action }, t(ACTION_LABELS[action] ?? action)))) : (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No task actions are available."))
     )
   );
 }
@@ -35675,11 +35882,11 @@ function ProtocolPicker({ protocols, value, disabled, onChange }) {
   return (0, import_react44.createElement)(
     "label",
     { className: "bt-role-field" },
-    (0, import_react44.createElement)("span", null, t("Work protocol")),
+    (0, import_react44.createElement)("span", null, t("Task type")),
     (0, import_react44.createElement)(
       "select",
-      { className: "bt-select", "aria-label": t("Work protocol"), value, disabled, onChange: (event) => onChange(event.target.value) },
-      protocols.filter((item) => item.assignable).map((item) => (0, import_react44.createElement)("option", { key: item.id, value: item.id }, t(item.name)))
+      { className: "bt-select", "aria-label": t("Task type"), value, disabled, onChange: (event) => onChange(event.target.value) },
+      protocols.filter((item) => item.assignable).map((item) => (0, import_react44.createElement)("option", { key: item.id, value: item.id }, t(PROTOCOL_LABELS[item.id] ?? item.name)))
     )
   );
 }
@@ -35695,8 +35902,8 @@ function CreateRole({ protocols, readOnly, onCreated, onCancel }) {
     setBusy(true);
     setError("");
     try {
-      await call("create-task-role-definition", { name: name.trim(), protocol, description, content });
-      onCreated();
+      const created = await call("create-task-role-definition", { name: name.trim(), protocol, description, content });
+      onCreated(created.id);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -35877,12 +36084,16 @@ function RoleDefinitionsPage({ readOnly }) {
   const [catalog, setCatalog] = (0, import_react44.useState)(null);
   const [error, setError] = (0, import_react44.useState)("");
   const [reload, setReload] = (0, import_react44.useState)(0);
+  const [selected, setSelected] = (0, import_react44.useState)("");
+  const [editors, setEditors] = (0, import_react44.useState)({});
   (0, import_react44.useEffect)(() => {
     const abort = new AbortController();
     call("task-role-catalog", void 0, abort.signal).then((value) => {
       if (!abort.signal.aborted) {
         setCatalog(value);
         setError("");
+        const roles2 = orderedRoles(value.roles);
+        setSelected((current) => roles2.some((role2) => role2.id === current) ? current : roles2[0]?.id ?? "");
       }
     }, (failure) => {
       if (!abort.signal.aborted) setError(failure.message);
@@ -35890,28 +36101,50 @@ function RoleDefinitionsPage({ readOnly }) {
     return () => abort.abort();
   }, [reload]);
   const refresh = () => setReload((value) => value + 1);
+  const roles = orderedRoles(catalog?.roles);
+  const role = roles.find((item) => item.id === selected);
+  const editing = Object.values(editors).some(Boolean);
+  const onEditingChange = (field, active) => setEditors((current) => ({ ...current, [field]: active }));
   return (0, import_react44.createElement)(
     "div",
     { className: "bt-role-definitions" },
-    catalog && !readOnly && !creating ? (0, import_react44.createElement)("div", { className: "bt-role-page-actions" }, (0, import_react44.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", onClick: () => setCreating(true) }, t("Add role"))) : null,
-    creating && catalog ? (0, import_react44.createElement)(CreateRole, { protocols: catalog.protocols ?? [], readOnly, onCreated: () => {
+    catalog ? (0, import_react44.createElement)(
+      "div",
+      { className: "bt-role-page-actions" },
+      (0, import_react44.createElement)(
+        "label",
+        { className: "bt-role-field" },
+        (0, import_react44.createElement)("span", null, t("Current role")),
+        (0, import_react44.createElement)(
+          "select",
+          { className: "bt-select", "aria-label": t("Current role"), value: selected, disabled: creating || editing, onChange: (event) => setSelected(event.target.value) },
+          roles.map((item) => (0, import_react44.createElement)("option", { key: item.id, value: item.id }, t(roleLabel(item))))
+        )
+      ),
+      !readOnly ? (0, import_react44.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", disabled: creating || editing, onClick: () => setCreating(true) }, t("Add role")) : null
+    ) : null,
+    editing ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Save or cancel your edits before switching roles.")) : null,
+    creating && catalog ? (0, import_react44.createElement)(CreateRole, { protocols: catalog.protocols ?? [], readOnly, onCreated: (id) => {
+      setSelected(id);
       setCreating(false);
       refresh();
     }, onCancel: () => setCreating(false) }) : null,
     error ? (0, import_react44.createElement)("div", { className: "bt-role-error", role: "alert" }, error, (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: refresh }, t("Retry"))) : null,
     !catalog && !error ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Loading roles…")) : null,
-    asList(catalog?.roles).map((role) => (0, import_react44.createElement)(
+    role && !creating ? (0, import_react44.createElement)(
       Card,
       { key: role.id },
-      (0, import_react44.createElement)(RoleDefinition, { role, tools: catalog.tools ?? [], protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh }),
-      (0, import_react44.createElement)(RolePrompt, { role, prompts: asList(catalog.prompts), apiBindings: asList(catalog.apiBindings), protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh })
-    ))
+      (0, import_react44.createElement)(RoleDefinition, { role, tools: catalog.tools ?? [], protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh, onEditingChange }),
+      (0, import_react44.createElement)(RolePrompt, { role, prompts: asList(catalog.prompts), apiBindings: asList(catalog.apiBindings), readOnly, onUpdated: refresh, onEditingChange })
+    ) : null
   );
 }
 var TASK_ROLE_SETTINGS_CSS = `
-.bt-role-page-actions{display:flex;justify-content:flex-end}
-.bt-role-api-list{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;line-height:18px}
-.bt-role-api-list code{padding:2px 6px;border-radius:4px;background:var(--bt-hover);color:var(--bt-ink-2)}
+.bt-role-page-actions{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.bt-role-page-actions .bt-role-field{flex:1;min-width:160px}
+.bt-role-page-actions .bt-select{width:100%}
+.bt-role-page-actions .bt-soft{flex:none;min-height:36px}
+.bt-role-action-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 24px;margin:0;padding-left:18px;font-size:13px;line-height:18px;color:var(--bt-ink-2)}
 .bt-role-definitions{display:flex;flex-direction:column;gap:16px}
 .bt-role-trigger{max-width:300px;min-width:140px}
 .bt-role-trigger .bt-model-name{white-space:normal;overflow-wrap:anywhere;text-align:left}

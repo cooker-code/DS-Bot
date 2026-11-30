@@ -43,11 +43,11 @@ export function MarkdownField({ title, label = title, hint, value = '', placehol
     error ? h('p', { className: 'bt-error', role: 'alert' }, error) : null)
 }
 
-export function MarkdownSetting({ onSave, readOnly, value = '', ...props }) {
+export function MarkdownSetting({ onSave, onEditingChange, readOnly, value = '', ...props }) {
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const finish = () => { setDraft(null); setError('') }
+  const finish = () => { setDraft(null); setError(''); onEditingChange?.(false) }
   const save = async () => {
     setBusy(true)
     setError('')
@@ -59,6 +59,6 @@ export function MarkdownSetting({ onSave, readOnly, value = '', ...props }) {
       setBusy(false)
     }
   }
-  return h(MarkdownField, { ...props, autoSize: true, value, draft, busy, error, onEdit: onSave && !readOnly ? () => setDraft(value) : undefined,
+  return h(MarkdownField, { ...props, autoSize: true, value, draft, busy, error, onEdit: onSave && !readOnly ? () => { setDraft(value); onEditingChange?.(true) } : undefined,
     onChange: setDraft, onSave: save, onCancel: finish })
 }

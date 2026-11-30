@@ -11,6 +11,7 @@ import { splitTeamStorage } from '../src/host/team-storage/split.js'
 import { install as installLifecycleProgress } from '../src/host/project-progress.js'
 import { beginValidation } from '../src/host/project-validation.js'
 import { runsProject } from '../src/host/project-assistant.js'
+import { BY_ROLE, LEGACY_ROLE_PROMPTS, ROLE_DESCRIPTIONS } from '../src/host/task-role-prompts.js'
 
 const seed = () => ({ version: 1, mainBotIds: ['a'], revision: 0, agents: {}, exchanges: [], exchangeTurns: {}, questions: {}, prefs: {}, sections: [], capabilities: { items: {} }, works: {}, requests: {}, views: {}, closedCards: {}, switching: {}, privateArchives: [],
   bots: { a: { id: 'a', name: 'Reception', role: 'Reception', sessionId: 'a', createdAt: 1 }, m: { id: 'm', name: 'Assistant', role: 'Assistant', sessionId: 'm', createdAt: 2 }, d: { id: 'd', name: 'Developer', role: 'Developer', sessionId: 'd', createdAt: 3 } },
@@ -78,6 +79,37 @@ async function newCard(fixture, policy, nodes) {
     plan: 'Analyze the request, record its acceptance criteria, then perform the complete execution chain.', acceptance: 'Every required stage has a recorded result.', analysisSources: ['group intake #1'], completionPolicy: policy, nodes }, 'gm', manager)
   return { taskId, manager, current: () => rt.state.rooms.r.projectCards[taskId] }
 }
+
+test('Chinese defaults preserve old versions, user content and their SQLite state across restart', async t => {
+  const fixture = await host(t, state => {
+    state.roleDefinitions = Object.fromEntries(Object.keys(BY_ROLE).map(id => [id, { id, name: id, source: 'builtin', version: 1, enabled: true }]))
+    state.roleDefinitions.development.description = 'My existing custom description'
+    state.roleDefinitions.testing.description = ''
+    state.rolePromptVersions = Object.keys(BY_ROLE).map(roleId => ({ id: 'saved-' + roleId, roleId, version: 1, active: true,
+      source: roleId === 'testing' ? 'user' : 'builtin', purpose: 'default', createdAt: 1, createdBy: 'system', content: LEGACY_ROLE_PROMPTS[roleId] }))
+    return state
+  })
+  const read = async () => {
+    const response = await fixture.call('task-role-catalog')
+    assert.equal(response.ok, true)
+    return response.value
+  }
+  const first = await read()
+  const admin = first.prompts.filter(prompt => prompt.roleId === 'reception')
+  assert.deepEqual(admin.map(prompt => prompt.version), [1, 2])
+  assert.equal(admin[0].content, LEGACY_ROLE_PROMPTS.reception)
+  assert.equal(admin[1].content, BY_ROLE.reception)
+  assert.equal(first.roles.find(role => role.id === 'reception').description, ROLE_DESCRIPTIONS.reception)
+  assert.equal(first.roles.find(role => role.id === 'development').description, 'My existing custom description')
+  assert.equal(first.roles.find(role => role.id === 'testing').description, '')
+  const custom = first.prompts.filter(prompt => prompt.roleId === 'testing')
+  assert.equal(custom.length, 1)
+  assert.equal(custom[0].content, LEGACY_ROLE_PROMPTS.testing)
+  assert.deepEqual((await read()).prompts, first.prompts)
+  await fixture.restart()
+  assert.deepEqual((await read()).prompts, first.prompts)
+  assert.deepEqual((await read()).roles, first.roles)
+})
 
 const developmentNode = () => ({ title: 'Implement contract', ownerId: 'd', stage: 'development', deliveryKind: 'document', instructions: 'Implement the documented behavior.', deliverable: 'Implementation evidence', acceptance: 'The implementation is recorded', dependsOn: [] })
 const integrationNode = () => ({ title: 'Integrate contract', ownerId: 'm', stage: 'integration', deliveryKind: 'other', instructions: 'Integrate only under a saved user grant.', deliverable: 'Integration receipt', acceptance: 'The integration is recorded', dependsOn: [1] })
@@ -203,7 +235,7 @@ test('a new group administrator can save raw v1 but cannot act as its missing as
   assert.deepEqual(bindings.roles.reception.members, ['a'])
   assert.deepEqual(bindings.roles.coordination.members, [])
   assert.equal(runsProject(rt, rt.state.rooms.r, 'a'), false)
-  assert.doesNotMatch(rt.taskRolePrompt('ga'), /Coordinator role/)
+  assert.doesNotMatch(rt.taskRolePrompt('ga'), /^## 任务助理$/m)
   const intake = { kind: 'user', role: 'request', roomId: 'r', intakeId: 'intake', intakeSeq: 1 }
   await rt.teamTools.find(item => item.name === 'project_task').execute({ action: 'reply', acceptWork: true, title: 'Original request',
     message: 'The original request is saved. A distinct task assistant must be appointed.', classificationReason: 'The user requested an independently verifiable document.' }, { agent: { id: 'ga' }, projectContext: intake })
@@ -825,7 +857,7 @@ test('repeated dispatch reuses the first frozen prompt, tools and interface acti
   assert.equal(current().rounds.length, 1)
   assert.equal(current().rounds[0].roleSnapshots.length, 1)
   assert.deepEqual(current().rounds[0].roleSnapshots[0], original)
-  assert.match(rt.taskRolePrompt(round.executionSession), /Development role/)
+  assert.match(rt.taskRolePrompt(round.executionSession), /^## 专业执行$/m)
   assert.doesNotMatch(rt.taskRolePrompt(round.executionSession), /Future dispatch prompt only/)
   assert.equal(rt.taskRoleToolAllowed(round.executionSession, 'read_file'), true)
   assert.equal(rt.taskRoleToolAllowed(round.executionSession, 'write_file'), false)

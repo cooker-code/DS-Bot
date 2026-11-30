@@ -112,10 +112,10 @@ test('Markdown settings have exclusive read and edit modes and retain a refused 
     if (!(i in cells)) cells[i] = initial
     return [cells[i], next => { cells[i] = next }]
   }
-  const writes = []
+  const writes = [], editingSignals = []
   const render = () => {
     slot = 0
-    const field = setting.type({ ...setting.props, value: 'Original', onSave: text => { writes.push(text); return writes.length > 1 } })
+    const field = setting.type({ ...setting.props, value: 'Original', onEditingChange: active => editingSignals.push(active), onSave: text => { writes.push(text); return writes.length > 1 } })
     return walk(field.type(field.props))
   }
   const button = label => render().find(node => node.type === 'button' && node.props.children.includes(label))
@@ -130,6 +130,7 @@ test('Markdown settings have exclusive read and edit modes and retain a refused 
     assert.equal(input().props.onBlur, undefined)
     await button('Save').props.onClick()
     assert.equal(input().props.value, '## New')
+    assert.deepEqual(editingSignals, [true])
     await button('Save').props.onClick()
     assert.deepEqual(writes, ['## New', '## New'])
     assert.equal(input(), undefined)
@@ -137,6 +138,7 @@ test('Markdown settings have exclusive read and edit modes and retain a refused 
     button('Cancel').props.onClick()
     assert.ok(button('Edit'))
     assert.equal(writes.length, 2)
+    assert.deepEqual(editingSignals, [true, false, true, false])
   } finally {
     react.useState = original
   }
