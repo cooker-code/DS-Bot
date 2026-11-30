@@ -346,6 +346,17 @@ test('only a saved user scope change permits the assistant to retire required st
     assert.equal(change.authority.kind, 'user_edit')
     assert.equal(change.requirementsVersion, 3)
     assert.equal((await fixture.tool({ action: 'read', taskId }, 'gm', manager)).scopeChanges.length, 0)
+    if (retired === 'development') {
+      await fixture.rt.waitForLifecycleIdle?.()
+      const resumed = await fixture.restart()
+      const saved = resumed.state.rooms.r.projectCards[taskId]
+      assert.deepEqual(saved.plans.at(-1).nodes, [])
+      assert.equal(saved.lifecycle.requirements.version, 3)
+      const detail = await fixture.call('project-task-detail', { roomId: 'r', taskId })
+      assert.equal(detail.ok, true)
+      assert.deepEqual(detail.value.todos, [])
+      for (const stage of ['development', 'testing', 'integration']) assert.equal(detail.value.stages[stage].state, 'not_applicable')
+    }
   })
 })
 

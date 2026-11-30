@@ -100,7 +100,7 @@ export function decodePlans(rows) {
   const histories = new Map()
   for (const row of rows.task_plans) {
     if (!histories.has(row.task_pk)) histories.set(row.task_pk, [])
-    histories.get(row.task_pk).push({ ...properties(planFields, row), nodes: plans.get([row.task_pk, row.plan_version].join()) })
+    histories.get(row.task_pk).push({ ...properties(planFields, row), nodes: plans.get([row.task_pk, row.plan_version].join()) ?? [] })
   }
   for (const [pk, history] of histories) add(cards.get(pk), { plans: history })
   for (const row of rows.task_round_plans) bindings.set([row.task_pk, row.round_no].join(), { ...JSON.parse(row.extra_json ?? '{}'), ...properties(roundFields, row), inputs: [] })

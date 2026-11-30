@@ -2178,6 +2178,7 @@ const HOST_ZH = {
   'Appointment': '特殊任命',
   'Select roles': '选择角色',
   'Role definitions': '角色定义',
+  'Required': '必需',
   'Add role': '新增角色',
   'Create role': '创建角色',
   'Role name': '角色名称',

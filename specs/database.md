@@ -103,7 +103,7 @@ def rehearse_intro(copy_root, bot_id, proposed_intro):
 
 新卡在原 `tasks.extra_json.lifecycle` 保存版本、五阶段事实、角色／政策快照、问题及决定、阶段 receipt、派工 deliveries、正式结果 formalResults 和面向小圈的 notifications。阶段和 TODO 视图由原 plan／round 与有效 receipt 推导，不建另一套可任意勾选的 TODO 表。普通专业角色绑定保存到群库 `group_member_roles`，目录、Prompt正文/历史和协议版本分别保存到 catalog 的 `role_definitions/role_prompt_versions/role_api_bindings`；`task_role_snapshots` 保存每次分析与执行采用的角色、Prompt版本和正文。`role_config_events` 按共享或群归属保存变更。原 `taskRoleBindings` 只保留 testingRequired 和用户Git授权等政策，旧 roles 导入后不再作为新真值；授权带稳定ID、具体仓库／目标／操作和用户来源，模型参数不能创建授权。
 
-群库升级 `@room-upgrade 9` 为 `task_plan_nodes` 和 `task_round_plans` 增加 `extra_json`，编码还原保留 stage、deliveryKind、生命周期 binding 和未知扩展键。规范列优先，不让 extra_json 覆盖列中的身份及依赖。升级复用现有写锁和保存事务。
+群库升级 `@room-upgrade 9` 为 `task_plan_nodes` 和 `task_round_plans` 增加 `extra_json`，编码还原保留 stage、deliveryKind、生命周期 binding 和未知扩展键。规范列优先，不让 extra_json 覆盖列中的身份及依赖。升级复用现有写锁和保存事务。 用户明确取消全部技术阶段时，允许保留无节点计划；SQLite 解码须将其节点还原为空数组，重启、回滚回读及任务详情仍可查询。
 
 发布分析、轮次与 delivery、交卷与 formalResults 都分别在同次保存中提交。投递和 Git 在事务外执行；成功后保存回执，重启恢复原义务并去重。存储失败必须恢复完整内存草稿，不能遗留已开工、已提交或已通知的假状态。历史卡只有 `reconcile_stage` 核实原 accepted round 与只读 Git 证明后才迁移，读取、父卡完成或旧 status=done 都不自动补齐阶段。
 
