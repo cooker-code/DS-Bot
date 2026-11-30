@@ -40,15 +40,15 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-setti
 test at test/task-lifecycle-git-flow.test.js:49:48
 ✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (1532.54975ms)
   Error: The task or coordinator changed. Read the current card.
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28 {
+      at mutate (file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
+      at file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28 {
     issueId: 'issue-2'
   }
 
 test at test/task-lifecycle-git-flow.test.js:49:48
 ✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (1483.074125ms)
   Error: The task or coordinator changed. Read the current card.
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28 {
+      at mutate (file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-lifecycle-actions.js:256:208)
+      at file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28 {
     issueId: 'issue-2'
   }

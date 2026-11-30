@@ -15,7 +15,7 @@
 
 ## 本地基线与保护范围
 
-本次专用分支 `chore/upstream-review-1129`，工作树 `/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/chore%2Fupstream-review-1129`，基线 `39e3cdcb`。主工作区仍是 dev，存在其他任务的暂存/未暂存源码与规格变更；本轮不搬入、不暂存、不覆盖、不合并这些内容。功能差异判断同时参考当时主目录实际文件，但这些在途改动未成为本批候选代码。
+本次专用分支 `chore/upstream-review-1129`，工作树 `<repo>/.worktrees/chore%2Fupstream-review-1129`，基线 `39e3cdcb`。主工作区仍是 dev，存在其他任务的暂存/未暂存源码与规格变更；本轮不搬入、不暂存、不覆盖、不合并这些内容。功能差异判断同时参考当时主目录实际文件，但这些在途改动未成为本批候选代码。
 
 已核对的重要本地事实：团队状态已经使用拆分 SQLite；chat-index/usage 存在打开完成后的防护但缺少此次前置 disposed 门禁；mailView 未返回 offFor；本地 CLI adapter 仍有 10 分钟空闲计时；本地缺少上游 coordination-db.js、dsh-adapter.js、inbox.js、web-fetch.js 和 code-mode 独立入口。模块不存在不等于本地完全没有同类能力，也不单独证明代码冲突。
 

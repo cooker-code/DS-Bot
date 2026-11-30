@@ -1308,8 +1308,8 @@ at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-r
 test at test/group-work.test.js:236:1
 ✖ work past the grace lets the round go on, and the member that asked answers the result (3129.608166ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:260:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:260:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1323,7 +1323,7 @@ test at test/group-work.test.js:236:1
 test at test/group-work.test.js:351:1
 ✖ a Bot a post called by name gets no message_bot in that turn (54.450542ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:355:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:355:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1340,7 +1340,7 @@ test at test/group-work.test.js:552:1
   
     assert.ok(correction)
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:567:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:567:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1354,7 +1354,7 @@ test at test/group-work.test.js:552:1
 test at test/group-work.test.js:799:1
 ✖ a long post calls a member named past the preview, and the preview stays the opening (44.722416ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:806:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:806:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1371,7 +1371,7 @@ test at test/group-work.test.js:848:1
   
   'Posted in "Ops" as display text. @mentions are visible but do not call members.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:853:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:853:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1388,7 +1388,7 @@ test at test/group-work.test.js:869:1
   
   'Posted in "Ops" as display text. @mentions are visible but do not call members.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:873:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:873:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1405,7 +1405,7 @@ test at test/group-work.test.js:883:1
   
   'Posted in "Ops" as display text. @mentions are visible but do not call members.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:888:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:888:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1422,7 +1422,7 @@ test at test/group-work.test.js:897:1
   
   'Posted in "Ops" as display text. @mentions are visible but do not call members.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:903:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:903:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1436,8 +1436,8 @@ test at test/group-work.test.js:897:1
 test at test/group-work.test.js:912:1
 ✖ a long @all past the preview calls every other member at once (3058.703208ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:920:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:920:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1451,8 +1451,8 @@ test at test/group-work.test.js:912:1
 test at test/group-work.test.js:931:1
 ✖ a post between the preview and the file limit still calls who it names (3066.692667ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:943:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:943:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1466,8 +1466,8 @@ test at test/group-work.test.js:931:1
 test at test/group-work.test.js:954:1
 ✖ a plain post between the preview and the file limit still calls the other members in turn (3054.435584ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:963:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:963:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1484,7 +1484,7 @@ test at test/group-work.test.js:1027:1
   
   'Nobody would answer: report_back needs one or more explicitly named members. Use message_bot or delegate_work for a formal assignment.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1030:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1030:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1501,7 +1501,7 @@ test at test/group-work.test.js:1053:1
   
   'Nobody would answer: report_back needs one or more explicitly named members. Use message_bot or delegate_work for a formal assignment.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1056:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1056:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1515,8 +1515,8 @@ test at test/group-work.test.js:1053:1
 test at test/group-work.test.js:1584:1
 ✖ parallel batch barrier posts each late reply at once and wakes the caller once when all finish (3092.231041ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1621:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1621:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1530,8 +1530,8 @@ test at test/group-work.test.js:1584:1
 test at test/group-work.test.js:1933:1
 ✖ approval keeps a member inside its parallel batch until all results arrive (3087.879042ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1961:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:1961:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1555,7 +1555,7 @@ test at test/group-work.test.js:2032:1
   -   ]
   - ]
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2052:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2052:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1569,8 +1569,8 @@ test at test/group-work.test.js:2032:1
 test at test/group-work.test.js:2140:1
 ✖ a late pass inside a parallel batch posts its change line quietly (3151.046458ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2158:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2158:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1584,8 +1584,8 @@ test at test/group-work.test.js:2140:1
 test at test/group-work.test.js:2162:1
 ✖ a batch wake names who finished and carries a result that rolled out of the lines before the round (3232.146958ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2179:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2179:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1599,8 +1599,8 @@ test at test/group-work.test.js:2162:1
 test at test/group-work.test.js:2191:1
 ✖ a batch wake does not repeat a result that its prompt shows anyway (3125.443875ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2199:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2199:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1614,9 +1614,9 @@ test at test/group-work.test.js:2191:1
 test at test/group-work.test.js:2243:1
 ✖ a batch wake reads a result that left the room's log from the group's own log (3093.386042ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async writerFinishes (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2245:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async writerFinishes (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2245:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1630,9 +1630,9 @@ test at test/group-work.test.js:2243:1
 test at test/group-work.test.js:2254:1
 ✖ a batch wake names the message of a result it cannot read (3110.360959ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async writerFinishes (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2260:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async writerFinishes (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2260:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1646,9 +1646,9 @@ test at test/group-work.test.js:2254:1
 test at test/group-work.test.js:2268:1
 ✖ a batch wake brings the images and files of a result line along (3091.680125ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async writerFinishes (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2275:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async writerFinishes (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2275:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1662,8 +1662,8 @@ test at test/group-work.test.js:2268:1
 test at test/group-work.test.js:2319:1
 ✖ a batch that takes over from an emptied one keeps its finished work (3093.499209ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2340:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2340:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1677,8 +1677,8 @@ test at test/group-work.test.js:2319:1
 test at test/group-work.test.js:2346:1
 ✖ a batch whose last member fails wakes the caller with the results of the others (3089.390792ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2358:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2358:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1692,8 +1692,8 @@ test at test/group-work.test.js:2346:1
 test at test/group-work.test.js:2367:1
 ✖ a result posted early is taken in after its batch finished, and the wake still carries it (3120.751292ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2382:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2382:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1707,9 +1707,9 @@ test at test/group-work.test.js:2367:1
 test at test/group-work.test.js:2391:1
 ✖ a wake reads a long result that left the room's log whole (3116.52275ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async writerFinishes (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2393:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async writerFinishes (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2240:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2393:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1723,8 +1723,8 @@ test at test/group-work.test.js:2391:1
 test at test/group-work.test.js:2453:1
 ✖ a batch wake says which member finished with no closing message of its own (3100.489541ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2466:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:231:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2466:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1738,6 +1738,6 @@ test at test/group-work.test.js:2453:1
 test at test/group-work.test.js:3884:1
 ✖ the Main Bot prepares Git assignments and reserves disjoint files across cards (7729.17075ms)
   Error: This card has different details.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:890:113)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:698:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:890:113)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:698:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28

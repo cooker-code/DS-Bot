@@ -1,6 +1,6 @@
 mock: stopped
 web: stopped
-home: /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-release-final  web: http://127.0.0.1:3199  mock: 8899
+home: <repo>/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-release-final  web: http://127.0.0.1:3199  mock: 8899
 mock: running (pid 33583)
 web: running (pid 33621)
-home: /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-release-final  web: http://127.0.0.1:3199  mock: 8899
+home: <repo>/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-release-final  web: http://127.0.0.1:3199  mock: 8899

@@ -203,8 +203,8 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-pl
 ✔ a settled page leaves a text excerpt, shown or hidden, and no tab is ever captured (32.006208ms)
 ✔ serveBrowserReads answers each request once and re-polls when the open pages change (1.769041ms)
 [ds-bot] browser result Error: offline
-    at post (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
-    at answer (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
+    at post (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
+    at answer (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
 ✔ serveBrowserReads answers a resend from the cache when the first submit failed (0.706875ms)
 ✔ browserAddress opens hosts over https, local addresses over http, and searches the rest (0.287334ms)
 ✔ the page reader is one valid expression (0.3915ms)
@@ -10139,7 +10139,7 @@ test at test/project-lifecycle-reconcile.test.js:81:1
   + 'completed'
   - 'submitted'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-lifecycle-reconcile.test.js:92:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-lifecycle-reconcile.test.js:92:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -10154,7 +10154,7 @@ test at test/project-lifecycle-reconcile.test.js:81:1
 test at test/team-storage.test.js:15:1
 ✖ the installed schema and the proposed split schema both cover the legacy records (15.5525ms)
   Error: table role_definitions already exists
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/team-storage.test.js:25:8)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/team-storage.test.js:25:8)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)

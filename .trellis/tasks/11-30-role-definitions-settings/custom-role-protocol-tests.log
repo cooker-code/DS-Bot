@@ -384,7 +384,7 @@ test at test/task-lifecycle-git-flow.test.js:49:48
   + 'blocked'
   - 'pending'
 
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/task-lifecycle-git-flow.test.js:131:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/task-lifecycle-git-flow.test.js:131:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: true,
@@ -403,7 +403,7 @@ test at test/task-lifecycle-git-flow.test.js:49:48
   + 'blocked'
   - 'pending'
 
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/task-lifecycle-git-flow.test.js:131:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Frole-definitions-settings/ds-bot/test/task-lifecycle-git-flow.test.js:131:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

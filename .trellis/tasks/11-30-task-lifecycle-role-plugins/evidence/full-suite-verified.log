@@ -203,8 +203,8 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-pl
 ✔ a settled page leaves a text excerpt, shown or hidden, and no tab is ever captured (31.656542ms)
 ✔ serveBrowserReads answers each request once and re-polls when the open pages change (1.3825ms)
 [ds-bot] browser result Error: offline
-    at post (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
-    at answer (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
+    at post (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
+    at answer (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
 ✔ serveBrowserReads answers a resend from the cache when the first submit failed (0.537375ms)
 ✔ browserAddress opens hosts over https, local addresses over http, and searches the rest (0.231333ms)
 ✔ the page reader is one valid expression (0.367875ms)

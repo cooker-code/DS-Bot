@@ -52,6 +52,6 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-pl
 test at test/task-lifecycle-flow.test.js:104:1
 ✖ independent testing is a separate submitted TODO and only its own receipt completes testing (69.659084ms)
   Error: Remove Git assignment fields for non-repository work.
-      at resolvePlanWorkspaces (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-branches.js:484:101)
-      at executeLifecycleAction (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:149:40)
-      at execute (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:432:37)
+      at resolvePlanWorkspaces (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-branches.js:484:101)
+      at executeLifecycleAction (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:149:40)
+      at execute (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:432:37)

@@ -203,8 +203,8 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-pl
 ✔ a settled page leaves a text excerpt, shown or hidden, and no tab is ever captured (31.012667ms)
 ✔ serveBrowserReads answers each request once and re-polls when the open pages change (1.628417ms)
 [ds-bot] browser result Error: offline
-    at post (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
-    at answer (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
+    at post (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
+    at answer (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
 ✔ serveBrowserReads answers a resend from the cache when the first submit failed (0.761542ms)
 ✔ browserAddress opens hosts over https, local addresses over http, and searches the rest (0.291ms)
 ✔ the page reader is one valid expression (0.41825ms)
@@ -9900,7 +9900,7 @@ test at test/group-goal.test.js:372:1
   
   'Posted in "Ops" as display text. @mentions are visible but do not call members.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-goal.test.js:376:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-goal.test.js:376:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -9914,8 +9914,8 @@ test at test/group-goal.test.js:372:1
 test at test/group-goal.test.js:598:1
 ✖ a member call while the goal waits brings it back (3132.114375ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at settle (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-goal.test.js:123:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-goal.test.js:621:3)
+      at settle (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-goal.test.js:123:10)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-goal.test.js:621:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -9932,7 +9932,7 @@ test at test/group-status.test.js:234:1
   
   'Nobody would answer: report_back needs one or more explicitly named members. Use message_bot or delegate_work for a formal assignment.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-status.test.js:238:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-status.test.js:238:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -10104,7 +10104,7 @@ test at test/i18n.test.js:53:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/i18n.test.js:66:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/i18n.test.js:66:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -10388,7 +10388,7 @@ test at test/i18n.test.js:69:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/i18n.test.js:77:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/i18n.test.js:77:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -10493,7 +10493,7 @@ test at test/install.test.js:34:1
   +   'effect ds-bot: local operator'
     ]
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/install.test.js:37:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/install.test.js:37:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -10613,21 +10613,21 @@ test at test/install.test.js:34:1
 test at test/rounds.test.js:692:1
 ✖ a long post goes to the group as a file, and reaches the member with its prompt (2204.661167ms)
   TypeError: Cannot read properties of undefined (reading 'message')
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:712:25)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:712:25)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/rounds.test.js:801:1
 ✖ calls the idle guard parked wait for the user's message, also one that joins a running round (2190.131417ms)
   TypeError: Cannot read properties of undefined (reading 'sessionId')
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:815:22)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:815:22)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/rounds.test.js:1064:1
 ✖ a group stops answering its own status posts once the idle steps reach the limit (2260.190042ms)
   AssertionError [ERR_ASSERTION]: round 1 answers the post
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1084:12)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1084:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10641,7 +10641,7 @@ test at test/rounds.test.js:1064:1
 test at test/rounds.test.js:1134:1
 ✖ a paused group holds idle calls, lets new work through, and only the user lifts it (2188.040791ms)
   AssertionError [ERR_ASSERTION]: a post with work in it is not held back
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1158:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1158:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10671,7 +10671,7 @@ test at test/rounds.test.js:1211:1
   -   ]
   - ]
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1227:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1227:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10693,7 +10693,7 @@ test at test/rounds.test.js:1251:1
   -   'Writer'
   - ]
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1269:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1269:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10707,7 +10707,7 @@ test at test/rounds.test.js:1251:1
 test at test/rounds.test.js:1276:1
 ✖ a post with new work that lands in a running round is answered in that round (2192.773125ms)
   AssertionError [ERR_ASSERTION]: the new work is queued into the running round
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1295:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1295:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10721,7 +10721,7 @@ test at test/rounds.test.js:1276:1
 test at test/rounds.test.js:1600:1
 ✖ a Bot message arriving while a paused status round starts still opens a round of its own (2173.439333ms)
   AssertionError [ERR_ASSERTION]: the Bot's message opens a round again
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1610:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1610:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10735,7 +10735,7 @@ test at test/rounds.test.js:1600:1
 test at test/rounds.test.js:1616:1
 ✖ a Bot post during an empty round closing drain takes the group Session path to the next round (2286.686541ms)
   AssertionError [ERR_ASSERTION]: the next round calls the member named in the Bot post
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1633:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/rounds.test.js:1633:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -10749,7 +10749,7 @@ test at test/rounds.test.js:1616:1
 test at test/task-lifecycle-flow.test.js:312:1
 ✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (2444.793ms)
   TypeError: Cannot read properties of undefined (reading 'candidates')
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:378:37)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:378:37)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
@@ -10759,7 +10759,7 @@ test at test/tasks.test.js:531:1
   
   'planning' !== 'done'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/tasks.test.js:554:12)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/tasks.test.js:554:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -10773,10 +10773,10 @@ test at test/tasks.test.js:531:1
 test at test/thinking.test.js:144:1
 ✖ the thinking endpoint answers ms only for a Bot session (1.462875ms)
   TypeError: rt.onSaved is not a function
-      at installProjectQuestions (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-questions.js:142:6)
-      at install (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:69:3)
-      at api (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:136:3)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:145:20)
+      at installProjectQuestions (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-questions.js:142:6)
+      at install (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:69:3)
+      at api (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:136:3)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:145:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -10787,10 +10787,10 @@ test at test/thinking.test.js:144:1
 test at test/thinking.test.js:151:1
 ✖ the thinking endpoint omits ms when the time is unknown (0.262875ms)
   TypeError: rt.onSaved is not a function
-      at installProjectQuestions (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-questions.js:142:6)
-      at install (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:69:3)
-      at api (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:136:3)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:152:20)
+      at installProjectQuestions (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-questions.js:142:6)
+      at install (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/channel.js:69:3)
+      at api (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:136:3)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/thinking.test.js:152:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

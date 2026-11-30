@@ -10,7 +10,7 @@
 
 - 记录时区：Asia/Taipei。远端核对：2026-11-29T11:23:57+08:00；采集完成：2026-11-29T11:24:17+08:00。
 - 来源：https://github.com/Fei-Craft/DS-Bot ，固定终点 `0e96e44a109b266d7dbb02859eb41a07c6f75f70`。
-- 本地 dev 基线 `39e3cdcb`；本批分支 `codex/upstream-capture-status-1129`，工作树 `/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-capture-status-1129`。
+- 本地 dev 基线 `39e3cdcb`；本批分支 `codex/upstream-capture-status-1129`，工作树 `<repo>/.worktrees/codex%2Fupstream-capture-status-1129`。
 - 新增 **122 个 PR**，0 个直接提交，PR 总数 **437**。相较上轮查看的 121 个，刷新时增加了 [#2496](https://github.com/Fei-Craft/DS-Bot/pull/2496)。它把权限四格选择改为带说明的菜单，属于上游实现，本地未采用。
 - 最新 PR #2496 的上游合并时间为 **2026-11-29 11:09:42 +08:00**。该 PR 的合并提交时间比 GitHub mergedAt 早 1 秒，页面正确使用 GitHub 时间。
 - 同事务采集 22 个设计资料变化，当前有 52 个非索引设计主题。PR 原文、创建/合并时间和实际采集时间已缓存，可离线展开；新设计原文可本地阅读。

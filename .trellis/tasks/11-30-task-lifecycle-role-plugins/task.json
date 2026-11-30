@@ -14,7 +14,7 @@
   "completedAt": "2026-11-30",
   "branch": "codex/task-lifecycle-role-plan",
   "base_branch": "dev",
-  "worktree_path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan",
+  "worktree_path": "<repo>/.worktrees/codex%2Ftask-lifecycle-role-plan",
   "commit": "b326e05ea095a015f9ab61afa62f4a78f41326c9",
   "pr_url": null,
   "subtasks": [],

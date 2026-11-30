@@ -1,3 +1,3 @@
 mock: running (pid 73095)
 web: running (pid 73154)
-home: /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Frole-definitions-settings/.dsh-test-role-settings  web: http://127.0.0.1:3196  mock: 8896
+home: <repo>/.worktrees/codex%2Frole-definitions-settings/.dsh-test-role-settings  web: http://127.0.0.1:3196  mock: 8896

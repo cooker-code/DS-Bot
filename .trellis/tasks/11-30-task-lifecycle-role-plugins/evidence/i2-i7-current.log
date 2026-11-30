@@ -27,12 +27,12 @@
 ✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (0.416708ms)
 ✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.576792ms)
 ✔ a restarted outbox settles a previously saved formal result exactly once (0.303875ms)
-file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27
+file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27
 const catalog = { team_state: tables.team_state, room_catalog: ['room_id'] }
                               ^
 
 ReferenceError: Cannot access 'tables' before initialization
-    at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27:31
+    at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27:31
     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
     at async node:internal/modules/esm/loader:647:26
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
@@ -160,12 +160,12 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-pl
 ✔ an invalid appointed assistant does not silently become an administrator coordinator (0.094916ms)
 ✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (0.820667ms)
 ✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.430875ms)
-file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27
+file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27
 const catalog = { team_state: tables.team_state, room_catalog: ['room_id'] }
                               ^
 
 ReferenceError: Cannot access 'tables' before initialization
-    at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27:31
+    at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27:31
     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
     at async node:internal/modules/esm/loader:647:26
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
@@ -190,9 +190,9 @@ test at test/split-team-storage.test.js:1:1
 test at test/task-lifecycle-flow.test.js:312:1
 ✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (495.22475ms)
   Error: Supply workspaceReason to explain this Git workspace choice to the user.
-      at savePlan (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:217:78)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:231:14)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28 {
+      at savePlan (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:217:78)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:231:14)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28 {
     issueId: 'issue-1'
   }
 

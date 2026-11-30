@@ -21,8 +21,8 @@
     },
     "branch": "codex/upstream-capture-status-1129",
     "canExport": true,
-    "repo": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-capture-status-1129",
-    "database": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/upstream.sqlite3",
+    "repo": "<repo>/.worktrees/codex%2Fupstream-capture-status-1129",
+    "database": "<repo>/scripts/upstream-sync/upstream.sqlite3",
     "coverage": {
       "checkpoint": "cc46d679af85eeba76855fc56c57785582ec1b1a",
       "coveredAt": "2026-11-25T23:10:44-08:00",

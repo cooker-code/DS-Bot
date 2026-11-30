@@ -203,8 +203,8 @@ at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-pl
 ✔ a settled page leaves a text excerpt, shown or hidden, and no tab is ever captured (31.677208ms)
 ✔ serveBrowserReads answers each request once and re-polls when the open pages change (1.356041ms)
 [ds-bot] browser result Error: offline
-    at post (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
-    at answer (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
+    at post (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/bot-browsers.test.js:328:42)
+    at answer (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/client/bot-browsers.js:488:11)
 ✔ serveBrowserReads answers a resend from the cache when the first submit failed (0.675541ms)
 ✔ browserAddress opens hosts over https, local addresses over http, and searches the rest (0.229084ms)
 ✔ the page reader is one valid expression (0.357875ms)
@@ -10187,6 +10187,6 @@ at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-r
 test at test/group-work.test.js:3875:1
 ✖ the Main Bot prepares Git assignments and reserves disjoint files across cards (6537.720458ms)
   Error: This card has different details.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:927:113)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:723:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:927:113)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:723:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28

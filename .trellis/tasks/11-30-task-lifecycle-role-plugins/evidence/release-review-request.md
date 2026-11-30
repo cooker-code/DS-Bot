@@ -1,7 +1,7 @@
 # 最终独立复核输入（上下文重置后先读本文件）
 
 - 只读审查，不改代码，不操作日用，不运行全仓（root正在跑）。
-- 唯一工作树：`/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan`。
+- 唯一工作树：`<repo>/.worktrees/codex%2Ftask-lifecycle-role-plan`。
 - 原总基线：`40f1127e4a57c5ef7672e9473c7cb7669377c39e`。
 - 上一次已完整审查并给出5条finding的候选：`2d73d098b6423fe670e5aa7269000632bf6fc769`。
 - 本轮待收口固定候选：`4535fc2961272a1e5ef706b7eaa66e2e6479fc7d`。所有产品源码已提交，无未提交source。

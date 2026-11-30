@@ -1295,30 +1295,30 @@ at process.processImmediate (node:internal/timers:574:21)
 test at test/group-work.test.js:175:70
 ✖ formal submit wakes each coordinator once after the owner finishes (102.273542ms)
   Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
 
 test at test/group-work.test.js:175:70
 ✖ formal block wakes each coordinator once after the owner finishes (99.776166ms)
   Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
 
 test at test/group-work.test.js:175:70
 ✖ formal final wakes each coordinator once after the owner finishes (109.578875ms)
   Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
 
 test at test/group-work.test.js:175:70
 ✖ formal notice-failure wakes each coordinator once after the owner finishes (116.36275ms)
   Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
 
 test at test/group-work.test.js:2970:1
 ✖ Z site clarification creates one durable card and an explicit supplement reuses it (78.828875ms)
@@ -1328,7 +1328,7 @@ test at test/group-work.test.js:2970:1
   + 'planning'
   - 'clarify'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2979:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:2979:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1348,7 +1348,7 @@ test at test/group-work.test.js:3147:1
   - 'Change the empty label.'
                            ^
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3167:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3167:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1367,7 +1367,7 @@ test at test/group-work.test.js:3210:1
   + 'not_sent'
   - 'needs_document'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3224:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3224:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1386,7 +1386,7 @@ test at test/group-work.test.js:3247:1
   + 'Create a daily table.'
   - '1. Create the daily table.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3262:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3262:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1403,19 +1403,19 @@ test at test/group-work.test.js:3453:1
   
   'Error: Pick a qualified executing Bot from this group; management and execution require separate contexts.'
   
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3475:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:3475:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Pick a qualified executing Bot from this group; management and execution require separate contexts.
-        at checkOwner (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:15:129)
-        at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:148:5
+        at checkOwner (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:15:129)
+        at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:148:5
         at Array.map (<anonymous>)
-        at savePlan (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:146:28)
-        at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:884:7)
-        at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-        at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28,
+        at savePlan (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:146:28)
+        at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:884:7)
+        at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+        at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28,
     expected: /other than the dispatching manager/,
     operator: 'rejects',
     diff: 'simple'
@@ -1424,9 +1424,9 @@ test at test/group-work.test.js:3453:1
 test at test/group-work.test.js:3895:1
 ✖ the Main Bot prepares Git assignments and reserves disjoint files across cards (7529.744334ms)
   Error: This card has different details.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:867:113)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:867:113)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
 
 test at test/group-work.test.js:4163:1
 ✖ an intake has one phase through pickup, scoped clarification, dispatch and optional final acceptance (86.104667ms)
@@ -1434,19 +1434,19 @@ test at test/group-work.test.js:4163:1
   
   'Error: Pick a qualified executing Bot from this group; management and execution require separate contexts.'
   
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:4176:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:4176:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Pick a qualified executing Bot from this group; management and execution require separate contexts.
-        at checkOwner (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:15:129)
-        at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:148:5
+        at checkOwner (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:15:129)
+        at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:148:5
         at Array.map (<anonymous>)
-        at savePlan (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:146:28)
-        at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:884:7)
-        at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-        at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28,
+        at savePlan (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:146:28)
+        at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:884:7)
+        at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+        at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28,
     expected: /other than/,
     operator: 'rejects',
     diff: 'simple'
@@ -1458,7 +1458,7 @@ test at test/group-work.test.js:4255:1
   
   'planning' !== 'done'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:4263:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:4263:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1472,9 +1472,9 @@ test at test/group-work.test.js:4255:1
 test at test/group-work.test.js:4424:1
 ✖ accepted work, plan controls and group task diagnostics share the durable card (106.408959ms)
   Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
 
 test at test/group-work.test.js:4489:1
 ✖ a delegated feature candidate returns with feedback then integrates the retested commit into dev (614.660709ms)
@@ -1482,15 +1482,15 @@ test at test/group-work.test.js:4489:1
   
   'Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.'
   
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:4517:3)
+      at async TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/group-work.test.js:4517:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-        at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-        at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-        at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28,
+        at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+        at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+        at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28,
     expected: /Keep feature validation on the feature branch/,
     operator: 'rejects',
     diff: 'simple'
@@ -1499,6 +1499,6 @@ test at test/group-work.test.js:4489:1
 test at test/group-work.test.js:4611:1
 ✖ editing an active project card wakes its coordinator and reclaims the stopped writer in the revised plan (660.644833ms)
   Error: Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+      at changeProject (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:864:15)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:681:18)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28

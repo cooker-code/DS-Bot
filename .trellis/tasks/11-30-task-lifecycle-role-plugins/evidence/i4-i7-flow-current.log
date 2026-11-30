@@ -562,7 +562,7 @@ test at test/project-card-timing.test.js:58:1
   + }
   - undefined
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-card-timing.test.js:62:10)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-card-timing.test.js:62:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -581,7 +581,7 @@ test at test/project-card-timing.test.js:58:1
 test at test/task-lifecycle-flow.test.js:312:1
 ✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (1253.781709ms)
   Error: The task or coordinator changed. Read the current card.
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:221:115)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28 {
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:221:115)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28 {
     issueId: 'issue-3'
   }
