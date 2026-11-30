@@ -132,8 +132,8 @@ export function TaskRoleSettings({ room, roster, readOnly }) {
     }, failure => { if (!abort.signal.aborted) setError(failure.message) })
     return () => abort.abort()
   }, [room.id, reload])
-  const roleDefinitions = useMemo(() => asList(catalog?.roles).filter(role => role?.id && ORDINARY_ROLE_IDS.has(role.id)), [catalog])
-  const roles = useMemo(() => roleDefinitions.filter(role => role.enabled !== false), [roleDefinitions])
+  const roleDefinitions = useMemo(() => asList(catalog?.roles).filter(role => role?.id), [catalog])
+  const roles = useMemo(() => roleDefinitions.filter(role => ORDINARY_ROLE_IDS.has(role.id) && role.enabled !== false), [roleDefinitions])
   const prompts = useMemo(() => asList(catalog?.prompts), [catalog])
   const apiBindings = useMemo(() => asList(catalog?.apiBindings), [catalog])
   const membersForBindings = current => {
@@ -164,13 +164,14 @@ export function TaskRoleSettings({ room, roster, readOnly }) {
   const members = room.members.map(id => roster.byId[id]).filter(Boolean)
   return h(Card, { title: t('Professional roles') },
     h('p', { className: 'bt-set-hint bt-role-intro' }, t('Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.')),
+    bindings && !bindings.coordinatorBotId ? h('p', { className: 'bt-set-hint', role: 'status' }, t('Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.')) : null,
     error ? h('div', { className: 'bt-role-error', role: 'alert' }, h('span', null, error), h('button', { type: 'button', className: 'bt-mini', disabled: busy, onClick: () => setReload(value => value + 1) }, t('Retry'))) : null,
     !catalog || !bindings ? h('p', { className: 'bt-set-hint', role: 'status' }, t('Loading roles…'))
       : roles.length === 0 ? h('p', { className: 'bt-set-hint' }, t('No professional roles are available.'))
         : h('div', { className: 'bt-role-members', 'aria-busy': busy || undefined }, members.map(member =>
           h(RoleChips, { key: member.id, member, roles, selected: selectedFor(member.id), disabled: readOnly || busy, onToggle: toggle }))),
     catalog ? h('div', { className: 'bt-role-prompts' }, roleDefinitions.map(role => h('section', { key: role.id, className: 'bt-role-card' },
-      h(RoleDefinition, { role, readOnly, onUpdated: () => setReload(value => value + 1) }),
+      h(RoleDefinition, { role, readOnly: readOnly || role.protected, onUpdated: () => setReload(value => value + 1) }),
       h(RolePrompt, { role, prompts, apiBindings, readOnly, onUpdated: () => setReload(value => value + 1) })))) : null)
 }
 

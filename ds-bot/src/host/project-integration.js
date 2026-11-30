@@ -67,9 +67,9 @@ function testedCandidate(card, round) {
   return commitId(candidate) ? candidate.toLowerCase() : undefined
 }
 
-function operationId(card, round, candidate, authorization, expectedBase) {
+function operationId(card, round, candidate, authorization) {
   return 'integration-' + createHash('sha256').update(JSON.stringify([card.id, card.plans?.at(-1)?.version, card.rounds.indexOf(round) + 1,
-    candidate, authorization.id, authorization.repository, authorization.targetKind, authorization.targetRef, expectedBase])).digest('hex').slice(0, 24)
+    candidate, authorization.id, authorization.repository, authorization.targetKind, authorization.targetRef])).digest('hex').slice(0, 24)
 }
 
 function appendOperation(card, value) {
@@ -271,12 +271,13 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
       throw new Error('The authorized remote target is not supported by the installed GitHub provider.')
     }
     const localRepository = candidate.repository ? await projectRepository(rt, room, candidate.repository) : undefined
-    const operation = { id: operationId(card, round, candidate.commit, authorization, expectedBase), state: 'intent', stage: 'integration', itemId: node.itemId,
+    const operation = { id: operationId(card, round, candidate.commit, authorization), state: 'intent', stage: 'integration', itemId: node.itemId,
       round: roundNumber, planVersion: round.lifecycleBinding?.planVersion ?? card.plans?.at(-1)?.version, requirementsVersion: round.lifecycleBinding?.requirementsVersion,
       candidate: candidate.commit, expectedTargetCommit: expectedBase, repository: authorization.repository, targetKind: authorization.targetKind, targetRef: authorization.targetRef,
       authorizationId: authorization.id, actor, source: source.exchangeId, session, intendedAt: Date.now() }
     const intent = await saveIntent(rt, room, taskId, operation)
     const newIntent = intent.created
+    const expectedTargetCommit = intent.operation.expectedTargetCommit
     try {
       const savePull = async pullRequest => saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.pullRequest = pullRequest; saved.prObservedAt = Date.now() })
       if (!newIntent) {
@@ -291,8 +292,8 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
             recovered = { number: found.number, url: found.url }; await savePull(recovered)
           } else {
             const target = await provider.target({ repository: authorization.repository, targetRef: authorization.targetRef })
-            if (!recoveryDecision(card, operation.id) || target !== expectedBase) throw new Error('The missing remote pull-request receipt requires a saved assistant decision and unchanged target before recovery.')
-            const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit: expectedBase, localRepository, card, onPull: savePull })
+            if (!recoveryDecision(card, operation.id) || target !== expectedTargetCommit) throw new Error('The missing remote pull-request receipt requires a saved assistant decision and unchanged target before recovery.')
+            const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit, localRepository, card, onPull: savePull })
             await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = remote.mergeCommit; saved.pullRequest = remote.pullRequest; saved.recoveredAt = Date.now() })
           }
         }
@@ -301,12 +302,12 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
           if (checked.state === 'MERGED' && checked.mergeCommit?.oid) {
             await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = checked.mergeCommit.oid; saved.recoveredAt = Date.now() })
           } else if (checked.state === 'OPEN' && checked.headRefOid === candidate.commit && checked.baseRefName === authorization.targetRef) {
-            const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit: expectedBase, localRepository, card, initialPull: checked, onPull: savePull })
+            const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit, localRepository, card, initialPull: checked, onPull: savePull })
             await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = remote.mergeCommit; saved.pullRequest = remote.pullRequest; saved.recoveredAt = Date.now() })
           } else throw new Error('The previous remote integration intent remains unresolved; ask the task assistant to coordinate it.')
         }
       } else {
-        const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit: expectedBase, localRepository, card, onPull: savePull })
+        const remote = await remoteIntegration(rt, { authorization, candidate, expectedTargetCommit, localRepository, card, onPull: savePull })
         await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = remote.mergeCommit; saved.pullRequest = remote.pullRequest; saved.completedAt = Date.now() })
       }
     } catch (error) {
@@ -322,12 +323,13 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
   if (candidate.repository && await realpath(candidate.repository).catch(() => undefined) !== repository)
     throw new Error('The development receipt repository does not match the authorized integration repository.')
   if (!authorization.operations.includes('merge') && !authorization.operations.includes('local-merge')) throw new Error('The user authorization does not permit a local merge.')
-  const operation = { id: operationId(card, round, candidate.commit, authorization, expectedBase), state: 'intent', stage: 'integration', itemId: node.itemId,
+  const operation = { id: operationId(card, round, candidate.commit, authorization), state: 'intent', stage: 'integration', itemId: node.itemId,
     round: roundNumber, planVersion: round.lifecycleBinding?.planVersion ?? card.plans?.at(-1)?.version, requirementsVersion: round.lifecycleBinding?.requirementsVersion,
     candidate: candidate.commit, expectedTargetCommit: expectedBase, repository, targetKind: authorization.targetKind, targetRef: authorization.targetRef, authorizationId: authorization.id,
     actor, source: source?.exchangeId, session, intendedAt: Date.now() }
   const intent = await saveIntent(rt, room, taskId, operation)
   const newIntent = intent.created
+  const expectedTargetCommit = intent.operation.expectedTargetCommit
   const target = 'refs/heads/' + authorization.targetRef
   let base
   try {
@@ -339,7 +341,7 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
       if (!await isAncestor(repository, candidate.commit, base)) throw new Error('The saved local operation has no verified merge result; ask the task assistant to coordinate it.')
       await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = base; saved.recoveredAt = Date.now() })
     }
-    if (newIntent && base !== expectedBase) throw new Error('The target branch changed from the expected baseline; do not merge a stale observation.')
+    if (newIntent && base !== expectedTargetCommit) throw new Error('The target branch changed from the expected baseline; do not merge a stale observation.')
     if (newIntent && await isAncestor(repository, candidate.commit, base)) {
       await saveOutcome(rt, room, taskId, operation.id, (current, saved) => { saved.state = 'merged'; saved.mergeCommit = base; saved.completedAt = Date.now(); saved.alreadyContained = true })
     } else if (newIntent) {
@@ -362,7 +364,7 @@ export async function integrateProjectTask(rt, room, args, actor, { source, sess
   }
   try {
     const mergeCommit = rt.roomOf(room.id).projectCards[taskId].lifecycle.integrationOperations.find(item => item.id === operation.id).mergeCommit
-    const diff = await git(repository, 'diff', '--check', expectedBase + '..' + mergeCommit)
+    const diff = await git(repository, 'diff', '--check', expectedTargetCommit + '..' + mergeCommit)
     const saved = rt.roomOf(room.id).projectCards[taskId].lifecycle.integrationOperations.find(item => item.id === operation.id)
     return await finalizeIntegration(rt, room, taskId, roundNumber, node, candidate, authorization, saved,
       [{ name: 'git-diff-check', state: 'passed', output: diff, at: Date.now() }])

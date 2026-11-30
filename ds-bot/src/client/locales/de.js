@@ -2064,6 +2064,8 @@ Object.assign(DE, {
   'Save new prompt version': 'Neue Prompt-Version speichern', 'Edit default prompt': 'Standard-Prompt bearbeiten', 'Prompt history ({count})': 'Prompt-Verlauf ({count})',
   'Stopping task…': 'Aufgabe wird gestoppt…', 'Active task sessions: {count}': 'Aktive Aufgabensitzungen: {count}', 'Stop reason': 'Stoppgrund',
   'Task stop verified': 'Aufgabenstopp bestätigt', 'Stop reason: {reason}': 'Stoppgrund: {reason}',
+  'Task assistant required': 'Aufgabenassistenz erforderlich',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': 'Wähle unter Sonderernennungen eine andere Aufgabenassistenz. Der Administrator nimmt v1-Anfragen entgegen und kommuniziert Ergebnisse, plant oder koordiniert die Aufgabenarbeit jedoch nicht.',
 })
 
 export const HOST_ERRORS_DE = [

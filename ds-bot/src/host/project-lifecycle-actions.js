@@ -55,7 +55,7 @@ export function maybeRequestLifecycleAcceptance(card) {
     requestedAt: Date.now(), status: 'pending' }
 }
 
-const coordinatingBot = (rt, room) => room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room)) ? undefined : assistantId(room) ?? room.admin
+const coordinatingBot = (rt, room) => room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room)) ? undefined : assistantId(room)
 const getCard = (rt, roomId, taskId) => rt.roomOf(roomId)?.projectCards?.[taskId]
 
 export function recordLifecycleIssue(rt, room, card, args, actor = 'system') {
@@ -63,7 +63,9 @@ export function recordLifecycleIssue(rt, room, card, args, actor = 'system') {
   for (const key of ['reason', 'evidence', 'waitingFor']) if (typeof safe[key] === 'string') safe[key] = rt.redactSecrets?.(safe[key]) ?? safe[key]
   const result = reportTaskIssue(card, safe, actor)
   const issue = card.lifecycle.issues.find(item => item.id === result.issue.id)
-  issue.coordinatorId = coordinatingBot(rt, room)
+  const coordinator = coordinatingBot(rt, room)
+  if (coordinator) issue.coordinatorId = coordinator
+  else delete issue.coordinatorId
   issue.notification ??= { id: 'task-issue:' + card.id + ':' + issue.id,
     state: actor === issue.coordinatorId ? 'in_context' : 'pending' }
   return result
@@ -211,7 +213,7 @@ export async function executeLifecycleAction(rt, args, context) {
     if (!rt.integrateProjectTask) throw new Error('Git integration capability is unavailable.')
     return rt.integrateProjectTask(room, args, actor, { source, session })
   }
-  if (!manager || !runsProject(rt, room, actor) || room.sessions?.[actor] !== session) throw new Error('Use the appointed coordinator management session.')
+  if (!manager || !runsProject(rt, room, actor, card) || room.sessions?.[actor] !== session) throw new Error('Use the appointed coordinator management session.')
   if (!card.lifecycle && args.action !== 'reconcile_stage') throw new Error('This historical card requires controlled reconciliation first.')
   if (args.action === 'stop') {
     await rt.stopProjectTask(room, args, actor)
@@ -251,7 +253,7 @@ export async function executeLifecycleAction(rt, args, context) {
   let result
   await rt.save({ required: true, mutate() {
     const current = getCard(rt, room.id, card.id)
-    if (!current || rt.roomOf(room.id) !== room || current.lifecycle?.revision !== beforeVersion || !isDeepStrictEqual(planningBasis(current), expectedBasis) || !runsProject(rt, room, actor)) throw new Error('The task or coordinator changed. Read the current card.')
+    if (!current || rt.roomOf(room.id) !== room || current.lifecycle?.revision !== beforeVersion || !isDeepStrictEqual(planningBasis(current), expectedBasis) || !runsProject(rt, room, actor, current)) throw new Error('The task or coordinator changed. Read the current card.')
     const draft = structuredClone(current)
     if (args.action === 'submit_requirements') {
       if (draft.lifecycle.issues.some(issue => issue.state !== 'resolved' && issue.blocksCompletion !== false)) throw new Error('Resolve the recorded planning problems before publishing execution.')

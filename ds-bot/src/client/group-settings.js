@@ -130,7 +130,13 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
   const outside = roster.bots.filter(bot => !room.members.includes(bot.id))
   const admin = roster.byId[room.admin]
   const enabled = taskManagementEnabled(room)
+  // New groups persist an explicit (possibly empty) ordinary-role relation.  That
+  // distinguishes them from legacy rooms, whose absent relation still follows the
+  // compatibility projection.  A new group must appoint its own, distinct task
+  // assistant instead of silently treating the administrator as coordinator.
+  const requiresTaskAssistant = Object.hasOwn(room, 'memberRoles')
   const assistantInvalid = room.unresolvedTaskAssistant ? 'The previous assistant name could not be matched to one member.'
+    : requiresTaskAssistant && !room.projectAssistantId ? 'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.'
     : !room.projectAssistantId ? undefined
     : !members.some(member => member.id === room.projectAssistantId) ? 'The appointed assistant has left the group.'
     : !admin ? 'Choose a group admin to activate the assistant.'
@@ -176,8 +182,8 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
     h(Card, { title: t('Members · {count}', { count: members.length }),
       headerAction: h(Segmented, { label: t('Member settings'), value: memberView }, memberViews.map(([id, label]) =>
         h('button', { key: id, type: 'button', 'aria-pressed': memberView === id, onClick: () => setMemberView(id) }, t(label)))) },
-      assistantInvalid && memberView === 'role' ? h(Row, { label: t('Invalid binding'), hint: t(assistantInvalid) },
-        h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t('Invalid binding'),
+      assistantInvalid && memberView === 'role' ? h(Row, { label: t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'), hint: t(assistantInvalid) },
+        h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'),
           onChange: () => update({ projectAssistantId: null }) },
           h('option', { value: 'invalid', disabled: true }, t('Invalid binding')),
           h('option', { value: 'member' }, t('Member')))) : null,
@@ -203,6 +209,7 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
       h('div', { className: 'bt-set-row bt-gs-note' }, h('span', { className: 'bt-set-hint' },
         // The host checks for two members on every change, even a rename.
         members.length < 2 ? t('Add a Bot first: a group chat needs at least two.')
+          : requiresTaskAssistant && !room.projectAssistantId ? t('Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.')
           : admin ? t('{name} leads this group: it can call members with @Name, change the group, and post here.', { name: admin.name })
             : t('No admin yet. An admin can call members with @Name, change the group, and post here.')))),
     h(TaskRoleSettings, { key: room.id, room, roster, readOnly: roster.readOnly }),

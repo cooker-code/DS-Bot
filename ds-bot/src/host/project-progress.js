@@ -1,5 +1,5 @@
 import { stageTaskRoleIssues } from './task-role-issues.js'
-import { assistantId } from './project-assistant.js'
+import { assistantId, stageMissingTaskAssistant } from './project-assistant.js'
 import { advancePlanLifecycle } from './project-plan.js'
 import { checkProjectStart, currentBinding } from './project-recovery.js'
 import { beginValidation } from './project-validation.js'
@@ -117,11 +117,15 @@ export function install(rt) {
         try {
           // A group conversation can roll over after dispatch. Resolve the current
           // legal coordinator instead of targeting the old dispatching part.
-          const managerId = assistantId(room) ?? room.admin
+          const managerId = assistantId(room)
+          if (!managerId) throw new Error('Appoint a task assistant before delivering the saved task work.')
           const managerSession = managerId && await rt.memberSession(room, managerId)
           if (!managerSession) throw new Error('The current project coordinator session is unavailable.')
           if (!stillActive()) continue
-          if (delivery.kind === 'p08') await rt.deliver({ roomId: room.id, sessionId: await rt.memberSession(room, delivery.ownerId),
+          const round = card.rounds[delivery.round - 1]
+          const executionSession = rt.protocolWorksView?.().find(work => work.dispatchId === round.dispatchId)?.toSession ?? round.executionSession ?? rt.state.works?.[round.dispatchId]?.toSession
+          if (delivery.kind === 'p08' && !executionSession) throw new Error('The original formal execution session is unavailable for its submission reminder.')
+          if (delivery.kind === 'p08') await rt.deliver({ roomId: room.id, sessionId: executionSession,
             toId: delivery.ownerId, fromId: managerId, taskId: card.id, role: 'request', exchangeId: delivery.dispatchId,
             protocolDeliveryId: delivery.id, parentExchangeId: delivery.dispatchId, text: delivery.message, cardRound: delivery.round, resumed: true })
           else await tool.execute({ to: target.name, taskId: card.id, card_round: delivery.round, request_id: delivery.id, reply_to: 'user', when: 'now', message: 'Execute the saved assignment. The host will provide its durable task handoff.' },
@@ -145,6 +149,7 @@ export function install(rt) {
       if (!card || card.lifecycle?.schemaVersion !== 1) return
       const before = clone(card)
       const room = locate(roomId, taskId).room
+      stageMissingTaskAssistant(rt, room, card)
       const undoRoles = stageTaskRoleIssues(rt, [{ ...room, projectCards: { [card.id]: card } }], 'Saved task roles no longer match the current group members or role definition.')
       try {
         result = advancePlanLifecycle(card)

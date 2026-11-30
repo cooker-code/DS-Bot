@@ -374,7 +374,8 @@ export function install(rt) {
         const fromPart = callerPart(exec).fromPart
         const projectRecipient = Boolean(handoff || coordinator)
         let chat = projectRecipient ? await rt.memberSession(projectRoom, target.id) : rt.chatOf(target.id)
-        if (exec.protocolDispatch && args.when !== 'queue') chat = await rt.protocolExecutionSession(target, chat, projectRoom)
+        if (exec.protocolDispatch && args.when !== 'queue') chat = await rt.protocolExecutionSession(target, chat, projectRoom,
+          { separate: target.id === projectRoom?.admin || target.id === assistantId(projectRoom) })
         const agent = await rt.resolveAgent(chat)
         const status = rt.statusOf(target.id)
         // A request it has not read yet, sent for the same work, takes this one in, so

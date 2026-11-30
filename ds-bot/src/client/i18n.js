@@ -2196,6 +2196,8 @@ const HOST_ZH = {
   'Stop reason': '停止原因',
   'Task stop verified': '任务已停止并完成核验',
   'Stop reason: {reason}': '停止原因：{reason}',
+  'Task assistant required': '需要任务助理',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': '请在「特殊任命」中选择另一位任务助理。管理员接收 v1 需求并对外沟通结果，不负责规划或协调任务工作。',
 }
 Object.assign(ZH, HOST_ZH)
 

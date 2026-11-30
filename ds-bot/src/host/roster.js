@@ -1,5 +1,6 @@
 import { taskError } from '../shared/task-settings.js'
 import { memberSettings, setMemberSettings } from './team-storage/member-settings.js'
+import { stageTaskRoleIssues } from './task-role-issues.js'
 // Roster: creating, changing, and deleting Bots and group chats, the Main Bot role, and
 // the first Main Bot of a new team.
 import { openSessions } from './threads.js'
@@ -818,10 +819,142 @@ export function install(rt) {
     if (sid && moving) await rt.followFolder({ botId: bot.id, roomId: room.id })
   }
 
+  async function updateRoomMembership(id, patch, actorId) {
+    const asked = rt.roomOf(id)
+    if (!asked) throw new Error('Unknown group chat')
+    const moving = patch.workDir !== undefined
+    const workDir = moving ? await rt.cleanWorkDir(patch.workDir ?? '') : undefined
+    const clash = workDir === undefined ? undefined : await rt.privateClash(workDir)
+    if (clash) throw new Error(`${workDir} is in or around the folder of ${clash.name}, a private Bot, so a group cannot work there`)
+    const changes = [], names = ids => ids.map(member => liveBot(member)?.name).filter(Boolean).join(', ')
+    let retiredRoom, renamed = false, permissionChanged = false, folderChanged = false
+    let removed = [], rolesChanged = false, assistantChanged = false, taskManagementEnabled = false, undoIssues
+    await rt.save({ required: true, mutate() {
+      const room = rt.roomOf(id)
+      if (room !== asked) throw taskError('GROUP_CONTEXT_REQUIRED')
+      const { members, admin, assistant, name, notice, permission } = planRoomChange(room, patch, actorId)
+      const before = structuredClone(room)
+      const beforeSettings = structuredClone(memberSettings(room))
+      const beforeSwitching = state.switching === undefined ? undefined : structuredClone(state.switching)
+      const beforeSections = state.sections === undefined ? undefined : structuredClone(state.sections)
+      const restore = () => {
+        undoIssues?.()
+        for (const key of Object.keys(room)) delete room[key]
+        Object.assign(room, before)
+        setMemberSettings(room, beforeSettings)
+        if (beforeSwitching === undefined) delete state.switching
+        else state.switching = beforeSwitching
+        if (beforeSections === undefined) delete state.sections
+        else state.sections = beforeSections
+      }
+      const added = members.filter(member => !room.members.includes(member))
+      removed = room.members.filter(member => !members.includes(member))
+      try {
+        if (added.length) changes.push(`added ${names(added)}`)
+        if (names(removed)) changes.push(`removed ${names(removed)}`)
+        const oldRoles = room.memberRoles, explicit = Array.isArray(oldRoles)
+        const legacyRoles = Object.entries(room.taskRoleBindings?.roles ?? {}).flatMap(([roleId, binding]) =>
+          ['development', 'testing', 'git-integration'].includes(roleId) && binding?.enabled
+            ? (binding.members ?? []).map(botId => ({ botId, roleId, enabled: true, assignedAt: 0, assignedBy: 'legacy', version: room.taskRoleBindings?.version ?? 0, migratedFrom: 'taskRoleBindings' })) : [])
+        const sourceRoles = explicit ? oldRoles : legacyRoles
+        const nextRoles = sourceRoles.map(record => removed.includes(record.botId) && record.enabled !== false
+          ? { ...record, enabled: false, removedAt: Date.now(), removedBy: actorId ?? 'user' } : record)
+        const roleChanged = removed.length && (!explicit || nextRoles.some((record, index) => record !== sourceRoles[index]))
+        const beforeVersion = Number.isSafeInteger(room.memberRoleVersion) ? room.memberRoleVersion : (Number.isSafeInteger(room.taskRoleBindings?.version) ? room.taskRoleBindings.version : 0)
+        for (const member of removed) if (room.seen) delete room.seen[member]
+        room.members = members
+        if (removed.length) room.roleConfigEvents = [...(room.roleConfigEvents ?? []), { id: randomUUID(), kind: 'members_removed', entityType: 'members_removed', entityId: room.id,
+          actor: actorId ?? 'user', by: actorId ?? 'user', at: Date.now(), before: before.members, after: [...members], members: [...removed] }]
+        if (roleChanged) {
+          room.memberRoles = nextRoles
+          room.memberRoleVersion = beforeVersion + 1
+          if (room.taskRoleBindings) room.taskRoleBindings = { ...room.taskRoleBindings, version: room.memberRoleVersion }
+          room.roleConfigEvents = [...room.roleConfigEvents, { id: randomUUID(), kind: 'member_roles_disabled', entityType: 'member-role', entityId: room.id,
+            version: room.memberRoleVersion, actor: actorId ?? 'user', by: actorId ?? 'user', at: Date.now(), before: sourceRoles, after: nextRoles, members: [...removed], beforeVersion, afterVersion: room.memberRoleVersion }]
+          undoIssues = stageTaskRoleIssues(rt, [room], 'The assigned Bot was removed from this group and its professional role was disabled.')
+          rolesChanged = true
+        }
+        if (admin !== (room.admin ?? null)) changes.push(admin ? `made ${rt.botOf(admin).name} the admin` : 'removed the admin')
+        room.admin = admin
+        if (patch.projectAssistantId !== undefined) {
+          delete room.unresolvedTaskAssistant
+          room.projectAssistantId = assistant
+          assistantChanged = true
+          changes.push(assistant ? 'appointed the task assistant' : 'removed the task assistant')
+        }
+        recordRoleAppointment(room, 'administrator_changed', before.admin ?? null, room.admin ?? null, actorId)
+        recordRoleAppointment(room, 'task_assistant_changed', before.projectAssistantId ?? null, room.projectAssistantId ?? null, actorId)
+        if (patch.taskManagementEnabled !== undefined) { room.taskManagementEnabled = patch.taskManagementEnabled; taskManagementEnabled = patch.taskManagementEnabled === true; changes.push(patch.taskManagementEnabled ? 'enabled task management' : 'disabled task management') }
+        if (patch.contextPolicy !== undefined) room.contextPolicy = patch.contextPolicy
+        if (patch.mode !== undefined && patch.mode !== room.mode) {
+          room.mode = patch.mode
+          changes.push(patch.mode === 'admin' ? 'plain messages now go to the admin first' : 'every member now replies in turn')
+        }
+        if (notice !== undefined && notice !== (room.notice ?? '')) { room.notice = notice; changes.push(notice ? 'updated the notice' : 'cleared the notice') }
+        if (moving && workDir !== room.workDir) {
+          folderChanged = true; delete room.folderNotice
+          if (workDir === undefined) delete room.workDir
+          else room.workDir = workDir
+          if (room.memberDirs) {
+            for (const member of Object.keys(room.memberDirs)) if (!memberSettings(room)[member]?.override) delete room.memberDirs[member]
+            if (!Object.keys(room.memberDirs).length) delete room.memberDirs
+          }
+          changes.push(workDir ? `every member now works in ${workDir} here` : 'every member works in its own folder again')
+        }
+        if (name !== undefined) {
+          if (name) { room.named = true; room.name = name }
+          else delete room.named
+        }
+        if (!room.named) room.name = autoRoomName(members)
+        renamed = room.name !== before.name
+        if (renamed) changes.push(`renamed it "${room.name}"`)
+        if (permission !== undefined && (permission ?? undefined) !== room.permission) {
+          permissionChanged = true
+          if (permission === null) delete room.permission
+          else room.permission = permission
+          changes.push(permission ? `every member now works with the ${permission} permissions here` : 'every member uses its own permissions again')
+        }
+        if (patch.section !== undefined || patch.sectionId !== undefined) {
+          const nextSection = resolveSectionInput({ section: patch.section, sectionId: patch.sectionId })
+          if ((nextSection ?? undefined) !== room.sectionId) {
+            if (nextSection == null) { delete room.sectionId; changes.push('removed it from its sidebar section') }
+            else { room.sectionId = nextSection; changes.push(`moved it to section "${(state.sections ?? []).find(section => section.id === nextSection)?.name ?? nextSection}"`) }
+          }
+        }
+        // Persist removal of Session references/settings with membership; archive
+        // only after commit, using the original Session IDs rather than a rejoined Bot.
+        retiredRoom = before
+        setMemberSettings(retiredRoom, beforeSettings)
+        const nextSettings = { ...memberSettings(room) }
+        for (const member of removed) {
+          delete nextSettings[member]
+          if (room.memberDirs) delete room.memberDirs[member]
+          const session = room.sessions?.[member]
+          if (session && state.switching) delete state.switching[session]
+          for (const segment of room.segments?.[member] ?? []) if (state.switching) delete state.switching[segment.sessionId]
+          if (room.sessions) delete room.sessions[member]
+          if (room.segments) delete room.segments[member]
+        }
+        setMemberSettings(room, nextSettings)
+      } catch (error) { restore(); throw error }
+      return restore
+    } })
+    for (const member of removed) rt.dropGroupSession(retiredRoom, member)
+    if (folderChanged) await rt.followFolder({ roomId: asked.id }).catch(error => rt.warn('ds-bot: group folder follow-up failed: %s', error))
+    if (permissionChanged) await rt.refreshRoomPermission?.(asked)
+    if (renamed) await retitleRoom(asked)
+    if (rolesChanged) for (const card of Object.values(asked.projectCards ?? {})) if (card.lifecycle) await rt.taskLifecycleChanged?.(asked.id, card.id)
+    if (assistantChanged || taskManagementEnabled) rt.scheduleProjectHandoffScan?.(0)
+    return { room: asked, changes }
+  }
+
   async function updateRoom(id, patch, actorId) {
     const asked = rt.roomOf(id)
     if (asked === undefined) throw new Error('Unknown group chat')
     planRoomChange(asked, patch, actorId)
+    if (patch.members !== undefined || patch.add !== undefined || patch.remove !== undefined) {
+      return updateRoomMembership(id, patch, actorId)
+    }
     const keys = Object.keys(patch).filter(key => patch[key] !== undefined)
     if (keys.length && keys.every(key => ['admin', 'projectAssistantId', 'taskManagementEnabled', 'contextPolicy'].includes(key))) {
       const changes = []

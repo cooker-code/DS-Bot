@@ -10,6 +10,7 @@ import { fakeContext } from './fake-ctx.js'
 import { splitTeamStorage } from '../src/host/team-storage/split.js'
 import { install as installLifecycleProgress } from '../src/host/project-progress.js'
 import { beginValidation } from '../src/host/project-validation.js'
+import { runsProject } from '../src/host/project-assistant.js'
 
 const seed = () => ({ version: 1, mainBotIds: ['a'], revision: 0, agents: {}, exchanges: [], exchangeTurns: {}, questions: {}, prefs: {}, sections: [], capabilities: { items: {} }, works: {}, requests: {}, views: {}, closedCards: {}, switching: {}, privateArchives: [],
   bots: { a: { id: 'a', name: 'Reception', role: 'Reception', sessionId: 'a', createdAt: 1 }, m: { id: 'm', name: 'Assistant', role: 'Assistant', sessionId: 'm', createdAt: 2 }, d: { id: 'd', name: 'Developer', role: 'Developer', sessionId: 'd', createdAt: 3 } },
@@ -90,7 +91,7 @@ test('two configured developers receive distinct work items and TODOs, and both 
   const fixture = await host(t)
   await fixture.rt.setTaskRoleBindings('r', { expectedVersion: fixture.rt.getTaskRoleBindings(fixture.rt.state.rooms.r).version,
     members: [{ botId: 'd', roleIds: ['development', 'git-integration'] }, { botId: 'm', roleIds: ['development'] }] })
-  fixture.agent('gm').status = 'running'
+  fixture.agent('gm').status = 'idle'
   const policy = { development: { required: true }, testing: { required: false, reason: 'These two documents have no independent test requirement.' }, integration: { required: false, reason: 'No Git changes.' }, humanAcceptanceRequired: false }
   const { taskId, manager, current } = await newCard(fixture, policy, [developmentNode(), { ...developmentNode(), title: 'Write the second document', ownerId: 'm', instructions: 'Write a separate requested document.' }])
   await fixture.rt.waitForLifecycleIdle()
@@ -157,6 +158,10 @@ test('user role APIs persist multiple roles, immutable prompt adoption, physical
     const versions = catalogDb.prepare('SELECT prompt_id, version, body FROM role_prompt_versions WHERE role_id = ? ORDER BY version').all('development')
     assert.deepEqual(versions.map(value => value.version), [1, 2])
     assert.equal(versions[1].body, updated.value.content)
+    const promptChange = catalogDb.prepare('SELECT actor, before_json, after_json FROM role_config_events WHERE entity_type = ?').get('prompt_changed')
+    assert.equal(promptChange.actor, 'user')
+    assert.equal(JSON.parse(promptChange.before_json).content, initial.content)
+    assert.equal(JSON.parse(promptChange.after_json).content, updated.value.content)
     assert.equal(catalogDb.prepare('SELECT count(*) AS n FROM role_api_bindings').get().n, 5)
     assert.equal(roomDb.prepare('SELECT count(*) AS n FROM group_member_roles WHERE bot_id = ?').get('d').n, 2)
     const snapshots = roomDb.prepare('SELECT prompt_version, prompt_body, adopted_at, item_id FROM task_role_snapshots WHERE role_id = ? ORDER BY round_no').all('development')
@@ -175,7 +180,43 @@ test('user role APIs persist multiple roles, immutable prompt adoption, physical
   const history = (await fixture.call('task-role-history', { roomId: 'r', taskId })).value
   assert.ok(history.snapshots.some(snapshot => snapshot.roleId === 'coordination'))
   assert.deepEqual(history.snapshots.filter(snapshot => snapshot.roleId === 'development').map(snapshot => snapshot.promptVersion), [1, 2])
-  assert.ok(history.catalogEvents.some(event => event.kind === 'prompt_changed'))
+  const change = history.catalogEvents.find(event => event.kind === 'prompt_changed')
+  assert.equal(change.before.content, initial.content)
+  assert.equal(change.after.content, updated.value.content)
+})
+
+test('a new group administrator can save raw v1 but cannot act as its missing assistant', async t => {
+  const fixture = await host(t, value => {
+    delete value.rooms.r.projectAssistantId
+    value.rooms.r.memberRoles = []
+    value.rooms.r.memberRoleVersion = 0
+    return value
+  })
+  const { rt, call } = fixture
+  let bindings = (await call('get-task-role-bindings', { roomId: 'r' })).value
+  assert.deepEqual(bindings.roles.reception.members, ['a'])
+  assert.deepEqual(bindings.roles.coordination.members, [])
+  assert.equal(runsProject(rt, rt.state.rooms.r, 'a'), false)
+  assert.doesNotMatch(rt.taskRolePrompt('ga'), /Coordinator role/)
+  const intake = { kind: 'user', role: 'request', roomId: 'r', intakeId: 'intake', intakeSeq: 1 }
+  await rt.teamTools.find(item => item.name === 'project_task').execute({ action: 'reply', acceptWork: true, title: 'Original request',
+    message: 'The original request is saved. A distinct task assistant must be appointed.', classificationReason: 'The user requested an independently verifiable document.' }, { agent: { id: 'ga' }, projectContext: intake })
+  const card = Object.values(rt.state.rooms.r.projectCards)[0]
+  assert.ok(card?.lifecycle)
+  assert.equal(card.acceptance, undefined)
+  assert.ok(card.lifecycle.issues.some(issue => issue.kind === 'assistant_missing'))
+  const manager = { kind: 'request', role: 'request', roomId: 'r', taskId: card.id }
+  const args = { action: 'submit_requirements', taskId: card.id, version: 1, requirementsVersion: 2, expectedRevision: card.lifecycle.revision,
+    plan: 'The administrator must not analyze this request.', acceptance: 'The distinct assistant analyzes it.', analysisSources: ['raw request'],
+    completionPolicy: { development: { required: true }, testing: { required: false, reason: 'No separate test.' }, integration: { required: false, reason: 'No Git.' } }, nodes: [developmentNode()] }
+  await assert.rejects(fixture.tool(args, 'ga', manager), /appointed coordinator/)
+  assert.equal((await call('update-room', { id: 'r', projectAssistantId: 'a' })).ok, false)
+  assert.equal((await call('update-room', { id: 'r', projectAssistantId: 'm' })).ok, true)
+  bindings = (await call('get-task-role-bindings', { roomId: 'r' })).value
+  assert.deepEqual(bindings.roles.coordination.members, ['m'])
+  assert.equal(runsProject(rt, rt.state.rooms.r, 'm'), true)
+  assert.equal(runsProject(rt, rt.state.rooms.r, 'a'), false)
+  assert.equal(card.lifecycle.requirements, undefined)
 })
 
 test('user administrator transfer has one authority and role/Prompt writes roll back memory and SQLite together', async t => {

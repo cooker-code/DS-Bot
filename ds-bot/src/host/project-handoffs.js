@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { assistantId } from './project-assistant.js'
+import { assistantId, requiresTaskAssistant } from './project-assistant.js'
 import { projectCardSummary, projectSources, projectImages, relatedTaskGuidance } from './project-tasks.js'
 import { taskRoom } from './task-routing.js'
 import { taskMessage } from '../shared/task-message.js'
@@ -32,7 +32,7 @@ export function handoffState(rt, room, card) {
   if (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistant))
     return { status: 'invalid_assistant', retryable: false, reason: 'The appointed task assistant is not a valid non-admin member of this group.' }
   if (!assistant)
-    return { status: 'no_assistant', retryable: false, reason: 'No task assistant is appointed. The group admin owns planning and dispatch.' }
+    return { status: 'no_assistant', retryable: false, reason: requiresTaskAssistant(room, card) ? 'Appoint a different group member as task assistant in group settings, then continue the original task.' : 'No task assistant is appointed. The group admin owns planning and dispatch.' }
   const current = handoff?.toId === assistant && handoff.documentKey === documentKey(card) && handoff.sourceSeq === sourceSequence(rt, room, card)
   if (current && handoff.status === 'delivered')
     return { status: 'delivered', retryable: false, reason: 'The requirement was delivered to the current assistant; wait for its plan.' }
@@ -151,7 +151,7 @@ export function install(rt) {
     if (record?.toId === toId && record.sourceSeq === sourceSeq && (record.documentKey === key || state.status === 'planned') && record.status === 'delivered')
       return { delegated: true, taskId: card.id, assistantId: toId, replay: true }
     if ((!state.retryable && !(continuation && state.status === 'planned')) || state.status === 'needs_document') throw new Error(state.reason)
-    if (!toId) throw new Error('No task assistant is appointed. The group admin must plan this card.')
+    if (!toId) throw new Error('Appoint a task assistant in group settings, then continue this original card.')
     if (!record || record.toId !== toId || record.sourceSeq !== sourceSeq || record.documentKey !== key) {
       const next = { id: randomUUID(), toId, sourceSeq, documentKey: key, status: 'pending', attempts: 0, at: Date.now() }
       await rt.save({ required: true, mutate() {
@@ -240,7 +240,9 @@ export function install(rt) {
             ? 'Read the original cards and their user sources. For each retryable card, normalize its title, requirement and acceptance when needed, then call project_task retry_handoff with that taskId and title, plan, acceptance. This retries the original card to the currently appointed assistant. A successful delivery is not an execution start. Do not ask for routine user confirmation or wait for an unrelated task.'
             : room.projectAssistantId || room.unresolvedTaskAssistant
               ? 'The task assistant binding is invalid. Explain the invalid membership or role; do not guess a replacement or retry dispatch with invalid permissions.'
-              : 'No assistant is appointed. Continue planning the original cards yourself; do not wait for an assistant. Preserve original sources and authorization.',
+              : requiresTaskAssistant(room) || Object.values(room.projectCards ?? {}).some(card => card.lifecycle)
+                ? 'No task assistant is appointed. Ask the user to appoint a different member through group settings. Preserve v1 and the original task; do not analyze v2 or dispatch as the administrator.'
+                : 'No assistant is appointed. Continue planning the original cards yourself; do not wait for an assistant. Preserve original sources and authorization.',
         ].join('\n\n') })
       } catch (error) { rt.warn('ds-bot: unassigned project notification failed: %s', error) }
     }

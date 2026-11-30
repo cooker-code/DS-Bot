@@ -2064,6 +2064,8 @@ Object.assign(KO, {
   'Save new prompt version': '새 프롬프트 버전 저장', 'Edit default prompt': '기본 프롬프트 편집', 'Prompt history ({count})': '프롬프트 기록({count})',
   'Stopping task…': '작업을 중지하는 중…', 'Active task sessions: {count}': '활성 작업 세션: {count}', 'Stop reason': '중지 사유',
   'Task stop verified': '작업 중지가 확인됨', 'Stop reason: {reason}': '중지 사유: {reason}',
+  'Task assistant required': '작업 어시스턴트 필요',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': '특별 임명에서 다른 작업 어시스턴트를 선택하세요. 관리자는 v1 요청을 받고 결과를 대외적으로 전달하지만 작업을 계획하거나 조정하지는 않습니다.',
 })
 
 export const HOST_ERRORS_KO = [

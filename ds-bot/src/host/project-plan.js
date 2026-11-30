@@ -7,6 +7,7 @@ import { advanceLifecycle, lifecycleView, lifecycleRequirementsVersion } from '.
 import { legacyLifecycleProjection } from './project-lifecycle-reconcile.js'
 import { taskRoleEventContext } from './task-role-prompts.js'
 import { taskRoleAllows, taskRoleForNode } from './task-role-plugins.js'
+import { developmentProducerRounds, isInputProducer } from './project-producers.js'
 
 export function field(value, label, max) {
   if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error('Supply ' + label + ' (up to ' + max + ' characters).')
@@ -36,7 +37,7 @@ export const planParameters = {
       workspaceReason: { type: 'string', description: 'Brief user-facing reason for this Git workspace choice, required when the group lets the Main Bot decide.' },
       writePaths: { type: 'array', items: { type: 'string' }, description: 'Exclusive files or directory subtrees relative to workDir. Use [] for read-only work. Include generated files.' },
       fixedOwner: { type: 'boolean', description: 'Require the planned owner across recoveries when the requirement names that person.' },
-      independentReview: { type: 'boolean', description: 'The executor must not have produced any direct input.' },
+      independentReview: { type: 'boolean', description: 'The executor must not have produced any actual upstream development input.' },
       mergeToDev: { type: 'boolean', description: 'Legacy integration node only. For new feature tasks use independentReview=true and writePaths=[] to test the fixed feature commit.' },
       candidateCommit: { type: 'string', description: 'Only for testing an existing candidate from an older round without a verified code receipt. Pin its full commit in the revised plan.' },
       reuseRound: { type: 'integer', description: 'Revision only: reuse the identified, already approved output from this card.' },
@@ -203,7 +204,7 @@ export function savePlan(card, args, room, actor) {
     const original = card.plans.find(plan => plan.version === reused.planNode.version)?.nodes[reused.planNode.node - 1]
     if (!original || !sameWork(original, node)) throw new Error('Reused output must satisfy the same execution requirements.')
     if (node.fixedOwner && reused.ownerId !== node.ownerId) throw new Error('This node requires its designated owner.')
-    if (node.independentReview && reused.planNode.inputs.some(input => card.rounds[input.round - 1].ownerId === reused.ownerId))
+    if (node.independentReview && isInputProducer(card, reused, reused.ownerId))
       throw new Error('The review must be independent of upstream producers.')
     const previousInputs = card.rounds[node.reuseRound - 1].planNode.inputs.map(input => input.round).sort((a, b) => a - b)
     const currentInputs = node.dependsOn.map(no => nodes[no - 1].reuseRound).sort((a, b) => a - b)
@@ -310,7 +311,7 @@ export function lifecyclePlanInputs(card) {
       result: sourceStage === 'testing' ? 'passed' : 'completed', itemId: sourceItemId, round: node.round,
       planVersion: sourcePlanVersion, requirementsVersion: sourceRequirementsVersion,
       targetKind: sourceStage === 'testing' && round.validation ? 'candidate' : node.deliveryKind === 'code' ? 'commit' : node.deliveryKind,
-      independent: Boolean(node.independentReview && round.planNode.inputs.every(input => card.rounds[input.round - 1].ownerId !== round.ownerId)),
+      independent: Boolean(node.independentReview && !isInputProducer(card, round, round.ownerId)),
       artifact, at: round.submittedAt }
     receipts.push(source)
     const targetRequirementsVersion = lifecycleRequirementsVersion(card)
@@ -405,7 +406,7 @@ export function dispatchNode(card, args, room, actor, assignment) {
   if (node.status !== 'ready') throw new Error('Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.')
   checkOwner(room, actor, node.ownerId, { card, node })
   const inputs = node.dependsOn.map(no => ({ node: no, round: views[no - 1].round }))
-  if (node.independentReview && inputs.some(i => card.rounds[i.round - 1].ownerId === node.ownerId)) throw new Error('The review must be independent of upstream producers. Revise the plan before dispatch.')
+  if (node.independentReview && isInputProducer(card, { planNode: { inputs } }, node.ownerId)) throw new Error('The review must be independent of upstream producers. Revise the plan before dispatch.')
   if (node.mergeToDev && !node.candidateCommit && inputs.filter(i => card.rounds[i.round - 1].mainReview?.commit).length !== 1)
     throw new Error('Test and merge requires one approved code candidate.')
   const round = assignment(node.ownerId, node.instructions)
@@ -443,7 +444,7 @@ export function nodeHandoff(card, round) {
       ...(decision.targetTree.commit ? ['Expected commit: ' + decision.targetTree.commit] : [])] : []),
     ...(card.rounds.some(r => r.ownershipTransfer?.version === binding.version && r.ownershipTransfer.node === node.no && r.ownershipTransfer.retainedChanges)
       ? ['Continue with the existing uncommitted changes in this checkout. Inspect the diff against the revised requirement and preserve the previous work.'] : []),
-    ...(node.independentReview && !node.mergeToDev && node.writePaths?.length === 0 && binding.inputs.some(i => card.rounds[i.round - 1].mainReview?.commit)
+    ...(node.independentReview && !node.mergeToDev && node.writePaths?.length === 0 && developmentProducerRounds(card, round).some(input => input.mainReview?.commit)
       ? ['Validate the approved feature candidate against the acceptance criteria. Choose only checks needed to answer them; label extra coverage as a test method. Use project_task checkpoint with checking when a check begins and passedCheck plus evidence when it passes. Reuse existing results and artifact paths. Set checksComplete on the final passing check. After cleanup is verified, submit with cleanupEvidence only. The host creates the receipt; no separate report file or code commit is required.'] : []),
     'Plan v' + card.plans.at(-1).version + ' · Node ' + node.no + ': ' + node.title,
     'Deliverable: ' + node.deliverable, 'Node acceptance: ' + node.acceptance,

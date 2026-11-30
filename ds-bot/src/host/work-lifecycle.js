@@ -21,11 +21,11 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
     state.workSeq = (state.workSeq ?? 0) + 1
     return Object.assign(work, { ref: `W${state.workSeq}`, state: 'open', rounds: 0, worked: false })
   }
-  async function executionSession(bot, original, room) {
+  async function executionSession(bot, original, room, { separate = false } = {}) {
     const agent = await rt.resolveAgent(original)
     const busy = agent.status === 'running' || rt.live.get(original)?.turn !== undefined ||
       Object.values(records()).some(work => work.protocol && work.to === bot.id && work.toSession === original)
-    if (!busy) return original
+    if (!separate && !busy) return original
     const { freshId: sid } = await rt.makeWorkPart(bot, agent, room)
     try {
       await rt.save({ required: true, mutate() {

@@ -2,7 +2,7 @@ import { setProjectQuestions, publicProjectQuestions, questionBlocksNode, openPr
 import { snapshotResultFiles } from './project-result-files.js'
 import { beginValidation, checkpointValidation, validationReceipt, validationInputs } from './project-validation.js'
 import { taskError, editableProjectStatuses } from '../shared/task-settings.js'
-import { assistantId, decidesGitWorkspace, runsProject, projectNotice } from './project-assistant.js'
+import { assistantId, decidesGitWorkspace, runsProject, projectNotice, stageMissingTaskAssistant } from './project-assistant.js'
 // Project cards belong to the group. Keep small assignment records here and resolve
 // the original text and attachments from the group's durable ledger when delivering.
 import { existingProjectDir, manageBranches, taskWorkspaceChoices, resolvePlanWorkspaces, reserveNodePaths, resolveNodeWorkspace, verifiedTree, projectRepository, reviewBaseline, verifyReviewCommit, verifyIntegration } from './project-branches.js'
@@ -91,6 +91,7 @@ async function acceptWork(rt, room, intakeId, reason, title, delegatedSeq, docum
       card.receptionDraft = document
     }
     if (delegatedSeq) card.delegatedSeq = delegatedSeq
+    stageMissingTaskAssistant(rt, room, card)
     return () => {
       delete room.projectCards[card.id]
       delete receipt.reason
@@ -338,7 +339,7 @@ export function developmentHandoff(rt, session, room, card, owner, number, sourc
   if (source?.roomId && source.roomId !== room.id) throw taskError('GROUP_CONTEXT_MISMATCH')
   if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
   if (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) throw taskError('TASK_ASSISTANT_INVALID')
-  if (!runsProject(rt, room, sender) || session !== room.sessions?.[sender]) throw taskError('TASK_ROLE_REQUIRED')
+  if (!runsProject(rt, room, sender, card) || session !== room.sessions?.[sender]) throw taskError('TASK_ROLE_REQUIRED')
   if (!round || !current || round.ownerId !== owner ||
       (source?.intakeId && !card.intakes.includes(source.intakeId))) {
     throw new Error('Verify the project, manager, assigned owner and current round before dispatch.')
@@ -409,7 +410,7 @@ export function install(rt) {
         if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
         if (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) throw taskError('TASK_ASSISTANT_INVALID')
       }
-      const manager = runsProject(rt, room, actor) && room.sessions?.[actor] === session
+      const manager = runsProject(rt, room, actor, room.projectCards?.[id]) && room.sessions?.[actor] === session
       const original = Number.isSafeInteger(source?.intakeSeq) && rt.ledger.record('group-' + room.id, source.intakeSeq)
       const contact = rt.isAdminOf(room, actor) && room.sessions?.[actor] === session
       const intakeRelation = args.action === 'relate' && contact && source?.role === 'request' &&
@@ -442,6 +443,10 @@ export function install(rt) {
       }
       if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'integrate'].includes(args.action)) {
         const round = card.rounds[args.round - 1], node = round && executionNode(card, round)
+        const work = round && rt.protocolWorksView?.().find(work => work.dispatchId === round.dispatchId && work.to === actor)
+        const execution = work?.toSession ?? round?.executionSession ?? round?.planNode?.session
+        if (round && !round.planNode?.supersededBy && !round.planNode?.block && execution && session !== execution)
+          throw new Error('Use the original formal execution conversation for this round.')
         if (node && (!rt.taskRoleAllows(card.lifecycle.roleSnapshot, rt.taskRoleForNode(node), actor) ||
             !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), actor)))
           throw new Error('The assigned task role is no longer available. Ask the coordinator to restore or reassign it.')
@@ -454,7 +459,7 @@ export function install(rt) {
       const handoffOnReply = args.action === 'reply' && args.acceptWork === true && assistant && args.plan && args.acceptance
       if (args.action === 'retry_handoff') {
         if (!card) throw new Error('Choose an existing card in this group.')
-        if (!assistant) throw new Error('No task assistant is appointed. The group admin must plan this card.')
+        if (!assistant) throw new Error('Appoint a task assistant in group settings, then continue this original card.')
         if (card.plans?.length || card.rounds?.length) throw new Error('Continue the saved plan and execution rounds; do not repeat the handoff.')
         if (args.plan !== undefined || args.acceptance !== undefined || args.title !== undefined) {
           const document = { goal: field(args.plan ?? card.goal, 'the requirement', 4000),
@@ -464,7 +469,7 @@ export function install(rt) {
         return JSON.stringify(await rt.retryProjectHandoff(room, room.projectCards[card.id]))
       }
       if (args.action === 'delegate' || handoffOnReply) {
-        if (!assistant) throw new Error('No task assistant is appointed. The group admin must plan this card.')
+        if (!assistant) throw new Error('Appoint a task assistant in group settings, then continue this original card.')
         const intakeId = original?.intakeId
         const linked = intakeId && cardForIntake(room, intakeId)
         if (!assistant || !contact || source?.role !== 'request' || source.roomId !== room.id || source.senderSessionId ||
@@ -698,7 +703,7 @@ export function install(rt) {
         }
         if (previousInbox) draft.projectInbox = previousInbox.map(r => r.id === source?.intakeId ? { ...r } : r)
         const intakeAction = ['attach', 'chat'].includes(args.action)
-        const allowed = intakeAction ? rt.isAdminOf(room, actor) : runsProject(rt, room, actor) || ((args.action === 'clarify' || intakeRelation) && rt.isAdminOf(room, actor))
+        const allowed = intakeAction ? rt.isAdminOf(room, actor) : runsProject(rt, room, actor, card) || ((args.action === 'clarify' || intakeRelation) && rt.isAdminOf(room, actor))
         result = changeProject(rt, draft, args, actor, source, id, allowed && room.sessions?.[actor] === session, observation, session, exec.agent?.session ?? exec.agent)
         if (resultFiles) {
           const target = draft.projectCards[id].rounds[args.round - 1]
@@ -736,6 +741,7 @@ export function install(rt) {
           }
           if (args.action === 'submit' && round?.result && currentBinding(changed, round)) rt.stageFormalProjectResult(changed, round, round.result)
           if (args.action === 'block' && round?.planNode?.block) rt.stageFormalProjectResult(changed, round, 'Execution blocked; the task assistant must coordinate recovery. ' + round.planNode.block.reason)
+          stageMissingTaskAssistant(rt, room, changed)
           advancePlanLifecycle(changed)
           maybeRequestLifecycleAcceptance(changed)
           rt.stageLifecycleNotifications?.(room.id, changed)

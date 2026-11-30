@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { existingProjectDir, verifiedTree } from './project-branches.js'
 import { field, checkOwner, taskWorkspaceFor, pathsOverlap, nodeViews } from './project-plan.js'
+import { isInputProducer } from './project-producers.js'
 
 const run = promisify(execFile)
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -149,7 +150,7 @@ function checkTarget(card, args) {
 
 const requirements = (card, node, round, owner) => {
   if (node.fixedOwner && owner !== node.ownerId) throw new Error('This node requires its designated owner.')
-  if (node.independentReview && round.planNode.inputs.some(input => card.rounds[input.round - 1].ownerId === owner)) throw new Error('Choose a reviewer independent of the upstream producer.')
+  if (node.independentReview && isInputProducer(card, round, owner)) throw new Error('Choose a reviewer independent of the upstream producer.')
 }
 
 export async function inspectRecovery(rt, room, card, args, actor) {

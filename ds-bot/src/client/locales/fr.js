@@ -2035,6 +2035,8 @@ Object.assign(FR, {
   'Save new prompt version': 'Enregistrer une nouvelle version du prompt', 'Edit default prompt': 'Modifier le prompt par défaut', 'Prompt history ({count})': 'Historique des prompts ({count})',
   'Stopping task…': 'Arrêt de la tâche…', 'Active task sessions: {count}': 'Sessions de tâche actives : {count}', 'Stop reason': 'Motif d’arrêt',
   'Task stop verified': 'Arrêt de la tâche vérifié', 'Stop reason: {reason}': 'Motif d’arrêt : {reason}',
+  'Task assistant required': 'Assistant de tâche requis',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': 'Choisissez un autre assistant de tâche dans les nominations spéciales. L’administrateur reçoit les demandes v1 et communique les résultats, il ne planifie ni ne coordonne le travail de la tâche.',
 })
 
 export const HOST_ERRORS_FR = [

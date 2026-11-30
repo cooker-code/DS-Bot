@@ -213,11 +213,11 @@ test('a saved submit is recovered after restart before its formal root work can 
   assert.equal(resumed.state.works[round.dispatchId], undefined)
 })
 
-test('a coordinator who also develops receives lifecycle execution in an independent session', async t => {
+test('a coordinator who also develops receives lifecycle execution in an independent session even while its management session is idle', async t => {
   const { rt, tool, agent } = await host(t)
   await rt.setTaskRoleBindings('r', { expectedVersion: rt.getTaskRoleBindings(rt.state.rooms.r).version,
     members: [{ botId: 'm', roleIds: ['development', 'git-integration'] }, { botId: 't', roleIds: ['testing'] }] })
-  agent('gm').status = 'running'
+  agent('gm').status = 'idle'
   const intake = { kind: 'user', role: 'request', roomId: 'r', intakeId: 'intake', intakeSeq: 1 }
   const delegated = await tool({ action: 'delegate', plan: 'Have the coordinator write a report in a separate execution context.', classificationReason: 'The report remains independently executed.' }, 'ga', intake)
   const taskId = delegated.taskId, card = rt.state.rooms.r.projectCards[taskId]
@@ -236,7 +236,16 @@ test('a coordinator who also develops receives lifecycle execution in an indepen
     }), { cause: error })
   }
   const round = current().rounds[0]
-  assert.notEqual(rt.state.works[round.dispatchId].toSession, 'gm')
+  const executionSession = rt.state.works[round.dispatchId].toSession
+  assert.notEqual(executionSession, 'gm')
+  assert.match(rt.taskRolePrompt(executionSession), /Development role/)
+  assert.doesNotMatch(rt.taskRolePrompt(executionSession), /Coordinator role/)
+  await assert.rejects(tool({ action: 'start', taskId, round: 1 }, 'gm', { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }), /original formal execution conversation/)
+  const managementCalls = agent('gm').calls.length
+  const executionCalls = agent(executionSession).calls.length
+  await rt.lifecycleTurnEnd('r', taskId, 1)
+  assert.equal(agent('gm').calls.length, managementCalls, 'P08 must not enter the manager conversation')
+  assert.ok(agent(executionSession).calls.length > executionCalls, 'P08 returns to the original formal execution conversation')
 })
 
 test('stop cancels the formal execution work and records verified terminal lifecycle state', async t => {

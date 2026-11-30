@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { expandCapabilityNames } from '../shared/capability-names.js'
-import { assistantId } from './project-assistant.js'
+import { assistantId, requiresTaskAssistant } from './project-assistant.js'
 import { P00, BY_ROLE } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
+import { plannedDevelopmentProducers } from './project-producers.js'
 
 // Product roles share the ordinary DSH Bot runtime; they are not plugins.
 export const TASK_ROLE_IDS = Object.freeze(['reception', 'coordination', 'development', 'testing', 'git-integration'])
@@ -80,7 +81,7 @@ function memberRoles(room) {
 function roleMembers(room, role) { return memberRoles(room).filter(item => item.enabled !== false && item.roleId === role && room.members?.includes(item.botId)).map(item => item.botId) }
 function managementMembers(room) {
   const group = new Set(room?.members ?? [])
-  const coordinator = room?.projectAssistantId === undefined ? (room?.admin && group.has(room.admin) ? room.admin : undefined) : assistantId(room)
+  const coordinator = room?.projectAssistantId === undefined && !requiresTaskAssistant(room) ? (room?.admin && group.has(room.admin) ? room.admin : undefined) : assistantId(room)
   return { reception: room?.admin && group.has(room.admin) ? [room.admin] : [], coordination: coordinator ? [coordinator] : [] }
 }
 
@@ -106,10 +107,7 @@ export function roleBindingsForRoom(room, state) {
   return { version: Number.isSafeInteger(room?.memberRoleVersion) ? room.memberRoleVersion : (Number.isSafeInteger(previous.version) ? previous.version : 0), testingRequired: previous.testingRequired === true, roles, integrationAuthorizations: clone(previous.integrationAuthorizations ?? []), adminBotId: room?.admin, coordinatorBotId: management.coordination[0] }
 }
 function authorIds(nodes, node) {
-  const byNo = new Map((nodes ?? []).map((item, index) => [item.no ?? index + 1, item])), ids = new Set()
-  const visit = number => { const input = byNo.get(number); if (!input || ids.has(input.ownerId)) return; if (taskRoleForNode(input) === 'development') ids.add(input.ownerId); for (const dependency of input.dependsOn ?? []) visit(dependency) }
-  for (const dependency of node.dependsOn ?? []) visit(dependency)
-  return ids
+  return new Set(plannedDevelopmentProducers(nodes, node).map(input => input.ownerId))
 }
 export function snapshotTaskRoles(room, completionPolicy, nodes = [], state) {
   const bindings = roleBindingsForRoom(room, state), roles = clone(bindings.roles), testing = stagePolicy(completionPolicy, 'testing'), integration = stagePolicy(completionPolicy, 'integration')
@@ -205,10 +203,12 @@ export function install(rt) {
       return { catalogEvents: clone(catalog(rt.state).events), roomEvents: clone(room?.roleConfigEvents ?? []), snapshots: clone(card ? [...(card.roleSnapshots ?? []), ...(card.rounds ?? []).flatMap(round => round.roleSnapshots ?? [])] : []), ...(card?.lifecycle?.roleSnapshot && { taskPolicy: clone(card.lifecycle.roleSnapshot) }), commonProtocol: P00 }
     },
     taskRolePrompt(sessionId) {
-      const owner = rt.groupOwners.get(sessionId) ?? rt.pastOwners.get(sessionId), room = rt.roomOf(owner?.roomId), botId = rt.selfOf(sessionId)
+      const owner = rt.groupOwners.get(sessionId) ?? rt.pastOwners.get(sessionId), room = rt.roomOf(owner?.roomId) ?? rt.protocolRoomOf?.(sessionId), botId = rt.selfOf(sessionId)
       if (!room || !botId) return ''
+      const works = rt.protocolWorksView?.() ?? []
       const candidates = Object.values(room.projectCards ?? {}).flatMap(card => card.lifecycle?.terminal ? [] : (card.rounds ?? []).flatMap((round, index) => {
-        if (round.executionSession !== sessionId || round.ownerId !== botId || round.result || round.failedAt || round.planNode?.supersededBy) return []
+        const execution = works.find(work => work.taskId === card.id && work.dispatchId === round.dispatchId && work.to === botId)?.toSession ?? round.executionSession
+        if (execution !== sessionId || round.ownerId !== botId || round.result || round.failedAt || round.planNode?.supersededBy) return []
         const latest = card.plans?.at(-1)
         const carried = Object.entries(card.planCarriedRounds ?? {}).some(([key, number]) => key.startsWith(latest?.version + ':') && number === index + 1)
         if (round.planNode?.version !== latest?.version && !carried) return []
@@ -225,7 +225,7 @@ export function install(rt) {
         const body = round.roleSnapshots?.findLast(snapshot => snapshot.roleId === role && snapshot.botId === botId)?.promptBody
         return [P00, body ?? activePrompt(rt.state, role).content].filter(Boolean).join('\n\n')
       }
-      const roles = ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId))
+      const roles = room.sessions?.[botId] === sessionId ? ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId)) : []
       return roles.length ? [P00, ...roles.map(role => activePrompt(rt.state, role).content)].filter(Boolean).join('\n\n') : ''
     },
     async setTaskRoleBindings(roomId, body = {}) {
@@ -264,7 +264,8 @@ export function install(rt) {
           if (!Number.isSafeInteger(body.expectedVersion) || body.expectedVersion !== current.version) throw new Error('Read the current role prompt before changing it.')
           result = { id: randomUUID(), roleId: role, version: current.version + 1, purpose: body.purpose === undefined ? current.purpose : text(body.purpose, 'Prompt purpose', 200), content, active: true, source: 'user', createdAt: Date.now(), createdBy: 'user' }
           rt.state.rolePromptVersions = [...catalog(rt.state).prompts, result]; rt.state.roleCatalogVersion = (oldVersion ?? 0) + 1
-          appendEvent(rt.state, { id: randomUUID(), kind: 'prompt_changed', roleId: role, at: result.createdAt, by: 'user', beforeVersion: current.version, afterVersion: result.version, promptId: result.id })
+          appendEvent(rt.state, { id: randomUUID(), kind: 'prompt_changed', roleId: role, at: result.createdAt, by: 'user', beforeVersion: current.version, afterVersion: result.version,
+            before: clone(current), after: clone(result), promptId: result.id })
           return () => { rt.state.rolePromptVersions = oldPrompts; rt.state.roleDefinitions = oldDefinitions; rt.state.roleApiBindings = oldBindings; rt.state.roleConfigEvents = oldEvents; rt.state.roleCatalogVersion = oldVersion }
         } catch (error) { rt.state.rolePromptVersions = oldPrompts; rt.state.roleDefinitions = oldDefinitions; rt.state.roleApiBindings = oldBindings; rt.state.roleConfigEvents = oldEvents; rt.state.roleCatalogVersion = oldVersion; throw error }
       } })

@@ -2613,7 +2613,9 @@ Object.assign(JA, {
   "Active task sessions: {count}": "アクティブなタスクセッション: {count}",
   "Stop reason": "停止理由",
   "Task stop verified": "タスク停止を確認しました",
-  "Stop reason: {reason}": "停止理由: {reason}"
+  "Stop reason: {reason}": "停止理由: {reason}",
+  "Task assistant required": "タスクアシスタントが必要",
+  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "「特別な任命」で別のタスクアシスタントを選択してください。管理者は v1 の依頼を受け取り結果を外部に伝えますが、タスク作業の計画や調整は行いません。"
 });
 var HOST_ERRORS_JA = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "メールサーバー $1 に接続できませんでした。サーバーアドレスを確認してください。"],
@@ -5470,7 +5472,9 @@ Object.assign(KO, {
   "Active task sessions: {count}": "활성 작업 세션: {count}",
   "Stop reason": "중지 사유",
   "Task stop verified": "작업 중지가 확인됨",
-  "Stop reason: {reason}": "중지 사유: {reason}"
+  "Stop reason: {reason}": "중지 사유: {reason}",
+  "Task assistant required": "작업 어시스턴트 필요",
+  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "특별 임명에서 다른 작업 어시스턴트를 선택하세요. 관리자는 v1 요청을 받고 결과를 대외적으로 전달하지만 작업을 계획하거나 조정하지는 않습니다."
 });
 var HOST_ERRORS_KO = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "메일 서버 $1에 연결할 수 없습니다. 서버 주소를 확인하세요."],
@@ -8328,7 +8332,9 @@ Object.assign(ES, {
   "Active task sessions: {count}": "Sesiones de tarea activas: {count}",
   "Stop reason": "Motivo para detener",
   "Task stop verified": "Detención de tarea verificada",
-  "Stop reason: {reason}": "Motivo para detener: {reason}"
+  "Stop reason: {reason}": "Motivo para detener: {reason}",
+  "Task assistant required": "Se requiere asistente de tareas",
+  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "Elige un asistente de tareas distinto en Nombramientos especiales. El administrador recibe las solicitudes v1 y comunica los resultados, no planifica ni coordina el trabajo de la tarea."
 });
 var HOST_ERRORS_ES = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "No se pudo conectar con el servidor de correo en $1. Comprueba la dirección del servidor."],
@@ -11142,7 +11148,9 @@ Object.assign(FR, {
   "Active task sessions: {count}": "Sessions de tâche actives : {count}",
   "Stop reason": "Motif d’arrêt",
   "Task stop verified": "Arrêt de la tâche vérifié",
-  "Stop reason: {reason}": "Motif d’arrêt : {reason}"
+  "Stop reason: {reason}": "Motif d’arrêt : {reason}",
+  "Task assistant required": "Assistant de tâche requis",
+  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "Choisissez un autre assistant de tâche dans les nominations spéciales. L’administrateur reçoit les demandes v1 et communique les résultats, il ne planifie ni ne coordonne le travail de la tâche."
 });
 var HOST_ERRORS_FR = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "Impossible de joindre le serveur de messagerie à l’adresse $1. Vérifiez l’adresse du serveur."],
@@ -13999,7 +14007,9 @@ Object.assign(DE, {
   "Active task sessions: {count}": "Aktive Aufgabensitzungen: {count}",
   "Stop reason": "Stoppgrund",
   "Task stop verified": "Aufgabenstopp bestätigt",
-  "Stop reason: {reason}": "Stoppgrund: {reason}"
+  "Stop reason: {reason}": "Stoppgrund: {reason}",
+  "Task assistant required": "Aufgabenassistenz erforderlich",
+  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "Wähle unter Sonderernennungen eine andere Aufgabenassistenz. Der Administrator nimmt v1-Anfragen entgegen und kommuniziert Ergebnisse, plant oder koordiniert die Aufgabenarbeit jedoch nicht."
 });
 var HOST_ERRORS_DE = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, "Mailserver unter $1 nicht erreichbar. Bitte prüfe die Serveradresse."],
@@ -16918,7 +16928,9 @@ var HOST_ZH = {
   "Active task sessions: {count}": "活跃任务会话：{count}",
   "Stop reason": "停止原因",
   "Task stop verified": "任务已停止并完成核验",
-  "Stop reason: {reason}": "停止原因：{reason}"
+  "Stop reason: {reason}": "停止原因：{reason}",
+  "Task assistant required": "需要任务助理",
+  "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.": "请在「特殊任命」中选择另一位任务助理。管理员接收 v1 需求并对外沟通结果，不负责规划或协调任务工作。"
 };
 Object.assign(ZH, HOST_ZH);
 var ZH_TW = convertDict(ZH);
@@ -35523,8 +35535,8 @@ function TaskRoleSettings({ room: room2, roster, readOnly }) {
     });
     return () => abort.abort();
   }, [room2.id, reload]);
-  const roleDefinitions = (0, import_react44.useMemo)(() => asList(catalog?.roles).filter((role) => role?.id && ORDINARY_ROLE_IDS.has(role.id)), [catalog]);
-  const roles = (0, import_react44.useMemo)(() => roleDefinitions.filter((role) => role.enabled !== false), [roleDefinitions]);
+  const roleDefinitions = (0, import_react44.useMemo)(() => asList(catalog?.roles).filter((role) => role?.id), [catalog]);
+  const roles = (0, import_react44.useMemo)(() => roleDefinitions.filter((role) => ORDINARY_ROLE_IDS.has(role.id) && role.enabled !== false), [roleDefinitions]);
   const prompts = (0, import_react44.useMemo)(() => asList(catalog?.prompts), [catalog]);
   const apiBindings = (0, import_react44.useMemo)(() => asList(catalog?.apiBindings), [catalog]);
   const membersForBindings = (current) => {
@@ -35560,12 +35572,13 @@ function TaskRoleSettings({ room: room2, roster, readOnly }) {
     Card,
     { title: t("Professional roles") },
     (0, import_react44.createElement)("p", { className: "bt-set-hint bt-role-intro" }, t("Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.")),
+    bindings && !bindings.coordinatorBotId ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.")) : null,
     error ? (0, import_react44.createElement)("div", { className: "bt-role-error", role: "alert" }, (0, import_react44.createElement)("span", null, error), (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: () => setReload((value) => value + 1) }, t("Retry"))) : null,
     !catalog || !bindings ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Loading roles…")) : roles.length === 0 ? (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No professional roles are available.")) : (0, import_react44.createElement)("div", { className: "bt-role-members", "aria-busy": busy || void 0 }, members.map((member) => (0, import_react44.createElement)(RoleChips, { key: member.id, member, roles, selected: selectedFor(member.id), disabled: readOnly || busy, onToggle: toggle }))),
     catalog ? (0, import_react44.createElement)("div", { className: "bt-role-prompts" }, roleDefinitions.map((role) => (0, import_react44.createElement)(
       "section",
       { key: role.id, className: "bt-role-card" },
-      (0, import_react44.createElement)(RoleDefinition, { role, readOnly, onUpdated: () => setReload((value) => value + 1) }),
+      (0, import_react44.createElement)(RoleDefinition, { role, readOnly: readOnly || role.protected, onUpdated: () => setReload((value) => value + 1) }),
       (0, import_react44.createElement)(RolePrompt, { role, prompts, apiBindings, readOnly, onUpdated: () => setReload((value) => value + 1) })
     ))) : null
   );
@@ -35771,7 +35784,8 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
   const outside = roster.bots.filter((bot) => !room2.members.includes(bot.id));
   const admin = roster.byId[room2.admin];
   const enabled = taskManagementEnabled(room2);
-  const assistantInvalid = room2.unresolvedTaskAssistant ? "The previous assistant name could not be matched to one member." : !room2.projectAssistantId ? void 0 : !members.some((member) => member.id === room2.projectAssistantId) ? "The appointed assistant has left the group." : !admin ? "Choose a group admin to activate the assistant." : room2.projectAssistantId === admin.id ? "The appointed assistant is now the group admin." : void 0;
+  const requiresTaskAssistant = Object.hasOwn(room2, "memberRoles");
+  const assistantInvalid = room2.unresolvedTaskAssistant ? "The previous assistant name could not be matched to one member." : requiresTaskAssistant && !room2.projectAssistantId ? "Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work." : !room2.projectAssistantId ? void 0 : !members.some((member) => member.id === room2.projectAssistantId) ? "The appointed assistant has left the group." : !admin ? "Choose a group admin to activate the assistant." : room2.projectAssistantId === admin.id ? "The appointed assistant is now the group admin." : void 0;
   const mode = shownMode(room2, roster);
   const modeHint = ROOM_MODES.find(([id]) => id === mode)?.[2] ?? "";
   const update = (patch) => run2(actions.updateRoom(room2.id, patch));
@@ -35873,14 +35887,14 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
       },
       assistantInvalid && memberView === "role" ? (0, import_react45.createElement)(
         Row,
-        { label: t("Invalid binding"), hint: t(assistantInvalid) },
+        { label: t(requiresTaskAssistant && !room2.projectAssistantId ? "Task assistant required" : "Invalid binding"), hint: t(assistantInvalid) },
         (0, import_react45.createElement)(
           "select",
           {
             className: "bt-select",
             value: "invalid",
             disabled: !!roster.readOnly,
-            "aria-label": t("Invalid binding"),
+            "aria-label": t(requiresTaskAssistant && !room2.projectAssistantId ? "Task assistant required" : "Invalid binding"),
             onChange: () => update({ projectAssistantId: null })
           },
           (0, import_react45.createElement)("option", { value: "invalid", disabled: true }, t("Invalid binding")),
@@ -35920,7 +35934,7 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
         "span",
         { className: "bt-set-hint" },
         // The host checks for two members on every change, even a rename.
-        members.length < 2 ? t("Add a Bot first: a group chat needs at least two.") : admin ? t("{name} leads this group: it can call members with @Name, change the group, and post here.", { name: admin.name }) : t("No admin yet. An admin can call members with @Name, change the group, and post here.")
+        members.length < 2 ? t("Add a Bot first: a group chat needs at least two.") : requiresTaskAssistant && !room2.projectAssistantId ? t("Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.") : admin ? t("{name} leads this group: it can call members with @Name, change the group, and post here.", { name: admin.name }) : t("No admin yet. An admin can call members with @Name, change the group, and post here.")
       ))
     ),
     (0, import_react45.createElement)(TaskRoleSettings, { key: room2.id, room: room2, roster, readOnly: roster.readOnly }),

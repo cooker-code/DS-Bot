@@ -2044,6 +2044,8 @@ Object.assign(JA, {
   'Prompt history ({count})': 'プロンプト履歴（{count}）',
   'Stopping task…': 'タスクを停止中…', 'Active task sessions: {count}': 'アクティブなタスクセッション: {count}', 'Stop reason': '停止理由',
   'Task stop verified': 'タスク停止を確認しました', 'Stop reason: {reason}': '停止理由: {reason}',
+  'Task assistant required': 'タスクアシスタントが必要',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': '「特別な任命」で別のタスクアシスタントを選択してください。管理者は v1 の依頼を受け取り結果を外部に伝えますが、タスク作業の計画や調整は行いません。',
 })
 
 export const HOST_ERRORS_JA = [

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { realpath } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { advanceLifecycle, ensureLifecycle, publishRequirements } from './project-lifecycle.js'
+import { isInputProducer } from './project-producers.js'
 
 const run = promisify(execFile)
 const commitId = value => typeof value === 'string' && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(value) ? value.toLowerCase() : undefined
@@ -37,15 +38,13 @@ function receiptsFor(record, requirementsVersion) {
       repository: round.integration?.repository ?? round.mergeReceipt?.repository ?? node.repository, targetRef: round.integration?.branch ?? 'dev' },
   ]
   if (stage === 'testing') return [{ ...base, result: 'passed', targetKind: round.validation ? 'candidate' : node.deliveryKind ?? 'other',
-    independent: Boolean(node.independentReview && binding.inputs?.every(input => cardRoundOwner(record, input) !== round.ownerId)) }
+    independent: Boolean(node.independentReview && !isInputProducer(record.card, round, round.ownerId)) }
   ]
   if (stage === 'integration') return [{ ...base, result: 'merged', targetKind: 'local', repository: round.integration?.repository ?? round.mergeReceipt?.repository ?? node.repository,
     targetRef: round.integration?.branch ?? 'dev' }]
   const deliveryKind = node.deliveryKind ?? (node.writePaths?.length ? 'code' : 'other')
   return [{ ...base, result: 'completed', targetKind: deliveryKind === 'code' ? 'commit' : deliveryKind }]
 }
-
-function cardRoundOwner(record, input) { return record.card?.rounds?.[input.round - 1]?.ownerId }
 
 function probeFor(record) {
   const { round, node, number } = record
@@ -111,7 +110,7 @@ export function prepareLegacyLifecycleReconciliation(card, args = {}) {
     if (deliveryKindOf(record.node) === 'code' && !commitId(record.round.mainReview?.commit))
       problems.push({ round: record.number, reason: 'The accepted historical code delivery has no verified mainReview commit.' })
     if ((oldStage(record.node, record.round) === 'testing' || record.node.mergeToDev) &&
-        (!record.node.independentReview || !(record.binding.inputs ?? []).every(input => cardRoundOwner(record, input) !== record.round.ownerId)))
+        (!record.node.independentReview || isInputProducer(card, record.round, record.round.ownerId)))
       problems.push({ round: record.number, reason: 'Historical testing does not prove independence from its real input authors.' })
   }
   return { cardId: card.id, adoptedRounds: [...args.adoptedRounds], requirementsVersion, requirementsV2: requirementsV2.trim(), acceptanceCriteria: acceptanceCriteria.trim(),

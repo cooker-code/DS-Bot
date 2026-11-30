@@ -106,6 +106,23 @@ test('an unknown local operation requires a saved assistant decision before targ
   assert.equal(await git(value.root, 'rev-list', '--count', value.base + '..dev'), '2')
 })
 
+test('a changed local target cannot create a second intent for an unresolved operation', async t => {
+  const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
+  await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
+  const merged = await git(value.root, 'rev-parse', 'dev')
+  const operation = value.task.lifecycle.integrationOperations[0]
+  value.task.rounds[2].result = undefined; value.task.rounds[2].submittedAt = undefined; value.task.lifecycle.receipts = []
+  operation.state = 'unknown'; delete operation.mergeCommit
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: merged }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /saved assistant resolution/)
+  assert.equal(value.task.lifecycle.integrationOperations.length, 1)
+  assert.equal(await git(value.root, 'rev-parse', 'dev'), merged)
+  value.task.lifecycle.issues = [{ evidence: operation.id, state: 'resolved', decisions: [{ decision: 'Verify the original operation.' }] }]
+  const result = await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: merged }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
+  assert.equal(result.operationId, operation.id)
+  assert.equal(result.mergeCommit, merged)
+  assert.equal(value.task.lifecycle.integrationOperations.length, 1)
+})
+
 test('protocol work identity maps its work id to the dispatched integration round', async t => {
   const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
   value.rt.state.works = { 'work-1': { dispatchId: 'merge-work', taskId: 'task', to: 'integrator', protocol: true } }
@@ -202,4 +219,29 @@ test('remote recovery finds a PR created before its receipt was saved and does n
   value.task.lifecycle.issues = [{ evidence: operation.id, state: 'resolved', decisions: [{ decision: 'Use found PR.' }] }]
   await value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } })
   assert.ok(finds >= 1); assert.equal(creates, 1)
+})
+
+test('a changed remote target cannot create a second PR intent for an unresolved operation', async t => {
+  const value = await fixture(); t.after(() => rm(value.root, { recursive: true, force: true }))
+  const authorization = value.room.taskRoleBindings.integrationAuthorizations[0]
+  Object.assign(authorization, { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  Object.assign(value.task.lifecycle.roleSnapshot.integrationAuthorization, { repository: 'owner/repository', targetKind: 'remote', operations: ['push', 'create-pr', 'merge-pr'] })
+  let targets = 0, pushes = 0, creates = 0
+  value.rt.githubIntegrationProvider = {
+    target: async () => { targets++; if (targets === 1) throw new Error('initial target observation interrupted'); return value.candidate },
+    find: async () => undefined,
+    push: async () => { pushes++ },
+    create: async () => { creates++; throw new Error('must not create a second PR') },
+    inspect: async () => { throw new Error('must not inspect without a recovered PR') },
+    merge: async () => { throw new Error('must not merge a second operation') },
+  }
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.base }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /initial target observation/)
+  const operation = value.task.lifecycle.integrationOperations[0]
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.candidate }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /saved assistant resolution/)
+  assert.equal(value.task.lifecycle.integrationOperations.length, 1)
+  assert.equal(pushes, 0); assert.equal(creates, 0)
+  value.task.lifecycle.issues = [{ evidence: operation.id, state: 'resolved', decisions: [{ decision: 'Recover only the original operation.' }] }]
+  await assert.rejects(value.rt.integrateProjectTask(value.room, { taskId: 'task', round: 3, expectedTargetCommit: value.candidate }, 'integrator', { source: { taskId: 'task', exchangeId: 'merge-work' } }), /unchanged target/)
+  assert.equal(value.task.lifecycle.integrationOperations.length, 1)
+  assert.equal(pushes, 0); assert.equal(creates, 0)
 })

@@ -1,19 +1,10 @@
 // Independent validation belongs to the tester's dispatched round. The immutable
 // candidate comes from its approved inputs, never from a test report or branch tip.
 import { field, executionNode } from './project-plan.js'
+import { developmentProducerRounds } from './project-producers.js'
 
 export function validationInputs(card, round) {
-  const seen = new Set(), inputs = []
-  const visit = input => {
-    if (seen.has(input.round)) return
-    seen.add(input.round)
-    const source = card.rounds[input.round - 1]
-    if (!source) throw new Error('The test input round no longer exists.')
-    inputs.push(source)
-    for (const parent of source.planNode?.inputs ?? []) visit(parent)
-  }
-  for (const input of round.planNode?.inputs ?? []) visit(input)
-  return inputs
+  return developmentProducerRounds(card, round)
 }
 
 export function beginValidation(card, round) {
