@@ -1,0 +1,26 @@
+2026-11-30 recursive development-producer independence fix
+
+Changed behavior
+- project-producers.js is the shared recursive traversal. It deduplicates concrete
+  plan-node / round identities, not Bot IDs, and follows every dependency through
+  testing or document nodes until it finds actual development producers.
+- Role snapshot validation, dispatch, reused-round validation, recovery takeover,
+  generated lifecycle receipts, legacy migration, validation candidates and the
+  validation handoff all consume that traversal.
+
+Targeted regression command
+  cd ds-bot && npm test -- test/project-independence.test.js test/task-role-plugins.test.js test/project-execution.test.js test/project-lifecycle-reconcile.test.js test/project-lifecycle-receipts.test.js
+
+Observed result
+- 28 tests passed; 0 failed; 0 skipped.
+- project-independence.test.js covers the A/B branching chain where the final
+  tester is also development producer B; it is rejected in role snapshot,
+  dispatch, recovery, generated receipt and legacy migration. It also covers
+  a distinct independent reviewer and revision reuse.
+
+Static checks
+- git diff --check passed.
+- npm run lint was attempted. It remains blocked by an unrelated existing
+  eslint(no-unused-vars) error in src/host/roster.js:876 for previousRoleEvents.
+  The command also reported pre-existing repository warnings; none point to this
+  change.

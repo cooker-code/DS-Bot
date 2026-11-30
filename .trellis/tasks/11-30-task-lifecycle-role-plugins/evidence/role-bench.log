@@ -1,0 +1,3 @@
+mock: running (pid 61496)
+web: running (pid 61605)
+home: /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-roles-final  web: http://127.0.0.1:3198  mock: 8898

@@ -1,0 +1,20 @@
+2026-11-30 membership removal review fix
+
+Scope
+- src/host/roster.js: updateRoom now persists removal of ordinary professional roles together with member removal, version/event changes, and staged lifecycle role_removed issues.
+- test/project-role-membership.test.js: regression coverage for disabled-role restart behavior, required testing contract and assistant issue routing, failed-save full rollback, and a real `createRuntime` + `update-room` HTTP API lifecycle case.
+
+Verification
+- cd ds-bot && npm test -- test/project-role-membership.test.js test/task-lifecycle-contract.test.js test/roster.test.js
+  Result: 86 passed, 0 failed (duration 15.06s).
+- cd ds-bot && npm run lint
+  Result: success; repository has pre-existing warnings, no lint errors from this change.
+- git diff --check
+  Result: success.
+
+Observed assertions
+- Removing tester disables the persisted testing relation and increments both member-role and compatibility binding versions.
+- The task retains its required testing policy and records role_removed with the appointed assistant as coordinator.
+- Re-adding the Bot after reading from SQLite does not restore testing permission.
+- A synthetic storage write failure restores member list, role records, versions and lifecycle issues in memory.
+- The real HTTP `update-room` route writes disabled `group_member_roles` and the lifecycle `role_removed` fact to the same room SQLite database; both survive a runtime restart, and re-adding the Bot does not reactivate testing.
