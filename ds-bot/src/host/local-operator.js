@@ -11,10 +11,13 @@ const INPUTS = {
   'update-room': ['id', 'notice'],
   'project-task-list': ['roomId'],
   'project-task-detail': ['roomId', 'taskId'],
+  'skill-text': ['name'],
+  'update-skill-text': ['name', 'description', 'content'],
 }
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]))
 const botView = bot => pick(bot, ['id', 'name', 'role', 'instructions'])
 const roomView = room => pick(room, ['id', 'name', 'notice', 'members', 'admin'])
+const skillView = skill => pick(skill, ['name', 'kind', 'description', 'content'])
 const denied = (code, message) => ({ ok: false, error: { code, message, details: {} } })
 
 function privateDirectory(path) {
@@ -52,6 +55,7 @@ function projection(endpoint, value) {
   }
   if (endpoint === 'update-bot') return botView(value)
   if (endpoint === 'update-room') return { room: roomView(value.room) }
+  if (endpoint === 'update-skill-text') return skillView(value)
   return value
 }
 
@@ -127,12 +131,25 @@ export function install(rt) {
       if (!payload || typeof payload !== 'object' || Array.isArray(payload)
           || Object.keys(payload).some(key => !fields.includes(key))
           || fields.some(key => typeof payload[key] !== 'string')
-          || fields.some(key => ['id', 'roomId', 'taskId'].includes(key) && !payload[key])) {
+          || fields.some(key => ['id', 'roomId', 'taskId', 'name'].includes(key) && !payload[key])) {
         reply(res, 400, denied('bot/local-scope', 'Only the documented fields are granted.')); return
       }
       // The grant may have been removed while a client was sending its body.
       if (stopped || unavailable || !enabled()) { reply(res, 403, denied('bot/local-disabled', 'Local access is disabled.')); return }
-      const result = await rt.channelCall(body.endpoint, payload)
+      if (body.endpoint === 'skill-text') {
+        await rt.load()
+        const items = rt.state.capabilities?.items ?? {}
+        const item = Object.hasOwn(items, payload.name) ? items[payload.name] : undefined
+        if (!item || item.kind !== 'skill' || item.folderId) {
+          reply(res, 400, denied('bot/local-scope', 'Only an existing text skill is granted.')); return
+        }
+        if (stopped || unavailable || !enabled()) { reply(res, 403, denied('bot/local-disabled', 'Local access is disabled.')); return }
+        if (rt.readOnly() !== undefined) { reply(res, 403, denied('bot/read-only', 'This host is not the team writer.')); return }
+        reply(res, 200, { ok: true, value: skillView(item) }); return
+      }
+      const result = body.endpoint === 'update-skill-text'
+        ? await rt.channelCall('capability-save', { ...payload, kind: 'skill', existingTextOnly: true })
+        : await rt.channelCall(body.endpoint, payload)
       reply(res, 200, result.ok ? { ok: true, value: projection(body.endpoint, result.value) }
         : denied(result.error.code, 'The DS Bot operation was refused.'))
     }

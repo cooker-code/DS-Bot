@@ -24,6 +24,11 @@ async function fixture(t) {
   const disposers = []
   const calls = []
   const rt = {
+    state: { capabilities: { items: {
+      'task-guide': { name: 'task-guide', kind: 'skill', description: 'Old guide', content: 'Old text', createdBy: 'b1' },
+      server: { name: 'server', kind: 'mcp', env: { PRIVATE: 'not exported' } },
+      folder: { name: 'folder', kind: 'skill', folderId: 'imported', content: 'Folder entry' },
+    } } },
     home, load: async () => {}, readOnly: () => undefined,
     ctx: { effect: effect => disposers.push(effect()) },
     channelCall: async (endpoint, payload) => {
@@ -33,6 +38,7 @@ async function fixture(t) {
         rooms: [{ id: 'r1', name: 'Room', notice: 'Old notice' }], providers: ['not exported'], secrets: ['not exported'] } }
       if (endpoint === 'update-bot') return { ok: true, value: { id: payload.id, instructions: payload.instructions, privateSession: 'not exported' } }
       if (endpoint === 'update-room') return { ok: true, value: { room: { id: payload.id, notice: payload.notice }, changes: ['not exported'] } }
+      if (endpoint === 'capability-save') return { ok: true, value: { ...payload, createdBy: 'not exported', folderId: undefined } }
       return { ok: true, value: { taskId: payload.taskId, tasks: [], pendingIntakes: [] } }
     },
   }
@@ -153,6 +159,35 @@ test('Python local calls ignore HTTP login environment and verify the writer PID
     assert.equal(JSON.parse(error.stderr).error, 'local_access_writer_mismatch')
     return true
   })
+})
+
+test('local text-skill reads are projected and updates cannot supply MCP or permission fields', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  const current = await f.send({ endpoint: 'skill-text', payload: { name: 'task-guide' } })
+  assert.deepEqual(current.body.value, { name: 'task-guide', kind: 'skill', description: 'Old guide', content: 'Old text' })
+  for (const name of ['missing', 'server', 'folder', '__proto__'])
+    assert.equal((await f.send({ endpoint: 'skill-text', payload: { name } })).status, 400)
+  for (const extra of [{ kind: 'mcp' }, { command: 'node' }, { env: {} }, { approved: true }, { existingTextOnly: false }]) {
+    assert.equal((await f.send({ endpoint: 'update-skill-text', payload: { name: 'task-guide', description: 'New', content: '中文\n正文', ...extra } })).status, 400)
+  }
+  assert.equal(f.calls.length, 0)
+  const result = await f.send({ endpoint: 'update-skill-text', payload: { name: 'task-guide', description: 'New guide', content: '中文\n正文' } })
+  assert.deepEqual(result.body.value, { name: 'task-guide', kind: 'skill', description: 'New guide', content: '中文\n正文' })
+  assert.deepEqual(f.calls[0], { endpoint: 'capability-save', payload: { name: 'task-guide', description: 'New guide', content: '中文\n正文', kind: 'skill', existingTextOnly: true } })
+})
+
+test('local skill reads recheck access and ownership after loading', { skip: process.platform !== 'darwin' }, async t => {
+  const f = await fixture(t)
+  await f.enable()
+  let release
+  f.rt.load = () => new Promise(resolve => { release = resolve })
+  const reading = f.send({ endpoint: 'skill-text', payload: { name: 'task-guide' } })
+  await until(() => release)
+  f.rt.readOnly = () => 'Another writer'
+  release()
+  assert.equal((await reading).status, 403)
+  assert.equal(f.calls.length, 0)
 })
 
 function captureWatcher(t) {
