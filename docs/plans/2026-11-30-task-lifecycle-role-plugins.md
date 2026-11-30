@@ -1,8 +1,8 @@
 # 群任务执行与群内多角色体系：API、Prompt、SQLite 和完整实施 Plan
 
 - 日期：2026-11-30。
-- 当前需求补充：[群内多角色、管理员职责与 SQLite 持久化](2026-11-30-group-roles-and-prompts-requirements.md)。用户已要求纳入本 Plan；角色不再按独立插件机制定义，相关旧范围通过记录不能证明新增多角色界面与独立 SQLite 表已经完成。
-- 状态：实施中。用户已授权从 I1 按依赖持续推进；实际分工、进度与验证证据见第 12 节 TODO。尚未完成的 API 不作为已可用能力，不操作日用配置或原卡。
+- 当前需求补充：[群内多角色、管理员职责与 SQLite 持久化](2026-11-30-group-roles-and-prompts-requirements.md)。用户已要求纳入本 Plan；角色不再按独立插件机制定义，新增多角色界面与独立 SQLite 表另有本期验证证据，历史旧范围记录保留。
+- 状态：本期授权范围实现与验证已完成；固定产品源码 `b326e05ea095a015f9ab61afa62f4a78f41326c9`，3707/3707 全仓通过，独立复核和自有资源清理完成。第12节24项 TODO 已按实际证据回标；[验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)区分自动验证与用户验收。未合入 dev/main、安装或修改日用原卡。
 - 关联讨论：[本次任务流程讨论](codex://threads/01a2203c-2096-72f2-9f36-5bf5eaeadb57)、[Bot 职责与阻塞核查](codex://threads/01a221f9-44ae-7800-a0a6-c05c48ae8f3c)。
 - 相关设计：[项目派工](2026-11-19-project-task-dispatch.md)、[Bot 运行与能力包](2026-10-10-bot-runtime.md)、[群聊](2026-10-07-group-chat.md)。
 - 设计取证基线：主工作区 `dev@39e3cdcb` 及已有未提交改动。I1 后实施基线固定为 `40f1127e`，已包含 `4ce9a4fe`；主目录未提交内容未带入。日用安装版本与本任务候选分别核实。
@@ -398,8 +398,8 @@ flowchart TD
 | A01 | `project_task reply/chat/attach`，现有扩展 | N01–N04；小圈；P01 | 原收件上下文、答复／归属理由；新卡 `acceptWork=true`，v1 来自原文；attach 指定原 task | 建卡或续卡去重，验收可未制定；归属不明先保存问题，不强行建错卡 |
 | A02 | `project_task delegate`，现有扩展 | N05；小圈；P01 | 原 task、有效本群助理；不要求 v2 或验收 | 保存管理交接及投递义务，返回原 task；不可把助理派成普通开发节点 |
 | A03 | `project_task context/list/read`，现有 | 各角色在判断前；按本群权限 | 查询上下文或确切 task；不能从最近一张卡猜归属 | 读取需求、阶段、问题、计划、轮次和证据；只读，不改变执行状态 |
-| A04 | `/api/bot` 的 `task-role-catalog`、`get-task-role-bindings`，已有待扩展；工具只读映射 | N21；用户、助理与宿主 | 项目群、角色目录版本 | 返回角色目录、默认 Prompt 版本、真实成员绑定、能力与当前政策；不授予权限 |
-| A05 | `/api/bot` 的 `set-task-role-bindings`，已有待扩展多角色与独立表 | 已认证的用户入口 | 群、预期配置版本、角色与成员、测试默认政策；管理员／助理任命仍只走合法用户设置 | 保存配置并影响后续合同；在途 task 不静默改政策。只改简介不视为启用能力 |
+| A04 | `/api/bot` 的 `task-role-catalog`、`get-task-role-bindings`，已实现；工具只读映射 | N21；用户、助理与宿主 | 项目群、角色目录版本 | 返回角色目录、默认 Prompt 版本、真实成员绑定、能力与当前政策；不授予权限 |
+| A05 | `/api/bot` 的 `set-task-role-bindings`，已实现多角色与独立表 | 已认证的用户入口 | 群、预期配置版本、角色与成员、测试默认政策；管理员／助理任命仍只走合法用户设置 | 保存配置并影响后续合同；在途 task 不静默改政策。只改简介不视为启用能力 |
 | A06 | DSH 公开 `skill {name}` 工具与现有能力挂载，复用 | N22；助理或获授权的专业核实者；P02 | 当前会话真实技能目录中的名称；由 Bot 选择匹配目的、业务定义及关系核实的 skill | 加载真实技能正文并按指引读取现有授权来源；分析提交记录技能／证据引用，缺项交 A14。本期不新增 Neo4j 连接或 `project_knowledge` 工具 |
 | A07 | `project_task branches/prepare_worktree`，现有 | N29；有 Git 工作区决策权的助理 | 仓库、基线、工作分支、用途及群策略 | 核实或准备工作树，返回真实目录与分支；不能因此取得新的外部权限 |
 | A08 | `project_task submit_requirements`，新增 | N30；助理管理会话；P02 | 原需求版本、分析来源、v2、验收项、完整工作项、角色／测试／合并／终验政策、Git 绑定、已解决问题 | 同次保存需求与执行合同，标需求完成并由 A22 调 A09；关键未决、成员或版本冲突走 A14 |
@@ -434,7 +434,7 @@ flowchart TD
 | A27 | `project_task stop` 与 `/api/bot` 的 `stop-project-task`，新增 | 用户或获准协调者明确停止范围 | 先阻止新派发，再停对应执行、等待退出；未核实停止时显示停止中，不能只改卡片显示 |
 | A28 | `project_task plan`，现有扩展 | 助理修改执行安排；保留稳定工作项与可沿用结果 | 单改执行链路只增计划版本；需求含义变化走 A08。新计划不复活已删除或停止的 task |
 | A29 | `project_task reconcile_stage`，新增受控修复 | 助理或获授权操作者对旧卡提供历史版本、候选、验证／合并／用户决定及理由 | 校验并登记真实阶段，不能伪造测试或合并，不提供任意 `setDone` 入口 |
-| A30 | `/api/bot` 的角色定义与 Prompt 版本管理，已实现 `task-role-catalog`、`update-task-role-definition`、`update-task-role-prompt` | 用户入口读取目录，按 expectedVersion 保存既有普通角色定义或默认 Prompt 新版本；协议引用为宿主固定白名单 | SQLite 独立对象持久化并回读；角色定义更新增加版本；Prompt 追加历史；管理员身份、沙盒及Git权限不可由文本编辑改变。写入口仅供用户，不加入模型工具清单 |
+| A30 | `/api/bot` 的角色定义与 Prompt 版本管理，已实现 `task-role-catalog`、`update-task-role-definition`、`update-task-role-prompt` | 用户入口读取目录，按 expectedVersion 保存既有普通角色定义或默认 Prompt 新版本；协议引用为宿主固定白名单 | SQLite 独立对象持久化并回读；角色定义更新增加版本；Prompt 沿同一稳定 ID 追加版本历史；管理员身份、沙盒及Git权限不可由文本编辑改变。写入口仅供用户，不加入模型工具清单 |
 | A31 | `/api/bot` 的 `task-role-history`，已实现 | 按 room、Bot、task／轮次读取实际角色、Prompt 版本与采用／变更记录 | 返回 catalogEvents、roomEvents、taskPolicy、共同协议及 snapshots；每条采用记录含 Bot、角色/Prompt/协议版本、正文、阶段、itemId、轮次及采用时间，不把当前默认配置冒充过去执行 |
 
 角色 API 的实际调用示例：
@@ -447,7 +447,7 @@ flowchart TD
 
 - `task-role-catalog`：无参数，返回 `{revision,roles,prompts,apiBindings}`；Prompt 记录包含 id、roleId、version、content、purpose 和来源。
 - `update-task-role-definition`：`roleId,expectedVersion` 加实际要改的 `name,description,enabled`，仅既有普通角色；不能借此编辑管理员身份或动态注册工具。
-- `update-task-role-prompt`：`roleId,expectedVersion,content,purpose?`；追加新版本，旧版本及已派轮次正文保留。新轮次采用当前默认版本。
+- `update-task-role-prompt`：`roleId,expectedVersion,content,purpose?`；沿用同一 Prompt ID 追加新版本，旧版本及已派轮次正文保留。新轮次采用当前默认版本。
 - `task-role-history`：`roomId,taskId?`；查询真实采用和配置事件。角色移除／停用保留必需阶段，问题与设置在同次保存中登记，再可靠通知原助理。
 
 ### 9.4 共通输入输出和错误
@@ -460,7 +460,7 @@ flowchart TD
 
 ### 9.5 Bot 之间实际传什么，如何区分展示与执行
 
-以下是目标协议；实施时统一映射现有 exchange、work、投递和 task 记录，不新建重复事实源。群消息不是另一个任务队列，原 task 始终是正式结果的归属。
+本次实现复用现有 exchange、work、投递和 task 记录，保持任务、轮次和送达各自的事实归属。群消息不是另一个任务队列，原 task 始终是正式结果的归属。
 
 | 语义 | 发起入口 | 是否唤醒／等待 | 正式结束条件 |
 | --- | --- | --- | --- |
@@ -620,59 +620,59 @@ flowchart TD
 
 角色代码应按职责组织于 `ds-bot/src/host/`，工具和 HTTP 入口复用业务服务；群角色配置沿统一管理服务保存。核心负责事务、当前身份、投递、阶段与问题；群角色定义、Prompt 版本和 API 工作协议由独立 SQLite 对象及受信任服务管理，不为每种角色创建自己的任务库。新增模块与文件归属在实施时同步架构正文。
 
-同步维护：`specs/goal-and-requirements.md`、相关项目派工与能力设计、数据库／API 合同、`.agents/skills/ds-bot-doc/references/runtime-api.md`、岗位与共享技能。本文为规划，不在此轮把未实现新动作登记成现有运行接口。
+同步维护：`specs/goal-and-requirements.md`、相关项目派工与能力设计、数据库／API 合同、`.agents/skills/ds-bot-doc/references/runtime-api.md`、岗位与共享技能。本文同步本次已实现的接口与合同；实际工具字段以注册 schema 和接口文档为准，最终验证状态见第12节及验证报告。
 
 ### 12.1 可分配、可回标的实施 TODO
 
-以下 24 项是本 Plan 的实际实施清单，分配后必须更新原条目。`TD` 仅是文档条目标识；实际执行仍关联原 task、稳定工作项及轮次。实施者已按依赖完成各模块与主链路，当前代码候选为 `cf1dbb0a9cb16d22754b3c4e0cb7cbb23d150da5`。固定候选的最终全仓检查和独立复核进行中；逐项完成与整体交付分开回标。
+以下 24 项保留原稳定 TD 编号，当前修复源码固定为 `b326e05ea095a015f9ab61afa62f4a78f41326c9`。每项记录当前负责人和可追溯证据；固定候选全仓、独立复核和资源清理均已收口，以下按实际结果勾选。历史分工与需求变更后的重开记录另存，不与当前状态混写。
 
 **I1 基线和合同；后续阶段的共同前置。**
 
-- [x] **TD-01** 盘点 dev、已安装候选及相关工作树，确定唯一实施基线和已有成果复用清单。状态：已完成；负责人：I1 基线核查 /root/i1_baseline；协调 Codex 主会话；核对：Codex 主会话；完成：2026-11-30。证据：[I1 基线与合同证据](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i1-baseline.md)；[实施合同](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/design.md)。SDK 包已确认可用，隔离安装与后续测试单独记录，不表示已测试通过。
-- [x] **TD-02** 固定五阶段、交付类型、版本、独立性和可选测试的合同及错误分类，覆盖 V04/V05/V15。状态：已完成；负责人：I1 合同核查 /root/i1_contracts；协调 Codex 主会话；核对：Codex 主会话；完成：2026-11-30。证据：[I1 基线与合同证据](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i1-baseline.md)；[实施合同](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/design.md)。SDK 包已确认可用，隔离安装与后续测试单独记录，不表示已测试通过。
-- [ ] **TD-03** 固定第 9 节 API／消息字段及兼容映射，明确知识源和 DSH 公开能力缺项，形成可实施接口清单。状态：实施中；新增范围负责人：Codex 主会话（API 合同）＋ /root/role_runtime；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：补齐群内多角色、管理员特殊身份、独立 SQLite 对象及 A30/A31 目标合同；旧 API 与协议核查证据保留。 原范围记录：已完成；负责人：I1 合同核查 /root/i1_contracts；协调 Codex 主会话；核对：Codex 主会话；完成：2026-11-30。证据：[I1 基线与合同证据](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i1-baseline.md)；[实施合同](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/design.md)。SDK 包已确认可用，隔离安装与后续测试单独记录，不表示已测试通过。
+- [x] **TD-01** 盘点 dev、已安装候选及相关工作树，确定唯一实施基线和已有成果复用清单。 状态：已完成；负责人：/root/i1_baseline；核对 Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-02** 固定五阶段、交付类型、版本、独立性和可选测试的合同及错误分类，覆盖 V04/V05/V15。 状态：已完成；负责人：/root/i1_contracts；核对 Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-03** 固定第 9 节 API／消息字段及兼容映射，明确知识源和 DSH 公开能力缺项，形成可实施接口清单。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I2 核心事实与恢复；依赖 I1。**
 
-- [ ] **TD-04** 建模阶段回执、问题、角色政策及 TODO 事实映射，完成存储读写和按版本更新校验；不引入第二套完成状态。状态：独立复核修复中；当前负责人：/root/membership_fix；修复：成员移除事务、角色撤销及锁回滚；分配：2026-11-30；新增范围负责人：/root/role_storage（独立表、升级、恢复）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：补齐角色定义、Prompt 版本、群内绑定、采用记录及变更追溯的明确 SQLite 表；旧生命周期存储证据仍有效。 原范围记录：已完成；负责人：/root/lifecycle_core；集成／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-04；分支 `codex/task-lifecycle-role-plan`。证据：[存储与核心合同 29 项通过](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i2-storage-contract.log)。覆盖真实 SQLite round-trip、旧 schema 升级、只读／写失败回滚、版本与阶段合同；不代表后续业务整链完成。 当前回标：2026-11-30，Codex 主会话；独立表、v1/v9升级、空关系、回滚与恢复10项通过；真实角色API到SQLite及重启另见role-api-sqlite-restart.log。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/role-storage.log)；新固定候选整仓与独立复核仍由TD-23管理。
-- [ ] **TD-05** 实现 A14/A15 的问题归口、持久通知、具体决定和等待恢复，覆盖 V07/V08。状态：独立复核修复中；当前负责人：Codex 主会话＋ /root/membership_fix；修复：缺助理与成员移除问题同次保存；分配：2026-11-30；复核修复：用户范围变更授权与停止实际核验；原验证记录保留；负责人：Codex 主会话；核心 /root/lifecycle_core；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-05；分支 `codex/task-lifecycle-role-plan`。进展／证据：问题去重、决定不等于解决、API失败真实通知助理、漏交卷一次补推与终止过滤。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/runtime-current.log)；最终固定候选复核见 TD-23。
-- [ ] **TD-06** 统一派工／结果的持久投递义务、去重、迟到处理及终止过滤，覆盖 V12/V16。状态：复核修复与验证中；复核修复：用户确定性停止及正式投递取消；原验证记录保留；负责人：Codex 主会话；/root/lifecycle_progress；通信 /root/communication_regressions；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-06；分支 `codex/task-lifecycle-role-plan`。进展／证据：派工/结果义务同次保存、旧快照不再错投、原ID去重与重启恢复；正式work不靠最终文字关闭。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i4-group-work.log)；最终固定候选复核见 TD-23。
+- [x] **TD-04** 建模阶段回执、问题、角色政策及 TODO 事实映射，完成存储读写和按版本更新校验；不引入第二套完成状态。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；存储 /root/role_storage，修复 /root/membership_fix；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-05** 实现 A14/A15 的问题归口、持久通知、具体决定和等待恢复，覆盖 V07/V08。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；恢复 /root/communication_regressions；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-06** 统一派工／结果的持久投递义务、去重、迟到处理及终止过滤，覆盖 V12/V16。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；通信 /root/communication_regressions；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I3 群内多角色、Prompt 与配置；依赖 I1/I2。**
 
-- [ ] **TD-07** 实现受信任角色目录、注册合同及 A04/A05 绑定入口，保留合法任命和权限边界。状态：独立复核修复中；当前负责人：Codex 主会话；修复：新群不把管理员当任务助理；分配：2026-11-30；新增范围负责人：/root/role_runtime（角色管理 API）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：从包内岗位目录改为统一群角色体系，支持普通角色多人、同 Bot 多角色与受保护管理员；独立 SQLite 定义和绑定尚待补齐。 原范围记录：已完成；负责人：/root/role_plugins；核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-07；分支 `codex/task-lifecycle-role-plan`。证据：[角色与合同专项](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i2-storage-contract.log)，角色目录、真实任命、用户授权引用与模型不可改任命均已验证；会话和在途卸载分别见 TD-08/09。 当前回标：2026-11-30，Codex 主会话；用户多角色API、双开发、受保护身份与管理员移交；物理列和重启19项通过。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/role-api-sqlite-restart.log)；新固定候选整仓与独立复核仍由TD-23管理。
-- [ ] **TD-08** 实现工具作用域、P00–P09 加载、在途政策快照和卸载处理，覆盖 V06。状态：独立复核修复中；当前负责人：Codex 主会话；修复：Prompt审计前后正文与重启历史；分配：2026-11-30；新增范围负责人：/root/role_runtime（Prompt 版本及采用）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：默认 Prompt 正文、用途及历史版本从 SQLite 管理，按实际上下文加载并记录采用版本；角色移除保留原任务合同。 原范围记录：已完成；负责人：/root/role_plugins；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-08；分支 `codex/task-lifecycle-role-plan`。进展／证据：已装角色Prompt只按实际执行卡/会话解析，冻结必需测试与终验；当前角色丢失会拒绝执行且记录问题。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/runtime-current.log)；最终固定候选复核见 TD-23。 当前回标：2026-11-30，Codex 主会话；Prompt新版本、旧轮次正文保留、同卡新轮采用新默认、角色移除不免测19项通过。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/role-api-sqlite-restart.log)；新固定候选整仓与独立复核仍由TD-23管理。
-- [ ] **TD-09** 实现管理／执行身份与会话隔离，核实同 Bot 组合能力无自委托等待及跨群串卡，覆盖 V13/V19。状态：独立复核修复中；当前负责人：/root/independence_fix；修复：递归生产者独立性与当前执行身份；分配：2026-11-30；新增范围负责人：Codex 主会话＋ /root/role_runtime（实际会话与跨群）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：补验管理员兼普通角色、多角色与跨群隔离；管理员兼任务助理的未定选择不得自动放开。 原范围记录：已完成；负责人：Codex 主会话；/root/lifecycle_progress；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-09；分支 `codex/task-lifecycle-role-plan`。进展／证据：真实runtime同Bot管理忙时使用独立执行会话；群/卡/原轮绑定由服务器校验。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/v09-flow.log)；最终固定候选复核见 TD-23。
+- [x] **TD-07** 实现受信任角色目录、注册合同及 A04/A05 绑定入口，保留合法任命和权限边界。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；角色 /root/role_runtime；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-08** 实现工具作用域、P00–P09 加载、在途政策快照和卸载处理，覆盖 V06。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；权限撤销 /root/membership_fix；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-09** 实现管理／执行身份与会话隔离，核实同 Bot 组合能力无自委托等待及跨群串卡，覆盖 V13/V19。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I4 v1 到需求完成；依赖 I1–I3，使用已有 skill，缺项必须明确处理。**
 
-- [x] **TD-10** 调整 A01/A02，支持小圈保存原话 v1、无验收管理交接及原卡补充，覆盖 V01。状态：已完成；负责人：Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-10；分支 `codex/task-lifecycle-role-plan`。进展／证据：原文v1不要求验收即可建卡并可靠交助理，补充沿原卡。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/lifecycle-test-smoke.json)；最终固定候选复核见 TD-23。
-- [x] **TD-11** 复用 A06 的 DSH `skill {name}` 和已启用能力，助理按技能分析并保存来源引用；验证技能缺失时的问题路径。本期不新增 ontology／Neo4j 连接。状态：已完成；负责人：/root/role_plugins；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-11；分支 `codex/task-lifecycle-role-plan`。进展／证据：复用公开skill目录与pack展开；analysisSources必填，技能/证据缺项由助理通过block处理；本期不连接Neo4j。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i2-storage-contract.log)；最终固定候选复核见 TD-23。
-- [ ] **TD-12** 实现 A08 原子发布 v2、验收、TODO、执行政策与 Git 安排，保存需求完成并驱动后继，覆盖 V02。状态：独立复核修复中；当前负责人：/root/independence_fix；修复：分叉依赖下的独立性判定；分配：2026-11-30；复核修复：scopeChangeId、计划版本及依赖覆盖校验；原验证记录保留；负责人：Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-12；分支 `codex/task-lifecycle-role-plan`。进展／证据：A08同次保存v2/验收/链/分支与政策；必需阶段不可被模型降级，用户改需求使旧合同stale。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/storage-runtime-current.log)；最终固定候选复核见 TD-23。 当前回标：2026-11-30，Codex 主会话；A08用户范围授权、完整依赖、空执行链及重新分析；生命周期27项通过。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/contract-review-fix.log)；新固定候选整仓与独立复核仍由TD-23管理。
+- [x] **TD-10** 调整 A01/A02，支持小圈保存原话 v1、无验收管理交接及原卡补充，覆盖 V01。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-11** 复用 A06 的 DSH `skill {name}` 和已启用能力，助理按技能分析并保存来源引用；验证技能缺失时的问题路径。本期不新增 ontology／Neo4j 连接。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-12** 实现 A08 原子发布 v2、验收、TODO、执行政策与 Git 安排，保存需求完成并驱动后继，覆盖 V02。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I5 开发和测试；依赖 I2–I4。**
 
-- [x] **TD-13** 合并 A09 派工登记与可靠投递，接通 A10 真实开工校验和已分配／进行中回标，覆盖 V13/V14/V20。状态：已完成；负责人：/root/lifecycle_progress；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-13；分支 `codex/task-lifecycle-role-plan`。进展／证据：已分配与真正开工分开；公开workingDirectory服务准备目录；pre-step初始化基线及候选，工作树错误归助理。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/v03-git-flow.log)；最终固定候选复核见 TD-23。
-- [x] **TD-14** 实现 A11/A12 的按交付类型提交、正式 work 结算及开发／测试各自回标；接通一次漏交卷补推，覆盖 V08/V15/V20。状态：已完成；负责人：/root/lifecycle_progress；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-14；分支 `codex/task-lifecycle-role-plan`。进展／证据：代码固定commit、文档调查分型交卷；正式结果义务同次保存且不可改写；遗漏一次补推后issue。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/v09-flow.log)；最终固定候选复核见 TD-23。
-- [ ] **TD-15** 接通指定独立测试、A13 退回、新候选重测及合法无测试路线，覆盖 V03–V06/V09。状态：独立复核修复中；当前负责人：/root/independence_fix；修复：派工、交卷、复用、恢复、迁移统一递归检查；分配：2026-11-30；复核修复：完整测试依赖与中间节点候选传递；原验证记录保留；负责人：Codex 主会话；验证 /root/rework_flow；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-15；分支 `codex/task-lifecycle-role-plan`。进展／证据：真实候选退回、原item新开发/测试轮、旧passed不沿用；有测试完整Git主线与N/A模拟模型主线均通过。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/v09-flow.log)；最终固定候选复核见 TD-23。 当前回标：2026-11-30，Codex 主会话；断开测试和未覆盖产物被拒绝；实际候选返工及Git主线通过。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/contract-review-fix.log)；新固定候选整仓与独立复核仍由TD-23管理。
+- [x] **TD-13** 合并 A09 派工登记与可靠投递，接通 A10 真实开工校验和已分配／进行中回标，覆盖 V13/V14/V20。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-14** 实现 A11/A12 的按交付类型提交、正式 work 结算及开发／测试各自回标；接通一次漏交卷补推，覆盖 V08/V15/V20。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-15** 接通指定独立测试、A13 退回、新候选重测及合法无测试路线，覆盖 V03–V06/V09。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；恢复 /root/git_unknown_fix；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I6 Git 与整体；依赖 I2/I5。**
 
-- [ ] **TD-16** 实现 A19 的真实目标、基线、权限与实际合并，保证未知结果先核对及冲突交助理，覆盖 V10/V11。状态：独立复核修复中；当前负责人：/root/git_unknown_fix；修复：未知Git操作不能换目标基线创建第二意图；分配：2026-11-30；复核修复：远端未知结果缺失PR恢复窗口；原验证记录保留；负责人：/root/git_integration；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-16；分支 `codex/task-lifecycle-role-plan`。进展／证据：授权/目标/实际HEAD/干净工作区核实；真实本地merge、GitHub固定PR provider、未知结果助理决议后恢复。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/v03-git-flow.log)；最终固定候选复核见 TD-23。 当前回标：2026-11-30，Codex 主会话；GitHub未知窗口同ID恢复11项通过；实际本地合并见contract-review-fix.log。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/remote-recovery-review-fix.log)；新固定候选整仓与独立复核仍由TD-23管理。
-- [x] **TD-17** 扩展 A20，立即记录真实合并、执行必需集成检查并回标合并 TODO，禁止文字冒充合并。状态：本项实现与针对验证完成；复核修复：终验绑定实际merge commit；原验证记录保留；负责人：/root/git_integration；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-17；分支 `codex/task-lifecycle-role-plan`。进展／证据：合并事实先保存，后置检查及正式回执失败可同ID补结算、不再次merge；合同路径与canonical物理路径分别记录。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/runtime-current.log)；最终固定候选复核见 TD-23。 当前回标：2026-11-30，Codex 主会话；真实merge commit进入阶段回执与用户终验；前置候选独立保存。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/contract-review-fix.log)；新固定候选整仓与独立复核仍由TD-23管理。
-- [x] **TD-18** 实现 A22 的确定性推进和整体完成条件，接通适用 A21 终验及 A23 事实通知，覆盖 V03/V17。状态：本项实现与针对验证完成；复核修复：旧卡SQL/API一致与阶段回执不可变；原验证记录保留；负责人：Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-18；分支 `codex/task-lifecycle-role-plan`。进展／证据：确定性五阶段、用户approve/return、A23持久事实通知；SQL status与API同一派生规则。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/storage-runtime-current.log)；最终固定候选复核见 TD-23。 当前回标：2026-11-30，Codex 主会话；A23同事务事实通知、历史SQL状态投影和用户退回恢复；27项通过。证据：[本项验证](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/contract-review-fix.log)；新固定候选整仓与独立复核仍由TD-23管理。
+- [x] **TD-16** 实现 A19 的真实目标、基线、权限与实际合并，保证未知结果先核对及冲突交助理，覆盖 V10/V11。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-17** 扩展 A20，立即记录真实合并、执行必需集成检查并回标合并 TODO，禁止文字冒充合并。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-18** 实现 A22 的确定性推进和整体完成条件，接通适用 A21 终验及 A23 事实通知，覆盖 V03/V17。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I7 查询和指引；依赖对应业务 API 已实现，禁止先发布不存在的工具。**
 
-- [ ] **TD-19** 扩展 A03/A26 和任务详情，展示五阶段、TODO 负责人／状态／证据及下一动作，覆盖 V20。状态：独立复核修复中；当前负责人：Codex 主会话＋ /root/group_role_ui；修复：新群缺助理任命提示；分配：2026-11-30；新增范围负责人：/root/group_role_ui（群设置与正式停止入口）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：群设置增加普通角色多选／标签、管理员特殊身份与移交、角色默认 Prompt／版本查看；原任务详情五阶段展示证据保留。 原范围记录：已完成；负责人：/root/lifecycle_ui；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-19；分支 `codex/task-lifecycle-role-plan`。进展／证据：详情五阶段、N/A理由、TODO owner/status/round/receipt/evidence与问题下一动作；真实浏览器已观察并清理。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/lifecycle-na-ui.png)；最终固定候选复核见 TD-23。
-- [ ] **TD-20** 按实际注册工具更新简介、群公告、角色默认 Prompt 和共享技能，删除重复派工与靠文字结单的旧指令。状态：实施中；新增范围负责人：/root/role_runtime＋ /root/group_role_ui（默认 Prompt 与说明）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：以群角色定义和 SQLite Prompt 版本为正式来源，保持个人说明与 Skill；不能继续以插件安装／挂载模型指导使用。 原范围记录：已完成；负责人：/root/role_plugins；/root/lifecycle_ui；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-20；分支 `codex/task-lifecycle-role-plan`。进展／证据：工具描述、P00–P09与共享切分Skill按真实API更新；不重写日用简介/公告。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/group-goal-status.log)；最终固定候选复核见 TD-23。
-- [ ] **TD-21** 同步设计、架构与数据库／API 文档、运行接口表和角色说明，核对行为与接口状态一致。状态：独立复核修复中；当前负责人：Codex 主会话；修复：复核修复同步接口与保存规则；分配：2026-11-30；新增范围负责人：Codex 主会话＋ /root/role_runtime（API 与存储文档）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：同步群角色、Prompt／API 版本、独立表与管理员任命唯一来源的设计、运行接口和迁移说明。 原范围记录：已完成；负责人：/root/lifecycle_ui；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-21；分支 `codex/task-lifecycle-role-plan`。进展／证据：运行API表198入口唯一、数据库/系统通信规范与Trellis合同同步；构建及各语言键补齐。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/build.log)；最终固定候选复核见 TD-23。
+- [x] **TD-19** 扩展 A03/A26 和任务详情，展示五阶段、TODO 负责人／状态／证据及下一动作，覆盖 V20。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；UI /root/group_role_ui；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-20** 按实际注册工具更新简介、群公告、角色默认 Prompt 和共享技能，删除重复派工与靠文字结单的旧指令。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-21** 同步设计、架构与数据库／API 文档、运行接口表和角色说明，核对行为与接口状态一致。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 **I8 旧卡与交付；迁移依赖 I2/I5/I6，整体交付依赖 I1–I7。**
 
-- [ ] **TD-22** 接通 A25/A29 的受控工作区和历史阶段修复，保留既有成果、历史轮次、父子边界及删除标记，覆盖 V14/V16/V18。状态：独立复核修复中；当前负责人：/root/membership_fix＋ /root/independence_fix；修复：成员移除重加不复权、历史独立性迁移；分配：2026-11-30；新增范围负责人：Codex 主会话＋ /root/role_storage（旧状态与角色迁移）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：扩展旧单选身份、admin_bot_id／projectAssistantId 与旧 JSON 绑定的受控迁移，不丢历史角色、Prompt 或任务证据。 原范围记录：已完成；负责人：/root/git_integration；Codex 主会话；协调／核对：Codex 主会话；完成：2026-11-30。关联：本次实施／TD-22；分支 `codex/task-lifecycle-role-plan`。进展／证据：A29原旧卡只读验证历史Git再原子采用，合并同轮双阶段投影，部分迁移不刷绿；真实API+SQLite重启投影稳定。 [验证记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/storage-runtime-current.log)；最终固定候选复核见 TD-23。
-- [ ] **TD-23** 在隔离样本走通有测试、无测试、阻塞协商、返工、重启恢复和多会话完整链路，完成 V01–V26 所需验证及资源清理。状态：实施中；新增范围负责人：Codex 主会话（整链）＋ /root/final_review（独立复核）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：增加 V21–V26 的多角色、管理员、Prompt 版本、独立 SQLite 与旧配置迁移验收；原验证不扩展冒充新增范围已通过。 原范围记录：已分配，准备整链测试；验收等待 I2–I7；负责人：/root/lifecycle_progress；最终复核另行分配；助理：Codex 主会话。关联：本次实施／TD-23；分支 `codex/task-lifecycle-role-plan`。进展／证据：运行真实createRuntime及SQLite入口，不绕过状态机。
-- [ ] **TD-24** 汇总各项有效证据和遗留问题，核对原定整体条件；按已有授权完成本 Plan 的实际交付并回标，不把方案写完当作功能完成。状态：实施中；新增范围负责人：Codex 主会话（集成与交付）；协调／核对：Codex 主会话；分配：2026-11-30；本次新增：依变更后的需求核对全部交付并回标；旧固定候选与检查只能证明原范围。 原范围记录：已分配，依赖前项完成；负责人：Codex 主会话；助理：Codex 主会话。关联：本次实施／TD-24；分支 `codex/task-lifecycle-role-plan`。进展／证据：统一复核、汇总证据和清理后回标；尚未满足整体交付。
+- [x] **TD-22** 接通 A25/A29 的受控工作区和历史阶段修复，保留既有成果、历史轮次、父子边界及删除标记，覆盖 V14/V16/V18。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-23** 在隔离样本走通有测试、无测试、阻塞协商、返工、重启恢复和多会话完整链路，完成 V01–V26 所需验证及资源清理。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话；独立复核 /root/release_review；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
+- [x] **TD-24** 汇总各项有效证据和遗留问题，核对原定整体条件；按已有授权完成本 Plan 的实际交付并回标，不把方案写完当作功能完成。 状态：已完成；完成／核对：2026-11-30，Codex 主会话；负责人：Codex 主会话（助理与集成）；分配／当前回标：2026-11-30；关联本次原任务及分支 `codex/task-lifecycle-role-plan`。证据：[本项记录](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md)；最终全仓3707/3707、独立复核及清理均通过，见 TD-23/24，完整原分工和退回历史见[分工历史](../../.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md)。
 
 ### 12.2 实施清单的分配与回标规则
 
@@ -764,7 +764,7 @@ flowchart TD
 - 不让 Prompt 或自然语言最终回复充当状态机；不为解决失败删掉合法字段、放宽成员权限或跳过原定复核。
 - 群角色是本群职责、默认 Prompt 和 API 工作协议的配置，不是独立插件安装机制；角色任命、任务资格、沙盒和 Git 授权分别校验。
 - 按用户本轮决定，ontology／Neo4j 分析走已有 skill，不新建连接、不索取新凭据；A06 复用公开技能工具，实际证据仍须按技能指引取得。
-- A04/A05、A08、A15、A19、A22、A27、A29 等入口已在隔离工作树实现；以真实注册 schema 和逐项测试为可用证据。当前仍在核对回归与完整交付，不把隔离验证称为日用安装成功。
+- A04/A05、A08、A15、A19、A22、A27、A29 等入口已在隔离工作树实现；以真实注册 schema 和逐项测试为可用证据。本期回归与完整交付已核实；隔离验证与日用安装分别记录。
 - 远端 Git 平台能力、当前授权和项目规定以目标 task 的实际环境核对；没有权限时保留合并阻塞，不能用本地操作冒充。
 - 既有安装候选与当前 dev 不同，实施先选实际基线；文档不自动授权合并那些分支，也不把旧测试回执扩展到新代码。
 
@@ -782,3 +782,5 @@ flowchart TD
 - 2026-11-30：按独立复核补充真实用户范围变更引用、完整测试依赖、不可变源回执与显式采用记录；用户停止接入正式 API，停止决定与执行退出核实分别展示。新增群角色／Prompt 持久化范围已分配，依赖验证中。
 
 - 2026-11-30：独立复核修复跨层独立性绕过、新群管理员隐式兼任助理、成员移除重加复权、Prompt前后审计和换基线绕过Git未知操作决定；新增对应反例，完成候选复验后才回标TD-23/24。
+
+- 2026-11-30：最终源码固定为 `b326e05ea095a015f9ab61afa62f4a78f41326c9`。修复实际宿主的角色布尔三态及多角色历史数组顺序保真、并发测试的原 intake 选择；全仓3707/3707、两条rc.5模拟模型主线、实际多角色／Prompt界面、独立复核和资源清理完成，24项TODO全部按证据回标。本地分支交付，不表示已合入dev或用户验收。
