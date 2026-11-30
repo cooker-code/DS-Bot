@@ -39,7 +39,7 @@ export async function interruptProject(rt, room, card, round, cause, reason, at 
   } })
   const blocked = rt.roomOf(room.id)?.projectCards?.[card.id]?.rounds.find(r => r.dispatchId === round.dispatchId)?.planNode?.block
   if (assistantId(room) && blocked?.at === at) await projectNotice(rt, room, assistantId(room), { taskId: card.id },
-    round.dispatchId + ':block', 'The execution was interrupted. Read its blocker, checkpoint and the owner’s existing evidence in project_task context before deciding whether to wait, resume or reassign. Reuse completed investigation and confirmed requirements; recover the original card rather than repeat them.')
+    round.dispatchId + ':block', 'The execution was interrupted. Read its blocker and checkpoint, then decide whether to wait, resume or reassign.')
 
 }
 

@@ -24,5 +24,4 @@ export async function projectNotice(rt, room, toId, scope, event, text, attachme
     ...(typeof details === 'string' ? { handoffText: details } : details?.goal && { handoffText: [details.goal, details.acceptance].join('\n\n') }),
   }))
   if (!['sent', 'replay', 'expired'].includes(result.status)) throw new Error('Check project message delivery: ' + result.status)
-  return { event, toId }
 }

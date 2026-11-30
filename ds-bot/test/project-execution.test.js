@@ -106,7 +106,7 @@ test('reconciliation keeps the live dispatch across a plugin reload and blocks o
     roomOf: id => rt.state.rooms[id], redactSecrets: s => s,
     live: new Map([['chat', live]]), save: async ({ mutate }) => { mutate() },
   })
-  card.plans = [{ version: 1, nodes: [{ no: 1, dependsOn: [] }, { no: 2, dependsOn: [] }] }]
+  card.plans = [{ version: 1 }]
   round.planNode = { version: 1, node: 1, inputs: [] }
   const stopped = { ownerId: 'tester', startedAt: 1, dispatchId: 'other-exchange', planNode: { version: 1, node: 2, inputs: [] } }
   card.rounds.push(stopped)
@@ -118,7 +118,7 @@ test('reconciliation keeps the live dispatch across a plugin reload and blocks o
 
 test('a replacement for an independent reviewer cannot have produced the approved input', async () => {
   const room = { members: ['admin', 'dev', 'reviewer'] }
-  const card = { id: 'card', plans: [{ version: 1, nodes: [{ no: 1, dependsOn: [] }, { no: 2, dependsOn: [1], independentReview: 1 }] }], rounds: [
+  const card = { id: 'card', plans: [{ version: 1, nodes: [{}, { independentReview: 1 }] }], rounds: [
     { ownerId: 'dev', planNode: { node: 1, version: 1, artifact: 'build' } },
     { ownerId: 'reviewer', planNode: { node: 2, version: 1, inputs: [{ node: 1, round: 1 }], block: { decisions: [] } } },
   ] }
