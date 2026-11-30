@@ -15,6 +15,7 @@ export function stageTaskRoleIssues(rt, rooms, evidence) {
         if (!todo || ['completed', 'not_applicable', 'stale'].includes(todo.status)) continue
         const role = rt.taskRoleForNode(node)
         if (room.members.includes(node.ownerId) && rt.taskRoleAllows(bindings, role, node.ownerId)) continue
+        if (card.lifecycle.issues.some(issue => issue.kind === 'role_removed' && issue.itemId === itemId && issue.round === todo.round && issue.state !== 'resolved')) continue
         if (!previous.some(([saved]) => saved === card)) { previous.push([card, card.lifecycle]); card.lifecycle = structuredClone(card.lifecycle) }
         rt.recordLifecycleIssue(room, card, { kind: 'role_removed', stage: node.stage, itemId, round: todo.round,
           reason: `The assigned ${role} role is no longer available for its current owner.`, evidence,

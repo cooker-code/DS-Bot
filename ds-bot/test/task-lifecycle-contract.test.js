@@ -196,6 +196,12 @@ test('removing a required test role or disabling its definition preserves the co
   assert.equal(issue.coordinatorId, 'm')
   assert.equal(issue.itemId, '1:2')
   assert.notEqual(current().lifecycle.stages.testing.state, 'not_applicable')
+  await fixture.rt.waitForLifecycleIdle()
+  const stableRevision = current().lifecycle.revision
+  await fixture.rt.taskLifecycleChanged('r', taskId)
+  await fixture.rt.waitForLifecycleIdle()
+  assert.equal(current().lifecycle.revision, stableRevision, 'the same unavailable role must not cause revision churn on each automatic advance')
+  assert.equal(current().lifecycle.issues.find(item => item.id === issue.id).reportCount, 1)
   const before = structuredClone(fixture.rt.state.roleDefinitions)
   assert.equal((await fixture.call('update-task-role-definition', { roleId: 'reception', expectedVersion: 1, enabled: false })).ok, false)
   assert.deepEqual(fixture.rt.state.roleDefinitions, before)
