@@ -98,6 +98,8 @@ export function install(rt) {
     if (!['mcp', 'skill', 'pack'].includes(kind)) throw new Error('Choose an MCP server, skill, or pack.')
     const items = ensureLibrary()
     const previous = own(items, name)
+    if (body.existingTextOnly === true && (!previous || previous.kind !== 'skill' || previous.folderId || kind !== 'skill'))
+      throw new Error('Only an existing text skill can be updated through this operation.')
     if (previous?.folderId) throw new Error('Delete the imported skill before replacing its folder.')
     if (previous && !ui) editCheck(previous, botId, 'change')
     if (previous && previous.kind !== kind) throw new Error('A capability cannot change its kind. Delete it and save a new one.')
@@ -144,8 +146,18 @@ export function install(rt) {
   const capabilitySave = async (body, options = {}) => {
     await rt.load()
     writeCheck()
-    const item = itemInput(body ?? {}, options)
-    await rt.save()
+    let item
+    await rt.save({ required: true, mutate() {
+      const items = ensureLibrary()
+      const name = validateCapabilityName(body?.name)
+      const previous = own(items, name)
+      item = itemInput(body ?? {}, options)
+      return () => {
+        if (own(items, name) !== item) return
+        if (previous === undefined) delete items[name]
+        else items[name] = previous
+      }
+    } })
     return item
   }
   const capabilityDelete = async (name, { botId, ui } = {}) => {
