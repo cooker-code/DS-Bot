@@ -2114,8 +2114,14 @@ export function install(rt) {
     if (opener.quiet) return at([])
     if (opener.kickoff || (opener.intakeId && admin)) return at(admin ? [admin] : [])
     if (opener.done) return at(members.filter(bot => bot.id === opener.askedBy))
+    // A saved return address resumes the caller of existing work. The result's
+    // prose and any @mentions cannot create another assignment.
+    if (opener.late && opener.askedBy && opener.batch !== undefined) return at(members.filter(bot => bot.id === opener.askedBy))
     // A goal post — the user's draft ask, an idle goal check, a resume — is the admin's alone.
     if (opener.goal !== undefined) return at(admin ? [admin] : [])
+    // Bot prose is a visible group result, never an implicit new assignment.
+    // Explicit tools attach this server-side bit; users retain @mention routing.
+    if (opener.botId !== undefined && opener.explicitDelegation !== true && opener.explicitDiscussion !== true) return at([])
     const { all, found: named } = mentionsOf(opener, everyone) ?? mentionsIn(opener.text, everyone, opener.references)
     const found = named.filter(bot => bot.id !== opener.botId)
     if (opener.progress) return at(found)
@@ -2261,7 +2267,8 @@ export function install(rt) {
     // The admin asked for this result: its goal task is reported at once, even
     // while the other members of the batch still work.
     if (askedBy === room.admin && (!isPass(text) || shown)) rt.goalTaskReported?.(room.id, member.id)
-    const named = mentionsIn(text, room.members.map(rt.botOf).filter(Boolean)).found.filter(bot => bot.id !== member.id)
+    // A result may mention another Bot, but its only return route is the saved batch.
+    const named = []
     let waitingPeers = false
     let batchDoneBefore = false
     if (batch !== undefined) {
@@ -2331,9 +2338,12 @@ export function install(rt) {
   // in a round, it joins that round. Later, it joins whatever round runs in the group, or
   // posts on its own. Only the members it calls with @ answer it; the member that asked
   // for the work answers the result.
-  async function postStep(sessionId, info, text) {
+  async function postStep(sessionId, info, text, extra = {}) {
     const waiter = info?.role === 'room' ? rt.roomWaiters.get(info.exchangeId) : undefined
-    if (waiter !== undefined) return waiter.say(text)
+    // A normal in-round progress line cannot open more work, but an explicit tool
+    // request must bypass that shortcut so postToRoom/callPost creates its separate
+    // discussion or delegation call.
+    if (waiter !== undefined && extra.explicitDelegation !== true && extra.explicitDiscussion !== true) return waiter.say(text)
     const { room, member } = memberIn(sessionId, info) ?? {}
     if (room === undefined) return
     ensureRoomLog(room)
@@ -2345,7 +2355,7 @@ export function install(rt) {
     }
     const quiet = !calls
     await rt.save()
-    await postToRoom(room, member, text, { ...scopeFields(scopeOf(info)), progress: true, ...(quiet ? { quiet: true } : {}) })
+    await postToRoom(room, member, text, { ...scopeFields(scopeOf(info)), progress: true, ...(quiet ? { quiet: true } : {}), ...(extra.explicitDelegation ? { explicitDelegation: true } : {}), ...(extra.explicitDiscussion ? { explicitDiscussion: true } : {}) })
   }
 
   // Lines a member writes close together reach the group as one message, so a burst of
@@ -2360,9 +2370,9 @@ export function install(rt) {
     entry.timer = undefined
     if (entry.lines.length === 0) return undefined
     entry.last = Date.now()
-    return postStep(sessionId, entry.info, entry.lines.splice(0).join('\n\n'))
+    return postStep(sessionId, entry.info, entry.lines.splice(0).join('\n\n'), entry.extra)
   }
-  rt.roomStepText = async (sessionId, info, raw, first) => {
+  rt.roomStepText = async (sessionId, info, raw, first, extra = {}) => {
     const { room, member } = memberIn(sessionId, info) ?? {}
     if (room === undefined) return
     const text = stripOwnName(member.name, raw)
@@ -2370,6 +2380,7 @@ export function install(rt) {
     const entry = held.get(sessionId) ?? { last: 0, lines: [] }
     held.set(sessionId, entry)
     entry.info = info
+    entry.extra = extra
     entry.lines.push(text)
     if ((first && info?.role === 'room') || callsIn(room, member, text) || Date.now() - entry.last >= ROOM_STEP_GAP_MS) return flushSteps(sessionId)
     entry.timer ??= setTimeout(() => void flushSteps(sessionId)?.catch(error => rt.warn('ds-bot: step lines from %s not posted: %s', member.name, error)), entry.last + ROOM_STEP_GAP_MS - Date.now())

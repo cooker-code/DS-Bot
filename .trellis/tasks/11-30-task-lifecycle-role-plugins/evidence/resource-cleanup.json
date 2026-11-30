@@ -1,0 +1,20 @@
+{
+  "owned_test_directories_removed": 122,
+  "nonempty_owned_directories_checked_without_open_files": 5,
+  "owned_ports_without_listeners": [
+    3196,
+    8896,
+    3197,
+    8897,
+    3198,
+    8898,
+    3199,
+    8899
+  ],
+  "owned_script_process_count": 0,
+  "existing_browser_profiles_preserved": [
+    "playwright_chromiumdev_profile-hhndTm",
+    "playwright_chromiumdev_profile-lwYJlr"
+  ],
+  "owned_render_directory_removed": true
+}

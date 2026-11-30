@@ -38,6 +38,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [群内多角色与 Prompt 持久化（需求补充）](2026-11-30-group-roles-and-prompts-requirements.md) | 一个 Bot 多角色、管理员特殊职责、角色默认 Prompt／API 工作协议及独立 SQLite 对象；已要求纳入原 Plan，未定选择保留，新增范围待实施／验证 |
 | [后门（Backdoor）](2026-11-26-backdoor.md) | 本机受限操作入口；从这里定位宿主白名单、Codex 调用、启停命令、测试和后续扩展 |
 | [本地上游适配](../../scripts/upstream-sync/plans/2026-11-25-local-upstream-decisions.md) | 保留并行会话和项目卡；协作完整流程交付条件及.27断点、设置搜索与预览、二开缺陷报告 |
 | [DSH 让步总账](2026-10-13-dsh-concessions.md) | 因 DSH 本身的限制而做的妥协。判断「是 DS Bot 的 bug 还是 DSH 的限制」先看这里 |

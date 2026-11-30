@@ -1,0 +1,21 @@
+[2026-11-30T09:57:20.670Z] FAIL 4535: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: /Produce lifecycle evidence from the / }).last()[22m
+
+[2026-11-30T09:57:20.971Z] CLEANUP PASS 4535: fixture removed; browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T09:59:39.840Z] FAIL 4535: page.evaluate: Error: Split team did not reproduce its complete source
+    at eval (eval at evaluate (:370:30), <anonymous>:4:27)
+    at async <anonymous>:396:30
+[2026-11-30T09:59:40.208Z] CLEANUP PASS 4535: fixture removed; browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T10:03:44.018Z] FAIL 5efad781: page.evaluate: Error: create-room: Split team did not reproduce its complete source
+    at eval (eval at evaluate (:370:30), <anonymous>:4:27)
+    at async <anonymous>:396:30
+[2026-11-30T10:03:44.315Z] CLEANUP PASS 5efad781: fixture removed; browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T10:06:01.746Z] FAIL 5efad+protected-fix: page.evaluate: Error: create-room: Split team did not reproduce its complete source
+    at eval (eval at evaluate (:370:30), <anonymous>:4:27)
+    at async <anonymous>:396:30
+[2026-11-30T10:06:02.245Z] CLEANUP PASS 5efad+protected-fix: fixture removed; browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T10:11:43.993Z] PASS b326e05ea: lifecycle/TODO/evidence, role bindings and special appointments, five role prompts with protocol/version/history, and new-group missing-assistant UI verified; screenshots=/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan/.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/release-role-ui-lifecycle.png,/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan/.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/release-role-ui.png,/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan/.trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/release-role-ui-missing-assistant.png.
+[2026-11-30T10:11:44.556Z] CLEANUP PASS b326e05ea: fixture removed; browser context and browser closed; no new Chrome temporary profile remains.
+[2026-11-30T10:13:22.236Z] PASS b326e05ea: visible missing-assistant setting note captured; fixture=session-7c848a0b-6672-4e3b-9898-4edd8a125f20.
+[2026-11-30T10:13:23.001Z] CLEANUP PASS b326e05ea missing-assistant capture: fixture removed; browser context and browser closed; no new Chrome temporary profile remains.

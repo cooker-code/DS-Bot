@@ -11,6 +11,14 @@
 - `project_task {action:"retry_handoff",taskId,title?,plan?,acceptance?}`：本群管理员更新未派工原卡并重试交给当前助理。
 - 操作者 `project-task-list {roomId}` 也返回 `unassigned`，供只读核查。
 
+## 新生命周期卡
+
+`reply/acceptWork` 保存用户原文 v1，受理时不制定验收。`delegate/retry_handoff` 无需提前提供验收。助理在管理会话按实际 skill／源码证据分析，通过 `submit_requirements` 同次提交 v2、验收、来源、角色快照、typed plan 和完成政策。
+
+新卡 `dispatch` 与 delivery 同次保存，宿主自动投递，禁止再补一次 `message_bot`。真实收件者 pre-step 核对授权目录和绑定成功才开工；正式 `submit/block` 同次登记原 work 的结果义务，最终文字不结算项目执行。五阶段与 TODO owner/status/receipt 从原 plan、round、issue 和有效回执投影。未知投递和 Git 结果先核实，不通过更换 ID 重做。
+
+以下未标注新卡的历史交接／认可细则用于无 lifecycle 的旧卡；受控迁移见 [完整生命周期 Plan](../../../docs/plans/2026-11-30-task-lifecycle-role-plugins.md)。
+
 ## 持久契约
 
 `pendingIntakes` 只包含未分类收件。已受理卡通过原卡的计划、执行和交接状态判断，不能因退出该列表就失去管理入口。标题、需求和验收保存在原任务字段；交接状态在 `tasks.extra_json.managementHandoff`，管理员批次通知在 `rooms.extra_json.projectHandoffScan`。后者不出现在公开 state。
@@ -48,3 +56,17 @@
 错误：卡片已从 pendingIntakes 消失，便认为已下发；或者消息返回成功便标记已开工。
 
 正确：扫描已受理原卡，分别验证交接 delivered、助理的 task_plans 和执行者 start 写入的 task_rounds.started_at。隔离验证与日用实际生效分别记录。
+
+群角色与默认Prompt的业务API由 task-role-plugins.js 管理，独立表与历史编解码由 team-storage/project-roles.js 管理。管理员与助理沿原任命，普通专业角色多选。A08/dispatch须在原保存事务内调用ensureTaskRoleCatalog并合并undo；分析与正式轮次分别保存roleSnapshots。新轮次采用当前默认Prompt，旧轮次正文保持不变。移除/停用角色保存role_removed问题而不免除原必需阶段；只有用户真实scopeChange引用可由助理在新A08中变更需求政策。
+
+## 本次固定候选的边界补充
+
+- 新群有显式专业角色配置或群内含新生命周期卡时，管理员与任务助理必须是有效的不同任命。缺助理仍保存原需求 v1，并记录 `assistant_missing`；管理员不能代助理提交 v2。原卡通过合法任命及问题处理继续，不重建 task。
+- 管理员或助理兼职专业执行者时，即使管理会话空闲，正式派工也创建独立执行会话。角色 Prompt 从真实协议 work 对应的原卡／轮次加载冻结版本；管理会话不能代该执行会话调用 start、submit、checkpoint 或 integrate。漏交卷的 P08 提醒回原执行会话。
+- 必需独立测试沿正式输入递归寻找开发产出者，穿透中间测试／文档节点；以节点和轮次去重，不能以 Bot ID 跳过另一分叉。派发、复用、恢复、认可和历史采用沿同一判定。
+- 移除群成员时，成员、角色禁用、配置审计、任务问题、会话引用及组合设置在同一保存事务内提交，失败一起回滚。提交后归档旧会话并同步工具作用域；不得清除同 Bot 在其他群仍有效的作用域。
+- Git unknown 恢复复用原 operationId 和首次目标基线；更换 expectedTargetCommit 不能创建第二次意图。保存过 PR 的恢复也核对固定候选与目标分支，`MERGED` 状态本身不足以确认本 task 已合并。
+
+默认 Prompt 更新沿用稳定 ID、递增版本；历史列表以 ID+version 区分记录，实际采用保存两者和正文。不能每次编辑生成新的 Prompt 身份；既有已采用历史不重写。
+
+角色目录中的版本、协议、事件，以及群成员／采用记录的数组顺序和显式空集合，通过原 `shape_json.roleCollections` 保留稳定键顺序；正文和业务字段仍只在独立表中保存。SQL 主键排序不能代替 append 顺序。改编解码时至少用跨角色多版本后新增群的结构性重建反例核对，不放宽完整源比对。

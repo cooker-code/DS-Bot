@@ -1,8 +1,8 @@
 import { setProjectQuestions, publicProjectQuestions, questionBlocksNode, openProjectQuestions } from './project-questions.js'
 import { snapshotResultFiles } from './project-result-files.js'
-import { beginValidation, checkpointValidation, validationReceipt } from './project-validation.js'
+import { beginValidation, checkpointValidation, validationReceipt, validationInputs } from './project-validation.js'
 import { taskError, editableProjectStatuses } from '../shared/task-settings.js'
-import { assistantId, decidesGitWorkspace, runsProject, projectNotice } from './project-assistant.js'
+import { assistantId, decidesGitWorkspace, runsProject, projectNotice, stageMissingTaskAssistant } from './project-assistant.js'
 // Project cards belong to the group. Keep small assignment records here and resolve
 // the original text and attachments from the group's durable ledger when delivering.
 import { existingProjectDir, manageBranches, taskWorkspaceChoices, resolvePlanWorkspaces, reserveNodePaths, resolveNodeWorkspace, verifiedTree, projectRepository, reviewBaseline, verifyReviewCommit, verifyIntegration } from './project-branches.js'
@@ -10,7 +10,7 @@ import { workspacePolicyOf } from '../shared/project-workspace.js'
 import { isDeepStrictEqual } from 'node:util'
 import { createHash, randomUUID } from 'node:crypto'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { executionNode, approveRound, completeRelatedCards, finishSubmittedPlan, requestAcceptance, checkOwner, dispatchNode, field, nodeHandoff, nodeViews, plannedSummary, planParameters, savePlan, taskCheckout, taskWorkspaceFor } from './project-plan.js'
+import { executionNode, approveRound, completeRelatedCards, finishSubmittedPlan, requestAcceptance, checkOwner, dispatchNode, field, nodeHandoff, nodeViews, plannedSummary, planParameters, savePlan, taskCheckout, taskWorkspaceFor, lifecyclePlanView, advancePlanLifecycle, planItemId } from './project-plan.js'
 import { blockRound, checkProjectStart, currentBinding, inspectReplannedWriter, inspectRecovery, recoverNode, recoveryParameters } from './project-recovery.js'
 import { codeDelivery, projectStatus, taskPhase, taskStatusBasis } from './project-status.js'
 import { scopeFields, scopeOf, taskRoom } from './task-routing.js'
@@ -18,6 +18,8 @@ import { taskMessage } from '../shared/task-message.js'
 import { speakerOf } from '../shared/mentions.js'
 import { excerpt } from './text.js'
 import { output } from './tools.js'
+import { ensureLifecycle, lifecycleRequirementsVersion, resolveLifecycleIssue } from './project-lifecycle.js'
+import { installLifecycleActions, executeLifecycleAction, lifecycleParameters, lifecycleSummary, recordLifecycleIssue, maybeRequestLifecycleAcceptance } from './project-lifecycle-actions.js'
 
 export const relatedTaskGuidance = 'Before planning, list the group cards and read plausible matches. Compare the actual fix, deliverables and acceptance criteria. If one implementation can satisfy both cards, call relate with taskId for the child and parentTaskId for the primary card. Inspect existing plans and rounds. Coordinate the shared fix once on the primary card and track both acceptance criteria; do not dispatch duplicate work on the child. When a new card implements a specific previous planning delivery, pass its taskId as followsTaskId in the plan. Both cards keep independent completion. Keep independent work separate; a similar title alone is insufficient.'
 
@@ -68,9 +70,9 @@ async function acceptWork(rt, room, intakeId, reason, title, delegatedSeq, docum
       const unplanned = !existing.plans?.length && !existing.rounds?.length
       const updateDocument = document && (unplanned || newerSource)
       if (updateDocument || newerSource) {
-        const updated = { ...existing, ...(updateDocument ? document : {}),
+        const updated = { ...existing, ...(updateDocument ? existing.lifecycle ? { receptionDraft: document } : document : {}),
           ...(unplanned && title && { title }), ...(delegatedSeq && { delegatedSeq }) }
-        if (updateDocument) reviseRequirement(room, updated, projectSources(rt, room, existing.intakes, existing.id, delegatedSeq), document.goal, existing)
+        if (updateDocument && !existing.lifecycle) reviseRequirement(room, updated, projectSources(rt, room, existing.intakes, existing.id, delegatedSeq), document.goal, existing)
         if (!openProjectQuestions(updated).some(question => question.id !== 'legacy')) delete updated.clarification
         room.projectCards[existing.id] = updated
         return () => { room.projectCards[existing.id] = existing }
@@ -81,11 +83,15 @@ async function acceptWork(rt, room, intakeId, reason, title, delegatedSeq, docum
     if (!receipt || room.deletedTaskIntakes?.includes(intakeId)) throw new Error('This intake is unavailable.')
     const previous = { ...receipt }
     const card = intakeCard(room, receipt, field(reason, 'the independently verifiable outcome for this new task', 4000), title)
+    ensureLifecycle(card, { create: true })
+    const originals = projectSources(rt, room, card.intakes, card.id, delegatedSeq)
+    card.goal = originals.map(line => taskMessage(line.text, room).body).join('\n\n')
+    card.requirementSources = originals.map(line => line.seq)
     if (document) {
-      reviseRequirement(room, card, projectSources(rt, room, card.intakes, card.id, delegatedSeq), document.goal)
-      Object.assign(card, document)
+      card.receptionDraft = document
     }
     if (delegatedSeq) card.delegatedSeq = delegatedSeq
+    stageMissingTaskAssistant(rt, room, card)
     return () => {
       delete room.projectCards[card.id]
       delete receipt.reason
@@ -152,6 +158,7 @@ export const projectCardSummary = (card, taskId = card.id) => {
       ...(card.managementHandoff.deliveredAt && { deliveredAt: card.managementHandoff.deliveredAt }) } }),
     startedAt: (card.rounds ?? []).reduce((first, run) =>
       Number.isFinite(run.startedAt) && (first === undefined || run.startedAt < first) ? run.startedAt : first, undefined),
+    ...lifecycleSummary(card),
   }
 }
 
@@ -247,6 +254,7 @@ export async function updateProjectTaskStatus(rt, { roomId, taskId, previous, st
       throw Object.assign(new Error('No such task'), { code: 'bot/not-found' })
     const card = room.projectCards[taskId]
     const current = projectCardSummary(card).status
+    if (card.lifecycle) throw new Error('Lifecycle status is derived from formal results. Resolve its issue, resume, or stop the original task instead of overriding its status.')
     if (current !== previous) throw new Error('The task status changed. Reopen it to edit the latest status.')
     if (!['blocked', 'failed'].includes(current)) throw new Error('Only blocked or failed tasks can be changed manually.')
     if (status === current) throw new Error('Choose a different task status.')
@@ -296,12 +304,22 @@ export async function updateProjectTaskText(rt, { roomId, taskId, field: key, pr
     }]
     const updatedAt = Math.max(Date.now(), (card.updatedAt ?? 0) + 1)
     if (card.plans?.length) changes.fieldEditTimes = { ...card.fieldEditTimes, [key]: updatedAt }
-    room.projectCards[taskId] = { ...card, ...changes, updatedAt }
+    const revised = { ...card, ...changes, updatedAt }
+    if (card.lifecycle) {
+      revised.lifecycle = structuredClone(card.lifecycle)
+      revised.lifecycle.stages.requirements = { state: 'stale', reason: 'The user changed the ' + key + '; the assistant must analyze the revised scope.' }
+      revised.lifecycle.pendingRequirementEdit = { id: 'user-edit:' + key + ':' + updatedAt, field: key, at: updatedAt, requirementsVersion: lifecycleRequirementsVersion(card) ?? 1 }
+      recordLifecycleIssue(rt, room, revised, { kind: 'requirement_edit', stage: 'requirements', reason: 'The user edited the task ' + key + '.',
+        evidence: key + ' edited at ' + updatedAt, waitingFor: 'Coordinator analysis and a new requirements submission' }, 'user')
+      if (revised.humanReview) { revised.previousReviews = [...(card.previousReviews ?? []), { ...revised.humanReview, supersededAt: updatedAt }]; delete revised.humanReview }
+    }
+    room.projectCards[taskId] = revised
     if (!openProjectQuestions(room.projectCards[taskId]).some(question => question.id !== 'legacy')) delete room.projectCards[taskId].clarification
     return () => { room.projectCards[taskId] = card }
   } })
   const room = targetRoom()
   const card = room.projectCards[taskId]
+  if (card.lifecycle) await rt.taskLifecycleChanged(room.id, taskId)
   const editedAt = card.fieldEditTimes?.[key]
   if (editedAt && projectCardSummary(card).status !== 'done') {
     await projectNotice(rt, room, assistantId(room) ?? room.admin, { taskId },
@@ -311,17 +329,17 @@ export async function updateProjectTaskText(rt, { roomId, taskId, field: key, pr
   return value
 }
 
-export function developmentHandoff(rt, session, room, card, owner, number) {
+export function developmentHandoff(rt, session, room, card, owner, number, sourceOverride) {
   const sender = rt.selfOf(session)
   const round = card?.rounds[number - 1]
   const current = round?.planNode ? currentBinding(card, round) && !round.planNode.block : number === card?.rounds.length
-  const source = rt.live.get(session)?.info
+  const source = sourceOverride ?? rt.live.get(session)?.info
   if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
   if (!room.members.includes(sender) || !room.members.includes(owner)) throw taskError('NOT_GROUP_MEMBER')
   if (source?.roomId && source.roomId !== room.id) throw taskError('GROUP_CONTEXT_MISMATCH')
   if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
   if (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) throw taskError('TASK_ASSISTANT_INVALID')
-  if (!runsProject(rt, room, sender) || session !== room.sessions?.[sender]) throw taskError('TASK_ROLE_REQUIRED')
+  if (!runsProject(rt, room, sender, card) || session !== room.sessions?.[sender]) throw taskError('TASK_ROLE_REQUIRED')
   if (!round || !current || round.ownerId !== owner ||
       (source?.intakeId && !card.intakes.includes(source.intakeId))) {
     throw new Error('Verify the project, manager, assigned owner and current round before dispatch.')
@@ -337,18 +355,19 @@ export function developmentHandoff(rt, session, room, card, owner, number) {
 }
 
 export function install(rt) {
+  installLifecycleActions(rt)
   rt.teamTools.push(defineTool({
     name: 'project_task',
-    description: 'Manage DS Bot project cards. Use scan to list unassigned cards with actual reasons and retryability. The group admin uses retry_handoff with an existing taskId to normalize title, plan and acceptance and safely retry delivery to the current assistant, including from a recovery group turn. Do not use attach to edit card content. When the room has a task assistant, the admin uses delegate with plan and acceptance to hand off a user intake. The assistant owns the execution checklist, dispatch, recovery and review. Ground business rules in the admin and technical decisions in the responsible specialist; preserve itemId across plan revisions and reuse verified results. For human input use focused questions with options or free text and the affected nodes, one decision per question. The admin uses report with message for results or questions returned by the assistant. For Git work the appointed task assistant (or the Main Bot if unassigned) in its group chat calls branches to inventory local branches, describe_branch to record its purpose, prepare_worktree to create or reuse one, then plan one task workspaceMode, workRef and workspaceReason with writePaths per Git step. Manager: use context to resolve references against earlier public group messages and recorded classifications. List members, plan a complete DAG for an intake or attach, clarify or classify as chat. Use clarify with a specific question. Unclassified intakes wait for an answer without creating a card. For an explicit user request to relate A to B, use relate with taskId A and parentTaskId B. The current owner may also clarify their assigned card. On blocked rounds clarify coordinates on the card between the assistant and admin. Use block for an execution impediment, inspect_recovery or plan for recovery, and give the user progress updates. Only the group admin can mark a blocked card as needing human input with humanInput and a specific user-only question. After revising requirements or acceptance, dispatch ready nodes in the current plan. Dispatch checks whether the same developer can reclaim a stopped historical writer’s clean checkout at its original start commit. Plan creates zero rounds. Dispatch each ready node with its version and node, then message_bot with the returned dispatchRound. Owners start and submit that round. Submitting the final outstanding delivery finishes the task automatically or opens human acceptance if required. Approve its artifact before dispatching dependents. Independent nodes run concurrently. Owners checkpoint or block their dispatched round. For a blocked node the manager can wait, revise the plan, or inspect_recovery for a candidate. Read its artifact, original writer and worktree evidence. Pass inspection, expectedCommit, remaining checks, eligibility and worktreeReview to resume or takeover, then send the returned dispatchRound.',
+    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Every impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
     parameters: {
       acceptWork: { type: 'boolean', description: 'With reply, create the formal task card before announcing acceptance of actual work, including read-only investigation.' },
       questions: { type: 'array', description: 'With clarify, one focused human question per entry. Use options for choices, omit them for free text. nodes names only the current plan nodes blocked by the answer; omit for a task-wide decision. Existing answers stay on the card.', items: { type: 'object', additionalProperties: false, properties: { question: { type: 'string', required: true }, detail: { type: 'string' }, options: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { label: { type: 'string', required: true }, description: { type: 'string' } } } }, nodes: { type: 'array', items: { type: 'integer' } } } } },
       humanInput: { type: 'string', enum: ['requirement', 'external_permission'], description: 'Only the group admin may set this with clarify on a blocked execution, for a missing user requirement or permission outside the team. Ordinary branch, review, testing and recovery decisions belong to the assistant and admin.' },
       followsTaskId: { type: 'string', description: 'For plan: the existing task whose delivery this task continues.' },
       classificationReason: { type: 'string', description: 'For new work accepted by reply, specify the distinct deliverable and how its completion can be verified.' },
-      action: { type: 'string', required: true, enum: ['reply', 'report', 'delegate', 'scan', 'retry_handoff', 'branches', 'describe_branch', 'prepare_worktree', 'list', 'context', 'read', 'relate', 'assign', 'attach', 'start', 'submit', 'handoff', 'plan', 'dispatch', 'approve', 'request_acceptance', 'clarify', 'chat', 'checkpoint', 'block', 'record_merge', 'return_for_changes', 'wait', 'inspect_recovery', 'resume', 'takeover'] },
+      action: { type: 'string', required: true, enum: ['reply', 'report', 'delegate', 'scan', 'retry_handoff', 'branches', 'describe_branch', 'prepare_worktree', 'list', 'context', 'read', 'relate', 'assign', 'attach', 'start', 'submit', 'handoff', 'plan', 'dispatch', 'approve', 'request_acceptance', 'clarify', 'chat', 'checkpoint', 'block', 'record_merge', 'return_for_changes', 'wait', 'inspect_recovery', 'resume', 'takeover', 'roles', 'submit_requirements', 'resolve_issue', 'integrate', 'stop', 'reconcile_stage'] },
       message: { type: 'string', description: 'First public answer to the current group input. Use reply before planning, or chat with message and reason to answer and classify an unassigned question together. Members are not called.' },
-      ...planParameters, ...recoveryParameters,
+      ...planParameters, ...recoveryParameters, ...lifecycleParameters,
       repository: { type: 'string', description: 'Repository root inside the configured project working folder.' },
       baseRef: { type: 'string', description: 'Local branch for merge comparison and baseline for a new worktree. Defaults to the current checkout branch.' },
       workRef: { type: 'string', description: 'Local branch to prepare. Supply reason for its purpose.' },
@@ -358,7 +377,7 @@ export function install(rt) {
       parentTaskId: { type: 'string', description: 'For relate, the existing primary project card in this group. The child keeps its ID and history.' },
       ownerId: { type: 'string', description: 'Group member ID for assign or handoff.' },
       title: { type: 'string', description: 'Short title for a new card.' },
-      plan: { type: 'string', description: 'For plan and delegation, the clarified requirement as a concise numbered list. A changed requirement creates its next requirement version; omit on plan-only revisions. For assignment or handoff, instructions for the next owner.' },
+      plan: { type: 'string', description: 'With submit_requirements, the analyzed full requirement v2 or next version; with delegate, preserve the raw v1. For legacy plan or assignment, the existing requirement/instructions.' },
       acceptance: { type: 'string', description: 'Concise numbered list of observable conditions the user can verify.' },
       round: { type: 'integer', description: 'Execution round for start, checkpoint, block, submit or handoff. Required for approve and request_acceptance together with taskId, version, node and artifact. Use the submitted node’s round from project_task read.' },
       checking: { type: 'string', description: 'Checkpoint: the acceptance check now in progress.' },
@@ -371,14 +390,15 @@ export function install(rt) {
       mergeCommit: { type: 'string', description: 'For record_merge, the full immutable commit on dev resulting from integrating the candidate. Send this receipt immediately before post-merge validation.' },
       testedCommit: { type: 'string', description: 'Full immutable integration commit actually verified after merging the candidate. It must include the candidate and remain on local dev; dev may have advanced since testing.' },
       feedback: { type: 'string', description: 'For a failed integration test, actionable changes for the developer, with the failed expectation and reproduction.' },
-      deliveryKind: { type: 'string', enum: ['code', 'other'], description: 'For older assignments without a recorded Git scope, declare whether this submission changes code.' },
+      deliveryKind: { type: 'string', enum: ['code', 'document', 'investigation', 'other'], description: 'Delivery contract. Code needs an immutable commit; documents and investigations use their saved artifacts and evidence.' },
     },
     output,
     async execute(args, exec) {
+      try {
       await rt.load()
       const session = exec.agent?.id
       const actor = rt.selfOf(session)
-      const source = rt.live.get(session)?.info
+      const source = exec.projectContext ?? rt.live.get(session)?.info
       if (source?.workProtocol && rt.protocolCancelled?.(rt.workOf(source)) && !['list', 'read', 'context'].includes(args.action)) throw new Error('This delegated work was cancelled; it cannot submit or change a project card.')
       const id = args.taskId?.toLowerCase() ?? source?.taskId
       const boundRoom = rt.groupOwners.get(session)?.roomId ?? source?.roomId
@@ -390,13 +410,13 @@ export function install(rt) {
         if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
         if (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) throw taskError('TASK_ASSISTANT_INVALID')
       }
-      const manager = runsProject(rt, room, actor) && room.sessions?.[actor] === session
+      const manager = runsProject(rt, room, actor, room.projectCards?.[id]) && room.sessions?.[actor] === session
       const original = Number.isSafeInteger(source?.intakeSeq) && rt.ledger.record('group-' + room.id, source.intakeSeq)
       const contact = rt.isAdminOf(room, actor) && room.sessions?.[actor] === session
       const intakeRelation = args.action === 'relate' && contact && source?.role === 'request' &&
         source.roomId === room.id && !source.senderSessionId && original?.who === 'User' && !original.botId &&
         original.intakeId && (source.taskId ? original.taskId === source.taskId : original.intakeId === source.intakeId)
-      const planningAccess = (manager && args.action === 'read') ||
+      const planningAccess = (manager && ['read', 'context'].includes(args.action)) ||
         ((manager || intakeRelation) && args.action === 'relate' && source?.taskId === args.parentTaskId)
       if (source?.taskId && source.taskId !== id && !planningAccess) throw new Error('This execution belongs to a different card.')
       const members = room.members.map(rt.botOf).filter(Boolean).map(({ id, name, role }) => ({ id, name, role }))
@@ -412,32 +432,72 @@ export function install(rt) {
       if (['branches', 'describe_branch', 'prepare_worktree'].includes(args.action)) return JSON.stringify(await manageBranches(rt, room, args, actor, exec))
       const card = cards.find(item => item.id === id)
       const assistant = assistantId(room)
+      if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action) && !manager) {
+        const work = rt.state.works?.[rt.workOf?.(source)]
+        const dispatchId = work?.protocol && work.taskId === card.id && work.to === actor ? work.dispatchId : source?.exchangeId
+        const index = card.rounds.findIndex(round => round.dispatchId === dispatchId && round.ownerId === actor)
+        if (index >= 0) {
+          if (args.round !== undefined && args.round !== index + 1) throw new Error('The supplied round differs from this execution binding.')
+          args = { ...args, round: index + 1 }
+        }
+      }
+      if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'integrate'].includes(args.action)) {
+        const round = card.rounds[args.round - 1], node = round && executionNode(card, round)
+        const work = round && rt.protocolWorksView?.().find(work => work.dispatchId === round.dispatchId && work.to === actor)
+        const execution = work?.toSession ?? round?.executionSession ?? round?.planNode?.session
+        if (round && !round.planNode?.supersededBy && !round.planNode?.block && execution && session !== execution)
+          throw new Error('Use the original formal execution conversation for this round.')
+        if (node && (!rt.taskRoleAllows(card.lifecycle.roleSnapshot, rt.taskRoleForNode(node), actor) ||
+            !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), actor)))
+          throw new Error('The assigned task role is no longer available. Ask the coordinator to restore or reassign it.')
+      }
+      const lifecycleResult = await executeLifecycleAction(rt, args, { room, card, actor, session, source, manager,
+        reviseRequirement, projectSources, summary: projectCardSummary })
+      if (lifecycleResult !== undefined) return JSON.stringify(lifecycleResult)
       if (['delegate', 'retry_handoff', 'report', 'reply', 'chat', 'attach'].includes(args.action) && !contact) throw taskError('TASK_ROLE_REQUIRED')
       if (['relate', 'plan', 'dispatch', 'approve', 'request_acceptance', 'wait', 'takeover', 'resume', 'inspect_recovery'].includes(args.action) && !manager && !intakeRelation) throw taskError('TASK_ROLE_REQUIRED')
       const handoffOnReply = args.action === 'reply' && args.acceptWork === true && assistant && args.plan && args.acceptance
       if (args.action === 'retry_handoff') {
         if (!card) throw new Error('Choose an existing card in this group.')
-        if (!assistant) throw new Error('No task assistant is appointed. The group admin must plan this card.')
+        if (!assistant) throw new Error('Appoint a task assistant in group settings, then continue this original card.')
         if (card.plans?.length || card.rounds?.length) throw new Error('Continue the saved plan and execution rounds; do not repeat the handoff.')
+        const missingAssistant = card.lifecycle?.issues.find(issue => issue.kind === 'assistant_missing' && issue.state !== 'resolved')
+        if (missingAssistant) {
+          await rt.save({ required: true, mutate() {
+            const current = room.projectCards?.[card.id]
+            const issue = current?.lifecycle?.issues.find(item => item.id === missingAssistant.id && item.kind === 'assistant_missing' && item.state !== 'resolved')
+            if (!current || !assistantId(room) || !issue) return
+            const previous = structuredClone(current)
+            resolveLifecycleIssue(current, {
+              issueId: issue.id,
+              decision: 'A valid task assistant is now appointed; resume this original card through its durable handoff.',
+              resolved: true,
+              resolutionEvidence: 'The group settings now appoint the task assistant before retry_handoff delivers this original card.',
+            }, actor)
+            return () => { room.projectCards[current.id] = previous }
+          } })
+        }
         if (args.plan !== undefined || args.acceptance !== undefined || args.title !== undefined) {
-          const document = { goal: field(args.plan ?? card.goal, 'the clarified requirement', 4000),
-            acceptance: field(args.acceptance ?? card.acceptance, 'acceptance conditions', 2000) }
+          const document = { goal: field(args.plan ?? card.goal, 'the requirement', 4000),
+            ...((args.acceptance ?? card.acceptance) && { acceptance: field(args.acceptance ?? card.acceptance, 'acceptance conditions', 2000) }) }
           await acceptWork(rt, room, card.intakes[0], card.classificationReason, field(args.title ?? card.title, 'a title', 200), undefined, document)
         }
         return JSON.stringify(await rt.retryProjectHandoff(room, room.projectCards[card.id]))
       }
       if (args.action === 'delegate' || handoffOnReply) {
-        if (!assistant) throw new Error('No task assistant is appointed. The group admin must plan this card.')
+        if (!assistant) throw new Error('Appoint a task assistant in group settings, then continue this original card.')
         const intakeId = original?.intakeId
         const linked = intakeId && cardForIntake(room, intakeId)
         if (!assistant || !contact || source?.role !== 'request' || source.roomId !== room.id || source.senderSessionId ||
             !intakeId || original.who !== 'User' || original.botId || original.reminderFor !== undefined ||
             room.deletedTaskIntakes?.includes(intakeId) || (source.intakeId !== intakeId && (!linked || source.taskId !== linked.id)) ||
             (id && linked?.id !== id)) throw new Error('Delegate from the admin chat handling this original group intake.')
-        const goal = field(args.plan, 'the clarified requirement', 4000)
-        const acceptance = field(args.acceptance, 'acceptance conditions', 2000)
         const lines = projectSources(rt, room, linked?.intakes ?? [intakeId], linked?.id, original.seq)
-        await acceptWork(rt, room, intakeId, args.classificationReason || goal, args.title, original.seq, { goal, acceptance, requirementSources: lines.map(line => line.seq) })
+        const goal = field(args.plan ?? linked?.goal ?? lines.map(line => taskMessage(line.text, room).body).join('\n\n'), 'the received requirement', 4000)
+        const acceptance = args.acceptance ?? linked?.acceptance
+        await acceptWork(rt, room, intakeId, args.classificationReason || goal, args.title, original.seq, {
+          goal, ...(acceptance && { acceptance: field(acceptance, 'acceptance conditions', 2000) }), requirementSources: lines.map(line => line.seq),
+        })
         if (handoffOnReply) {
           const message = field(args.message, 'the answer for the group', 4000)
           await rt.replyToProjectIntake(room, rt.botOf(actor), original, message)
@@ -471,6 +531,7 @@ export function install(rt) {
         if (args.action === 'reply' || reminder) return publish()
       }
       if (args.action === 'context') {
+        if (card && (manager || source?.taskId === card.id)) return JSON.stringify(projectCardDetail(rt, room, card))
         if (!contact || source?.role !== 'request' || !source.intakeId || !Number.isSafeInteger(source.intakeSeq) || source.roomId !== room.id)
           throw new Error('Read conversation context from the manager chat handling this group intake.')
         const before = Number.isSafeInteger(original?.reminderFor) ? original.reminderFor + 1 : source.intakeSeq
@@ -492,6 +553,10 @@ export function install(rt) {
       if (args.action === 'plan' && manager && Array.isArray(args.nodes)) {
         const planningCard = card ?? (source?.intakeId && cardForIntake(room, source.intakeId))
         const nodes = await resolvePlanWorkspaces(rt, room, args, actor, planningCard)
+        if (planningCard?.lifecycle) {
+          rt.validateLifecycleExecutionStages(nodes, planningCard.lifecycle.policy?.completionPolicy)
+          rt.snapshotTaskRoles(room, planningCard.lifecycle.policy, nodes)
+        }
         for (const node of nodes.filter(n => n.mergeToDev && n.candidateCommit)) {
           const producer = planningCard?.rounds.findLast(r => r.startedAt && r.ownerId !== node.ownerId && r.workspace?.repository === node.repository &&
             r.workspace.workRef === node.workRef && codeDelivery(planningCard, r))
@@ -504,7 +569,7 @@ export function install(rt) {
       if (args.action === 'dispatch' && manager && card?.plans?.at(-1)?.version === args.version) {
         const node = nodeViews(executionCard, card.plans.at(-1))[args.node - 1]
         const selection = node && (node.round ? card.rounds[node.round - 1].workspace : taskWorkspaceFor(executionCard, node))
-        if (node?.writePaths || selection) {
+        if ((node?.workspaceMode !== 'none' && node?.writePaths) || selection) {
           if (!decidesGitWorkspace(rt, room, actor)) throw new Error('Only the task assistant (or the Main Bot if unassigned) can dispatch Git assignments.')
           if (node.writePaths) {
             await resolveNodeWorkspace(rt, room, node, selection)
@@ -654,7 +719,7 @@ export function install(rt) {
         }
         if (previousInbox) draft.projectInbox = previousInbox.map(r => r.id === source?.intakeId ? { ...r } : r)
         const intakeAction = ['attach', 'chat'].includes(args.action)
-        const allowed = intakeAction ? rt.isAdminOf(room, actor) : runsProject(rt, room, actor) || ((args.action === 'clarify' || intakeRelation) && rt.isAdminOf(room, actor))
+        const allowed = intakeAction ? rt.isAdminOf(room, actor) : runsProject(rt, room, actor, card) || ((args.action === 'clarify' || intakeRelation) && rt.isAdminOf(room, actor))
         result = changeProject(rt, draft, args, actor, source, id, allowed && room.sessions?.[actor] === session, observation, session, exec.agent?.session ?? exec.agent)
         if (resultFiles) {
           const target = draft.projectCards[id].rounds[args.round - 1]
@@ -664,10 +729,46 @@ export function install(rt) {
             throw new Error('The result files or assignment changed. Read the current round.')
           target.resultFiles = resultFiles
         }
+        const changedId = id ?? JSON.parse(result).taskId
+        const changed = draft.projectCards[changedId]
+        if (changed?.lifecycle) {
+          const reply = JSON.parse(result)
+          if (reply.dispatchRound) {
+            const round = changed.rounds[reply.dispatchRound - 1]
+            const plan = changed.plans.at(-1), node = plan.nodes[round.planNode.node - 1]
+            round.lifecycleBinding = { requirementsVersion: lifecycleRequirementsVersion(changed), planVersion: plan.version,
+              stage: node.stage, itemId: planItemId(changed, plan, node) }
+            rt.captureTaskRoleSnapshot?.(room, changed, round, rt.taskRoleForNode(node), round.ownerId)
+            rt.registerLifecycleDispatch(changed, { roomId: room.id, taskId: changed.id, version: plan.version,
+              node: node.no, round: reply.dispatchRound, ownerId: round.ownerId, managerSession: session })
+          }
+          const round = changed.rounds[args.round - 1]
+          if (args.action === 'block' && round?.planNode?.block) {
+            const node = executionNode(changed, round)
+            recordLifecycleIssue(rt, draft, changed, { kind: node?.stage === 'testing' ? 'test_failure' : 'execution',
+              stage: node?.stage, itemId: node?.itemId, round: args.round, reason: args.reason,
+              evidence: args.evidence, waitingFor: args.waitingFor }, actor)
+          }
+          if (round && (round.result || round.planNode?.block)) for (const delivery of Object.values(changed.lifecycle.deliveries ?? {})) {
+            if (delivery.round === args.round && delivery.state === 'pending') {
+              if (round.result) { delivery.state = 'sent'; delivery.sentAt ??= round.sentAt ?? round.startedAt ?? Date.now() }
+              else { delivery.state = 'cancelled'; delivery.cancelledAt = Date.now() }
+            }
+          }
+          if (args.action === 'submit' && round?.result && currentBinding(changed, round)) rt.stageFormalProjectResult(changed, round, round.result)
+          if (args.action === 'block' && round?.planNode?.block) rt.stageFormalProjectResult(changed, round, 'Execution blocked; the task assistant must coordinate recovery. ' + round.planNode.block.reason)
+          stageMissingTaskAssistant(rt, room, changed)
+          advancePlanLifecycle(changed)
+          maybeRequestLifecycleAcceptance(changed)
+          rt.stageLifecycleNotifications?.(room.id, changed)
+          result = JSON.stringify({ ...reply, ...projectCardSummary(changed) })
+        }
         if (args.action === 'approve' || args.action === 'plan' || (args.action === 'submit' && JSON.parse(result).status === 'done')) completeRelatedCards(draft.projectCards)
+        const undoCatalog = changed?.lifecycle && JSON.parse(result).dispatchRound ? rt.ensureTaskRoleCatalog?.() : undefined
         if (Object.keys(draft.projectCards).length) room.projectCards = draft.projectCards
         if (previousInbox) room.projectInbox = draft.projectInbox
         return () => {
+          undoCatalog?.()
           if (previousCards) room.projectCards = previousCards
           else delete room.projectCards
           if (previousInbox) room.projectInbox = previousInbox
@@ -675,8 +776,32 @@ export function install(rt) {
       } })
       if (publish) await publish()
       const change = JSON.parse(result)
+      const current = room.projectCards?.[id]
+      if (current?.lifecycle) {
+        await rt.flushLifecycleOutbox?.(room.id, id)
+        await rt.taskLifecycleChanged(room.id, id)
+        return JSON.stringify({ ...change, ...projectCardSummary(current) })
+      }
       if (assistantId(room) || change.coordination || args.action === 'record_merge' || (args.action === 'submit' && legacyRound?.planNode && legacyRound.planNode.version < card.plans.at(-1).version)) await notifyProjectChange(rt, room, args, actor, source, change)
       return result
+      } catch (error) {
+        const source = exec.projectContext ?? rt.live.get(exec.agent?.id)?.info
+        const room = rt.roomOf(source?.roomId ?? rt.groupOwners.get(exec.agent?.id)?.roomId)
+        const taskId = args.taskId?.toLowerCase() ?? source?.taskId
+        const card = room?.projectCards?.[taskId], actor = rt.selfOf(exec.agent?.id)
+        if (card?.lifecycle && !card.lifecycle.terminal &&
+            !(card.lifecycle.stages.overall.state === 'completed' && !runsProject(rt, room, actor)) && room.members.includes(actor) &&
+            (source?.taskId === taskId || (runsProject(rt, room, actor) && room.sessions?.[actor] === exec.agent?.id))) {
+          try {
+            const node = Number.isSafeInteger(args.node) && card.plans?.at(-1)?.nodes[args.node - 1]
+            const issue = await rt.reportTaskIssue(room.id, taskId, { kind: 'api_validation', stage: node?.stage,
+              itemId: node && planItemId(card, card.plans.at(-1), node), reason: rt.redactSecrets(String(error.message ?? error)), evidence: 'project_task.' + args.action, round: args.round }, actor)
+            if (issue?.issue) error.issueId = issue.issue.id
+          }
+          catch (issueError) { rt.warn('ds-bot: task issue could not be saved: %s', issueError) }
+        }
+        throw error
+      }
     },
   }))
 }
@@ -736,6 +861,7 @@ async function notifyProjectChange(rt, room, args, actor, source, result) {
 function changeProject(rt, room, args, actor, source, id, manager, observation, session, executionSession) {
   if (room.deletedTaskIntakes?.includes(source?.intakeId)) throw new Error('This intake was deleted from the task list.')
   let card = id && Object.hasOwn(room.projectCards, id) ? room.projectCards[id] : undefined
+  if (card?.lifecycle?.terminal && !['read', 'context', 'list'].includes(args.action)) throw new Error('This task is stopped; the old execution cannot advance it.')
   const receipt = room.projectInbox?.find(item => item.id === source?.intakeId)
   const linked = source?.intakeId && cardForIntake(room, source.intakeId)
   let dispatchRound
@@ -767,7 +893,7 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
     if ((source?.intakeId && linked !== card) || (!manager && !owner)) throw new Error('Use the manager chat or the assigned execution to request clarification.')
     if (projectCardSummary(card).status === 'done') throw new Error('This task is complete.')
     const reason = field(args.reason ?? args.questions?.[0]?.question, 'the question or coordination request', 2000)
-    if (hasBlockedExecution(card) && !(rt.isAdminOf(room, actor) && ['requirement', 'external_permission'].includes(args.humanInput))) {
+    if (!card.lifecycle && hasBlockedExecution(card) && !(rt.isAdminOf(room, actor) && ['requirement', 'external_permission'].includes(args.humanInput))) {
       const assistant = assistantId(room)
       const toId = actor === assistant ? room.admin : assistant ?? room.admin
       const instruction = toId === room.admin && assistant
@@ -794,6 +920,8 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
       card ??= linked || undefined
       if (!card && (!receipt || id)) throw new Error('Create the first plan from its original intake.')
       if (card && !card.plans) throw new Error('This card uses the original handoff workflow.')
+      if (card?.lifecycle && ((args.plan !== undefined && args.plan !== card.goal) || (args.acceptance !== undefined && args.acceptance !== card.acceptance)))
+        throw new Error('Publish changed requirements and acceptance with submit_requirements; plan only changes the execution chain.')
       const title = field(args.title ?? card?.title, 'a title', 200)
       const acceptance = field(args.acceptance ?? card?.acceptance, 'acceptance conditions', 2000)
       if (card && card.plans?.length && (card.title !== title || card.acceptance?.trim() !== acceptance)) throw new Error('This card has different details.')
@@ -813,7 +941,9 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
       if (args.followsTaskId !== undefined) setPredecessor(room, card, args.followsTaskId)
       card.humanAcceptanceRequired ??= Boolean(card.humanReview)
       card.classificationReason ??= args.classificationReason || acceptance
+      const previousPlanVersion = card.plans?.at(-1)?.version
       savePlan(card, args, room, actor)
+      if (card.lifecycle && args.version !== previousPlanVersion) card.lifecycle.roleSnapshot = rt.snapshotTaskRoles(room, card.lifecycle.policy, args.nodes)
       const currentIds = new Set(nodeViews(card, card.plans.at(-1)).map(node => node.itemId))
       for (const question of card.questions ?? []) if (!question.answer && question.itemIds?.length && !question.itemIds.some(id => currentIds.has(id))) question.withdrawnAt = Date.now()
       if (card.questions?.length && card.questions.every(question => question.answer || question.withdrawnAt)) delete card.clarification
@@ -822,6 +952,21 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
     } else {
       if (!card?.plans?.length) throw new Error('Choose a planned card in this group.')
       if (args.action === 'dispatch') {
+        if (card.lifecycle && lifecyclePlanView(card).stages.requirements.state !== 'completed') throw new Error('The coordinator must publish requirements v2 before execution.')
+        if (card.lifecycle) {
+          const node = card.plans.at(-1).nodes[args.node - 1]
+          if (node?.stage === 'integration') {
+            const policy = card.lifecycle.policy?.completionPolicy?.integration
+            const frozen = card.lifecycle.roleSnapshot?.integrationAuthorization
+            const grant = rt.getTaskRoleBindings(room).integrationAuthorizations?.find(item => item.id === policy?.authorizationId)
+            if (!grant || grant.by !== 'user' || !frozen || !isDeepStrictEqual(grant, frozen) ||
+                ['repository', 'targetKind', 'targetRef'].some(key => policy[key] !== grant[key]) ||
+                card.lifecycle.issues.some(issue => issue.stage === 'integration' && issue.state !== 'resolved' && issue.blocksCompletion !== false))
+              throw new Error('Resolve integration issues and save a matching user authorization before dispatching the Git role.')
+          }
+          if (!node || !rt.taskRoleAllows(rt.getTaskRoleBindings(room), rt.taskRoleForNode(node), node.ownerId))
+            throw new Error('The planned role is unavailable. Restore the capability or revise this work item.')
+        }
         if (questionBlocksNode(card, args.node)) throw new Error('Answer the question blocking this node before dispatch.')
         dispatchRound = dispatchNode(card, args, room, actor, assignment)
         reserveNodePaths(rt, room.id, card, card.rounds[dispatchRound - 1])
@@ -931,6 +1076,14 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
         blockRound(round, { by: actor, cause: 'reported', reason: field(args.reason, 'the blocker', 2000),
           waitingFor: field(args.waitingFor, 'the recovery condition', 2000), evidence: field(args.evidence, 'observed evidence', 2000) })
       } else if (args.action === 'submit' && round.startedAt) {
+        const node = binding && executionNode(card, round)
+        if (card.lifecycle && node?.stage === 'integration') throw new Error('Use integrate to execute and record the real Git result; a text submission cannot complete integration.')
+        if (card.lifecycle && args.deliveryKind && node?.deliveryKind && args.deliveryKind !== node.deliveryKind)
+          throw new Error('The declared delivery kind differs from this work item. Ask the coordinator to correct the contract.')
+        if (card.lifecycle && node?.stage === 'testing' && !round.validation && (args.testVerdict !== 'passed' || !args.cleanupEvidence))
+          throw new Error('Submit a passing independent review with testVerdict=passed and verified cleanup evidence.')
+        if (card.lifecycle && node?.stage === 'testing' && !round.validation && validationInputs(card, round).some(input => codeDelivery(card, input)))
+          throw new Error('Code testing must bind the immutable development candidates before it can pass.')
         if (binding && currentBinding(card, round) && executionNode(card, round).mergeToDev && !round.integration)
           throw new Error('Verify the independently tested candidate on dev before submitting.')
         if ((!binding || currentBinding(card, round)) && codeDelivery(card, round) && !round.mainReview)
@@ -970,17 +1123,27 @@ export async function decideAcceptance(rt, room, args) {
     if (!room || rt.roomOf(room.id) !== room || !review || review.id !== args.reviewId ||
         review.version !== original.plans.at(-1).version) throw new Error('This acceptance request is no longer current.')
     if (review.status === status && review.feedback === feedback) return
+    if (original.lifecycle?.terminal) throw new Error('A stopped task cannot accept a new final review.')
     if (original.completedWithTaskId) throw new Error('This task was completed with its primary task.')
     if (review.status !== 'pending' || original.clarification) throw new Error('This task is not awaiting that decision.')
     const card = structuredClone(original)
-    if (approved) approveRound(card, review, 'user')
+    if (approved && (!card.lifecycle || review.round)) approveRound(card, review, 'user')
     card.humanReview = { ...review, status, decidedAt: Date.now(), ...(feedback ? { feedback } : {}) }
+    if (card.lifecycle) {
+      if (!approved) recordLifecycleIssue(rt, room, card, { kind: 'human_return', stage: 'overall', reason: feedback, evidence: review.artifact, waitingFor: 'Coordinator response to the user acceptance feedback' }, 'user')
+      advancePlanLifecycle(card)
+      rt.stageLifecycleNotifications?.(room.id, card)
+    }
     const previous = room.projectCards
     const cards = { ...previous, [args.taskId]: card }
     if (approved) completeRelatedCards(cards)
     room.projectCards = cards
     return () => { room.projectCards = previous }
   } })
+  if (room?.projectCards?.[args.taskId]?.lifecycle) {
+    await rt.taskLifecycleChanged(room.id, args.taskId)
+    return true
+  }
   if (approved && assistantId(room)) await projectNotice(rt, room, room.admin, { taskId: args.taskId },
     'accepted:' + review.id, 'Human final acceptance passed. Read the card and use project_task report to tell the user the result.')
   if (!approved) {

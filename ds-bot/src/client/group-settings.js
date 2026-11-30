@@ -10,6 +10,7 @@ import { MarkdownSetting } from './markdown-field.js'
 import { Segmented } from './motion.js'
 import { FolderMenu } from './folder-menu.js'
 import { PermissionPicker } from './permission-picker.js'
+import { TaskRoleSettings, TASK_ROLE_SETTINGS_CSS } from './task-role-settings.js'
 import { t } from './i18n.js'
 
 export const ROOM_MODES = [
@@ -80,7 +81,7 @@ function ProjectWorkspacePolicy({ room, roster, actions, run, disabled }) {
       h('option', { key: value, value }, t(label)))))
 }
 
-const memberViews = [['role', 'Role'], ['workspace', 'Member workspace'], ['model', 'Model']]
+const memberViews = [['role', 'Appointment'], ['workspace', 'Member workspace'], ['model', 'Model']]
 
 function MemberControl({ view, member, room, roster, actions, run, update }) {
   const setting = Object.hasOwn(room.memberSettings ?? {}, member.id) ? room.memberSettings[member.id] : {}
@@ -97,7 +98,7 @@ function MemberControl({ view, member, room, roster, actions, run, update }) {
     return h('select', { className: 'bt-select', disabled, 'aria-label': `${member.name} · ${t('Role')}`,
       value: admin ? 'admin' : assistant ? 'assistant' : 'member',
       onChange: e => setRole(e.target.value) },
-      h('option', { value: 'member' }, t('Member')),
+      h('option', { value: 'member' }, t('No special appointment')),
       h('option', { value: 'admin' }, t('Admin')),
       h('option', { value: 'assistant', disabled: !roster.byId[room.admin] || admin }, t('Task assistant')))
   }
@@ -129,7 +130,13 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
   const outside = roster.bots.filter(bot => !room.members.includes(bot.id))
   const admin = roster.byId[room.admin]
   const enabled = taskManagementEnabled(room)
+  // New groups persist an explicit (possibly empty) ordinary-role relation.  That
+  // distinguishes them from legacy rooms, whose absent relation still follows the
+  // compatibility projection.  A new group must appoint its own, distinct task
+  // assistant instead of silently treating the administrator as coordinator.
+  const requiresTaskAssistant = Object.hasOwn(room, 'memberRoles')
   const assistantInvalid = room.unresolvedTaskAssistant ? 'The previous assistant name could not be matched to one member.'
+    : requiresTaskAssistant && !room.projectAssistantId ? 'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.'
     : !room.projectAssistantId ? undefined
     : !members.some(member => member.id === room.projectAssistantId) ? 'The appointed assistant has left the group.'
     : !admin ? 'Choose a group admin to activate the assistant.'
@@ -175,8 +182,8 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
     h(Card, { title: t('Members · {count}', { count: members.length }),
       headerAction: h(Segmented, { label: t('Member settings'), value: memberView }, memberViews.map(([id, label]) =>
         h('button', { key: id, type: 'button', 'aria-pressed': memberView === id, onClick: () => setMemberView(id) }, t(label)))) },
-      assistantInvalid && memberView === 'role' ? h(Row, { label: t('Invalid binding'), hint: t(assistantInvalid) },
-        h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t('Invalid binding'),
+      assistantInvalid && memberView === 'role' ? h(Row, { label: t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'), hint: t(assistantInvalid) },
+        h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'),
           onChange: () => update({ projectAssistantId: null }) },
           h('option', { value: 'invalid', disabled: true }, t('Invalid binding')),
           h('option', { value: 'member' }, t('Member')))) : null,
@@ -202,8 +209,10 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
       h('div', { className: 'bt-set-row bt-gs-note' }, h('span', { className: 'bt-set-hint' },
         // The host checks for two members on every change, even a rename.
         members.length < 2 ? t('Add a Bot first: a group chat needs at least two.')
+          : requiresTaskAssistant && !room.projectAssistantId ? t('Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.')
           : admin ? t('{name} leads this group: it can call members with @Name, change the group, and post here.', { name: admin.name })
             : t('No admin yet. An admin can call members with @Name, change the group, and post here.')))),
+    h(TaskRoleSettings, { key: room.id, room, roster, readOnly: roster.readOnly }),
     h(Card, { title: t('Sidebar') },
       h(SwitchRow, { label: t('Pin'), hint: t('Kept above the other chats.'), on: room.pinned === true, onChange: pinned => run(actions.setFlags(room.id, { pinned })) }),
       h(SwitchRow, { label: t('Hide from sidebar'), hint: t('Search still finds it.'), on: room.hidden === true, onChange: hidden => run(actions.setFlags(room.id, { hidden })) })),
@@ -293,4 +302,5 @@ export const GROUP_SETTINGS_CSS = `
 .bt-gt-row .bt-x{flex:none;margin-top:-3px}
 .bt-gt-empty{font-size:12px;line-height:16px;color:var(--bt-ink-3)}
 @media (prefers-reduced-motion:reduce){.bt-gs-pick{animation:none}}
+${TASK_ROLE_SETTINGS_CSS}
 `

@@ -1,10 +1,11 @@
 // Keep the host's object model at the boundary. Only the SQLite adapter deals
 // with row identities, null vs absent keys and ordered child collections.
 import { projectStatus, taskPhase } from '../project-status.js'
-import { nodeViews, plannedSummary, planStage } from '../project-plan.js'
+import { nodeViews, plannedSummary, planStage, lifecyclePlanView } from '../project-plan.js'
+import { lifecycleTaskStatus } from '../project-lifecycle.js'
 import { fields } from './fields.js'
 
-const cardStatus = card => card.plans?.length ? plannedSummary(card).status : taskPhase(card, projectStatus(card.rounds?.at(-1)))
+const cardStatus = card => lifecycleTaskStatus(card, lifecyclePlanView(card)) ?? (card.plans?.length ? plannedSummary(card).status : taskPhase(card, projectStatus(card.rounds?.at(-1))))
 
 const children = {
   team_state: { bots: 'object', rooms: 'object' },
@@ -43,7 +44,7 @@ function record(table, keys, obj) {
     shape[key] = value === null ? 'null' : type
     delete extra[key]
   }
-  if (table === 'tasks' && keys.source_kind === 'project' && !Object.hasOwn(obj, 'status')) {
+  if (table === 'tasks' && keys.source_kind === 'project' && (obj.lifecycle?.schemaVersion === 1 || !Object.hasOwn(obj, 'status'))) {
     row.status = cardStatus(obj)
     shape.status = 'reviewPhase'
   }

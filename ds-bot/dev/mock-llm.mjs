@@ -195,6 +195,42 @@ function decide(body) {
     const resultText = typeof result.content === 'string' ? result.content : textOf(result.content)
     const call = [...messages].reverse().find(m => m.role === 'assistant' && Array.isArray(m.content) && m.content.some(b => b.type === 'tool_use'))
     const used = call?.content.find(b => b.type === 'tool_use' && b.id === result.tool_use_id) ?? call?.content.find(b => b.type === 'tool_use')
+    // This fixture intentionally uses the new lifecycle contract end to end.  In
+    // particular, it never follows a lifecycle dispatch with message_bot: the host
+    // has already saved and delivered the work item.  The driver exercises this
+    // twice, once with an independent test and once with testing marked N/A.
+    const lifecycleSmoke = messages.some(m => textOf(m.content).includes('native-task-lifecycle-smoke'))
+    if (lifecycleSmoke && used?.name === 'project_task') {
+      if (result.is_error) return [text('Lifecycle smoke project_task failed: ' + resultText)]
+      const taskId = /^\[([0-9a-f-]{36})\]/m.exec(messages.map(m => textOf(m.content)).join('\n'))?.[1]
+      const card = (() => { try { return JSON.parse(resultText) } catch { return {} } })()
+      if (used.input.action === 'roles') {
+        return [tool('project_task', { action: 'read', taskId })]
+      }
+      if (used.input.action === 'read' && me === 'Assistant') {
+        const owners = JSON.parse(messages.map(m => textOf(m.content)).join('\n').match(/^Eligible node owners[^\n]*: (.+)$/m)?.[1] ?? '[]')
+        const coder = owners.find(member => member.name === 'Coder')?.id
+        const tester = owners.find(member => member.name === 'Tester')?.id
+        const withTesting = messages.some(m => textOf(m.content).includes('native-task-lifecycle-smoke test'))
+        if (!taskId || !coder || (withTesting && !tester)) return [text('Lifecycle smoke lacks the saved card or configured owners.')]
+        const nodes = [{ title: 'Write lifecycle evidence', ownerId: coder, stage: 'development', deliveryKind: 'document', workspaceMode: 'none',
+          instructions: 'Write the requested lifecycle evidence. native-task-lifecycle-smoke', deliverable: 'Lifecycle evidence', acceptance: 'The evidence names the v2 requirement and observed result.', dependsOn: [] }]
+        if (withTesting) nodes.push({ title: 'Independently verify lifecycle evidence', ownerId: tester, stage: 'testing', deliveryKind: 'other', workspaceMode: 'none', independentReview: true,
+          instructions: 'Independently check the submitted lifecycle evidence. native-task-lifecycle-smoke', deliverable: 'Independent test receipt', acceptance: 'A passing verdict and cleanup evidence are saved.', dependsOn: [1] })
+        return [tool('project_task', { action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycleRevision,
+          requirementsVersion: 2, plan: 'Produce lifecycle evidence from the saved raw request and record each formal delivery.',
+          acceptance: '1. The evidence records the analyzed requirement.\n2. Each applicable stage has a formal receipt.',
+          analysisSources: ['task-slicing skill: lifecycle smoke analysis', 'group intake raw requirement v1'],
+          completionPolicy: { development: { required: true }, testing: withTesting ? { required: true, independent: true } : { required: false, reason: 'The N/A fixture has no independent test requirement.' }, integration: { required: false, reason: 'No Git integration was requested for this document fixture.' }, humanAcceptanceRequired: false }, nodes })]
+      }
+      if (used.input.action === 'start') {
+        if (me === 'Tester') return [tool('project_task', { action: 'submit', taskId: used.input.taskId, round: used.input.round,
+          testVerdict: 'passed', result: 'Independent review found the saved lifecycle evidence matches the requirement.', cleanupEvidence: 'No test resources were created by this read-only review.' })]
+        return [tool('project_task', { action: 'submit', taskId: used.input.taskId, round: used.input.round,
+          result: 'Lifecycle evidence records the analyzed requirement and observed document result.' })]
+      }
+      return [text('Lifecycle smoke recorded the formal action: ' + used.input.action + '.')]
+    }
     const dagScenario = messages.some(m => textOf(m.content).includes('按图将请求来源空值显示为短横线'))
     const recovery = dagScenario && messages.some(m => textOf(m.content).includes('中断接管验收'))
     if (recovery && used?.name === 'bash' && ['Tester', 'Backup'].includes(me)) {
@@ -481,6 +517,14 @@ function decide(body) {
   }
   // Only a direct project delivery triggers the scripted coordination tools.
   const directProject = tools.has('project_task') && /^\[[^\]\n]+\] \[Message from You[^\]\n]*\]\n/.test(userText)
+  if (tools.has('project_task') && messages.some(m => textOf(m.content).includes('native-task-lifecycle-smoke'))) {
+    const id = /^\[([0-9a-f-]{36})\]/m.exec(userText)?.[1]
+    if (me === 'Assistant' && (directProject || userText.includes('This is a v1 management handoff'))) return [tool('project_task', { action: 'roles', taskId: id })]
+    if ((me === 'Coder' || me === 'Tester') && id && userText.includes('Confirm with project_task start'))
+      return [tool('project_task', { action: 'start', taskId: id, round: Number(/this taskId and round (\d+)/.exec(userText)?.[1]) })]
+    if (me === 'Chief' && userText.includes('Handle it in your session for this group.')) return [tool('project_task', { action: 'delegate',
+      plan: 'Raw user request: produce a lifecycle evidence document. native-task-lifecycle-smoke', classificationReason: 'A document with formal lifecycle receipts is independently verifiable.' })]
+  }
   if (tools.has('project_task') && me === 'Assistant' && userText.includes('The user answered a clarification on the existing task'))
     return [tool('project_task', { action: 'read', taskId: /^\[([0-9a-f-]{36})\]/m.exec(userText)?.[1] })]
   if (tools.has('project_task') && messages.some(m => textOf(m.content).includes('native-project-question-smoke'))) {

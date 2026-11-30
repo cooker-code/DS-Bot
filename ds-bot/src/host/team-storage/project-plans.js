@@ -28,6 +28,9 @@ const planFields = { workspacePolicy: 'workspace_policy', version: 'plan_version
 const inboxFields = { id: 'intake_id', seq: 'through_seq', title: 'title', receivedAt: 'received_at', planningAt: 'planning_at', status: 'disposition', reason: 'reason' }
 const columns = (fields, obj) => Object.fromEntries(Object.entries(fields).map(([key, col]) => [col, obj[key] ?? null]))
 const properties = (fields, row) => Object.fromEntries(Object.entries(fields).filter(([, col]) => row[col] != null).map(([key, col]) => [key, row[col]]))
+const extensions = (obj, known) => Object.fromEntries(Object.entries(obj).filter(([key]) => !known.has(key)))
+const nodeKnown = new Set(['no', 'dependsOn', 'writePaths', ...Object.keys(nodeFields)])
+const roundKnown = new Set(['inputs', 'block', ...Object.keys(roundFields)])
 
 function extract(row, key, valid) {
   const extra = JSON.parse(row.extra_json)
@@ -53,7 +56,8 @@ export function encodePlans(rows) {
       const key = { task_pk, plan_version: plan.version }
       rows.task_plans.push({ task_pk, ...columns(planFields, plan) })
       for (const node of plan.nodes) {
-        rows.task_plan_nodes.push({ ...key, node_no: node.no, ...columns(nodeFields, node), write_paths: node.writePaths ? JSON.stringify(node.writePaths) : null })
+        rows.task_plan_nodes.push({ ...key, node_no: node.no, ...columns(nodeFields, node), write_paths: node.writePaths ? JSON.stringify(node.writePaths) : null,
+          extra_json: JSON.stringify(extensions(node, nodeKnown)) })
         for (const pred of node.dependsOn) rows.task_plan_dependencies.push({ ...key, predecessor_no: pred, successor_no: node.no })
       }
     }
@@ -63,7 +67,7 @@ export function encodePlans(rows) {
     const binding = extract(round, 'planNode', value => Array.isArray(value?.inputs))
     if (!binding) continue
     const key = { task_pk: round.task_pk, round_no: round.round_no }
-    rows.task_round_plans.push({ ...key, ...columns(roundFields, binding) })
+    rows.task_round_plans.push({ ...key, ...columns(roundFields, binding), extra_json: JSON.stringify(extensions(binding, roundKnown)) })
     if (binding.block) {
       const block = binding.block
       rows.task_node_blocks.push({ ...key, ...columns(blockFields, block) })
@@ -86,7 +90,7 @@ export function decodePlans(rows) {
   })) })
   if (rows.project_inbox.length) add(rows.rooms[0], { projectInbox: rows.project_inbox.map(row => properties(inboxFields, row)) })
   for (const row of rows.task_plan_nodes) {
-    const node = { no: row.node_no, ...properties(nodeFields, row), ...(row.write_paths && { writePaths: JSON.parse(row.write_paths) }), dependsOn: [] }
+    const node = { no: row.node_no, ...JSON.parse(row.extra_json ?? '{}'), ...properties(nodeFields, row), ...(row.write_paths && { writePaths: JSON.parse(row.write_paths) }), dependsOn: [] }
     nodes.set([row.task_pk, row.plan_version, row.node_no].join(), node)
     const key = [row.task_pk, row.plan_version].join()
     if (!plans.has(key)) plans.set(key, [])
@@ -99,7 +103,7 @@ export function decodePlans(rows) {
     histories.get(row.task_pk).push({ ...properties(planFields, row), nodes: plans.get([row.task_pk, row.plan_version].join()) })
   }
   for (const [pk, history] of histories) add(cards.get(pk), { plans: history })
-  for (const row of rows.task_round_plans) bindings.set([row.task_pk, row.round_no].join(), { ...properties(roundFields, row), inputs: [] })
+  for (const row of rows.task_round_plans) bindings.set([row.task_pk, row.round_no].join(), { ...JSON.parse(row.extra_json ?? '{}'), ...properties(roundFields, row), inputs: [] })
   for (const row of rows.task_node_blocks) bindings.get([row.task_pk, row.round_no].join()).block = { ...properties(blockFields, row), decisions: [] }
   for (const row of rows.task_recovery_decisions) bindings.get([row.task_pk, row.round_no].join()).block.decisions.push({
     ...properties(decisionFields, row),

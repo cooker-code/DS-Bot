@@ -21,11 +21,11 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
     state.workSeq = (state.workSeq ?? 0) + 1
     return Object.assign(work, { ref: `W${state.workSeq}`, state: 'open', rounds: 0, worked: false })
   }
-  async function executionSession(bot, original, room) {
+  async function executionSession(bot, original, room, { separate = false } = {}) {
     const agent = await rt.resolveAgent(original)
     const busy = agent.status === 'running' || rt.live.get(original)?.turn !== undefined ||
       Object.values(records()).some(work => work.protocol && work.to === bot.id && work.toSession === original)
-    if (!busy) return original
+    if (!separate && !busy) return original
     const { freshId: sid } = await rt.makeWorkPart(bot, agent, room)
     try {
       await rt.save({ required: true, mutate() {
@@ -87,10 +87,16 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       finally { flushing.delete(id) }
     }
   }
-  async function complete(id, text, long) {
+  const formalProjectRoot = (id, work) => Boolean(work?.taskId && work.dispatchId === id && !work.parent &&
+    rt.roomOf(work.fromRoom)?.projectCards?.[work.taskId]?.lifecycle?.schemaVersion === 1)
+  async function complete(id, text, long, { formalReceipt = false } = {}) {
     return serial(id, async () => {
       const work = records()[id]
       if (!work?.protocol || receipt(id) || work.question || work.pendingAnswer || work.state === 'paused') return
+      // A formal project execution has a separate durable result contract.  Its
+      // last natural-language message is not a project submission and must not
+      // close the root work before project_task submit/block/wait/stop decides it.
+      if (formalProjectRoot(id, work) && !formalReceipt) return
       const resultId = `result-${id}`
       // Save the return address and the whole reply in the same SQLite transaction as
       // the terminal receipt. A host restart cannot strand an already closed work.
@@ -183,7 +189,9 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       return true
     },
     noteProtocolActivity(sid, name) { const work = workForSource(rt.live.get(sid)?.info); if (work?.protocol && isWorkTool(name)) work.worked = true },
-    completeProtocolWork: complete, bufferProtocolNote: bufferNote, flushProtocolNotes: flushNotes,
+    completeProtocolWork: complete,
+    completeFormalProjectWork: (id, text, long) => complete(id, text, long, { formalReceipt: true }),
+    bufferProtocolNote: bufferNote, flushProtocolNotes: flushNotes,
     resumePausedWork: resume, protocolWorksView: view,
     protocolSkipReplay(args) {
       if (args.silent) return true

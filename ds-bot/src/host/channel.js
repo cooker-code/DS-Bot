@@ -12,7 +12,7 @@ import { memberSettings } from './team-storage/member-settings.js'
 // Client channel: the team view the browser renders, and the POST /api/bot endpoints.
 import { isIntakeReceipt, taskCaption, taskMessage } from '../shared/task-message.js'
 import { branchReport, selectTaskWorkspace, taskWorkspaceChoices, setProjectWorkspacePolicy, workspaceDecisions, workspaceSummary } from './project-branches.js'
-import { finishSubmittedPlan, completeRelatedCards } from './project-plan.js'
+import { finishSubmittedPlan, completeRelatedCards, advancePlanLifecycle } from './project-plan.js'
 import { setPredecessor, decideAcceptance, pendingIntakes, projectCardDetail, projectCardSummary, readProjectImage, updateProjectTaskText, updateProjectTaskStatus } from './project-tasks.js'
 import { readTaskReference } from './task-reference.js'
 import { deleteBoardTasks } from './tasks.js'
@@ -228,7 +228,7 @@ export function install(rt) {
   }
   // What a host that only reads the team may still answer.
   // Updates change the dsh profile, not the team, so a reading host may run them too.
-  const READS = new Set(['secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
+  const READS = new Set(['task-role-catalog', 'get-task-role-bindings', 'task-role-history', 'secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
 
   async function setPrefs(body) {
     if (body.taskExplanationPrompt !== undefined && body.taskExplanationPrompt !== null &&
@@ -430,6 +430,13 @@ export function install(rt) {
         case 'usage':
           await rt.load()
           return ok(await rt.usageView({ timeZone: typeof body.timeZone === 'string' ? body.timeZone.slice(0, 64) : undefined }))
+        case 'stop-project-task': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          await rt.stopProjectTask(room, body, 'user')
+          return ok(projectCardDetail(rt, room, room.projectCards[body.taskId]))
+        }
         case 'project-acceptance':
           await rt.load()
           return ok(await decideAcceptance(rt, rt.roomOf(body.roomId), body))
@@ -446,6 +453,27 @@ export function install(rt) {
           await rt.load()
           const task = readTaskReference(rt, body)
           return task ? ok(task) : fail('No such task', 'bot/not-found')
+        }
+        case 'task-role-catalog':
+          await rt.load()
+          return ok(rt.taskRoleCatalog())
+        case 'get-task-role-bindings': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          return ok(rt.getTaskRoleBindings(room))
+        }
+        case 'set-task-role-bindings':
+          return ok(await rt.setTaskRoleBindings(body.roomId, body))
+        case 'update-task-role-prompt':
+          return ok(await rt.updateTaskRolePrompt(body))
+        case 'update-task-role-definition':
+          return ok(await rt.updateTaskRoleDefinition(body))
+        case 'task-role-history': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          return ok(rt.taskRoleHistory(room.id, body.taskId))
         }
         case 'project-task-list': {
           await rt.load()
@@ -524,6 +552,19 @@ export function install(rt) {
             if (!taskManagementEnabled(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
             const card = rt.own(room.projectCards, body.taskId)
             if (!card) throw Object.assign(new Error('No such task'), { code: 'bot/not-found' })
+            if (card.lifecycle) {
+              if (card.lifecycle.terminal || projectCardSummary(card).status === 'done') throw new Error('This task cannot change its acceptance setting.')
+              if (!card.lifecycle.policy) throw new Error('Publish the analyzed requirements before changing this execution policy.')
+              const updated = structuredClone(card)
+              updated.humanAcceptanceRequired = required
+              updated.lifecycle.policy.humanAcceptanceRequired = required
+              ;(updated.lifecycle.policyChanges ??= []).push({ field: 'humanAcceptanceRequired', value: required, by: 'user', at: Date.now(), requirementsVersion: updated.lifecycle.requirements.version })
+              if (!required && updated.humanReview) { (updated.previousReviews ??= []).push({ ...updated.humanReview, status: 'withdrawn' }); delete updated.humanReview }
+              advancePlanLifecycle(updated)
+              if (required) rt.ensureLifecycleAcceptance(updated)
+              room.projectCards[card.id] = updated
+              return () => { room.projectCards[card.id] = card }
+            }
             if (!required && card.humanReview?.status === 'pending') {
               const previous = room.projectCards
               const updated = structuredClone(card)
@@ -540,6 +581,7 @@ export function install(rt) {
             card.humanAcceptanceRequired = required
             return () => { if (previous === undefined) delete card.humanAcceptanceRequired; else card.humanAcceptanceRequired = previous }
           } })
+          if (rt.roomOf(body.roomId)?.projectCards?.[body.taskId]?.lifecycle) await rt.taskLifecycleChanged(body.roomId, body.taskId)
           return ok(required)
         }
         case 'answer-project-question':

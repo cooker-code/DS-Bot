@@ -22,21 +22,44 @@ export function dispatchedRound(rt, sessionId, source) {
   return { room, card, round }
 }
 
+// The lifecycle progress service decides whether the round has a durable
+// submit/block/wait/stop result.  This adapter only proves that the completed
+// DSH turn belongs to the current formal round; a queued message is not start.
+export async function lifecycleTurnEnd(rt, sessionId, source, event) {
+  if (event?.type !== 'turn/end' || event.data?.reason?.kind === 'error') return
+  const dispatch = dispatchedRound(rt, sessionId, source)
+  if (!dispatch || dispatch.card.lifecycle?.schemaVersion !== 1) return
+  const round = dispatch.card.rounds.indexOf(dispatch.round) + 1
+  if (round < 1) return
+  await rt.lifecycleTurnEnd?.(dispatch.room.id, dispatch.card.id, round)
+}
+
 // Apply the interruption to the same exchange inside the SQLite writer queue:
 // a newer round may already have been committed when the event is delivered.
 export async function interruptProject(rt, room, card, round, cause, reason, at = Date.now()) {
   const match = () => {
     const current = rt.roomOf(room.id)?.projectCards?.[card.id]
     const run = current?.rounds.find(r => r.dispatchId === round.dispatchId)
-    return run && currentBinding(current, run) && !run.planNode.block && !run.result ? run : undefined
+    return run && !current.lifecycle?.terminal && currentBinding(current, run) && !run.planNode.block && !run.result ? run : undefined
   }
   if (!match()) return
   await rt.save({ required: true, mutate() {
     const run = match()
     if (!run) return
+    const current = rt.roomOf(room.id).projectCards[card.id], before = structuredClone(current)
     blockRound(run, { at, cause, by: 'system', reason: rt.redactSecrets(reason).slice(0, 2000) })
-    return () => { delete run.planNode.block }
+    if (current.lifecycle) {
+      rt.recordLifecycleIssue(room, current, { kind: 'execution_interrupted', round: current.rounds.indexOf(run) + 1,
+        reason: run.planNode.block.reason, evidence: run.dispatchId, waitingFor: 'Coordinator inspection of the interrupted execution' }, 'system')
+      rt.stageFormalProjectResult(current, run, 'Execution interrupted; the task assistant must coordinate recovery. ' + run.planNode.block.reason)
+    }
+    return () => { for (const key of Object.keys(current)) delete current[key]; Object.assign(current, before) }
   } })
+  if (rt.roomOf(room.id)?.projectCards?.[card.id]?.lifecycle) {
+    await rt.taskLifecycleChanged(room.id, card.id)
+    await rt.flushLifecycleOutbox(room.id, card.id)
+    return
+  }
   const blocked = rt.roomOf(room.id)?.projectCards?.[card.id]?.rounds.find(r => r.dispatchId === round.dispatchId)?.planNode?.block
   if (assistantId(room) && blocked?.at === at) await projectNotice(rt, room, assistantId(room), { taskId: card.id },
     round.dispatchId + ':block', 'The execution was interrupted. Read its blocker, checkpoint and the owner’s existing evidence in project_task context before deciding whether to wait, resume or reassign. Reuse completed investigation and confirmed requirements; recover the original card rather than repeat them.')

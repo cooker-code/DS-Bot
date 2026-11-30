@@ -3,13 +3,19 @@ import { assistantId } from './project-assistant.js'
 import { workspacePolicyOf, usesGitWorkspace } from '../shared/project-workspace.js'
 import { isDeepStrictEqual } from 'node:util'
 import { codeDelivery, projectStatus, taskPhase } from './project-status.js'
+import { advanceLifecycle, lifecycleView, lifecycleRequirementsVersion } from './project-lifecycle.js'
+import { legacyLifecycleProjection } from './project-lifecycle-reconcile.js'
+import { taskRoleEventContext } from './task-role-prompts.js'
+import { taskRoleAllows, taskRoleForNode } from './task-role-plugins.js'
+import { developmentProducerRounds, isInputProducer } from './project-producers.js'
 
 export function field(value, label, max) {
   if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error('Supply ' + label + ' (up to ' + max + ' characters).')
   return value.trim()
 }
-export function checkOwner(room, manager, owner) {
-  if (owner === manager || (assistantId(room) && owner === room.admin) || !room.members.includes(owner)) throw new Error('Pick an executing Bot from this group other than the dispatching manager.')
+export function checkOwner(room, manager, owner, contract) {
+  const combined = contract?.card?.lifecycle && taskRoleAllows(contract.card.lifecycle.roleSnapshot, taskRoleForNode(contract.node), owner)
+  if ((!combined && (owner === manager || (assistantId(room) && owner === room.admin))) || !room.members.includes(owner)) throw new Error('Pick a qualified executing Bot from this group; management and execution require separate contexts.')
 }
 const contextFields = ['repository', 'baseRef', 'workRef', 'workDir', 'environment', 'contextGap']
 export const planParameters = {
@@ -22,6 +28,8 @@ export const planParameters = {
   nodes: { type: 'array', description: 'Complete plan in topological order. Node numbers are their one-based positions. Only explicit dependsOn edges constrain parallel work.',
     items: { type: 'object', additionalProperties: false, properties: {
       itemId: { type: 'string', description: 'Preserve this stable work item ID from read when revising or reordering a plan. Omit for new work.' },
+      stage: { type: 'string', enum: ['development', 'testing', 'integration'], description: 'The task stage this work item delivers. Requirements are submitted by the coordinator, outside execution nodes.' },
+      deliveryKind: { type: 'string', enum: ['code', 'document', 'investigation', 'other'], description: 'Code requires an immutable delivery commit. Documents and investigations use their recorded artifacts and evidence.' },
       ...Object.fromEntries(['title', 'ownerId', 'instructions', 'deliverable', 'acceptance'].map(key => [key, { type: 'string', required: true }])),
       dependsOn: { type: 'array', items: { type: 'integer' }, description: 'Earlier node numbers whose approved artifacts this node needs.' },
       ...Object.fromEntries(contextFields.map(key => [key, { type: 'string' }])),
@@ -29,7 +37,7 @@ export const planParameters = {
       workspaceReason: { type: 'string', description: 'Brief user-facing reason for this Git workspace choice, required when the group lets the Main Bot decide.' },
       writePaths: { type: 'array', items: { type: 'string' }, description: 'Exclusive files or directory subtrees relative to workDir. Use [] for read-only work. Include generated files.' },
       fixedOwner: { type: 'boolean', description: 'Require the planned owner across recoveries when the requirement names that person.' },
-      independentReview: { type: 'boolean', description: 'The executor must not have produced any direct input.' },
+      independentReview: { type: 'boolean', description: 'The executor must not have produced any actual upstream development input.' },
       mergeToDev: { type: 'boolean', description: 'Legacy integration node only. For new feature tasks use independentReview=true and writePaths=[] to test the fixed feature commit.' },
       candidateCommit: { type: 'string', description: 'Only for testing an existing candidate from an older round without a verified code receipt. Pin its full commit in the revised plan.' },
       reuseRound: { type: 'integer', description: 'Revision only: reuse the identified, already approved output from this card.' },
@@ -55,7 +63,7 @@ function previousPlanNode(card, latest, raw) {
 
 // Identity survives renaming and reordering. Only an unchanged execution contract
 // and the same approved inputs allow old evidence or a live execution to carry.
-function inheritPlanItems(card, latest, nodes, rawNodes, version) {
+function inheritPlanItems(card, latest, nodes, rawNodes, version, requirementsVersion) {
   const links = { ...card.planItemLinks }
   const carried = { ...card.planCarriedRounds }
   const used = new Set()
@@ -72,7 +80,8 @@ function inheritPlanItems(card, latest, nodes, rawNodes, version) {
     const round = card.rounds[oldView?.round - 1]
     const inputRounds = node.dependsOn.map(no => nodes[no - 1].reuseRound).sort((a, b) => a - b)
     if (!round?.planNode || !isDeepStrictEqual(round.planNode.inputs.map(input => input.round).sort((a, b) => a - b), inputRounds)) continue
-    if (round.planNode.acceptedAt) node.reuseRound = oldView.round
+    if (round.planNode.acceptedAt && !card.lifecycle) node.reuseRound = oldView.round
+    else if (requirementsVersion > lifecycleRequirementsVersion(card)) continue
     else if (node.ownerId === round.ownerId && !(card.humanReview?.status === 'returned' && card.humanReview.round === oldView.round) && !round.planNode.block && !round.planNode.supersededBy && !round.failedAt)
       carried[version + ':' + node.no] = oldView.round
   }
@@ -140,11 +149,20 @@ export function savePlan(card, args, room, actor) {
   const reason = v > 1 ? field(args.reason, 'the reason for changing the plan', 2000) : undefined
   const nodes = args.nodes.map((raw, i) => {
     const no = i + 1
-    checkOwner(room, actor, raw.ownerId)
+    checkOwner(room, actor, raw.ownerId, { card, node: raw })
     const dependsOn = raw.dependsOn ?? []
     if (!Array.isArray(dependsOn) || new Set(dependsOn).size !== dependsOn.length ||
         dependsOn.some(n => !Number.isSafeInteger(n) || n < 1 || n >= no)) throw new Error('Each dependency must name a distinct earlier node in this plan.')
     const node = { no, ownerId: raw.ownerId, dependsOn: [...dependsOn].sort((a, b) => a - b) }
+    if (raw.stage !== undefined || card.lifecycle) {
+      const stage = raw.stage ?? (raw.independentReview ? 'testing' : 'development')
+      if (!['development', 'testing', 'integration'].includes(stage)) throw new Error('Choose a supported task stage.')
+      node.stage = stage
+    }
+    if (raw.deliveryKind !== undefined) {
+      if (!['code', 'document', 'investigation', 'other'].includes(raw.deliveryKind)) throw new Error('Choose a supported delivery kind.')
+      node.deliveryKind = raw.deliveryKind
+    }
     for (const key of ['title', 'instructions', 'deliverable', 'acceptance']) node[key] = field(raw[key], key, key === 'title' ? 200 : 4000)
     const prior = previousPlanNode(card, latest, raw)
     if (prior?.fixedOwner && raw.ownerId !== prior.ownerId) throw new Error('This node requires its designated owner.')
@@ -175,8 +193,10 @@ export function savePlan(card, args, room, actor) {
     }
     return node
   })
-  const itemLinks = inheritPlanItems(card, latest, nodes, args.nodes, v)
+  const itemLinks = inheritPlanItems(card, latest, nodes, args.nodes, v, args.requirementsVersion)
+  const allowedRetiredStages = new Set(args.allowedRetiredStages ?? [])
   if (latest?.nodes.some(old => (old.fixedOwner || old.independentReview) &&
+      !allowedRetiredStages.has(old.stage ?? (old.independentReview ? 'testing' : 'development')) &&
       !nodes.some(node => (itemLinks.links[v + ':' + node.no] ?? v + ':' + node.no) === planItemId(card, latest, old))))
     throw new Error('A plan revision must preserve the existing constrained nodes.')
   for (const node of nodes.filter(n => n.reuseRound)) {
@@ -184,7 +204,7 @@ export function savePlan(card, args, room, actor) {
     const original = card.plans.find(plan => plan.version === reused.planNode.version)?.nodes[reused.planNode.node - 1]
     if (!original || !sameWork(original, node)) throw new Error('Reused output must satisfy the same execution requirements.')
     if (node.fixedOwner && reused.ownerId !== node.ownerId) throw new Error('This node requires its designated owner.')
-    if (node.independentReview && reused.planNode.inputs.some(input => card.rounds[input.round - 1].ownerId === reused.ownerId))
+    if (node.independentReview && isInputProducer(card, reused, reused.ownerId))
       throw new Error('The review must be independent of upstream producers.')
     const previousInputs = card.rounds[node.reuseRound - 1].planNode.inputs.map(input => input.round).sort((a, b) => a - b)
     const currentInputs = node.dependsOn.map(no => nodes[no - 1].reuseRound).sort((a, b) => a - b)
@@ -209,7 +229,7 @@ export function savePlan(card, args, room, actor) {
   if (changesTree || gitNodes.some(n => !sameCheckout(n, first)))
     throw new Error('Use the same task worktree and branch for every Git step.')
   checkParallelScopes(nodes)
-  if (latest && nodeViews(card, latest).every(node => ['verified','omitted'].includes(node.status))) throw new Error('This task is complete.')
+  if (!card.lifecycle && latest && nodeViews(card, latest).every(node => ['verified','omitted'].includes(node.status))) throw new Error('This task is complete.')
   if ((card.humanAcceptanceRequired || (card.humanReview && card.humanReview.status !== 'approved')) && nodes.every(node => node.reuseRound))
     throw new Error('Keep a final deliverable for the requested human acceptance.')
   const at = Date.now()
@@ -260,30 +280,85 @@ export function taskWorkspaceFor(card, node) {
 }
 
 // Replace changed cards so the caller can roll the entire room mutation back.
-export function completeRelatedCards(cards) {
-  const children = new Map()
-  for (const [id, card] of Object.entries(cards ?? {})) {
-    if (!card.parentTaskId) continue
-    if (!children.has(card.parentTaskId)) children.set(card.parentTaskId, [])
-    children.get(card.parentTaskId).push(id)
+export function completeRelatedCards() {
+  // A relationship identifies shared work, not permission to accept another card.
+  // Reused deliveries must be checked against each card's own completion contract.
+  return false
+}
+
+export function lifecyclePlanInputs(card) {
+  const legacy = legacyLifecycleProjection(card)
+  const plan = card.plans?.at(-1)
+  const views = plan ? nodeViews(card, plan) : []
+  const states = { ready: 'pending', waiting: 'pending', active: 'running', delivered: 'assigned', review: 'submitted', verified: 'completed', omitted: 'not_applicable', superseded: 'stale' }
+  const nodes = legacy?.nodes ?? views.map(node => ({ ...node, stage: node.stage ?? (node.independentReview ? 'testing' : 'development'),
+    deliveryKind: node.deliveryKind ?? (node.writePaths?.length ? 'code' : 'other'), planVersion: plan.version,
+    status: states[node.status] ?? node.status, dependsOn: node.dependsOn.map(no => views[no - 1].itemId) }))
+  const receipts = [...(legacy?.receipts ?? [])]
+  for (const node of nodes) {
+    const round = card.rounds[node.round - 1]
+    if (!round?.submittedAt || !round.result || node.stage === 'integration' || round.planNode?.block || round.planNode?.supersededBy) continue
+    if (legacy && !round.lifecycleBinding) continue
+    const binding = round.lifecycleBinding ?? {}
+    const sourceRequirementsVersion = binding.requirementsVersion ?? lifecycleRequirementsVersion(card)
+    const sourcePlanVersion = binding.planVersion ?? round.planNode?.version
+    const sourceItemId = binding.itemId ?? node.itemId
+    const sourceStage = binding.stage ?? node.stage
+    const explicitReuse = node.reuseRound === node.round && Boolean(round.planNode?.acceptedAt)
+    const artifact = round.mainReview?.commit ?? round.validation?.candidates?.[0] ?? round.planNode?.artifact ?? round.dispatchId
+    const sourceReceiptId = 'round:' + round.dispatchId
+    const source = { receiptId: sourceReceiptId, stage: sourceStage, effective: true,
+      result: sourceStage === 'testing' ? 'passed' : 'completed', itemId: sourceItemId, round: node.round,
+      planVersion: sourcePlanVersion, requirementsVersion: sourceRequirementsVersion,
+      targetKind: sourceStage === 'testing' && round.validation ? 'candidate' : node.deliveryKind === 'code' ? 'commit' : node.deliveryKind,
+      independent: Boolean(node.independentReview && !isInputProducer(card, round, round.ownerId)),
+      artifact, at: round.submittedAt }
+    receipts.push(source)
+    const targetRequirementsVersion = lifecycleRequirementsVersion(card)
+    const adopted = explicitReuse || sourcePlanVersion !== plan.version || sourceRequirementsVersion !== targetRequirementsVersion || sourceItemId !== node.itemId || sourceStage !== node.stage
+    if (adopted) receipts.push({ ...source,
+      receiptId: ['adoption', round.dispatchId, targetRequirementsVersion, plan.version, node.itemId].join(':'),
+      stage: node.stage, itemId: node.itemId, planVersion: plan.version, requirementsVersion: targetRequirementsVersion,
+      adoptedFrom: { receiptId: sourceReceiptId, requirementsVersion: sourceRequirementsVersion, planVersion: sourcePlanVersion, itemId: sourceItemId, round: node.round },
+    })
   }
-  const done = new Set()
-  for (const id of children.keys()) {
-    const card = cards[id]
-    if (card && (card.plans?.length ? plannedSummary(card).status : taskPhase(card, projectStatus(card.rounds?.at(-1)))) === 'done') done.add(id)
+  if (card.humanReview?.status === 'approved' && card.humanReview.version === plan?.version)
+    receipts.push({ receiptId: 'acceptance:' + card.humanReview.id, stage: 'acceptance', effective: true,
+      result: 'passed', planVersion: plan.version, requirementsVersion: lifecycleRequirementsVersion(card),
+      artifact: card.humanReview.artifact, at: card.humanReview.decidedAt })
+  return { nodes, receipts }
+}
+
+export function lifecyclePlanView(card) {
+  if (!card?.lifecycle) return undefined
+  const inputs = lifecyclePlanInputs(card)
+  const view = lifecycleView(card, inputs)
+  const receipts = [...(card.lifecycle.receipts ?? []), ...inputs.receipts]
+  view.todos = view.todos.map(todo => {
+    const proofs = receipts.filter(receipt => receipt.effective && !receipt.voidedAt && !receipt.supersededAt && receipt.itemId === todo.itemId && receipt.round === todo.round && receipt.stage === todo.stage &&
+      receipt.planVersion === todo.planVersion && receipt.requirementsVersion === lifecycleRequirementsVersion(card))
+    const round = card.rounds[todo.round - 1]
+    return { ...todo, receiptIds: [...new Set(proofs.map(receipt => receipt.receiptId))],
+      evidence: [...new Set(proofs.map(receipt => receipt.artifact).filter(Boolean))],
+      ...(round?.workspace && { workspace: round.workspace }) }
+  })
+  return { ...inputs, ...view }
+}
+
+export function advancePlanLifecycle(card) {
+  const inputs = lifecyclePlanInputs(card)
+  const result = advanceLifecycle(card, inputs)
+  const view = lifecyclePlanView(card)
+  for (const todo of view?.todos ?? []) {
+    if (todo.status !== 'completed') continue
+    const node = inputs.nodes.find(node => node.itemId === todo.itemId)
+    const round = card.rounds[node?.round - 1]
+    if (!round?.result || round.planNode?.block || round.planNode?.supersededBy) continue
+    round.planNode.acceptedAt ??= round.submittedAt
+    round.planNode.acceptedBy ??= 'system:delivery-contract'
+    round.planNode.artifact ??= [...inputs.receipts, ...(card.lifecycle.receipts ?? [])].find(receipt => receipt.itemId === todo.itemId && receipt.round === todo.round)?.artifact ?? round.dispatchId
   }
-  let changed = false
-  for (const parent of done) {
-    for (const id of children.get(parent) ?? []) {
-      const card = cards[id]
-      if (!card.completedWithTaskId) {
-        cards[id] = { ...card, completedWithTaskId: parent }
-        changed = true
-      }
-      done.add(id)
-    }
-  }
-  return changed
+  return result
 }
 
 export function planStage(views) {
@@ -329,9 +404,9 @@ export function dispatchNode(card, args, room, actor, assignment) {
     return node.round
   }
   if (node.status !== 'ready') throw new Error('Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.')
-  checkOwner(room, actor, node.ownerId)
+  checkOwner(room, actor, node.ownerId, { card, node })
   const inputs = node.dependsOn.map(no => ({ node: no, round: views[no - 1].round }))
-  if (node.independentReview && inputs.some(i => card.rounds[i.round - 1].ownerId === node.ownerId)) throw new Error('The review must be independent of upstream producers. Revise the plan before dispatch.')
+  if (node.independentReview && isInputProducer(card, { planNode: { inputs } }, node.ownerId)) throw new Error('The review must be independent of upstream producers. Revise the plan before dispatch.')
   if (node.mergeToDev && !node.candidateCommit && inputs.filter(i => card.rounds[i.round - 1].mainReview?.commit).length !== 1)
     throw new Error('Test and merge requires one approved code candidate.')
   const round = assignment(node.ownerId, node.instructions)
@@ -362,18 +437,19 @@ export function nodeHandoff(card, round) {
   const old = card.rounds[binding.previousRound - 1]
   const decision = old?.planNode.block.decisions.at(-1)
   return [
+    ...(card.lifecycle ? [taskRoleEventContext({ card, node, round: { ...round, number: card.rounds.indexOf(round) + 1 }, role: taskRoleForNode(node), returnTo: 'The appointed task assistant via the formal result API' })] : []),
     ...(decision ? ['Resume from round ' + binding.previousRound, 'Reviewed artifact: ' + decision.artifact,
       'Completed checks: ' + (old.planNode.completed || 'No checks recorded'), 'Remaining checks: ' + decision.remaining,
       'Verified working folder: ' + decision.targetTree.dir, 'Worktree review: ' + decision.worktreeReview,
       ...(decision.targetTree.commit ? ['Expected commit: ' + decision.targetTree.commit] : [])] : []),
     ...(card.rounds.some(r => r.ownershipTransfer?.version === binding.version && r.ownershipTransfer.node === node.no && r.ownershipTransfer.retainedChanges)
       ? ['Continue with the existing uncommitted changes in this checkout. Inspect the diff against the revised requirement and preserve the previous work.'] : []),
-    ...(node.independentReview && !node.mergeToDev && node.writePaths?.length === 0 && binding.inputs.some(i => card.rounds[i.round - 1].mainReview?.commit)
+    ...(node.independentReview && !node.mergeToDev && node.writePaths?.length === 0 && developmentProducerRounds(card, round).some(input => input.mainReview?.commit)
       ? ['Validate the approved feature candidate against the acceptance criteria. Choose only checks needed to answer them; label extra coverage as a test method. Use project_task checkpoint with checking when a check begins and passedCheck plus evidence when it passes. Reuse existing results and artifact paths. Set checksComplete on the final passing check. After cleanup is verified, submit with cleanupEvidence only. The host creates the receipt; no separate report file or code commit is required.'] : []),
     'Plan v' + card.plans.at(-1).version + ' · Node ' + node.no + ': ' + node.title,
     'Deliverable: ' + node.deliverable, 'Node acceptance: ' + node.acceptance,
     ...contextFields.filter(k => node[k] && !(decision && ['workDir', 'workRef'].includes(k))).map(k => k + ': ' + node[k]),
-    ...(node.writePaths || round.workspace ? ['Before starting, use working_directory to enter the assigned working folder above. Confirm the branch and run project_task start before editing.'] : []),
+    ...((node.workspaceMode !== 'none' && node.writePaths) || round.workspace ? ['Before starting, use working_directory to enter the assigned working folder above. Confirm the branch and run project_task start before editing.'] : []),
     ...(node.writePaths ? [node.writePaths.length ? 'Edit only these files or subtrees (including generated output): ' + node.writePaths.join(', ') + '. Stage and commit only your own paths. Supply the full delivery commit on submit. The host verifies it on your assigned branch. Keep the candidate on the feature branch for independent testing.' : node.mergeToDev ? 'Keep the candidate checkout read-only.' : 'Read-only assignment. Do not edit files.'] : []),
     ...(node.mergeToDev ? ['Test the exact candidate ' + (node.candidateCommit ?? binding.inputs.map(i => card.rounds[i.round - 1].mainReview?.commit).filter(Boolean).join(', ')) +
       ' using the assigned checkout. After passing, merge that immutable commit into local dev in its verified checkout, preserve other work, and immediately call record_merge with commit and mergeCommit. Then verify the integrated result. The candidate checkout remains read-only. Submit the test report, candidate commit and exact testedCommit on dev. Later changes to dev do not invalidate that snapshot. If tests fail, call return_for_changes with evidence and concrete feedback for the developer. Use block for an environment impediment.'] : []),
@@ -385,6 +461,7 @@ export function nodeHandoff(card, round) {
 }
 
 export function finishSubmittedPlan(card) {
+  if (card.lifecycle) return false
   const plan = card.plans?.at(-1)
   if (!plan || card.completedWithTaskId || card.clarification || card.humanReview?.version === plan.version) return false
   const views = nodeViews(card, plan)

@@ -206,7 +206,7 @@ export function install(rt) {
 
   const callInGroup = async (exec, room, sender, target, message) => {
     const call = `@${target.name}`
-    await rt.roomStepText(exec.agent.id, rt.live.get(exec.agent.id)?.info, message.startsWith(call) ? message : `${call} ${message}`, false)
+    await rt.roomStepText(exec.agent.id, rt.live.get(exec.agent.id)?.info, message.startsWith(call) ? message : `${call} ${message}`, false, { explicitDelegation: true })
     return `Called ${target.name} in "${room.name}" with your message, as writing "${call}" there does: it works on it in the group, and you answer its result there. Nothing went to its own chat.`
   }
 
@@ -258,7 +258,7 @@ export function install(rt) {
 
   rt.teamTools.push(defineTool({
     name: 'message_bot',
-    description: 'Send a message to another Bot on the team. If that Bot is working, it reads your message at its next step and can change course, then answers once that work is done; if it is idle, it starts on it right away. Its reply arrives later as a new message to you; with reply_to "user" it answers the user in its own chat instead. Do not message a Bot that is waiting for the result of the work you are doing (the Bot that asked you for it, or one above that): your answer reaches it by itself once you end your turn and everything you handed on is back. In a group chat it reaches only members of that group, as writing "@Name" there does. With request_id you name the request yourself: a repeat of that name with the same message is not sent again, but gives the receipt of the first call back.',
+    description: 'Send a message to another Bot on the team. If that Bot is working, it reads your message at its next step and can change course, then answers once that work is done; if it is idle, it starts on it right away. Its reply arrives later as a new message to you; with reply_to "user" it answers the user in its own chat instead. Do not message a Bot that is waiting for the result of the work you are doing (the Bot that asked you for it, or one above that): your answer reaches it by itself once you end your turn and everything you handed on is back. In a group chat it reaches only members of that group. Ordinary Bot text containing @Name is display only; use this explicit API for a delegation. New lifecycle tasks are delivered automatically after project_task dispatch and must not be sent again. With request_id you name the request yourself: a repeat of that name with the same message is not sent again, but gives the receipt of the first call back.',
     parameters: {
       to: { type: 'string', required: true, description: 'Exact Bot name from list_bots' },
       taskId: { type: 'string', description: 'Persistent card UUID for project work. Inherited inside a card execution.' },
@@ -286,11 +286,11 @@ export function install(rt) {
       if (sender === undefined) return 'Only Bots on the team can use message_bot.'
       const target = rt.findBot(args.to)
       if (target === undefined) return `No Bot named ${args.to}. Team: ${Object.values(state.bots).map(bot => bot.name).join(', ')}`
-      if (target.id === sender.id) return 'You cannot message yourself.'
+      if (target.id === sender.id && !(exec.protocolDispatch && exec.projectContext?.taskId && args.card_round !== undefined)) return 'You cannot message yourself.'
       if (String(args.message ?? '').trim() === '') return 'Write a message to send.'
       const name = typeof args.request_id === 'string' ? args.request_id.trim() : ''
       if (name.length > NAME_MAX) return `The request_id is ${name.length} characters long; a request name is at most ${NAME_MAX}.`
-      const source = rt.live.get(exec.agent?.id)?.info
+      const source = exec.projectContext ?? rt.live.get(exec.agent?.id)?.info
       const room = rt.roomOf(rt.groupOwners.get(exec.agent?.id)?.roomId ?? source?.roomId)
       const cardDispatch = args.card_round !== undefined
       const cardId = args.taskId ?? source?.taskId
@@ -306,7 +306,7 @@ export function install(rt) {
       if (key?.startsWith('intake-')) refuse('Identify the persistent card before assigning work.')
       const message = absoluteLinks(String(args.message), rt.sessionFolder?.(exec.agent?.session ?? exec.agent))
       if (cardDispatch && (!key || args.reply_to !== 'user' || !name || !Number.isSafeInteger(args.card_round) || args.card_round < 1)) refuse('Send a project card handoff with taskId, current card_round, reply_to=user and request_id.')
-      const handoff = cardDispatch ? developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom?.projectCards?.[key], target.id, args.card_round) : undefined
+      const handoff = cardDispatch ? developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom?.projectCards?.[key], target.id, args.card_round, exec.projectContext) : undefined
       let text = tagged(key, message)
       // The request the caller named: it is admitted once, and a repeat of it is not sent again.
       const request = name === '' ? undefined : rt.requestIdentity({
@@ -351,7 +351,7 @@ export function install(rt) {
         const refusal = groupRefusal(room, sender, target)
         if (refusal !== undefined) refuse(refusal)
         if (key && scopeOf(source) !== key) {
-          const send = async () => { await rt.postToRoom(room, sender, tagged(key, `@${target.name} ${args.message}`), scopeFields(key)); return `Queued card ${key} for ${target.name}.` }
+          const send = async () => { await rt.postToRoom(room, sender, tagged(key, `@${target.name} ${args.message}`), { ...scopeFields(key), explicitDelegation: true }); return `Queued card ${key} for ${target.name}.` }
           return request === undefined ? await send() : answer(await rt.admitRequest(request, send))
         }
         const send = () => callInGroup(exec, room, sender, target, text.trim())
@@ -374,7 +374,8 @@ export function install(rt) {
         const fromPart = callerPart(exec).fromPart
         const projectRecipient = Boolean(handoff || coordinator)
         let chat = projectRecipient ? await rt.memberSession(projectRoom, target.id) : rt.chatOf(target.id)
-        if (exec.protocolDispatch && args.when !== 'queue') chat = await rt.protocolExecutionSession(target, chat, projectRoom)
+        if (exec.protocolDispatch && args.when !== 'queue') chat = await rt.protocolExecutionSession(target, chat, projectRoom,
+          { separate: target.id === projectRoom?.admin || target.id === assistantId(projectRoom) })
         const agent = await rt.resolveAgent(chat)
         const status = rt.statusOf(target.id)
         // A request it has not read yet, sent for the same work, takes this one in, so
@@ -397,9 +398,15 @@ export function install(rt) {
         const exchangeId = handoff?.round.dispatchId ?? (joins ? earlier.message.source.exchangeId : randomUUID())
         if (joins) rt.forgetDelivery?.(exchangeId)
         else if (!toUser) rt.openWork(exchangeId, { ...scopeFields(key), from: sender.id, to: target.id, parent: work, ...(room ? { fromRoom: room.id } : {}), ...(fromPart ? { fromPart } : {}) })
+        // New lifecycle cards prepare the exact execution Session before the
+        // handoff is visible, but do not record start until its own pre-step.
+        // A busy recipient gets an independent part above, so this never moves
+        // another card's active execution folder.
+        if (handoff && projectRoom.projectCards[key]?.lifecycle?.schemaVersion === 1)
+          await rt.prepareLifecycleExecution?.({ roomId: projectRoom.id, taskId: key, round: args.card_round, sessionId: chat, signal: exec.signal, start: false })
         if (handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
         try {
-          if (handoff) developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round)
+          if (handoff) developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round, exec.projectContext)
           await rt.deliver({ ...scopeFields(key), ...(projectRoom ? { roomId: projectRoom.id } : {}), ...(projectRecipient ? { sessionId: chat } : {}), ...(handoff ? { cardRound: args.card_round, dispatchInput: text, handoffText: message, requirementVersion: handoff.requirementVersion } : {}), ...(source?.exchangeId && !joins && { parentExchangeId: source.exchangeId }), ...callerRoom(exec), fromId: sender.id, toId: target.id, ...(fromPart ? { fromPart } : {}), text: long.text, images: handoff?.images ?? (joins ? before.images : []), files: [...long.files, ...(handoff?.files ?? []), ...(joins ? before.files : [])], length: long.length, role: 'request', steer, exchangeId, ...(joins ? { merged: true } : {}), ...(toUser ? { audience: 'user' } : {}) })
         } catch (error) {
           // The delivery stays noted for the next start while its Bot exists
@@ -856,12 +863,12 @@ export function install(rt) {
 
   rt.teamTools.push(defineTool({
     name: 'post_to_group',
-    description: 'Post a message into a group chat as yourself. A Main Bot may post into any group, any other Bot into a group it is in. A Main Bot\'s or the group admin\'s post starts a round: members reply in the group, where the user reads them. In admin-led groups, a task-scoped admin post calls only explicitly mentioned members. Another member\'s post calls only the members it names with "@Name"; without one it is only written into the group.',
+    description: 'Post a display message into a group chat as yourself. A Main Bot may post into any group, any other Bot into a group it is in. Bot text, including "@Name", is display-only and never assigns work. To invite or assign a member, use message_bot or delegate_work explicitly.',
     parameters: {
       group: GROUP_REF,
       taskId: { type: 'string', description: 'Persistent card UUID for project work. Inherited inside a card execution.' },
-      message: { type: 'string', required: true, description: 'What to say; write "@Name" to choose who answers, and a name without "@" to only mention a member' },
-      report_back: { type: 'boolean', description: 'Also send the members\' replies back to you as a new message when the round ends' },
+      message: { type: 'string', required: true, description: 'What to show in the group; @Name is only a visible mention' },
+      report_back: { type: 'boolean', description: 'Explicitly invite named members to discuss the post and send their replies back when the round ends; this is discussion, not a formal task assignment' },
     },
     output,
     async execute(args, exec) {
@@ -890,38 +897,25 @@ export function install(rt) {
       }
       const mentions = { ids: named, all: spans.some(span => span.all === true) }
       const reportBack = args.report_back === true
-      const adminTaskPost = key && room.mode === 'admin' && rt.isAdminOf(room, self)
-      if ((member || (adminTaskPost && !mentions.all)) && reportBack && named.length === 0) {
-        return 'Nobody would answer: your post only calls the members you name. Write "@Name" for each member who should answer, or post without report_back.'
-      }
+      if (reportBack && named.length === 0) return 'Nobody would answer: report_back needs one or more explicitly named members. Use message_bot or delegate_work for a formal assignment.'
       const long = await rt.attachLong(text, `Post from ${sender.name}.txt`)
       if (long === undefined) return tooLong(text)
-      // Replies the poster waits for, while it works on what a Bot asked it for, are
-      // work handed on for that request (handoffs.js).
+      // An explicit report-back is a discussion invitation, not a task dispatch.
       const work = reportBack ? worksOf(exec).find(id => rt.ownsWork(self, id)) : undefined
       const sub = work === undefined ? undefined : randomUUID()
       if (sub !== undefined) rt.openWork(sub, { from: self, room: room.id, parent: work })
       const missingFiles = folder === undefined ? [] : missingFileRefs(text, folder)
       const claims = missingFiles.length > 0 ? { missingFiles } : undefined
       try {
-        // A post that wants the replies names the conversation it was written
-        // from, so the report comes back there instead of the own chat.
-        await rt.postToRoom(room, sender, long.text, { ...scopeFields(key), mentions, ...(claims ? { claims } : {}), ...(reportBack ? { reportBack: true, ...callerRoom(exec) } : {}), ...(member ? { member: true } : {}), ...(sub ? { sub } : {}), ...(long.length ? { length: long.length } : {}) }, long.files)
+        await rt.postToRoom(room, sender, long.text, { ...scopeFields(key), mentions, ...(claims ? { claims } : {}), ...(reportBack ? { reportBack: true, explicitDiscussion: true, ...callerRoom(exec) } : {}), ...(member ? { member: true } : {}), ...(sub ? { sub } : {}), ...(long.length ? { length: long.length } : {}) }, long.files)
       } catch (failure) {
         if (sub !== undefined) rt.dropWork(sub)
         return `Could not post in "${room.name}": ${failure.message}`
       }
-      if (member && named.length === 0) return `Posted in "${room.name}", where the user and its members read it. Nobody answers it: your post only calls the members you name with @Name.`
-      if (named.length > 0) {
-        const turn = turnOf(exec)
-        const earlier = calledInPosts.get(exec.agent?.id)
-        const calls = new Map(earlier !== undefined && earlier.turn === turn ? earlier.calls : [])
-        for (const id of named) calls.set(id, room.name)
-        calledInPosts.set(exec.agent?.id, { turn, calls })
-      }
       const asker = sub === undefined ? undefined : rt.botOf(state.works[work]?.from)?.name
       const waits = asker ? ` End your turn when you have handed on everything: the replies bring you back to this work, and your answer goes to ${asker} once all of it is back.` : ''
-      return `Posted in "${room.name}". Members reply there, where the user reads them${reportBack ? '; their replies also come back to you as a new message when the round ends' : ', and nothing comes back to you'}.${waits}`
+      return reportBack ? `Posted in "${room.name}" as an explicit discussion invitation; replies also come back to you when the round ends.${waits}` :
+        `Posted in "${room.name}" as display text. @mentions are visible but do not call members.`
     },
   }))
 

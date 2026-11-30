@@ -2051,7 +2051,22 @@ export const KO = {
   "Open this running session": "실행 중인 세션 열기",
   "A running session keeps using model calls in the background.": "실행 중인 세션은 백그라운드에서 모델 호출을 계속 사용합니다.",
   "This session is still running. Wait for it to finish, or stop it.": "이 세션은 아직 실행 중입니다. 끝날 때까지 기다리거나 중지하세요.",
+  'Plan version': '계획 버전', '{completed} of {total} completed': '{total}개 중 {completed}개 완료', 'Waiting for dependencies': '종속성 대기 중', 'Completed in an earlier plan': '이전 계획에서 완료됨', 'Plan details': '계획 세부 정보', '{count} questions need your answer': '{count}개의 질문에 답변이 필요합니다', 'Task needing an answer': '답변이 필요한 작업', 'Question {current} of {total}': '질문 {current}/{total}', 'Received by {name}; the task coordinator continues the work.': '{name}이(가) 받았습니다. 작업 조정자가 계속 진행합니다.', 'Questions and answers': '질문과 답변', 'Superseded question': '대체된 질문', 'Answer delivered to the task coordinator': '작업 조정자에게 답변 전달됨', 'Answer saved; delivery pending': '답변이 저장되었으며 전달 대기 중입니다',
+  'Task lifecycle': '작업 수명 주기', 'Requirements': '요구사항', 'Requirements v{version}': '요구사항 v{version}', 'Development': '개발', 'Testing': '테스트', 'Git integration': 'Git 통합', 'Overall': '전체', 'Pending': '대기 중', 'Completed': '완료됨', 'Stale': '만료됨', 'Not applicable': '해당 없음', 'Submitted': '제출됨', 'Open issue': '미해결 문제', 'Decision recorded': '결정 기록됨', 'Waiting on a decision': '결정 대기 중', 'Assistant coordination': '어시스턴트 조정', 'Assistant coordination is required': '어시스턴트 조정이 필요합니다', 'Assistant must publish requirements v2': '어시스턴트가 요구사항 v2를 게시해야 합니다', 'Assistant must dispatch the ready work': '어시스턴트가 준비된 작업을 배정해야 합니다', 'Awaiting user final acceptance': '사용자 최종 승인 대기 중', 'Awaiting a formal delivery receipt': '공식 납품 확인 대기 중', 'All required lifecycle stages are complete': '필수 수명 주기 단계가 모두 완료되었습니다', 'No further lifecycle action': '추가 수명 주기 작업이 없습니다', 'No work items are planned yet.': '아직 계획된 작업 항목이 없습니다.', 'Work items ({count})': '작업 항목({count})', 'Owner: {owner}': '담당자: {owner}', 'Evidence: {evidence}': '근거: {evidence}', 'Coordinator: {owner}': '조정자: {owner}', 'Waiting for: {value}': '대기 대상: {value}', 'Next action': '다음 작업',
 }
+
+Object.assign(KO, {
+  'Appointment': '특별 임명', 'No special appointment': '특별 임명 없음', 'Professional roles': '전문 역할',
+  'Professional roles describe who may be assigned work. They do not change the administrator or task assistant appointment.': '전문 역할은 작업을 배정받을 수 있는 사람을 나타냅니다. 관리자나 작업 어시스턴트 임명은 변경하지 않습니다.',
+  'Loading roles…': '역할을 불러오는 중…', 'No professional roles are available.': '사용 가능한 전문 역할이 없습니다.', 'Professional roles for {name}': '{name}의 전문 역할',
+  'Default prompt': '기본 프롬프트', 'No default prompt is available.': '사용 가능한 기본 프롬프트가 없습니다.', 'API protocol v{version}: {actions}': 'API 프로토콜 v{version}: {actions}',
+  'No actions recorded': '기록된 작업 없음', 'No API protocol is available.': '사용 가능한 API 프로토콜이 없습니다.', 'Default prompt for {role}': '{role}의 기본 프롬프트',
+  'Save new prompt version': '새 프롬프트 버전 저장', 'Edit default prompt': '기본 프롬프트 편집', 'Prompt history ({count})': '프롬프트 기록({count})',
+  'Stopping task…': '작업을 중지하는 중…', 'Active task sessions: {count}': '활성 작업 세션: {count}', 'Stop reason': '중지 사유',
+  'Task stop verified': '작업 중지가 확인됨', 'Stop reason: {reason}': '중지 사유: {reason}',
+  'Task assistant required': '작업 어시스턴트 필요',
+  'Choose a different task assistant in Special appointments. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.': '특별 임명에서 다른 작업 어시스턴트를 선택하세요. 관리자는 v1 요청을 받고 결과를 대외적으로 전달하지만 작업을 계획하거나 조정하지는 않습니다.',
+})
 
 export const HOST_ERRORS_KO = [
   [/^Could not reach the mail server at (.+)\. Check the server address\.$/, '메일 서버 $1에 연결할 수 없습니다. 서버 주소를 확인하세요.'],
@@ -2750,4 +2765,5 @@ export const DSH_KO = {
     subagentModelSelectionConflict: '다른 곳에서 설정이 변경되었습니다. 변경사항을 취소하고 다시 시도하세요.',
     subagentModelSelectionOff: '비활성화하면 서브에이전트는 설정된 기본값을 사용하거나 상위 에이전트의 모델을 상속합니다. 저장된 모델 선택 항목은 유지됩니다.',
   },
+  'Task lifecycle': '작업 수명 주기', 'Requirements': '요구사항', 'Requirements v{version}': '요구사항 v{version}', 'Development': '개발', 'Testing': '테스트', 'Git integration': 'Git 통합', 'Overall': '전체', 'Pending': '대기 중', 'Completed': '완료됨', 'Stale': '만료됨', 'Not applicable': '해당 없음', 'Submitted': '제출됨', 'Open issue': '미해결 문제', 'Decision recorded': '결정 기록됨', 'Waiting on a decision': '결정 대기 중', 'Assistant coordination': '어시스턴트 조정', 'Assistant coordination is required': '어시스턴트 조정이 필요합니다', 'Assistant must publish requirements v2': '어시스턴트가 요구사항 v2를 게시해야 합니다', 'Assistant must dispatch the ready work': '어시스턴트가 준비된 작업을 배정해야 합니다', 'Awaiting user final acceptance': '사용자 최종 승인 대기 중', 'Awaiting a formal delivery receipt': '공식 납품 확인 대기 중', 'All required lifecycle stages are complete': '필수 수명 주기 단계가 모두 완료되었습니다', 'No further lifecycle action': '추가 수명 주기 작업이 없습니다', 'No work items are planned yet.': '아직 계획된 작업 항목이 없습니다.', 'Work items ({count})': '작업 항목({count})', 'Owner: {owner}': '담당자: {owner}', 'Evidence: {evidence}': '근거: {evidence}', 'Coordinator: {owner}': '조정자: {owner}', 'Waiting for: {value}': '대기 대상: {value}', 'Next action': '다음 작업',
 }
