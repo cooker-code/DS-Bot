@@ -1,0 +1,36 @@
+{
+  "productCandidate": "c8d6218f66e2f2047e4b618754c8a5e069c8b053",
+  "fullSuite": {
+    "pass": 3715,
+    "fail": 0,
+    "suites": 23,
+    "exitCode": 0
+  },
+  "targeted": {
+    "pass": 28,
+    "fail": 0
+  },
+  "history": {
+    "pass": 175,
+    "fail": 0
+  },
+  "finalIndex": {
+    "pass": 14,
+    "fail": 0
+  },
+  "buildConsistency": 0,
+  "lint": 0,
+  "apiInventory": {
+    "endpoints": 199,
+    "undocumented": 0,
+    "unregistered": 0,
+    "duplicates": 0
+  },
+  "changedFileSensitiveScan": {
+    "mustFix": 0,
+    "context": "21 changed files + required root metadata"
+  },
+  "independentReview": "evidence/review.md",
+  "installation": "evidence/package-delivery.md",
+  "userAcceptance": "pending local reload; daily multi-second cold wait not controlled-reproduced"
+}
