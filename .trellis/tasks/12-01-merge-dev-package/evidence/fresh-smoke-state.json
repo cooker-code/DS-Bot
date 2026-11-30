@@ -1,0 +1,30 @@
+[
+  {
+    "name": "merge-1201-na",
+    "webPort": 60656,
+    "mockPort": 60657,
+    "startExit": 0,
+    "testExit": 0,
+    "stopExit": 0,
+    "ownedPids": [
+      66691,
+      66698
+    ],
+    "alivePids": [],
+    "openPorts": []
+  },
+  {
+    "name": "merge-1201-general",
+    "webPort": 60777,
+    "mockPort": 60778,
+    "startExit": 0,
+    "testExit": 1,
+    "stopExit": 0,
+    "ownedPids": [
+      67146,
+      67179
+    ],
+    "alivePids": [],
+    "openPorts": []
+  }
+]

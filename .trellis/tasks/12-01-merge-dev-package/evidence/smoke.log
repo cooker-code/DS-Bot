@@ -1,0 +1,11 @@
+FAIL bootstrap: Chief waits for a model: expected one Main Bot named Chief
+FAIL user picks a model; Chief greets and asks in its reply: expected Chief to ask in its reply
+ok   Chief creates Writer, who replies (7.9 s, 7 model calls)
+ok   a Bot is not offered dsh's blocking question tool (5.3 s, 2 model calls)
+ok   Writer shows an options view (5.7 s, 2 model calls)
+ok   the view answer reaches Writer and clears the card (5.3 s, 2 model calls)
+ok   Writer shows a view just under the byte limit (5.7 s, 3 model calls)
+ok   the big view survives a re-read of the part (2.8 s, 0 model calls)
+FAIL user creates Coder, who keeps the default model: create-bot: A Bot named Coder already exists
+ok   Chief creates a group (6.1 s, 3 model calls)
+ok   switch to ordinary group discussions (2.9 s, 0 model calls)

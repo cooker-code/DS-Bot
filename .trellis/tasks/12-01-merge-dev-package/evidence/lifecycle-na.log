@@ -1,0 +1,11 @@
+file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/dev/task-lifecycle-smoke.mjs:25
+  if (!result.ok) throw new Error(endpoint + ': ' + result.error?.message)
+                        ^
+
+Error: create-bot: A Bot named Coder already exists
+    at api (file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/dev/task-lifecycle-smoke.mjs:25:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async file:///Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%252Fmerge-dev-package-1201/ds-bot/dev/task-lifecycle-smoke.mjs:39:36
+
+Node.js v24.21.0

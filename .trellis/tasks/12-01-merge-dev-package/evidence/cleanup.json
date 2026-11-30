@@ -1,0 +1,19 @@
+{
+  "ownedPids": [
+    41298,
+    41308,
+    66691,
+    66698,
+    67146,
+    67179
+  ],
+  "alivePids": [],
+  "verificationScriptsAlive": [],
+  "openPorts": [],
+  "removedTestData": [
+    ".dsh-test-merge-dev-1201",
+    ".dsh-test-merge-1201-na",
+    ".dsh-test-merge-1201-general"
+  ],
+  "browserCreated": false
+}
