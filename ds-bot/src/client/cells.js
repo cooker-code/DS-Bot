@@ -541,8 +541,8 @@ function EarlierUser({ row, room, actions }) {
 // The earlier parts of a Bot's own chat, above its current part as one conversation.
 // Pages load from the host as the user scrolls up; a thin line marks where each
 // part begins, the last one where the current part begins.
-function EarlierParts({ sessionId, roster, actions }) {
-  const [view, setView] = useState({ pages: [], cursor: undefined, loading: true, failed: false, startedAt: null })
+export function EarlierParts({ sessionId, roster, actions }) {
+  const [view, setView] = useState({ pages: [], cursor: undefined, loading: false, failed: false, requested: false, startedAt: null })
   const top = useRef(null)
   const busy = useRef(false)
   const generation = useRef(0)
@@ -573,7 +573,7 @@ function EarlierParts({ sessionId, roster, actions }) {
         if (at >= 0) pages[at] = { partIndex, items: [...incoming, ...pages[at].items], btw }
         else pages.push({ partIndex, items: incoming, btw })
         pages.sort((a, b) => a.partIndex - b.partIndex)
-        return { pages, cursor: page.cursor, loading: false, failed: false, startedAt: page.startedAt ?? current.startedAt }
+        return { pages, cursor: page.cursor, loading: false, failed: false, requested: true, startedAt: page.startedAt ?? current.startedAt }
       })
     }, () => {
       if (mine !== generation.current) return
@@ -585,8 +585,7 @@ function EarlierParts({ sessionId, roster, actions }) {
   useEffect(() => {
     generation.current += 1
     busy.current = false
-    setView({ pages: [], cursor: undefined, loading: true, failed: false, startedAt: null })
-    load(undefined)
+    setView({ pages: [], cursor: undefined, loading: false, failed: false, requested: false, startedAt: null })
     return () => { generation.current += 1 }
   }, [sessionId, closedEarlier])
   useLayoutEffect(() => {
@@ -596,13 +595,13 @@ function EarlierParts({ sessionId, roster, actions }) {
   }, [view.pages])
   useEffect(() => {
     const node = top.current
-    if (!node || view.loading || view.failed || !view.cursor || typeof IntersectionObserver !== 'function') return undefined
+    if (!node || !view.requested || view.loading || view.failed || !view.cursor || typeof IntersectionObserver !== 'function') return undefined
     const observer = new IntersectionObserver((entries) => {
       if (entries.some(entry => entry.isIntersecting)) load(view.cursor)
     }, { root: scrollParent(node), rootMargin: '600px 0px 0px 0px' })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [view.cursor, view.loading, view.failed])
+  }, [view.cursor, view.loading, view.failed, view.requested])
   const removeBtw = cardId => setView(current => ({
     ...current,
     pages: current.pages.map(page => ({ ...page, btw: page.btw.filter(card => card?.id !== cardId) })),
@@ -623,7 +622,7 @@ function EarlierParts({ sessionId, roster, actions }) {
     h('div', { ref: top, className: 'bt-earlier-top' },
       view.loading ? h(Shimmer, null, t('Loading earlier messages…'))
         : view.failed ? h('button', { type: 'button', className: 'bt-soft', onClick: () => load(view.cursor) }, t('Couldn’t load earlier messages · Retry'))
-          : view.cursor ? h('button', { type: 'button', className: 'bt-soft', onClick: () => load(view.cursor) }, t('Load earlier')) : null),
+          : !view.requested || view.cursor ? h('button', { type: 'button', className: 'bt-soft', onClick: () => load(view.cursor) }, t('Load earlier')) : null),
     h(ChatRows, { items, sessionId, roster, actions, onBtwDelete: removeBtw }),
     h(PartLine, { time: view.startedAt }))
 }

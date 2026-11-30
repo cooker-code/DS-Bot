@@ -23802,6 +23802,49 @@ function AppearancePreview({ roster }) {
   );
 }
 
+// src/client/group-row-requests.js
+function groupRowRequests(call2) {
+  const pending = /* @__PURE__ */ new Map();
+  let queued = [];
+  let scheduled = false;
+  const flush = () => {
+    scheduled = false;
+    const rooms = /* @__PURE__ */ new Map();
+    for (const entry of queued) {
+      const list = rooms.get(entry.roomId) ?? [];
+      list.push(entry);
+      rooms.set(entry.roomId, list);
+    }
+    queued = [];
+    for (const [roomId, entries2] of rooms) {
+      for (let start = 0; start < entries2.length; start += 64) {
+        const batch = entries2.slice(start, start + 64);
+        const settle = (views) => batch.forEach((entry, index) => {
+          pending.delete(entry.key);
+          entry.resolve(views?.[index] ?? null);
+        });
+        Promise.resolve().then(() => call2("group-rows-batch", { roomId, ranges: batch.map((entry) => entry.range) })).then((result) => settle(result?.views), () => settle(null));
+      }
+    }
+  };
+  return (roomId, from, to, anchor) => {
+    const range = { from, ...to === void 0 ? {} : { to }, ...anchor === void 0 ? {} : { anchor } };
+    const key = JSON.stringify([roomId, from, to ?? null, anchor ?? null]);
+    if (pending.has(key)) return pending.get(key);
+    let resolve2;
+    const promise = new Promise((done) => {
+      resolve2 = done;
+    });
+    pending.set(key, promise);
+    queued.push({ key, roomId, range, resolve: resolve2 });
+    if (!scheduled) {
+      scheduled = true;
+      queueMicrotask(flush);
+    }
+    return promise;
+  };
+}
+
 // src/client/team-actions.js
 function teamActions({ call: call2, after, partFor, mainView, show: show2, roster, ui: ui2, live, cards, heldCards, turnClock, panelFolded }) {
   const memoryOf = (id) => roster.getSnapshot().roomsById[id] ? { roomId: id } : { botId: id };
@@ -24104,7 +24147,7 @@ function teamActions({ call: call2, after, partFor, mainView, show: show2, roste
     exchangeText: (id, a, b) => call2("exchange-text", { id, ...a !== void 0 && b !== void 0 ? { a, b } : {} }).catch(() => void 0),
     fileText: (file) => call2("file-text", { file }).catch(() => void 0),
     roomProgress: (roomId) => call2("room-progress", { roomId }).catch(() => []),
-    groupRows: (roomId, from, to, anchor) => call2("group-rows", { roomId, from, ...to === void 0 ? {} : { to }, ...anchor === void 0 ? {} : { anchor } }).catch(() => null),
+    groupRows: groupRowRequests(call2),
     groupRelayReplies: (sessionId, preview) => call2("group-relay-replies", { sessionId, preview }).catch(() => null),
     earlier: (sessionId, cursor) => call2("earlier", { sessionId, cursor: cursor ?? null }),
     // Hours come back in this browser's time zone, so days start at local midnight.
@@ -32636,7 +32679,7 @@ function EarlierUser({ row, room: room2, actions }) {
   );
 }
 function EarlierParts({ sessionId, roster, actions }) {
-  const [view, setView] = (0, import_react39.useState)({ pages: [], cursor: void 0, loading: true, failed: false, startedAt: null });
+  const [view, setView] = (0, import_react39.useState)({ pages: [], cursor: void 0, loading: false, failed: false, requested: false, startedAt: null });
   const top = (0, import_react39.useRef)(null);
   const busy = (0, import_react39.useRef)(false);
   const generation = (0, import_react39.useRef)(0);
@@ -32662,7 +32705,7 @@ function EarlierParts({ sessionId, roster, actions }) {
         if (at >= 0) pages[at] = { partIndex, items: [...incoming, ...pages[at].items], btw };
         else pages.push({ partIndex, items: incoming, btw });
         pages.sort((a, b) => a.partIndex - b.partIndex);
-        return { pages, cursor: page.cursor, loading: false, failed: false, startedAt: page.startedAt ?? current.startedAt };
+        return { pages, cursor: page.cursor, loading: false, failed: false, requested: true, startedAt: page.startedAt ?? current.startedAt };
       });
     }, () => {
       if (mine !== generation.current) return;
@@ -32674,8 +32717,7 @@ function EarlierParts({ sessionId, roster, actions }) {
   (0, import_react39.useEffect)(() => {
     generation.current += 1;
     busy.current = false;
-    setView({ pages: [], cursor: void 0, loading: true, failed: false, startedAt: null });
-    load(void 0);
+    setView({ pages: [], cursor: void 0, loading: false, failed: false, requested: false, startedAt: null });
     return () => {
       generation.current += 1;
     };
@@ -32687,13 +32729,13 @@ function EarlierParts({ sessionId, roster, actions }) {
   }, [view.pages]);
   (0, import_react39.useEffect)(() => {
     const node = top.current;
-    if (!node || view.loading || view.failed || !view.cursor || typeof IntersectionObserver !== "function") return void 0;
+    if (!node || !view.requested || view.loading || view.failed || !view.cursor || typeof IntersectionObserver !== "function") return void 0;
     const observer = new IntersectionObserver((entries2) => {
       if (entries2.some((entry) => entry.isIntersecting)) load(view.cursor);
     }, { root: scrollParent(node), rootMargin: "600px 0px 0px 0px" });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [view.cursor, view.loading, view.failed]);
+  }, [view.cursor, view.loading, view.failed, view.requested]);
   const removeBtw = (cardId) => setView((current) => ({
     ...current,
     pages: current.pages.map((page) => ({ ...page, btw: page.btw.filter((card) => card?.id !== cardId) }))
@@ -32716,7 +32758,7 @@ function EarlierParts({ sessionId, roster, actions }) {
     (0, import_react39.createElement)(
       "div",
       { ref: top, className: "bt-earlier-top" },
-      view.loading ? (0, import_react39.createElement)(Shimmer, null, t("Loading earlier messages…")) : view.failed ? (0, import_react39.createElement)("button", { type: "button", className: "bt-soft", onClick: () => load(view.cursor) }, t("Couldn’t load earlier messages · Retry")) : view.cursor ? (0, import_react39.createElement)("button", { type: "button", className: "bt-soft", onClick: () => load(view.cursor) }, t("Load earlier")) : null
+      view.loading ? (0, import_react39.createElement)(Shimmer, null, t("Loading earlier messages…")) : view.failed ? (0, import_react39.createElement)("button", { type: "button", className: "bt-soft", onClick: () => load(view.cursor) }, t("Couldn’t load earlier messages · Retry")) : !view.requested || view.cursor ? (0, import_react39.createElement)("button", { type: "button", className: "bt-soft", onClick: () => load(view.cursor) }, t("Load earlier")) : null
     ),
     (0, import_react39.createElement)(ChatRows, { items, sessionId, roster, actions, onBtwDelete: removeBtw }),
     (0, import_react39.createElement)(PartLine, { time: view.startedAt })

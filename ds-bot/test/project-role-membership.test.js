@@ -161,3 +161,20 @@ test('the update-room API persists a lifecycle role removal and disabled members
     assert.equal(rt.getTaskRoleBindings(rt.state.rooms.r).roles.testing.enabled, false)
   } finally { await rt?.waitForLifecycleIdle?.(); await ctx?.dispose(); rmSync(home, { recursive: true, force: true }) }
 })
+
+test('removing a member from a pre-role group preserves the remaining legacy execution roles across restart', async t => {
+  const { rt, storage } = host(t)
+  const room = rt.state.rooms.room
+  delete room.memberRoles
+  delete room.memberRoleVersion
+  delete room.taskRoleBindings
+  room.projectCards = {}
+  await rt.updateRoom('room', { remove: ['tester'] })
+  const restored = storage.read().rooms.room
+  for (const role of ['development', 'git-integration']) {
+    assert.deepEqual(roleBindingsForRoom(restored).roles[role].members, ['admin', 'assistant', 'developer'])
+  }
+  restored.members.push('tester')
+  assert.equal(roleBindingsForRoom(restored).roles.development.members.includes('tester'), false)
+  assert.deepEqual(roleBindingsForRoom(restored).roles.testing.members, [])
+})

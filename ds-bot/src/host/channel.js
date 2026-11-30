@@ -228,7 +228,7 @@ export function install(rt) {
   }
   // What a host that only reads the team may still answer.
   // Updates change the dsh profile, not the team, so a reading host may run them too.
-  const READS = new Set(['task-role-catalog', 'get-task-role-bindings', 'task-role-history', 'secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
+  const READS = new Set(['task-role-catalog', 'get-task-role-bindings', 'task-role-history', 'secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-rows-batch', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
 
   async function setPrefs(body) {
     if (body.taskExplanationPrompt !== undefined && body.taskExplanationPrompt !== null &&
@@ -674,17 +674,23 @@ export function install(rt) {
         case 'changes-check':
           return ok(rt.changesAvailable?.(String(body.sessionId ?? ''), Number(body.seq)) === true)
         // The rows a settled round of a group chat shows, from its book.
-        case 'group-rows': {
+        case 'group-rows':
+        case 'group-rows-batch': {
           await rt.load()
           const room = rt.roomOf(body.roomId) ?? rt.roomOf(rt.pastOwners.get(body.roomId)?.roomId)
-          const from = Number(body.from)
-          const to = body.to === undefined ? undefined : Number(body.to)
-          if (room === undefined || !Number.isInteger(from) || (to !== undefined && !Number.isInteger(to))) return ok({ rows: [], open: false, speaking: [] })
-          const view = rt.groupRowsView(room.id, from, to, typeof body.anchor === 'string' ? body.anchor : undefined)
-          // The newest call's rows grow while the group works; who is answering shows under them.
-          const active = view.open && rt.roomActive(room.id)
+          const batch = endpoint === 'group-rows-batch'
+          if (batch && (!Array.isArray(body.ranges) || body.ranges.length === 0 || body.ranges.length > 64 ||
+            body.ranges.some(range => !range || !Number.isSafeInteger(range.from) || (range.to !== undefined && !Number.isSafeInteger(range.to)) ||
+              (range.anchor !== undefined && (typeof range.anchor !== 'string' || range.anchor.length > 256))))) return fail('Invalid group ranges.', 'bot/invalid')
+          const active = room !== undefined && rt.roomActive(room.id)
           const speaking = active ? [...rt.roomProgress.values()].filter(round => round.roomId === room.id).flatMap(round => round.slots.filter(slot => slot.status === 'speaking').map(slot => slot.id)) : []
-          return ok({ ...view, active, speaking })
+          const read = range => {
+            const from = Number(range.from), to = range.to === undefined ? undefined : Number(range.to)
+            if (room === undefined || !Number.isInteger(from) || (to !== undefined && !Number.isInteger(to))) return { rows: [], open: false, speaking: [] }
+            const view = rt.groupRowsView(room.id, from, to, typeof range.anchor === 'string' ? range.anchor : undefined)
+            return { ...view, active: view.open && active, speaking: view.open ? speaking : [] }
+          }
+          return ok(batch ? { views: body.ranges.map(read) } : read(body))
         }
         case 'group-relay-replies':
           await rt.load()

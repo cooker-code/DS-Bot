@@ -1,0 +1,20 @@
+{
+  "ports": {
+    "3211": "closed",
+    "3212": "closed",
+    "3213": "closed",
+    "8911": "closed",
+    "8912": "closed",
+    "8913": "closed",
+    "3241": "closed"
+  },
+  "remainingOwnedHelperPids": [],
+  "browserTabsClosed": true,
+  "browserMethod": "CUA managed IAB tabs; no local Chrome clone or Playwright process created",
+  "preservedDailyHost": true,
+  "remainingOwnedProcesses": [],
+  "removedOwnedFixtures": [
+    "task/research package37 and package38 extraction + isolated profiles",
+    ".dsh-test-history-fixed"
+  ]
+}
