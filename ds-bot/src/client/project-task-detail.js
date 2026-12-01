@@ -66,8 +66,7 @@ function requirementDocuments(sources) {
   return [...documents.values()]
 }
 
-function TaskField({ roomId, taskId, label, value, versions, sources, openReference, sourceImages = [], images = [], readOnly, maxLength, required, onSave }) {
-  const [version, setVersion] = useState(null)
+function TaskField({ roomId, taskId, label, value, versions, version = null, onVersionChange, sources, openReference, sourceImages = [], images = [], readOnly, maxLength, required, onSave }) {
   const snapshot = version === null ? undefined : versions?.[version]
   const currentVersion = versions?.length ?? 0
   if (snapshot) {
@@ -128,7 +127,7 @@ function TaskField({ roomId, taskId, label, value, versions, sources, openRefere
     headerControl: versions && h('select', { className: 'bt-select', 'aria-label': t('Requirement version'),
       disabled: !!draft, value: snapshot ? version : currentVersion, onChange: event => {
         const selected = Number(event.target.value)
-        setVersion(selected === currentVersion ? null : selected)
+        onVersionChange(selected === currentVersion ? null : selected)
       } }, Array.from({ length: currentVersion + 1 }, (_, index) => h('option', { key: index, value: index },
         t('Requirement v{version}', { version: index + 1 }) + ' · ' + t(index === currentVersion ? 'Current' : 'Historical version')))),
     placeholder: visible.length || documents.length ? null : '—', maxLength,
@@ -209,6 +208,9 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
   const taskId = card?.taskId
   const [history, setHistory] = useState()
   const readHistory = useRef(null)
+  const [requirementSelection, setRequirementSelection] = useState(null)
+  const requirementVersion = requirementSelection?.roomId === room.id && requirementSelection?.taskId === taskId ? requirementSelection.version : null
+  const showAcceptance = (requirementVersion ?? detail?.requirementHistory?.length ?? 0) > 0
   useEffect(() => {
     if (!taskId) return
     const abort = new AbortController()
@@ -272,13 +274,14 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
         detail ? h(Fragment, null,
           h(TaskHandoffs, { detail, roster, history, roomId: room.id, taskId, onAnswer: () => { focusProjectQuestion(room.id, taskId); close() } }),
           detail.stages ? h(LifecycleStop, { roomId: room.id, detail, readOnly, refresh: saved => { setDetail(saved); retry(n => n + 1) } }) : null,
-          h(TaskField, { roomId: room.id, taskId, label: t('Requirement'), readOnly, value: detail.requirement, versions: detail.requirementHistory,
+          h(TaskField, { key: room.id + taskId, roomId: room.id, taskId, label: t('Requirement'), readOnly, value: detail.requirement, versions: detail.requirementHistory,
+            version: requirementVersion, onVersionChange: version => setRequirementSelection({ roomId: room.id, taskId, version }),
             sources: detail.requirements ?? [], openReference, sourceImages: detail.sourceImages, images: detail.fieldImages?.requirement, onSave: (...args) => save('requirement', ...args) }),
-          h(TaskField, { roomId: room.id, taskId, label: t('Acceptance criteria'), readOnly, value: detail.acceptance, required: true, maxLength: 2000,
-            images: detail.fieldImages?.acceptance, onSave: (...args) => save('acceptance', ...args) }),
-          h(TaskResults, { key: room.id + taskId, roomId: room.id, taskId, detail }),
-          detail.acceptanceRequest ? h(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room.id, card: detail, actions, readOnly }) : null,
-          h(ValidationProgress, { detail }),
+          showAcceptance ? h(TaskField, { roomId: room.id, taskId, label: t('Acceptance criteria'), readOnly, value: detail.acceptance, required: true, maxLength: 2000,
+            images: detail.fieldImages?.acceptance, onSave: (...args) => save('acceptance', ...args) }) : null,
+          showAcceptance ? h(TaskResults, { key: room.id + taskId, roomId: room.id, taskId, detail }) : null,
+          showAcceptance && detail.acceptanceRequest ? h(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room.id, card: detail, actions, readOnly }) : null,
+          showAcceptance ? h(ValidationProgress, { detail }) : null,
           h(TaskWorkspace, { room, card, readOnly }),
           detail.stages ? null : h(TaskStatusEditor, { key: room.id + taskId, detail, readOnly, onSave: saveStatus }))
         : !error ? h('p', { role: 'status' }, t('Loading…')) : null)))

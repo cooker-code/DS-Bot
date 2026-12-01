@@ -272,7 +272,11 @@ test('task detail shows results below the criteria and switches to a read-only r
   } }
   const module = { exports: {} }
   runInNewContext(outputFiles[0].text, { module, exports: module.exports, require: () => runtime })
-  const panel = module.exports.ProjectTaskDetail({ room: { id: 'r' }, card: { taskId: 't' } })
+  const props = { room: { id: 'r' }, card: { taskId: 't' } }
+  const render = () => { hook = 0; return module.exports.ProjectTaskDetail(props) }
+  const panel = render()
+  const currentFields = () => find(render(), n => n.props?.className?.includes('bt-drawer-body'))
+    .children[0].children[1].children.filter(Boolean).slice(1)
   const body = find(panel, n => n.props?.className?.includes('bt-drawer-body'))
   const [handoffs, ...fields] = body.children[0].children[1].children.filter(Boolean)
   assert.equal(handoffs.type.name, 'TaskHandoffs')
@@ -326,12 +330,13 @@ test('task detail shows results below the criteria and switches to a read-only r
   const labels = JSON.stringify(progress)
   for (const label of ['Testing: Narrow layout', 'Passed: Format', 'Passed in Web']) assert.ok(labels.includes(label))
   assert.ok(!labels.includes('Test receipt submitted'))
-  const show = (field = fields[0]) => { hook = 4; return field.type(field.props).props }
+  const show = (field = currentFields()[0]) => { hook = 5; return field.type(field.props).props }
   const attachmentField = fields[0].type
   const opened = []
   const renderAttachments = () => {
-    hook = 4
-    return attachmentField({ ...fields[0].props, openReference: path => { opened.push(path); return true } })
+    const field = currentFields()[0]
+    hook = 5
+    return attachmentField({ ...field.props, openReference: path => { opened.push(path); return true } })
   }
   const attachments = find(renderAttachments(), n => n.props?.className === 'bt-requirement-attachments')
   assert.ok(find(attachments, n => n.type === 'h4' && n.children[0] === 'Attachments'))
@@ -346,9 +351,32 @@ test('task detail shows results below the criteria and switches to a read-only r
   latest.headerControl.props.onChange({ target: { value: '0' } })
   assert.equal(show().value, '1. Earlier request')
   assert.equal(show().onEdit, undefined)
+  assert.deepEqual(Array.from(currentFields(), node => node.props.label ?? node.type.name), ['Requirement', 'TaskWorkspace', 'TaskStatusEditor'])
   assert.equal(find(renderAttachments(), n => n.props?.className === 'bt-requirement-attachments'), undefined)
   show().headerControl.props.onChange({ target: { value: '1' } })
   assert.equal(typeof show().onEdit, 'function')
+  assert.ok(currentFields().some(node => node.type.name === 'TaskResults'))
+  detail.acceptanceRequest = { id: 'review' }
+  history.push({ text: 'Bot understanding', images: [] })
+  show().headerControl.props.onChange({ target: { value: '1' } })
+  assert.equal(show().value, '1. Bot understanding')
+  assert.equal(show().onEdit, undefined)
+  for (const name of ['TaskResults', 'AcceptanceRequest', 'ValidationProgress']) assert.ok(currentFields().some(node => node.type.name === name))
+  show().headerControl.props.onChange({ target: { value: '0' } })
+  for (const name of ['TaskResults', 'AcceptanceRequest', 'ValidationProgress']) assert.ok(!currentFields().some(node => node.type.name === name))
+  props.card = { taskId: 'other' }
+  assert.equal(show().headerControl.props.value, 2, 'another task opens its current requirement')
+  assert.ok(currentFields().some(node => node.type.name === 'TaskResults'))
+  props.room = { id: 'another-room' }
+  props.card = { taskId: 't' }
+  assert.equal(show().headerControl.props.value, 2, 'another group does not reuse the original selection')
+  history.length = 0
+  assert.equal(show().headerControl.props.value, 0)
+  assert.deepEqual(Array.from(currentFields(), node => node.props.label ?? node.type.name), ['Requirement', 'TaskWorkspace', 'TaskStatusEditor'])
+  history.push({ text: 'Earlier request', images: [] })
+  props.room = { id: 'r' }
+  show().headerControl.props.onChange({ target: { value: '1' } })
+  delete detail.acceptanceRequest
   for (const source of fields.slice(0, 2)) {
     const saved = []
     const field = { ...source, props: { ...source.props, onSave: (...args) => saved.push(args) } }

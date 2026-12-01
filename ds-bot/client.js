@@ -48137,8 +48137,7 @@ function requirementDocuments(sources) {
   }
   return [...documents.values()];
 }
-function TaskField({ roomId, taskId, label, value, versions, sources, openReference, sourceImages = [], images = [], readOnly, maxLength, required, onSave }) {
-  const [version, setVersion] = (0, import_react86.useState)(null);
+function TaskField({ roomId, taskId, label, value, versions, version = null, onVersionChange, sources, openReference, sourceImages = [], images = [], readOnly, maxLength, required, onSave }) {
   const snapshot = version === null ? void 0 : versions?.[version];
   const currentVersion = versions?.length ?? 0;
   if (snapshot) {
@@ -48225,7 +48224,7 @@ function TaskField({ roomId, taskId, label, value, versions, sources, openRefere
       value: snapshot ? version : currentVersion,
       onChange: (event) => {
         const selected = Number(event.target.value);
-        setVersion(selected === currentVersion ? null : selected);
+        onVersionChange(selected === currentVersion ? null : selected);
       }
     }, Array.from({ length: currentVersion + 1 }, (_, index) => (0, import_react86.createElement)(
       "option",
@@ -48343,6 +48342,9 @@ function ProjectTaskDetail({ room: room2, card, roster, actions, readOnly, openR
   const taskId = card?.taskId;
   const [history, setHistory] = (0, import_react86.useState)();
   const readHistory = (0, import_react86.useRef)(null);
+  const [requirementSelection, setRequirementSelection] = (0, import_react86.useState)(null);
+  const requirementVersion = requirementSelection?.roomId === room2.id && requirementSelection?.taskId === taskId ? requirementSelection.version : null;
+  const showAcceptance = (requirementVersion ?? detail?.requirementHistory?.length ?? 0) > 0;
   (0, import_react86.useEffect)(() => {
     if (!taskId) return;
     const abort = new AbortController();
@@ -48431,19 +48433,22 @@ function ProjectTaskDetail({ room: room2, card, roster, actions, readOnly, openR
             retry((n) => n + 1);
           } }) : null,
           (0, import_react86.createElement)(TaskField, {
+            key: room2.id + taskId,
             roomId: room2.id,
             taskId,
             label: t("Requirement"),
             readOnly,
             value: detail.requirement,
             versions: detail.requirementHistory,
+            version: requirementVersion,
+            onVersionChange: (version) => setRequirementSelection({ roomId: room2.id, taskId, version }),
             sources: detail.requirements ?? [],
             openReference,
             sourceImages: detail.sourceImages,
             images: detail.fieldImages?.requirement,
             onSave: (...args) => save("requirement", ...args)
           }),
-          (0, import_react86.createElement)(TaskField, {
+          showAcceptance ? (0, import_react86.createElement)(TaskField, {
             roomId: room2.id,
             taskId,
             label: t("Acceptance criteria"),
@@ -48453,10 +48458,10 @@ function ProjectTaskDetail({ room: room2, card, roster, actions, readOnly, openR
             maxLength: 2e3,
             images: detail.fieldImages?.acceptance,
             onSave: (...args) => save("acceptance", ...args)
-          }),
-          (0, import_react86.createElement)(TaskResults, { key: room2.id + taskId, roomId: room2.id, taskId, detail }),
-          detail.acceptanceRequest ? (0, import_react86.createElement)(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room2.id, card: detail, actions, readOnly }) : null,
-          (0, import_react86.createElement)(ValidationProgress, { detail }),
+          }) : null,
+          showAcceptance ? (0, import_react86.createElement)(TaskResults, { key: room2.id + taskId, roomId: room2.id, taskId, detail }) : null,
+          showAcceptance && detail.acceptanceRequest ? (0, import_react86.createElement)(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room2.id, card: detail, actions, readOnly }) : null,
+          showAcceptance ? (0, import_react86.createElement)(ValidationProgress, { detail }) : null,
           (0, import_react86.createElement)(TaskWorkspace, { room: room2, card, readOnly }),
           detail.stages ? null : (0, import_react86.createElement)(TaskStatusEditor, { key: room2.id + taskId, detail, readOnly, onSave: saveStatus })
         ) : !error ? (0, import_react86.createElement)("p", { role: "status" }, t("Loading…")) : null
