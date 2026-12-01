@@ -111,6 +111,37 @@ test('Chinese defaults preserve old versions, user content and their SQLite stat
   assert.deepEqual((await read()).roles, first.roles)
 })
 
+test('read-only old defaults display a Chinese translation without inventing a saved version', async t => {
+  const fixture = await host(t, state => {
+    state.roleDefinitions = { reception: { id: 'reception', name: 'Reception', source: 'builtin', version: 1, enabled: true, description: '' } }
+    state.rolePromptVersions = [
+      { id: 'saved-admin', roleId: 'reception', version: 1, active: false, source: 'builtin', content: LEGACY_ROLE_PROMPTS.reception },
+      { id: 'saved-admin', roleId: 'reception', version: 2, active: true, source: 'builtin', content: LEGACY_ROLE_PROMPTS.reception },
+      { id: 'saved-tester', roleId: 'testing', version: 1, active: true, source: 'user', content: LEGACY_ROLE_PROMPTS.testing },
+    ]
+    return state
+  })
+  const originalReadOnly = fixture.rt.readOnly
+  fixture.rt.readOnly = () => new Error('Read-only test mirror')
+  const before = splitTeamStorage(fixture.home).read()
+  const first = (await fixture.call('task-role-catalog')).value
+  const admin = first.prompts.filter(prompt => prompt.roleId === 'reception')
+  assert.equal(admin[0].displayContent, undefined)
+  assert.equal(admin[1].displayContent, BY_ROLE.reception)
+  assert.equal(admin[1].content, LEGACY_ROLE_PROMPTS.reception)
+  assert.equal(admin[1].version, 2)
+  assert.equal(first.roles.find(role => role.id === 'reception').description, '')
+  assert.equal(first.prompts.find(prompt => prompt.roleId === 'testing').displayContent, undefined)
+  assert.deepEqual((await fixture.call('task-role-catalog')).value, first)
+  assert.deepEqual(splitTeamStorage(fixture.home).read(), before)
+  fixture.rt.readOnly = originalReadOnly
+  const writable = (await fixture.call('task-role-catalog')).value
+  const latest = writable.prompts.filter(prompt => prompt.roleId === 'reception').at(-1)
+  assert.equal(latest.content, BY_ROLE.reception)
+  assert.equal(latest.version, 3)
+  assert.equal(latest.displayContent, undefined)
+})
+
 const developmentNode = () => ({ title: 'Implement contract', ownerId: 'd', stage: 'development', deliveryKind: 'document', instructions: 'Implement the documented behavior.', deliverable: 'Implementation evidence', acceptance: 'The implementation is recorded', dependsOn: [] })
 const integrationNode = () => ({ title: 'Integrate contract', ownerId: 'm', stage: 'integration', deliveryKind: 'other', instructions: 'Integrate only under a saved user grant.', deliverable: 'Integration receipt', acceptance: 'The integration is recorded', dependsOn: [1] })
 const gitPolicy = authorizationId => ({ development: { required: true }, testing: { required: false, reason: 'No separate testing role is configured for this contract check.' }, integration: { required: true, repository: '/repo', targetKind: 'local', targetRef: 'main', ...(authorizationId && { authorizationId }) }, humanAcceptanceRequired: true })

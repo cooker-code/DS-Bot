@@ -1,6 +1,7 @@
 // Japanese (ja) localization for DS Bot client and DSH settings namespaces.
 
 export const JA = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "システム指示の中国語訳です。保存済みの版は変更されていません。",
   "Hand off task to assistant": "タスクアシスタントに引き継ぐ",
   "Retry task handoff": "タスクの引き継ぎを再試行",
   "Report task progress": "タスクの進捗を報告",

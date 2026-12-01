@@ -1,6 +1,7 @@
 // Korean (ko) localization for DS Bot client and DSH settings namespaces.
 
 export const KO = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "시스템 지침의 중국어 번역입니다. 저장된 버전은 변경되지 않았습니다.",
   "Hand off task to assistant": "작업 도우미에게 인계",
   "Retry task handoff": "작업 인계 재시도",
   "Report task progress": "작업 진행 상황 보고",

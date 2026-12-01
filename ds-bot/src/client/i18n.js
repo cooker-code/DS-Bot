@@ -2081,6 +2081,7 @@ const HOST_ERRORS = [
   [/^Memory cannot change now: [\s\S]*$/, '现在不能修改记忆：另一个 dsh 正在使用这个 Bot 团队'],
 ]
 const HOST_ZH = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "系统指引的中文译文，已保存版本未改变。",
   "Hand off task to assistant": "交给任务助理",
   "Retry task handoff": "重试任务交接",
   "Report task progress": "汇报任务进展",

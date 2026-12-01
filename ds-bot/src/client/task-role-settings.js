@@ -99,9 +99,10 @@ function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditing
   const [editing, setEditing] = useState(false)
   const displayed = version === 'current' ? prompt : history.find(item => String(item.version) === version) ?? prompt
   const historical = displayed !== prompt
+  const translated = !historical && displayed?.displayContent
   return h('div', { className: 'bt-role-prompt' },
-    h(MarkdownSetting, { key: `${role.id}:${version}`, title: t('Role instructions'), label: t('Default prompt for {role}', { role: t(roleLabel(role)) }), settings: true, value: promptBody(displayed), maxLength: 20000,
-      readOnly: readOnly || !prompt || historical, hint: historical ? t('Historical instructions, read only.') : undefined,
+    h(MarkdownSetting, { key: `${role.id}:${version}`, title: t('Role instructions'), label: t('Default prompt for {role}', { role: t(roleLabel(role)) }), settings: true, value: translated || promptBody(displayed), maxLength: 20000,
+      readOnly: readOnly || !prompt || historical || !!translated, hint: historical ? t('Historical instructions, read only.') : translated ? t('Chinese translation of the system instructions. The saved version is unchanged.') : undefined,
       headerControl: history.length > 1 ? h('select', { className: 'bt-select', value: version, disabled: editing, 'aria-label': t('Instruction history'), onChange: event => setVersion(event.target.value) },
         h('option', { value: 'current' }, t('Current instructions')),
         history.filter(item => item !== prompt).map(item => h('option', { key: item.version, value: String(item.version) }, t('Version {version}', { version: item.version })))) : null,

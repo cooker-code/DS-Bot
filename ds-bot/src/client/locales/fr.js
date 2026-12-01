@@ -1,6 +1,7 @@
 // French (fr) localization for DS Bot client and DSH settings namespaces.
 
 export const FR = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "Traduction chinoise des consignes système. La version enregistrée reste inchangée.",
   "Hand off task to assistant": "Transmettre à l’assistant de tâches",
   "Retry task handoff": "Réessayer la transmission",
   "Report task progress": "Communiquer la progression",

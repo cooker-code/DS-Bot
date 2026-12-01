@@ -206,8 +206,14 @@ function authorizations(raw) {
 function catalogView(state) {
   const stored = catalog(state)
   const ids = Object.keys(definitions(state))
+  const prompts = ids.flatMap(id => stored.prompts.some(item => item.roleId === id) ? stored.prompts.filter(item => item.roleId === id) : [activePrompt(state, id)]).map(prompt => {
+    const current = activePrompt(state, prompt.roleId)
+    const translated = prompt.active !== false && prompt.id === current.id && prompt.version === current.version &&
+      prompt.source === 'builtin' && prompt.content === LEGACY_ROLE_PROMPTS[prompt.roleId]
+    return { ...clone(prompt), ...(translated && { displayContent: BY_ROLE[prompt.roleId] }) }
+  })
   return { protocols: TASK_ROLE_IDS.map(id => ({ id, name: BUILTINS[id].name, stages: BUILTINS[id].stages, actions: ACTIONS[id], tool: 'project_task', assignable: ORDINARY_TASK_ROLE_IDS.includes(id), defaultPrompt: BY_ROLE[id] })), revision: Number.isSafeInteger(state?.roleCatalogVersion) ? state.roleCatalogVersion : 0, roles: Object.values(definitions(state)).sort((a, b) => a.id.localeCompare(b.id)),
-    prompts: ids.flatMap(id => stored.prompts.some(item => item.roleId === id) ? stored.prompts.filter(item => item.roleId === id) : [activePrompt(state, id)]).map(clone),
+    prompts,
     apiBindings: ids.flatMap(id => stored.bindings.some(item => item.roleId === id) ? stored.bindings.filter(item => item.roleId === id) : [activeApiBinding(state, id)]).map(clone) }
 }
 function normalizeMembers(room, raw, state) {

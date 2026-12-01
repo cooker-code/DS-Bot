@@ -1,6 +1,7 @@
 // Spanish (es) localization for DS Bot client and DSH settings namespaces.
 
 export const ES = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "Traducción al chino de las instrucciones del sistema. La versión guardada no cambia.",
   "Hand off task to assistant": "Transferir al asistente de tareas",
   "Retry task handoff": "Reintentar transferencia de tarea",
   "Report task progress": "Informar del progreso",

@@ -531,6 +531,7 @@ function convertHostErrors(pairs) {
 
 // src/client/locales/ja.js
 var JA = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "システム指示の中国語訳です。保存済みの版は変更されていません。",
   "Hand off task to assistant": "タスクアシスタントに引き継ぐ",
   "Retry task handoff": "タスクの引き継ぎを再試行",
   "Report task progress": "タスクの進捗を報告",
@@ -3398,6 +3399,7 @@ var DSH_JA = {
 
 // src/client/locales/ko.js
 var KO = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "시스템 지침의 중국어 번역입니다. 저장된 버전은 변경되지 않았습니다.",
   "Hand off task to assistant": "작업 도우미에게 인계",
   "Retry task handoff": "작업 인계 재시도",
   "Report task progress": "작업 진행 상황 보고",
@@ -6310,6 +6312,7 @@ var DSH_KO = {
 
 // src/client/locales/es.js
 var ES = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "Traducción al chino de las instrucciones del sistema. La versión guardada no cambia.",
   "Hand off task to assistant": "Transferir al asistente de tareas",
   "Retry task handoff": "Reintentar transferencia de tarea",
   "Report task progress": "Informar del progreso",
@@ -9222,6 +9225,7 @@ var DSH_ES = {
 
 // src/client/locales/fr.js
 var FR = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "Traduction chinoise des consignes système. La version enregistrée reste inchangée.",
   "Hand off task to assistant": "Transmettre à l’assistant de tâches",
   "Retry task handoff": "Réessayer la transmission",
   "Report task progress": "Communiquer la progression",
@@ -12089,6 +12093,7 @@ var DSH_FR = {
 
 // src/client/locales/de.js
 var DE = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "Chinesische Übersetzung der Systemanweisungen. Die gespeicherte Version bleibt unverändert.",
   "Hand off task to assistant": "An den Aufgabenassistenten übergeben",
   "Retry task handoff": "Aufgabenübergabe erneut versuchen",
   "Report task progress": "Aufgabenfortschritt melden",
@@ -17074,6 +17079,7 @@ var HOST_ERRORS = [
   [/^Memory cannot change now: [\s\S]*$/, "现在不能修改记忆：另一个 dsh 正在使用这个 Bot 团队"]
 ];
 var HOST_ZH = {
+  "Chinese translation of the system instructions. The saved version is unchanged.": "系统指引的中文译文，已保存版本未改变。",
   "Hand off task to assistant": "交给任务助理",
   "Retry task handoff": "重试任务交接",
   "Report task progress": "汇报任务进展",
@@ -35842,6 +35848,7 @@ function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditing
   const [editing, setEditing] = (0, import_react44.useState)(false);
   const displayed = version === "current" ? prompt : history.find((item) => String(item.version) === version) ?? prompt;
   const historical = displayed !== prompt;
+  const translated2 = !historical && displayed?.displayContent;
   return (0, import_react44.createElement)(
     "div",
     { className: "bt-role-prompt" },
@@ -35850,10 +35857,10 @@ function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditing
       title: t("Role instructions"),
       label: t("Default prompt for {role}", { role: t(roleLabel(role)) }),
       settings: true,
-      value: promptBody(displayed),
+      value: translated2 || promptBody(displayed),
       maxLength: 2e4,
-      readOnly: readOnly || !prompt || historical,
-      hint: historical ? t("Historical instructions, read only.") : void 0,
+      readOnly: readOnly || !prompt || historical || !!translated2,
+      hint: historical ? t("Historical instructions, read only.") : translated2 ? t("Chinese translation of the system instructions. The saved version is unchanged.") : void 0,
       headerControl: history.length > 1 ? (0, import_react44.createElement)(
         "select",
         { className: "bt-select", value: version, disabled: editing, "aria-label": t("Instruction history"), onChange: (event) => setVersion(event.target.value) },
