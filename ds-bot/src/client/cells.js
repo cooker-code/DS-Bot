@@ -221,9 +221,9 @@ function useThinkingMs({ sessionId, turn, settledSteps, skip }) {
   return ms
 }
 
-// The row starts closed. Few readers go through a whole chain of thought, so when opened
-// it shows the last lines and the box scrolls for the rest. It stays at the end as later
-// steps add reasoning, unless the reader has scrolled up. While a step of the turn is
+// The row starts closed, with a compact Markdown preview and an explicit full view.
+// Only the compact live preview follows its tail, until the reader scrolls up.
+// While a step of the turn is
 // thinking the row shows immediately and ticks (`at` backs the live clock so it counts
 // the settled steps too); settled, it shows the turn's exact thinking time if known.
 // A live turn's row moves to the step that reasons now, so whether the reader opened it
@@ -234,10 +234,15 @@ export function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource
   const view = useRef(rowViews.get(viewKey))
   const atEnd = useRef(view.current?.atEnd ?? true)
   const [open, setOpen] = useState(view.current?.open ?? false)
+  const [full, setFull] = useState(view.current?.full ?? false)
+  const [overflow, setOverflow] = useState(false)
   const [fade, setFade] = useState(undefined)
   const remember = patch => { if (viewKey !== undefined) rowViews.set(viewKey, { ...rowViews.get(viewKey), ...patch }) }
   const measure = () => {
     const el = box.current
+    if (!el) return
+    setOverflow(el.scrollHeight > el.clientHeight + 1)
+    if (full) { setFade(undefined); return }
     atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 2
     remember({ atEnd: atEnd.current, top: el.scrollTop })
     const above = el.scrollTop > 0
@@ -245,25 +250,39 @@ export function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource
   }
   const toggle = event => {
     const next = event.currentTarget.open
-    if (next) atEnd.current = true
+    if (next === open) return
+    if (next) {
+      atEnd.current = live && !full
+      if (!atEnd.current && box.current) box.current.scrollTop = 0
+    }
     remember({ open: next })
     setOpen(next)
   }
   useLayoutEffect(() => {
     if (!open) return
     const el = box.current
+    if (!el) return
     const restore = view.current
     view.current = undefined
-    if (atEnd.current) el.scrollTop = el.scrollHeight
+    if (!full && live && atEnd.current) el.scrollTop = el.scrollHeight
     else if (restore?.top !== undefined) el.scrollTop = restore.top
     measure()
-  }, [text, open])
+  }, [text, open, full, live])
+  const toggleFull = () => {
+    const next = !full
+    atEnd.current = false
+    if (box.current) box.current.scrollTop = 0
+    remember({ full: next, atEnd: false, top: 0 })
+    setFull(next)
+  }
   const title = live ? t('Thinking') : t('Thought it through')
   return h('details', { className: 'bt-think', open, onToggle: toggle },
     h('summary', null, title,
       live && at !== undefined ? h(Elapsed, { at, className: 'bt-think-time' }) : null,
       !live && ms !== undefined ? h('span', { className: 'bt-think-time' }, `· ${elapsedLabel(Math.max(1000, ms))}`) : null),
-    h('div', { ref: box, className: 'bt-think-text', role: 'region', 'aria-label': title, tabIndex: 0, 'data-fade': fade, 'data-text-interaction-source': textInteractionSource && !live ? '' : undefined, onScroll: measure }, text))
+    h('div', { ref: box, className: 'bt-think-text', role: 'region', 'aria-label': title, tabIndex: 0, 'data-full': full ? '' : undefined, 'data-fade': full ? undefined : fade, 'data-text-interaction-source': textInteractionSource && !live ? '' : undefined, onScroll: measure },
+      open && text ? h(MarkdownText, { text, streaming: live, labels: mdLabels(), variant: 'compact' }) : null),
+    open && (overflow || full) ? h('button', { type: 'button', className: 'bt-mini bt-think-more', 'aria-expanded': full, onClick: toggleFull }, t(full ? 'Show less thinking' : 'Show full thinking')) : null)
 }
 
 // The files a finished turn changed or delivered, linked from inline code in its

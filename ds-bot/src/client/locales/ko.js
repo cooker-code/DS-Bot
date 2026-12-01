@@ -1,6 +1,8 @@
 // Korean (ko) localization for DS Bot client and DSH settings namespaces.
 
 export const KO = {
+  'Show full thinking': '생각 전체 보기',
+  'Show less thinking': '생각 간략히 보기',
   "Delete role": "역할 삭제",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} 역할을 삭제할까요? 먼저 그룹 배정과 미완료 작업의 참조를 해제하세요. 기록은 유지됩니다.",
   "Administrator and task assistant roles cannot be deleted.": "관리자와 작업 도우미 역할은 삭제할 수 없습니다.",

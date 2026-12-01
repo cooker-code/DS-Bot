@@ -65,6 +65,19 @@ async function elicitTurn(thread, turnId, text) {
 }
 
 function runTurn(thread, turnId, text, effort, images = []) {
+  notice('turn/started', { threadId: thread.id, turn: { id: turnId, status: 'inProgress' } })
+  if (text.includes('think-stream-test')) {
+    const base = { threadId: thread.id, turnId }
+    notice('item/started', { ...base, item: { id: 'reason', type: 'reasoning', summary: [], content: [] } })
+    notice('item/reasoning/summaryTextDelta', { ...base, itemId: 'reason', summaryIndex: 0, delta: '**First**' })
+    notice('item/reasoning/summaryPartAdded', { ...base, itemId: 'reason', summaryIndex: 1 })
+    notice('item/reasoning/summaryTextDelta', { ...base, itemId: 'reason', summaryIndex: 1, delta: 'Second' })
+    notice('item/completed', { ...base, item: { id: 'reason', type: 'reasoning', summary: ['**First**', 'Second paragraph'], content: [] } })
+    notice('item/completed', { ...base, item: { id: 'reply', type: 'agentMessage', text: 'Done' } })
+    thread.turn = undefined
+    notice('turn/completed', { threadId: thread.id, turn: { id: turnId, status: 'completed' } })
+    return
+  }
   if (/elicit \S+ \S+/.test(text)) return void elicitTurn(thread, turnId, text)
   // An approval request whose turn stays alive: an answer has to steer this turn.
   if (text.includes('late-double')) {

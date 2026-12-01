@@ -1,6 +1,8 @@
 // German (de) localization for DS Bot client and DSH settings namespaces.
 
 export const DE = {
+  'Show full thinking': 'Vollständige Überlegungen anzeigen',
+  'Show less thinking': 'Weniger Überlegungen anzeigen',
   "Delete role": "Rolle löschen",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} löschen? Zuerst Gruppenzuweisungen und Verweise in offenen Aufgaben entfernen. Der Verlauf bleibt erhalten.",
   "Administrator and task assistant roles cannot be deleted.": "Die Rollen Administrator und Aufgabenassistent können nicht gelöscht werden.",

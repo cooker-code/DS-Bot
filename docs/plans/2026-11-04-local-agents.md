@@ -1,3 +1,12 @@
+---
+id: dsbot-local-agents
+type: detailed-design
+title: 本地 Agent CLI 作为 Bot
+status: draft
+parent: dsbot-architecture
+references: [dsbot-project, dsbot-message-layout]
+---
+
 # Local agent CLIs as Bots
 
 - Date: 2026-11-04
@@ -187,6 +196,14 @@ handling, so they do not mix in one model list.
 - Running an agent that has no ACP or equivalent stdio protocol.
 - Provider API keys for these routes: local agents use their own sign-in.
 - Editing the CLI's own configuration files.
+
+## Codex reasoning display (2026-12-01)
+
+- Consume the public app-server reasoning summary and raw-text notifications, as well as started/completed item snapshots. Readable summaries take priority when a snapshot contains both representations; once an item starts streaming, keep that source stable so the summary and raw text do not appear twice.
+- Preserve paragraph boundaries by section index and separate successive reasoning items. A completed snapshot repeats the streamed prefix; append only its previously unseen tail. Repeated completion notices do not duplicate text.
+- Match each notification to the active thread and turn. Completion, failure, cancellation, forgetting a session and engine shutdown release the per-turn reasoning buffers; late reasoning cannot appear in a later turn.
+- Forward through the existing thought → reasoning-delta → DSH session record path. Reloaded thinking reads that same saved content. This does not expose text the CLI/model never returns, or restore summaries missing from older saved sessions.
+- The [message layout design](2026-10-22-message-layout.md) owns compact/full reading behavior and Markdown display.
 
 ## Known limits
 
