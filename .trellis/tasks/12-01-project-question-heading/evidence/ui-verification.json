@@ -1,27 +1,28 @@
 {
-  "scriptPid": 64227,
+  "scriptPid": 65950,
   "checks": [
     "wide view shows a plain task title and no dropdown",
     "390px view wraps a long title without overlap or horizontal overflow",
     "the task-detail focus entry still selects the requested task",
-    "dismiss/reopen, keyboard choice and free text preserve the original task/question IDs and advance across tasks"
+    "dismiss/reopen, keyboard choice and free text preserve the original task/question IDs and advance across tasks",
+    "focusing another task clears the previous task answer error"
   ],
   "pageErrors": [],
-  "requestCount": 3,
+  "requestCount": 4,
   "scope": "actual React components and production CSS; HTTP answer response is isolated test data",
   "cleanup": {
     "owned": [
       {
-        "pid": 64239,
-        "ppid": 64227
+        "pid": 66000,
+        "ppid": 65950
       },
       {
-        "pid": 64240,
-        "ppid": 64239
+        "pid": 66003,
+        "ppid": 66000
       },
       {
-        "pid": 64241,
-        "ppid": 64239
+        "pid": 66004,
+        "ppid": 66000
       }
     ],
     "remaining": [],

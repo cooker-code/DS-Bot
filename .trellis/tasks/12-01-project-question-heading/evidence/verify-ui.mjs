@@ -60,6 +60,7 @@ const processes = () => execFileSync('ps', ['-axo', 'pid=,ppid=,command='], { en
 const clones = () => readdirSync(tmpdir()).filter(name => name.startsWith('playwright_chromiumdev_profile-')).sort()
 const before = { processes: processes(), clones: clones() }
 const checks = [], requests = [], errors = []
+let refuseNext = false
 let owned = [], context
 const browser = await chromium.launch({ headless: true })
 try {
@@ -68,7 +69,10 @@ try {
   await context.route('http://question-check.invalid/**', async route => {
     if (new URL(route.request().url()).pathname === '/api/bot') {
       requests.push(route.request().postDataJSON())
-      await route.fulfill({ json: { ok: true, value: { saved: true, delivered: false } } })
+      if (refuseNext) {
+        refuseNext = false
+        await route.fulfill({ json: { ok: false, error: { code: 'bot/invalid', message: 'The first task answer could not be saved.' } } })
+      } else await route.fulfill({ json: { ok: true, value: { saved: true, delivered: false } } })
     } else await route.fulfill({ contentType: 'text/html', body: html })
   })
   const page = await context.newPage()
@@ -120,6 +124,15 @@ try {
   assert.deepEqual(requests[0].payload.answer.selected, ['绑定 DSH 测试工程师'])
   assert.equal(requests[1].payload.answer.custom, '宽屏、窄屏和键盘操作')
   checks.push('dismiss/reopen, keyboard choice and free text preserve the original task/question IDs and advance across tasks')
+  await page.evaluate(() => window.fixture.reset())
+  refuseNext = true
+  await page.getByRole('button', { name: /绑定 DSH 测试工程师/ }).click()
+  await page.getByRole('alert').waitFor()
+  assert.equal(await page.getByRole('alert').innerText(), 'The first task answer could not be saved.')
+  await page.evaluate(() => window.fixture.focus('other'))
+  await page.getByText('第二项任务的验收环境是什么？', { exact: true }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 0)
+  checks.push('focusing another task clears the previous task answer error')
   assert.deepEqual(errors, [])
 } finally {
   try { await context?.close() } finally { await browser.close() }

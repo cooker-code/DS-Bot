@@ -44281,6 +44281,7 @@ function ProjectQuestionDock({ sessionId, useRoster }) {
     if (!target || target.roomId !== room2?.id) return;
     select(target.taskId);
     hide(false);
+    setError("");
     requestAnimationFrame(() => {
       panel.current?.scrollIntoView({ block: "nearest" });
       panel.current?.querySelector("button,textarea")?.focus();

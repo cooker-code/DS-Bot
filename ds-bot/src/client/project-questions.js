@@ -24,7 +24,7 @@ export function ProjectQuestionDock({ sessionId, useRoster }) {
   useEffect(() => { select(null); hide(false); setSaved([]); setError('') }, [sessionId])
   useEffect(() => {
     if (!target || target.roomId !== room?.id) return
-    select(target.taskId); hide(false)
+    select(target.taskId); hide(false); setError('')
     requestAnimationFrame(() => { panel.current?.scrollIntoView({ block: 'nearest' }); panel.current?.querySelector('button,textarea')?.focus() })
   }, [target])
   if (!room) return null
