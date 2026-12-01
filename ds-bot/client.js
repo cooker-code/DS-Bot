@@ -48433,7 +48433,7 @@ function ProjectTaskDetail({ room: room2, card, roster, actions, readOnly, openR
             retry((n) => n + 1);
           } }) : null,
           (0, import_react86.createElement)(TaskField, {
-            key: room2.id + taskId,
+            key: "requirement:" + room2.id + ":" + taskId,
             roomId: room2.id,
             taskId,
             label: t("Requirement"),
@@ -48459,7 +48459,7 @@ function ProjectTaskDetail({ room: room2, card, roster, actions, readOnly, openR
             images: detail.fieldImages?.acceptance,
             onSave: (...args) => save("acceptance", ...args)
           }) : null,
-          showAcceptance ? (0, import_react86.createElement)(TaskResults, { key: room2.id + taskId, roomId: room2.id, taskId, detail }) : null,
+          showAcceptance ? (0, import_react86.createElement)(TaskResults, { key: "results:" + room2.id + ":" + taskId, roomId: room2.id, taskId, detail }) : null,
           showAcceptance && detail.acceptanceRequest ? (0, import_react86.createElement)(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room2.id, card: detail, actions, readOnly }) : null,
           showAcceptance ? (0, import_react86.createElement)(ValidationProgress, { detail }) : null,
           (0, import_react86.createElement)(TaskWorkspace, { room: room2, card, readOnly }),
