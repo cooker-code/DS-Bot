@@ -647,6 +647,14 @@ test('codex app-server: thread per session, models from model/list', async (t) =
   assert.match(out.thinking, /▸/)
 })
 
+test('Codex summary chunks reach the adapter reasoning stream exactly once', async t => {
+  const adapter = makeAdapter()
+  t.after(() => adapter.dispose())
+  const out = await collect(adapter.stream(options('s1', [user('m1', 'think-stream-test')], { provider: 'local-codex-cli' })))
+  assert.equal(out.thinking, '**First**\n\nSecond paragraph')
+  assert.equal(out.text, 'Done')
+})
+
 test('Codex accepts only the selected copy of each team skill in the shared workspace', async t => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'dsb-skill-rules-')))
   t.after(() => rmSync(root, { recursive: true, force: true }))

@@ -531,6 +531,8 @@ function convertHostErrors(pairs) {
 
 // src/client/locales/ja.js
 var JA = {
+  "Show full thinking": "思考の全文を表示",
+  "Show less thinking": "思考の表示を減らす",
   "Delete role": "役割を削除",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} を削除しますか？グループの割り当てと未完了タスクでの使用を先に解除してください。履歴は残ります。",
   "Administrator and task assistant roles cannot be deleted.": "管理者とタスクアシスタントの役割は削除できません。",
@@ -3397,6 +3399,8 @@ var DSH_JA = {
 
 // src/client/locales/ko.js
 var KO = {
+  "Show full thinking": "생각 전체 보기",
+  "Show less thinking": "생각 간략히 보기",
   "Delete role": "역할 삭제",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} 역할을 삭제할까요? 먼저 그룹 배정과 미완료 작업의 참조를 해제하세요. 기록은 유지됩니다.",
   "Administrator and task assistant roles cannot be deleted.": "관리자와 작업 도우미 역할은 삭제할 수 없습니다.",
@@ -6308,6 +6312,8 @@ var DSH_KO = {
 
 // src/client/locales/es.js
 var ES = {
+  "Show full thinking": "Mostrar razonamiento completo",
+  "Show less thinking": "Mostrar menos razonamiento",
   "Delete role": "Eliminar rol",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "¿Eliminar {name}? Primero quita las asignaciones del grupo y su uso en tareas pendientes. Se conserva el historial.",
   "Administrator and task assistant roles cannot be deleted.": "No se pueden eliminar los roles de administrador y asistente de tareas.",
@@ -9219,6 +9225,8 @@ var DSH_ES = {
 
 // src/client/locales/fr.js
 var FR = {
+  "Show full thinking": "Afficher toute la réflexion",
+  "Show less thinking": "Réduire la réflexion",
   "Delete role": "Supprimer le rôle",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "Supprimer {name} ? Retirez d’abord les attributions du groupe et les références des tâches en cours. L’historique est conservé.",
   "Administrator and task assistant roles cannot be deleted.": "Les rôles d’administrateur et d’assistant de tâches ne peuvent pas être supprimés.",
@@ -12085,6 +12093,8 @@ var DSH_FR = {
 
 // src/client/locales/de.js
 var DE = {
+  "Show full thinking": "Vollständige Überlegungen anzeigen",
+  "Show less thinking": "Weniger Überlegungen anzeigen",
   "Delete role": "Rolle löschen",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} löschen? Zuerst Gruppenzuweisungen und Verweise in offenen Aufgaben entfernen. Der Verlauf bleibt erhalten.",
   "Administrator and task assistant roles cannot be deleted.": "Die Rollen Administrator und Aufgabenassistent können nicht gelöscht werden.",
@@ -14997,6 +15007,8 @@ var DSH_DE = {
 // src/client/i18n.js
 var NAMESPACE = "ds-bot";
 var ZH = {
+  "Show full thinking": "显示全文",
+  "Show less thinking": "收起全文",
   "Delete role": "删除角色",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "删除 {name}？请先解除群内分配并处理使用它的未完成任务。历史记录会保留。",
   "Administrator and task assistant roles cannot be deleted.": "管理员和任务助理角色不能删除。",
@@ -25948,8 +25960,14 @@ body[data-bt-layout=flat] .bt-think{max-width:calc(var(--bt-flat-w) * 100%)}
 .bt-think summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}
 .bt-think summary::-webkit-details-marker{display:none}
 .bt-think-time{font-variant-numeric:tabular-nums;white-space:nowrap}
-/* Five lines of the 18px line height; the rest scrolls inside the box. */
-.bt-think-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;padding-left:10px;border-left:2px solid var(--bt-line-2);max-height:90px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none}
+/* The preview scrolls; the full view reads with the surrounding conversation. */
+.bt-think-text{overflow-wrap:anywhere;margin-top:6px;padding-left:10px;border-left:2px solid var(--bt-line-2);max-height:140px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none}
+.bt-think-text[data-full]{max-height:none;overflow:visible;mask-image:none}
+.bt-think-text .md_markdown{font-size:13px;line-height:18px;color:var(--bt-ink-2)}
+.bt-think-text .md_markdown>:first-child{margin-top:0}
+.bt-think-text .md_markdown>:last-child{margin-bottom:0}
+.bt-think-text .md_markdown p{margin:4px 0}
+.bt-think-more{min-height:28px;margin-top:4px}
 .bt-think-text:focus-visible{border-left-color:var(--bt-ink-2)}
 .bt-think-text[data-fade=top]{mask-image:linear-gradient(to bottom,transparent,#000 18px)}
 .bt-think-text[data-fade=bottom]{mask-image:linear-gradient(to top,transparent,#000 18px)}
@@ -32685,12 +32703,20 @@ function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource }) {
   const view = (0, import_react39.useRef)(rowViews.get(viewKey));
   const atEnd = (0, import_react39.useRef)(view.current?.atEnd ?? true);
   const [open, setOpen] = (0, import_react39.useState)(view.current?.open ?? false);
+  const [full2, setFull] = (0, import_react39.useState)(view.current?.full ?? false);
+  const [overflow, setOverflow] = (0, import_react39.useState)(false);
   const [fade, setFade] = (0, import_react39.useState)(void 0);
   const remember = (patch) => {
     if (viewKey !== void 0) rowViews.set(viewKey, { ...rowViews.get(viewKey), ...patch });
   };
   const measure = () => {
     const el = box.current;
+    if (!el) return;
+    setOverflow(el.scrollHeight > el.clientHeight + 1);
+    if (full2) {
+      setFade(void 0);
+      return;
+    }
     atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 2;
     remember({ atEnd: atEnd.current, top: el.scrollTop });
     const above = el.scrollTop > 0;
@@ -32698,19 +32724,42 @@ function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource }) {
   };
   const toggle = (event) => {
     const next = event.currentTarget.open;
-    if (next) atEnd.current = true;
+    if (next === open) return;
+    if (next) {
+      atEnd.current = live && !full2;
+      if (!atEnd.current && box.current) box.current.scrollTop = 0;
+    }
     remember({ open: next });
     setOpen(next);
   };
   (0, import_react39.useLayoutEffect)(() => {
     if (!open) return;
     const el = box.current;
+    if (!el) return;
     const restore = view.current;
     view.current = void 0;
-    if (atEnd.current) el.scrollTop = el.scrollHeight;
+    if (!full2 && live && atEnd.current) el.scrollTop = el.scrollHeight;
     else if (restore?.top !== void 0) el.scrollTop = restore.top;
     measure();
-  }, [text, open]);
+  }, [text, open, full2, live]);
+  (0, import_react39.useEffect)(() => {
+    const el = box.current;
+    if (!open || !el || typeof ResizeObserver === "undefined") return void 0;
+    const observer = new ResizeObserver(() => {
+      if (!full2 && live && atEnd.current) el.scrollTop = el.scrollHeight;
+      measure();
+    });
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [open, full2, live]);
+  const toggleFull = () => {
+    const next = !full2;
+    atEnd.current = false;
+    if (box.current) box.current.scrollTop = 0;
+    remember({ full: next, atEnd: false, top: 0 });
+    setFull(next);
+  };
   const title = live ? t("Thinking") : t("Thought it through");
   return (0, import_react39.createElement)(
     "details",
@@ -32722,7 +32771,12 @@ function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource }) {
       live && at !== void 0 ? (0, import_react39.createElement)(Elapsed, { at, className: "bt-think-time" }) : null,
       !live && ms !== void 0 ? (0, import_react39.createElement)("span", { className: "bt-think-time" }, `· ${elapsedLabel(Math.max(1e3, ms))}`) : null
     ),
-    (0, import_react39.createElement)("div", { ref: box, className: "bt-think-text", role: "region", "aria-label": title, tabIndex: 0, "data-fade": fade, "data-text-interaction-source": textInteractionSource && !live ? "" : void 0, onScroll: measure }, text)
+    (0, import_react39.createElement)(
+      "div",
+      { ref: box, className: "bt-think-text", role: "region", "aria-label": title, tabIndex: 0, "data-full": full2 ? "" : void 0, "data-fade": full2 ? void 0 : fade, "data-text-interaction-source": textInteractionSource && !live ? "" : void 0, onScroll: measure },
+      open && text ? (0, import_react39.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text, streaming: live, labels: mdLabels(), variant: "compact" }) : null
+    ),
+    open && (overflow || full2) ? (0, import_react39.createElement)("button", { type: "button", className: "bt-mini bt-think-more", "aria-expanded": full2, onClick: toggleFull }, t(full2 ? "Show less thinking" : "Show full thinking")) : null
   );
 }
 function useFileMentions({ node, openFile, fileMentions, useTurnData }) {

@@ -11,6 +11,8 @@ import { DSH_DE, HOST_ERRORS_DE, DE } from './locales/de.js'
 export const NAMESPACE = 'ds-bot'
 
 const ZH = {
+  'Show full thinking': '显示全文',
+  'Show less thinking': '收起全文',
   "Delete role": "删除角色",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "删除 {name}？请先解除群内分配并处理使用它的未完成任务。历史记录会保留。",
   "Administrator and task assistant roles cannot be deleted.": "管理员和任务助理角色不能删除。",

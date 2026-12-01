@@ -2,6 +2,7 @@
 // JSON-RPC process per route that multiplexes threads. DS Bot Sessions map to
 // threads; turns stream item notifications back.
 import { prepareCodexSkills, verifyCodexSkills } from './codex-skills.js'
+import { CodexReasoning } from './codex-reasoning.js'
 import { JsonRpcPeer, wireProcess, EventQueue } from './jsonrpc.js'
 import { PROBE_FORCE_KILL_AFTER_MS, cleanEnv, findEngineExecutable, probeEnv, spawnAgent, terminateChild } from './discover.js'
 
@@ -65,6 +66,7 @@ export class CodexEngine {
       this.peer = undefined
       for (const thread of this.threads.values()) {
         this.releaseCompaction(thread)
+        thread.reasoning = undefined
         thread.dead = true
         thread.push({ type: 'error', error })
       }
@@ -103,6 +105,11 @@ export class CodexEngine {
       case 'turn/started':
         if (thread !== undefined) this.activateTurn(thread, params?.turn?.id)
         break
+      case 'item/reasoning/summaryTextDelta':
+      case 'item/reasoning/summaryPartAdded':
+      case 'item/reasoning/textDelta':
+        this.emitReasoning(thread, method, params)
+        break
       case 'item/started':
       case 'item/completed': {
         const item = params?.item ?? {}
@@ -119,8 +126,7 @@ export class CodexEngine {
         if (item.type === 'agentMessage' || item.type === 'agent_message') {
           if ((item.text ?? '') !== '') thread.push({ type: 'text', text: item.text, turnId })
         } else if (item.type === 'reasoning') {
-          const thought = (item.content ?? []).join('') || item.text || ''
-          if (thought !== '') thread.push({ type: 'thought', text: thought, turnId })
+          this.emitReasoning(thread, method, params)
         } else if (method === 'item/started' && item.type !== undefined && !NON_ACTIVITY_ITEMS.has(item.type)) {
           const team = item.type === 'mcpToolCall' && (item.server === MCP_SERVER || item.serverName === MCP_SERVER)
           thread.push({ type: 'activity', text: `▸ ${activityOf(item)}`, turnId, ...(team ? { team: true } : {}) })
@@ -134,6 +140,7 @@ export class CodexEngine {
         // one a steer already replaced — must not clear the turn running now: that would
         // make the next input start a turn instead of steering the live one (#1513).
         thread.completedTurnId = turn.id
+        if (turn.id === undefined || thread.reasoning?.turnId === turn.id) thread.reasoning = undefined
         if (turn.id === undefined || thread.turnId === turn.id) thread.turnId = undefined
         if (turn.status === 'failed') thread.push({ type: 'error', error: new Error(turn.error?.message ?? 'the turn failed'), turnId: turn.id })
         else thread.push({ type: 'done', reason: 'stop', turnId: turn.id })
@@ -165,6 +172,14 @@ export class CodexEngine {
       }
       default: break
     }
+  }
+
+  emitReasoning(thread, method, params) {
+    const turnId = params.turnId ?? thread?.turnId
+    // Ignore catch-up and late notices outside the turn currently being read.
+    if (!thread?.reasoning || thread.turnId !== turnId || thread.reasoning.turnId !== turnId) return
+    const text = thread.reasoning.update(method, params)
+    if (text !== '') thread.push({ type: 'thought', text, turnId })
   }
 
   // Server-initiated approval requests bridge to the approval tool.
@@ -246,7 +261,8 @@ export class CodexEngine {
     }, { signal, timeout: 0 })
     const turnId = reply?.turn?.id ?? reply?.id
     // Notifications in the response's stdout batch run before this continuation.
-    thread.turnId = thread.completedTurnId === turnId ? undefined : turnId
+    if (thread.completedTurnId === turnId) thread.turnId = undefined
+    else this.activateTurn(thread, turnId)
     return turnId
   }
 
@@ -259,6 +275,7 @@ export class CodexEngine {
 
   activateTurn(thread, turnId) {
     if (turnId === undefined) return
+    if (thread.reasoning?.turnId !== turnId) thread.reasoning = new CodexReasoning(turnId)
     thread.turnId = turnId
     thread.pendingCompaction = false
     const cancelled = thread.compactionCancel
@@ -298,6 +315,7 @@ export class CodexEngine {
       return thread.compactionCancel.promise
     }
     if (thread.turnId === undefined) return
+    thread.reasoning = undefined
     return this.peer?.request('turn/interrupt', { threadId: thread.threadId, turnId: thread.turnId }, { timeout: 15_000 }).catch(() => {})
   }
 
@@ -305,7 +323,10 @@ export class CodexEngine {
   // the pump that waits on this one would swallow its first event.
   forget(dshSessionId) {
     const thread = this.threads.get(dshSessionId)
-    if (thread !== undefined) this.releaseCompaction(thread)
+    if (thread !== undefined) {
+      this.releaseCompaction(thread)
+      thread.reasoning = undefined
+    }
     this.threads.delete(dshSessionId)
   }
 
@@ -351,7 +372,10 @@ export class CodexEngine {
     const probes = [...this.probeEngines]
     this.probeEngines.clear()
     await Promise.all(probes.map(engine => engine.close({ forceKillAfterMs }).catch(() => {})))
-    for (const thread of this.threads.values()) this.releaseCompaction(thread)
+    for (const thread of this.threads.values()) {
+      this.releaseCompaction(thread)
+      thread.reasoning = undefined
+    }
     const child = this.child
     this.child = undefined
     this.peer = undefined

@@ -1,6 +1,8 @@
 // Japanese (ja) localization for DS Bot client and DSH settings namespaces.
 
 export const JA = {
+  'Show full thinking': '思考の全文を表示',
+  'Show less thinking': '思考の表示を減らす',
   "Delete role": "役割を削除",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} を削除しますか？グループの割り当てと未完了タスクでの使用を先に解除してください。履歴は残ります。",
   "Administrator and task assistant roles cannot be deleted.": "管理者とタスクアシスタントの役割は削除できません。",

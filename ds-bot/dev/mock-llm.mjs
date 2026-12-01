@@ -464,6 +464,10 @@ function decide(body) {
   const userText = textOf(last?.content)
     .replace(/^Recent public conversation \(context only\): .*$/gm, '')
     .replace(/\s*<system-reminder>\s*Updated instructions from:[\s\S]*$/, '').trim()
+  if (/思考全文|think-full/i.test(userText)) {
+    const paragraphs = Array.from({ length: 28 }, (_, i) => `**Step ${i + 1}**\n\nRead the requirement, inspect the evidence, and check the complete result.\n\n- Preserve each paragraph.\n- Keep the reader's place.`)
+    return [{ ...think(['**THINK_START**', '```js\nconst complete = true\n```', ...paragraphs, '**THINK_END**'].join('\n\n')), slow: true }, text('Thinking display check complete.')]
+  }
   // Explicit work lifecycle fixtures; the normal smoke scenarios keep their own
   // scripts. These run through real DSH tools, inboxes and persistence.
   const flowDelegate = /(?:^|\n)验证协作\s+(\S+)(?:\s+(queue|now|pause|cancel))?$/.exec(userText.trim())
@@ -1068,7 +1072,10 @@ const server = createServer((req, res) => {
           }
         } else if (block.type === 'thinking') {
           sse(res, { type: 'content_block_start', index, content_block: { type: 'thinking', thinking: '' } })
-          sse(res, { type: 'content_block_delta', index, delta: { type: 'thinking_delta', thinking: block.thinking } })
+          for (const piece of block.slow ? block.thinking.match(/.{1,100}/gsu) : [block.thinking]) {
+            sse(res, { type: 'content_block_delta', index, delta: { type: 'thinking_delta', thinking: piece } })
+            if (block.slow) await new Promise(resolve => setTimeout(resolve, 180))
+          }
           sse(res, { type: 'content_block_delta', index, delta: { type: 'signature_delta', signature: 'mock' } })
         } else {
           usedTool = true

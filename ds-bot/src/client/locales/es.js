@@ -1,6 +1,8 @@
 // Spanish (es) localization for DS Bot client and DSH settings namespaces.
 
 export const ES = {
+  'Show full thinking': 'Mostrar razonamiento completo',
+  'Show less thinking': 'Mostrar menos razonamiento',
   "Delete role": "Eliminar rol",
   "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "¿Eliminar {name}? Primero quita las asignaciones del grupo y su uso en tareas pendientes. Se conserva el historial.",
   "Administrator and task assistant roles cannot be deleted.": "No se pueden eliminar los roles de administrador y asistente de tareas.",
