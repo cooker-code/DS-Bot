@@ -22,6 +22,8 @@
 
 ## 打包与安装
 
-版本清单与锁文件已更新为 `0.3.10-local.41`，显示版本 `0.3.10.41`。基于本次dev候选执行打包和日用desktop／web安装，完成后追加包与安装回读结果。
+显示版本 **0.3.10.41**，npm包版本 `0.3.10-local.41`。从固定本地dev候选 `24a1e9acc90e8b404e5aab395d2221c170180642` 运行 npm pack，安装包为 `<repo>/ds-bot/ds-bot-0.3.10-local.41.tgz`。包内196个文件逐字节匹配该dev源码。
+
+日用 **desktop、web** 均通过正式dsh plugin CLI更新；每个profile的196个插件文件都与同一安装包逐字节一致，缺失、差异和额外插件文件均为0，版本均为 `0.3.10-local.41`。见 [包核对](evidence/package-41.json)、[安装回读](evidence/installation-41.json)。日用DSH未退出或重启；已安装，待用户从Dock完全退出再重新打开后加载。运行实例加载和用户业务验收未在本轮确认。
 
 原有 specs/development.md 面板审核元数据和 .DS_Store 保留在工作区，本次提交不包含它们。
