@@ -1,0 +1,15 @@
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 65, reused 2, downloaded 0, added 0
+Progress: resolved 67, reused 2, downloaded 0, added 0
+[WARN] Issues with peer dependencies found. Run "pnpm peers check" to list them.
+Packages: +1
++
+Progress: resolved 67, reused 2, downloaded 0, added 1
+Progress: resolved 67, reused 2, downloaded 0, added 1, done
+
+dependencies:
+- ds-bot 0.3.10-local.43
++ ds-bot 0.3.10-local.44
+
+Done in 3.4s using pnpm v11.28.5

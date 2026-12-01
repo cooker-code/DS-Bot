@@ -15,7 +15,7 @@
   "branch": "dev",
   "base_branch": "dev",
   "worktree_path": null,
-  "commit": null,
+  "commit": "abfc055a329c82c05c4042e5f5ad9f9b97ff3bd8",
   "pr_url": null,
   "subtasks": [],
   "children": [],
@@ -26,7 +26,7 @@
     "ds-bot/client.js",
     "specs/design-ui.md"
   ],
-  "notes": "本地实现、17项样式测试、7项隔离Web断言、独立只读复核和资源清理完成；未提交未安装，待用户验收。角色/技能仅核查机制，未确认日用耗时根因。",
+  "notes": "0.3.10.44已打包并安装日用desktop/web；两个profile各195个包文件与tarball一致。17项样式测试、7项隔离Web断言、独立复核和资源清理完成。待用户本地重新加载与验收；未推送。角色/技能仅核查机制，未确认日用耗时根因。",
   "meta": {
     "planning_contract_version": "2",
     "ui": "true",
