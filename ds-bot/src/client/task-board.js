@@ -488,7 +488,7 @@ export const TASK_CSS = `
 .bt-plan-metadata{margin:8px 0;color:var(--bt-ink-2)}
 .bt-plan-metadata>summary{cursor:pointer}
 .bt-project-question-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--bt-ink-2);font-size:12px;padding:8px 12px}
-.bt-project-question-head select{max-width:100%;min-width:0;flex:1}
+.bt-project-question-title{min-width:0;flex:1;overflow-wrap:anywhere}
 .bt-project-question-history{margin:10px 0}
 .bt-project-question-history li{margin:8px 0;overflow-wrap:anywhere}
 `

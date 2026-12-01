@@ -21,4 +21,6 @@ test('the dock reads the canonical room index and presents the next unanswered q
   assert.ok(rendered)
   assert.ok(JSON.stringify(rendered).includes('Which date?'))
   assert.ok(JSON.stringify(rendered).includes('Daily table'))
+  assert.ok(JSON.stringify(rendered).includes('bt-project-question-title'))
+  assert.ok(!JSON.stringify(rendered).includes('"type":"select"'))
 })

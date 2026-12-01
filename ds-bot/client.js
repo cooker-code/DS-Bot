@@ -43791,7 +43791,7 @@ var TASK_CSS = `
 .bt-plan-metadata{margin:8px 0;color:var(--bt-ink-2)}
 .bt-plan-metadata>summary{cursor:pointer}
 .bt-project-question-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--bt-ink-2);font-size:12px;padding:8px 12px}
-.bt-project-question-head select{max-width:100%;min-width:0;flex:1}
+.bt-project-question-title{min-width:0;flex:1;overflow-wrap:anywhere}
 .bt-project-question-history{margin:10px 0}
 .bt-project-question-history li{margin:8px 0;overflow-wrap:anywhere}
 `;
@@ -44322,14 +44322,7 @@ function ProjectQuestionDock({ sessionId, useRoster }) {
       (0, import_react65.createElement)(
         "div",
         { className: "bt-project-question-head" },
-        (0, import_react65.createElement)(
-          "select",
-          { className: "bt-select", "aria-label": t("Task needing an answer"), disabled: busy, value: card.taskId, onChange: (event) => {
-            select(event.target.value);
-            setError("");
-          } },
-          [...new Map(pending.map(({ card: card2 }) => [card2.taskId, card2])).values()].map((card2) => (0, import_react65.createElement)("option", { key: card2.taskId, value: card2.taskId }, card2.title))
-        ),
+        (0, import_react65.createElement)("span", { className: "bt-project-question-title" }, card.title),
         (0, import_react65.createElement)("span", null, t("Question {current} of {total}", { current: ownQuestions.findIndex((item) => item.id === question.id) + 1, total: ownQuestions.length }))
       ),
       (0, import_react65.createElement)(QuestionView, { key: question.id, question, onAnswer: answer, onDismiss: () => hide(true), busy, ownAnswer: true, raised: true, enterToSend: sendsOnEnter(roster.prefs) }),

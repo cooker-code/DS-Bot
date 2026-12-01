@@ -1,0 +1,34 @@
+{
+  "id": "project-question-heading",
+  "name": "project-question-heading",
+  "title": "移除项目提问的任务名下拉框",
+  "description": "解释群输入区项目问题卡的触发与答复原理；任务名改为静态标题，保留逐题答复与详情定位。",
+  "status": "in_progress",
+  "dev_type": "frontend",
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "wangliangbj01",
+  "assignee": "wangliangbj01",
+  "createdAt": "2026-12-01",
+  "completedAt": null,
+  "branch": "dev",
+  "base_branch": "dev",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "ds-bot/src/client/project-questions.js",
+    "ds-bot/src/client/task-board.js",
+    "ds-bot/client.js",
+    "ds-bot/test/project-question-dock.test.js",
+    "docs/plans/2026-11-19-project-task-dispatch.md"
+  ],
+  "notes": "已移除任务名下拉框；38项相关测试、构建与一致性、lint、真实React组件宽窄屏与答复交互通过，浏览器和脚本进程已退出。待固定候选独立只读审核；尚未安装日用。",
+  "meta": {
+    "ui": true
+  }
+}
