@@ -1,0 +1,83 @@
+{
+  "devBefore": "791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc",
+  "branches": [
+    {
+      "branch": "chore/group-directory-package",
+      "sha": "b8bba4918d1b169057a997233e74a2ff131d0211"
+    },
+    {
+      "branch": "chore/upstream-review-1129",
+      "sha": "69c28722f3889f4de32ab780112d021c0536b13c"
+    },
+    {
+      "branch": "codex/bot-handoff-profiles-1130",
+      "sha": "4ce9a4fe41eaf83bcc6d87ccb3f8463cae57dd81"
+    },
+    {
+      "branch": "codex/dev-uncommitted-1201",
+      "sha": "f74eeddd3e7a778dd8fcb99a96f15791e6b8c562"
+    },
+    {
+      "branch": "codex/hide-task-lifecycle",
+      "sha": "bcf05cfb85ebc7f4d3531d8ef2c8cce70d2ba8be"
+    },
+    {
+      "branch": "codex/merge-dev-package-1201",
+      "sha": "791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc"
+    },
+    {
+      "branch": "codex/resume-blocked-tasks-1130",
+      "sha": "3d003c10bf65813b6516bff481c7328c692700d5"
+    },
+    {
+      "branch": "codex/role-definitions-settings",
+      "sha": "d22c8ab19f9e8f3f30d9af771ab20a03140ff74c"
+    },
+    {
+      "branch": "codex/role-definitions-ui-1201",
+      "sha": "454dcd1d2456c1679e11cfb9b90590eca85ad584"
+    },
+    {
+      "branch": "codex/task-lifecycle-role-plan",
+      "sha": "1fdc2d6a4e0ee167b71b2cd9fe5b01a307706b21"
+    },
+    {
+      "branch": "codex/upstream-capture-status-1129",
+      "sha": "dd1ffd2156cf488c417edad1c9695253dc57271c"
+    },
+    {
+      "branch": "dev",
+      "sha": "791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc"
+    },
+    {
+      "branch": "docs/agent-spec-governance",
+      "sha": "ec7becf7869cf57cfb121eb5046537f460190ce0"
+    },
+    {
+      "branch": "fix/group-history-first-paint",
+      "sha": "fbf8eb6f9a280193f94abc160ae6cd8d4e68d93a"
+    },
+    {
+      "branch": "fix/group-member-directory-constraint",
+      "sha": "e53f8c5228662dfefef6a9b04945220309429cd0"
+    },
+    {
+      "branch": "main",
+      "sha": "de59261e4cb5c4eaef1dd856372e1643c5f50e57"
+    },
+    {
+      "branch": "test/group-task-archive-removal",
+      "sha": "71bb1ce87b2d0f3155cc421ff70f57ec4a6f16b8"
+    }
+  ],
+  "worktrees": "worktree <repo>\nHEAD 791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc\nbranch refs/heads/dev\n\nworktree <repo>/.worktrees/chore%2Fgroup-directory-package\nHEAD b8bba4918d1b169057a997233e74a2ff131d0211\nbranch refs/heads/chore/group-directory-package\n\nworktree <repo>/.worktrees/chore%2Fupstream-review-1129\nHEAD 69c28722f3889f4de32ab780112d021c0536b13c\nbranch refs/heads/chore/upstream-review-1129\n\nworktree <repo>/.worktrees/codex%2Fbot-handoff-profiles-1130\nHEAD 4ce9a4fe41eaf83bcc6d87ccb3f8463cae57dd81\nbranch refs/heads/codex/bot-handoff-profiles-1130\n\nworktree <repo>/.worktrees/codex%2Fhide-task-lifecycle\nHEAD bcf05cfb85ebc7f4d3531d8ef2c8cce70d2ba8be\nbranch refs/heads/codex/hide-task-lifecycle\n\nworktree <repo>/.worktrees/codex%2Fresume-blocked-tasks-1130\nHEAD 3d003c10bf65813b6516bff481c7328c692700d5\nbranch refs/heads/codex/resume-blocked-tasks-1130\n\nworktree <repo>/.worktrees/codex%2Frole-definitions-settings\nHEAD d22c8ab19f9e8f3f30d9af771ab20a03140ff74c\nbranch refs/heads/codex/role-definitions-settings\n\nworktree <repo>/.worktrees/codex%2Frole-definitions-ui-1201\nHEAD 454dcd1d2456c1679e11cfb9b90590eca85ad584\nbranch refs/heads/codex/role-definitions-ui-1201\n\nworktree <repo>/.worktrees/codex%2Ftask-lifecycle-role-plan\nHEAD 1fdc2d6a4e0ee167b71b2cd9fe5b01a307706b21\nbranch refs/heads/codex/task-lifecycle-role-plan\n\nworktree <repo>/.worktrees/codex%2Fupstream-capture-status-1129\nHEAD dd1ffd2156cf488c417edad1c9695253dc57271c\nbranch refs/heads/codex/upstream-capture-status-1129\n\nworktree <repo>/.worktrees/docs%2Fagent-spec-governance\nHEAD ec7becf7869cf57cfb121eb5046537f460190ce0\nbranch refs/heads/docs/agent-spec-governance\n\nworktree <repo>/.worktrees/fix%2Fgroup-history-first-paint\nHEAD fbf8eb6f9a280193f94abc160ae6cd8d4e68d93a\nbranch refs/heads/fix/group-history-first-paint\n\nworktree <repo>/.worktrees/fix%2Fgroup-member-directory-constraint\nHEAD e53f8c5228662dfefef6a9b04945220309429cd0\nbranch refs/heads/fix/group-member-directory-constraint\n\nworktree <repo>/.worktrees/test%2Fgroup-task-archive-removal\nHEAD 71bb1ce87b2d0f3155cc421ff70f57ec4a6f16b8\nbranch refs/heads/test/group-task-archive-removal\n\n",
+  "preservedService": {
+    "pid": 69110,
+    "port": 4179,
+    "branch": "codex/upstream-capture-status-1129"
+  },
+  "preexistingUncommitted": [
+    "specs/development.md (ThinkRail review metadata)",
+    ".DS_Store"
+  ]
+}

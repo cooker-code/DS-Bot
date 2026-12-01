@@ -1,0 +1,62 @@
+{
+  "featureCandidate": "454dcd1d2456c1679e11cfb9b90590eca85ad584",
+  "featureMerge": "bd9fe16466b26cba0d7261b2e1557d7ce0b19876",
+  "targeted": {
+    "tests": 104,
+    "pass": 104,
+    "fail": 0
+  },
+  "lintExit": 0,
+  "buildConsistent": true,
+  "rebuildDifference": "Only dependency module paths changed from the worktree-relative prefix to node_modules; exact normalized comparison passed.",
+  "apiEndpoints": 200,
+  "specGraph": {
+    "count": 14,
+    "issues": 0
+  },
+  "independentReviewReused": {
+    "productCandidate": "73d976dd4c8ab0296a08d1b9ee2570ee4a7faaa6",
+    "record": ".trellis/tasks/12-01-role-definitions-ui/evidence/independent-review.md",
+    "basis": "All feature product source is unchanged; later commits update tests and evidence. Merge has no conflicts. Local rebuild only normalizes dependency source paths."
+  },
+  "native": [
+    {
+      "name": "dev41-test",
+      "mode": "test",
+      "ports": [
+        61961,
+        61962
+      ],
+      "pids": [
+        52554,
+        52465
+      ],
+      "startExit": 0,
+      "smokeExit": 0,
+      "stopExit": 0,
+      "remainingPids": [],
+      "listeningPortsAfter": [],
+      "isolatedHomeRemoved": true
+    },
+    {
+      "name": "dev41-na",
+      "mode": "na",
+      "ports": [
+        62058,
+        62059
+      ],
+      "pids": [
+        52814,
+        52727
+      ],
+      "startExit": 0,
+      "smokeExit": 0,
+      "stopExit": 0,
+      "remainingPids": [],
+      "listeningPortsAfter": [],
+      "isolatedHomeRemoved": true
+    }
+  ],
+  "fullSuiteRun": false,
+  "dailyHostRestarted": false
+}

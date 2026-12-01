@@ -1,0 +1,38 @@
+[
+  {
+    "name": "dev41-test",
+    "mode": "test",
+    "ports": [
+      61961,
+      61962
+    ],
+    "pids": [
+      52554,
+      52465
+    ],
+    "startExit": 0,
+    "smokeExit": 0,
+    "stopExit": 0,
+    "remainingPids": [],
+    "listeningPortsAfter": [],
+    "isolatedHomeRemoved": true
+  },
+  {
+    "name": "dev41-na",
+    "mode": "na",
+    "ports": [
+      62058,
+      62059
+    ],
+    "pids": [
+      52814,
+      52727
+    ],
+    "startExit": 0,
+    "smokeExit": 0,
+    "stopExit": 0,
+    "remainingPids": [],
+    "listeningPortsAfter": [],
+    "isolatedHomeRemoved": true
+  }
+]

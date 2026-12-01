@@ -1,0 +1,3 @@
+mock: stopped
+web: stopped
+home: <repo>/.dsh-test-dev41-test  web: http://127.0.0.1:61961  mock: 61962
