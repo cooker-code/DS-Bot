@@ -1,0 +1,16 @@
+{
+  "scope": "complete HEAD archive compared with staged delivery receipts",
+  "baselineExitCode": 1,
+  "candidateExitCode": 1,
+  "baselineMustFix": 136,
+  "candidateMustFix": 137,
+  "newMustFix": 1,
+  "classifiedNewFindings": [
+    {
+      "rule": "personal-path",
+      "file": ".trellis/tasks/12-01-merge-dev-package/delivery-45.md",
+      "classification": "local package absolute path explicitly required by specs/release.md"
+    }
+  ],
+  "note": "Complete repository scan remains nonzero. New operational package path is retained to meet local release receipt requirements; no authentication material is included."
+}

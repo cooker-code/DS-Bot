@@ -1,0 +1,19 @@
+{
+  "ownedServiceGroups": {
+    "mock": 70709,
+    "web": 70932
+  },
+  "remainingGroups": [],
+  "smokePids": [
+    71377
+  ],
+  "remainingSmokePids": [],
+  "ports": [
+    54451,
+    54452
+  ],
+  "listeningPorts": [],
+  "isolatedHomeRemoved": true,
+  "browserCreated": false,
+  "userDSHRestarted": false
+}

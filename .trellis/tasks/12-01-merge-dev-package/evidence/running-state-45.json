@@ -1,0 +1,9 @@
+{
+  "preexistingDailyPidsStillPresent": [
+    57839,
+    57907
+  ],
+  "restartedByTask": false,
+  "installedVersion": "0.3.10-local.45",
+  "runtimeLoadedVersion": "not verified; awaiting user restart"
+}

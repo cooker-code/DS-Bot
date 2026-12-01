@@ -1,0 +1,36 @@
+{
+  "candidate": "397375fb67522c956c8966d66c4f6bd051a362a5",
+  "result": "passed",
+  "scope": [
+    "all local branch tips are ancestors",
+    "merge commit preserves both parents",
+    "capability descriptions, task question title and full thinking coexist",
+    "Codex reasoning streaming, deduplication and turn isolation",
+    "bundle and package versions consistent"
+  ],
+  "validationReused": {
+    "relatedTests": 303,
+    "failures": 0,
+    "skipped": 0,
+    "packageFilesEqual": 196
+  },
+  "remainingAtReview": [
+    "merged-host smoke",
+    "desktop/web installation and content readback",
+    "test resource cleanup"
+  ],
+  "finalDeliveryReview": {
+    "result": "passed after required absolute package path was recorded",
+    "installedProfiles": [
+      "desktop",
+      "web"
+    ],
+    "version": "0.3.10-local.45",
+    "filesEqualPerProfile": 196,
+    "smokePassed": 49,
+    "smokeExistingFailures": 8,
+    "newSmokeFailures": 0,
+    "cleanupComplete": true,
+    "runtimeState": "installed, awaiting user restart"
+  }
+}

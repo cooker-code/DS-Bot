@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "exitCode": 0
+  },
+  "lint": {
+    "exitCode": 0
+  },
+  "api-contract": {
+    "exitCode": 0
+  }
+}
