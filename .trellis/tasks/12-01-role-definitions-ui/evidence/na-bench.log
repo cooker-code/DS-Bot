@@ -1,0 +1,3 @@
+mock: running (pid 2008)
+web: running (pid 2018)
+home: <worktree>/.dsh-test-role-ui-na-1201  web: http://127.0.0.1:52669  mock: 52670

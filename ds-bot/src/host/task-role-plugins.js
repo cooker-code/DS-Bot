@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
-import { P00, BY_ROLE } from './task-role-prompts.js'
+import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
@@ -19,6 +19,11 @@ const BUILTINS = Object.freeze({
 const ACTIONS = Object.freeze({
   reception: ['reply', 'delegate', 'retry_handoff', 'report'], coordination: ['read', 'roles', 'submit_requirements', 'resolve_issue', 'inspect_recovery', 'resume', 'takeover', 'clarify'],
   development: ['start', 'checkpoint', 'submit', 'block'], testing: ['start', 'checkpoint', 'submit', 'return_for_changes', 'record_merge', 'block'], 'git-integration': ['start', 'integrate', 'block'],
+})
+const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
+  const saved = state?.roleDefinitions?.[id]
+  const prompt = activePrompt(state, id)
+  return saved && !has(saved, 'description') || prompt.source === 'builtin' && prompt.content === LEGACY_ROLE_PROMPTS[id]
 })
 const protocolFor = (state, id) => definitions(state)[id]?.protocol ?? id
 const ordinaryIds = state => Object.keys(definitions(state)).filter(id => !['reception', 'coordination'].includes(id))
@@ -59,7 +64,7 @@ function catalog(state) {
 }
 function definitions(state) {
   const saved = catalog(state).definitions
-  return Object.fromEntries([...new Set([...TASK_ROLE_IDS, ...Object.keys(saved)])].map(id => [id, { ...(has(BUILTINS, id) ? { ...BUILTINS[id], protocol: id, source: 'builtin' } : {}), ...saved[id], id, protected: has(BUILTINS, id) && BUILTINS[id].protected }]))
+  return Object.fromEntries([...new Set([...TASK_ROLE_IDS, ...Object.keys(saved)])].map(id => [id, { ...(has(BUILTINS, id) ? { ...BUILTINS[id], description: ROLE_DESCRIPTIONS[id], protocol: id, source: 'builtin' } : {}), ...saved[id], id, protected: has(BUILTINS, id) && BUILTINS[id].protected }]))
 }
 function activePrompt(state, role) {
   const saved = catalog(state).prompts.filter(item => item?.roleId === role && item.active !== false).sort((a, b) => a.version - b.version || a.createdAt - b.createdAt).at(-1)
@@ -91,9 +96,18 @@ function ensureCatalog(state) {
   const nextBindings = [...current.bindings]
   let repaired = false
   for (const id of TASK_ROLE_IDS) {
-    if (!nextDefinitions[id]) nextDefinitions[id] = { ...clone(BUILTINS[id]), protocol: id, source: 'builtin' }
+    if (!nextDefinitions[id]) nextDefinitions[id] = { ...clone(BUILTINS[id]), description: ROLE_DESCRIPTIONS[id], protocol: id, source: 'builtin' }
+    else if (!has(nextDefinitions[id], 'description')) {
+      nextDefinitions[id] = { ...nextDefinitions[id], description: ROLE_DESCRIPTIONS[id], version: nextDefinitions[id].version + 1 }
+      repaired = true
+    }
     if (!nextPrompts.some(item => item.roleId === id && item.version === 1)) nextPrompts.push(activePrompt(undefined, id))
     if (!nextBindings.some(item => item.roleId === id && item.version === 1)) nextBindings.push(activeApiBinding(undefined, id))
+    const currentPrompt = activePrompt({ ...state, rolePromptVersions: nextPrompts }, id)
+    if (currentPrompt.source === 'builtin' && currentPrompt.content === LEGACY_ROLE_PROMPTS[id]) {
+      nextPrompts.push({ ...currentPrompt, version: currentPrompt.version + 1, content: BY_ROLE[id], createdAt: Date.now(), createdBy: 'system' })
+      repaired = true
+    }
   }
   // The original testing protocol omitted its existing test-and-merge receipt.
   // Retain that history and publish the corrected interface as a new version.
@@ -192,8 +206,14 @@ function authorizations(raw) {
 function catalogView(state) {
   const stored = catalog(state)
   const ids = Object.keys(definitions(state))
+  const prompts = ids.flatMap(id => stored.prompts.some(item => item.roleId === id) ? stored.prompts.filter(item => item.roleId === id) : [activePrompt(state, id)]).map(prompt => {
+    const current = activePrompt(state, prompt.roleId)
+    const translated = prompt.active !== false && prompt.id === current.id && prompt.version === current.version &&
+      prompt.source === 'builtin' && prompt.content === LEGACY_ROLE_PROMPTS[prompt.roleId]
+    return { ...clone(prompt), ...(translated && { displayContent: BY_ROLE[prompt.roleId] }) }
+  })
   return { protocols: TASK_ROLE_IDS.map(id => ({ id, name: BUILTINS[id].name, stages: BUILTINS[id].stages, actions: ACTIONS[id], tool: 'project_task', assignable: ORDINARY_TASK_ROLE_IDS.includes(id), defaultPrompt: BY_ROLE[id] })), revision: Number.isSafeInteger(state?.roleCatalogVersion) ? state.roleCatalogVersion : 0, roles: Object.values(definitions(state)).sort((a, b) => a.id.localeCompare(b.id)),
-    prompts: ids.flatMap(id => stored.prompts.some(item => item.roleId === id) ? stored.prompts.filter(item => item.roleId === id) : [activePrompt(state, id)]).map(clone),
+    prompts,
     apiBindings: ids.flatMap(id => stored.bindings.some(item => item.roleId === id) ? stored.bindings.filter(item => item.roleId === id) : [activeApiBinding(state, id)]).map(clone) }
 }
 function normalizeMembers(room, raw, state) {
@@ -225,7 +245,7 @@ export function install(rt) {
       await rt.waitForStoreWrites?.()
       if (initializing) return initializing
       if (rt.readOnly?.() !== undefined) return
-      if (TASK_ROLE_IDS.every(id => rt.state.roleDefinitions?.[id] && rt.state.rolePromptVersions?.some(prompt => prompt.roleId === id) && rt.state.roleApiBindings?.some(binding => binding.roleId === id)) && !Object.keys(definitions(rt.state)).some(id => needsTestingReceipt(activeApiBinding(rt.state, id), rt.state))) return
+      if (TASK_ROLE_IDS.every(id => rt.state.roleDefinitions?.[id] && rt.state.rolePromptVersions?.some(prompt => prompt.roleId === id) && rt.state.roleApiBindings?.some(binding => binding.roleId === id)) && !needsChineseDefaults(rt.state) && !Object.keys(definitions(rt.state)).some(id => needsTestingReceipt(activeApiBinding(rt.state, id), rt.state))) return
       return initializing ??= rt.save({ required: true, mutate: () => rt.ensureTaskRoleCatalog() }).finally(() => { initializing = undefined })
     },
     async readTaskRoleCatalog() {

@@ -98,10 +98,10 @@ test('skill discovery expands only enabled skills and prompts bind operational r
   assert.equal(taskRoleForNode({ stage: 'integration' }), 'git-integration')
   const prompt = taskRolePromptText(['coordination', 'testing'])
   assert.match(prompt, /Formal task protocol/)
-  assert.match(prompt, /Load only relevant enabled skills/)
-  assert.match(prompt, /independently of its producer/)
+  assert.match(prompt, /只读取当前相关且已启用的技能/)
+  assert.match(prompt, /独立核对指定候选/)
   assert.match(prompt, /resolve_issue/)
-  assert.doesNotMatch(prompt, /Development role/)
+  assert.doesNotMatch(prompt, /^## 专业执行$/m)
   assert.match(P08_MISSING_FORMAL_RESULT, /no formal result/)
   assert.match(taskRoleEventContext({ card: { id: 'task-1', lifecycle: { requirements: { version: 2 } } }, node: { itemId: 'build', stage: 'development', workDir: '/tmp/work' }, round: { number: 1 }, role: 'development', returnTo: 'the coordinator' }), /Task context \(host supplied\)/)
 })
@@ -115,10 +115,10 @@ test('execution role prompt is resolved from its own card when two cards reuse a
     pastOwners: new Map(), roomOf: id => id === 'room' ? shared : undefined, selfOf: id => id === 'dev-session' ? 'dev' : id === 'test-session' ? 'tester' : undefined,
     botOf: () => undefined, load: async () => {}, save: async ({ mutate }) => mutate() }
   install(rt)
-  assert.match(rt.taskRolePrompt('dev-session'), /Development role/)
-  assert.doesNotMatch(rt.taskRolePrompt('dev-session'), /Testing role/)
-  assert.match(rt.taskRolePrompt('test-session'), /Testing role/)
-  assert.doesNotMatch(rt.taskRolePrompt('test-session'), /Development role/)
+  assert.match(rt.taskRolePrompt('dev-session'), /^## 专业执行$/m)
+  assert.doesNotMatch(rt.taskRolePrompt('dev-session'), /^## 独立测试$/m)
+  assert.match(rt.taskRolePrompt('test-session'), /^## 独立测试$/m)
+  assert.doesNotMatch(rt.taskRolePrompt('test-session'), /^## 专业执行$/m)
 })
 
 test('ordinary roles and default prompts are versioned independently from dispatched round snapshots', async () => {
