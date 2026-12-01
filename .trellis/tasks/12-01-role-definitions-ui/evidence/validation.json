@@ -1,0 +1,29 @@
+{
+  "candidate": "76e69d96f495d0a086d3fe0a261861caaf27dc23",
+  "independentProductCandidate": "73d976dd4c8ab0296a08d1b9ee2570ee4a7faaa6",
+  "initialTargeted": {
+    "tests": 80,
+    "pass": 80
+  },
+  "readonlyRegression": {
+    "tests": 50,
+    "pass": 50
+  },
+  "runtimeInitial": {
+    "tests": 62,
+    "pass": 59,
+    "fail": 3,
+    "cause": "Assertions still expected former English builtin headings."
+  },
+  "runtimeAffectedAndStyle": {
+    "tests": 29,
+    "pass": 29
+  },
+  "lintExit": 0,
+  "apiEndpoints": 200,
+  "buildConsistent": true,
+  "nativeTest": "passed",
+  "nativeNA": "passed",
+  "fullSuiteRun": false,
+  "dailyInstallationChanged": false
+}

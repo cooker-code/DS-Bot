@@ -1,0 +1,16 @@
+{
+  "stopExit": 0,
+  "ownedPids": [
+    96080,
+    96085,
+    2008,
+    2018
+  ],
+  "alivePids": [],
+  "openPorts": [],
+  "removedData": [
+    ".dsh-test-role-ui-1201",
+    ".dsh-test-role-ui-na-1201"
+  ],
+  "browser": "Used Codex IAB; created test tab closed and viewport override reset. No standalone browser or Chrome clone created."
+}

@@ -1,0 +1,28 @@
+{
+  "sourceCandidate": "7e71024bd92e61302a2ca7f431e8b10c7f8422f1",
+  "host": "isolated DSH 0.2.2-rc.5",
+  "transport": "normal UI and public bot API; scripted mock model for native lifecycle only",
+  "language": "zh",
+  "theme": "dark",
+  "checks": [
+    "默认管理员，顺序为管理员、任务助理、其余目录角色",
+    "下拉切换开发，仅一个角色内容，简介及中文工作指引直接可读，无details/summary或原始接口code标签",
+    "简介和指引同时编辑时禁用角色切换与新增，取消一个编辑后仍保护，取消全部后恢复",
+    "新增架构评审后自动选中，Markdown简介正确展示",
+    "保存自定义指引后出现历史入口，历史版本只读并显示提示",
+    "800x700窗口下内容宽498、滚动宽498，无横向溢出；临时viewport已恢复"
+  ],
+  "screenshot": "role-definitions.jpg",
+  "geometry": {
+    "viewport": [
+      800,
+      700
+    ],
+    "contentWidth": 498,
+    "scrollWidth": 498,
+    "visibleRoleDefinitions": 1,
+    "collapsedSections": 0,
+    "rawInterfaceTags": 0
+  },
+  "reuseAfterSourceChange": "后续变化限于只读旧系统默认的displayContent展示及回归断言；可写主页面图像与交互不变，新增只读分支由50项API/组件回归和独立复核覆盖。"
+}
