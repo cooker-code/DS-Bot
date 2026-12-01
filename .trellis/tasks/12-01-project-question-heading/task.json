@@ -3,7 +3,7 @@
   "name": "project-question-heading",
   "title": "移除项目提问的任务名下拉框",
   "description": "解释群输入区项目问题卡的触发与答复原理；任务名改为静态标题，保留逐题答复与详情定位。",
-  "status": "in_progress",
+  "status": "completed",
   "dev_type": "frontend",
   "scope": null,
   "package": null,
@@ -11,11 +11,11 @@
   "creator": "wangliangbj01",
   "assignee": "wangliangbj01",
   "createdAt": "2026-12-01",
-  "completedAt": null,
+  "completedAt": "2026-12-01",
   "branch": "dev",
   "base_branch": "dev",
   "worktree_path": null,
-  "commit": null,
+  "commit": "64f8e907707255d78c3e755329612beaa452182e",
   "pr_url": null,
   "subtasks": [],
   "children": [],
@@ -27,7 +27,7 @@
     "ds-bot/test/project-question-dock.test.js",
     "docs/plans/2026-11-19-project-task-dispatch.md"
   ],
-  "notes": "已移除任务名下拉框；38项相关测试、构建与一致性、lint、真实React组件宽窄屏与答复交互通过，浏览器和脚本进程已退出。待固定候选独立只读审核；尚未安装日用。",
+  "notes": "已移除任务名下拉框并清理跨任务答复错误；38项相关测试、受影响2项复验、构建/一致性/lint、5项实际React组件界面检查通过；固定候选独立只读审核通过。浏览器和脚本进程已退出，无临时克隆。界面HTTP响应为隔离模拟，未覆盖完整DSH Web外壳，未打包或安装日用；用户验收待反馈。",
   "meta": {
     "ui": true
   }
