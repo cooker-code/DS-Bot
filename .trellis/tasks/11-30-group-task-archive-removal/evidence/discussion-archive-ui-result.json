@@ -1,0 +1,7 @@
+{
+  "result": "passed",
+  "host": "DSH 0.2.2-rc.5",
+  "chat": "discussion and replies visible without archive menu",
+  "settings": "session handoff and deletion visible without archive library",
+  "browserErrors": []
+}
