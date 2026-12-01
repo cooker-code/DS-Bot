@@ -116,8 +116,8 @@ for (const customIntegration of [false, true]) test(`V03 drives requirements, co
   assert.equal(git('branch', '--show-current'), 'main'); assert.equal(git('status', '--porcelain'), '')
   const integrationSession = rt.state.works[integration.dispatchId].toSession
   assert.notEqual(integrationSession, 'gm', 'Git execution does not reuse the assistant management session')
-  assert.match(rt.taskRolePrompt(integrationSession), /Git integration role/)
-  assert.doesNotMatch(rt.taskRolePrompt(integrationSession), /Coordinator role/)
+  assert.match(rt.taskRolePrompt(integrationSession), /^## Git 合并$/m)
+  assert.doesNotMatch(rt.taskRolePrompt(integrationSession), /^## 任务助理$/m)
   await tool({ action: 'start', taskId, round: 3 }, integrationSession, integrationSource)
   await assert.rejects(tool({ action: 'checkpoint', taskId, round: 3, checkpoint: 'This is not a Git integration action.' }, integrationSession, integrationSource), /work protocol does not allow project_task checkpoint/)
   await rt.waitForLifecycleIdle()

@@ -238,8 +238,8 @@ test('a coordinator who also develops receives lifecycle execution in an indepen
   const round = current().rounds[0]
   const executionSession = rt.state.works[round.dispatchId].toSession
   assert.notEqual(executionSession, 'gm')
-  assert.match(rt.taskRolePrompt(executionSession), /Development role/)
-  assert.doesNotMatch(rt.taskRolePrompt(executionSession), /Coordinator role/)
+  assert.match(rt.taskRolePrompt(executionSession), /^## 专业执行$/m)
+  assert.doesNotMatch(rt.taskRolePrompt(executionSession), /^## 任务助理$/m)
   await assert.rejects(tool({ action: 'start', taskId, round: 1 }, 'gm', { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }), /original formal execution conversation/)
   const managementCalls = agent('gm').calls.length
   const executionCalls = agent(executionSession).calls.length
