@@ -1,0 +1,32 @@
+{
+  "scriptPid": 93962,
+  "checks": [
+    "current v3 shows criteria and results",
+    "historical v1 shows original text without criteria, results, or editing",
+    "historical v2 restores criteria and results",
+    "returning to current v3 restores current text",
+    "a new v1-only task hides both acceptance sections",
+    "reopening another task uses its current version"
+  ],
+  "pageErrors": [],
+  "cleanup": {
+    "browserPids": [
+      {
+        "pid": 93973,
+        "ppid": 93962
+      },
+      {
+        "pid": 93974,
+        "ppid": 93973
+      },
+      {
+        "pid": 93975,
+        "ppid": 93973
+      }
+    ],
+    "remaining": [],
+    "newClones": [],
+    "beforeCloneCount": 2,
+    "afterCloneCount": 2
+  }
+}
