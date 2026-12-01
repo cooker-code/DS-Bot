@@ -84,6 +84,20 @@ const hostProps = (content, { sessionId = 'room', data = {} } = {}) => {
 const render = (exports, props) => { at = 0; return expand(exports.UserMessageCell(props), ['UserText', 'ProjectedContent', 'HostContent', 'QuotePreview']) }
 const fresh = () => { hooks = [] }
 
+test('a legacy discussion archive marker does not hide the original user message or attachment', () => {
+  fresh()
+  const room = roster.roomsById.room
+  room.archivedDiscussions = [{ part: 'room', turn: 2, startSeq: 1, endSeq: 5 }]
+  try {
+    const { props, drawn } = hostProps([{ type: 'text', text: '保留原始问题' }, { type: 'image', attachment: { attachmentId: 'photo', mediaType: 'image/png' } }], { data: { turn: 2, seq: 2 } })
+    assert.ok(render(current, props))
+    assert.ok(drawn.some(item => item.input.content.text === '保留原始问题'))
+    assert.ok(drawn.some(item => item.input.content.attachments?.some(file => file.type === 'image')))
+  } finally {
+    delete room.archivedDiscussions
+  }
+})
+
 test('the bubble mounts on a DSH with the old text projection or with a user-text registry', () => {
   assert.equal(current.canDrawUserMessages(true), true)
   assert.equal(older.canDrawUserMessages(false), true)

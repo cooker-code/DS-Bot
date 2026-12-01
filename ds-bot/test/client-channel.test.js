@@ -79,6 +79,23 @@ async function team(call) {
 }
 
 const user = (seq, text, time = seq) => ({ seq, time, type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text }] } })
+
+test('retired discussion archive endpoints cannot change group state', async t => {
+  const { call, rt, stop } = start()
+  t.after(stop)
+  const { room } = await team(call)
+  const stored = rt.roomOf(room.id)
+  const marker = [{ id: 'old/1', part: 'old', turn: 1 }]
+  stored.archivedDiscussions = marker
+  for (const endpoint of ['group-discussions', 'archive-discussions']) {
+    const result = await call(endpoint, { roomId: room.id, action: 'archive', ids: ['old/1'] })
+    assert.equal(result.ok, false)
+    assert.equal(result.error.code, 'bot/not-found')
+    assert.match(result.error.message, /Unknown endpoint/)
+    assert.equal(stored.archivedDiscussions, marker)
+  }
+})
+
 test('task-explanation generates on demand with memory off and allows cached reads on a read-only host', async t => {
   const { rt, call, stop } = start({ memory: false })
   t.after(stop)

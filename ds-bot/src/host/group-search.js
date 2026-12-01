@@ -14,8 +14,6 @@ const QUERY_MAX = 200
 function lineOf(record, room) {
   if (typeof record?.text !== 'string' || record.text.trim() === '' || isIntakeReceipt(record)) return undefined
   const line = { seq: record.seq, time: record.time, text: taskCaption(taskMessage(record.text, room)) }
-  if (room?.archivedDiscussions?.some(row => record.seq >= row.from && record.seq <= row.to &&
-    (!row.scopes || row.scopes.includes(record.taskId ?? record.intakeId ?? null)))) line.archived = true
   if (record.botId !== undefined) line.botId = record.botId
   if (record.who !== undefined) line.name = record.who
   return line

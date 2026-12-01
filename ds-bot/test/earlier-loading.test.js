@@ -11,10 +11,10 @@ const bundle = await build({
 })
 const find = (node, predicate) => Array.isArray(node) ? node.flatMap(child => find(child, predicate))
   : !node || typeof node !== 'object' ? [] : [...(predicate(node) ? [node] : []), ...find(node.children, predicate)]
-function rig() {
+function rig(archivedDiscussions) {
   const slots = [], calls = []
   let at = 0, dirty = true, effects = [], tree
-  const props = { sessionId: 'r', roster: { byId: {}, roomsById: { r: { ownParts: ['old'], sessionId: 'r' }, r2: { ownParts: ['old2'], sessionId: 'r2' } } }, actions: {
+  const props = { sessionId: 'r', roster: { byId: {}, roomsById: { r: { ownParts: ['old'], sessionId: 'r', archivedDiscussions }, r2: { ownParts: ['old2'], sessionId: 'r2' } } }, actions: {
     earlier: (sessionId, cursor) => new Promise((resolve, reject) => calls.push({ sessionId, cursor, resolve, reject })),
   } }
   const effect = (run, deps) => {
@@ -61,4 +61,15 @@ test('earlier history stays idle until requested, retries failures and ignores a
   assert.equal(view.calls[3].cursor.beforeSeq, 7)
   view.calls[3].resolve({ items: [{ kind: 'user', text: '更早' }], cursor: null }); await view.settle()
   assert.deepEqual(Array.from(view.items(), row => row.text), ['更早', '完整历史'])
+})
+
+test('old archive markers keep earlier discussion messages and replies visible without menus', async () => {
+  const view = rig([{ id: 'old/1', part: 'old', turn: 1 }])
+  view.click()
+  view.calls[0].resolve({ partIndex: 0, items: [
+    { kind: 'user', text: '原始问题', turn: 1 },
+    { kind: 'bot', text: '原始回复', turn: 1 },
+  ], cursor: null })
+  await view.settle()
+  assert.deepEqual(Array.from(view.items(), row => [row.kind, row.text]), [['user', '原始问题'], ['bot', '原始回复']])
 })

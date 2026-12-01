@@ -608,15 +608,7 @@ export function EarlierParts({ sessionId, roster, actions }) {
   }))
   const items = []
   for (const page of view.pages) {
-    const room = roster.roomsById[sessionId]
-    const part = room?.ownParts?.[page.partIndex]
-    const archived = new Set(room?.archivedDiscussions?.filter(row => row.part === part).map(row => row.turn))
-    const visible = withBtwRows(page.items, page.btw).filter(row => !archived.has(row.turn))
-    for (const [index, row] of visible.entries()) {
-      items.push(row)
-      if (room && part && row.turn != null && visible[index + 1]?.turn !== row.turn && !roster.readOnly)
-        items.push({ kind: 'discussion-menu', room, boundary: part + '/' + row.turn })
-    }
+    items.push(...withBtwRows(page.items, page.btw))
   }
   return h('div', { className: 'bt-earlier', role: 'feed', 'aria-label': t('Earlier messages'), 'aria-busy': view.loading },
     h('div', { ref: top, className: 'bt-earlier-top' },
@@ -659,7 +651,6 @@ export function ChatRows({ items, sessionId, roster, actions, useUi, clock = fal
 // `useUi` gives a block its reactions and its Reply tool.
 function chatRow(row, key, { sessionId, selfId, roster, actions, useUi, onBtwDelete }) {
   switch (row.kind) {
-    case 'discussion-menu': return h(DiscussionMenu, { key, room: row.room, actions, boundary: row.boundary })
     case 'divider': return h(PartLine, { key, time: row.time })
     case 'user': return h(EarlierUser, { key, row, room: roster.roomsById?.[sessionId], actions })
     case 'answer': return h(AnsweredReply, { key, node: { data: row } })
@@ -734,7 +725,6 @@ export function TriggerCell({ node, sessionId, useRoster, useSessions, useTurnCl
     const first = openingTurn(state[sessionId], order, hiddenTurns)
     return first?.turn === turn && unseenSince(visit, first.start) ? clockLabel(first.start) : ''
   })
-  if (roster.roomsById[sessionId]?.archivedDiscussions?.some(row => row.part === sessionId && row.turn === turn)) return h(CellEmpty)
   const body = triggerBody()
   return unreadOpening
     ? h(Fragment, null, h('div', { className: 'bt-open-new' }, h(NewDivider), h('div', { className: 'bt-time-sep', role: 'separator' }, unreadOpening)), body)
@@ -1056,16 +1046,6 @@ function RelayEvent({ reply, bot, sessionId, actions }) {
 // Rows a later call closed do not change: each is read from the group's book once per page.
 const settledRows = new Map()
 
-function DiscussionMenu({ room, actions, boundary }) {
-  return h('details', { className: 'bt-discussion-menu' },
-    h('summary', { 'aria-label': t('Discussion actions') }, '⋯'),
-    ...[['one', 'Archive this discussion'], ['multi', 'Select discussions…'], ['before', 'Archive all discussions before this one']].map(([mode, label]) =>
-      h('button', { key: mode, type: 'button', className: 'bt-soft', onClick: e => {
-        e.currentTarget.closest('details').open = false
-        actions.openArchive(room.id, mode, boundary)
-      } }, t(label))))
-}
-
 function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi }) {
   const [live, setLive] = useState([])
   useEffect(() => {
@@ -1203,7 +1183,7 @@ function useShownCards(actions, sessionId, callIds) {
   }, [sessionId, key])
 }
 
-function renderCall(call, { turn, sessionId, roster, actions, useUi, findBot, heldCards, hooks }) {
+function renderCall(call, { sessionId, roster, actions, useUi, findBot, heldCards, hooks }) {
   const tool = toolName(call)
   const done = call.kind === 'tool-result'
   const { text: arg, value: argValue } = toolArgs(call)
@@ -1236,12 +1216,8 @@ function renderCall(call, { turn, sessionId, roster, actions, useUi, findBot, he
       const target = findBot(arg('name')) ?? findBot(arg('bot')) ?? (arg('bot') ? undefined : self)
       return done && target ? h(EventLine, { prefix: t('Updated'), bots: [target], onOpen: bot => actions.openSession(bot.id) }) : h(CellEmpty)
     }
-    case 'group_relay': {
-      const room = roster.roomsById[sessionId]
-      const key = sessionId + '/' + turn
-      return h(Fragment, null, h(GroupReplies, { sessionId, callId: call.callId, done, content: call.content, roster, actions, useUi }),
-        done && room && Number.isInteger(turn) && actions.openArchive && !roster.readOnly && h(DiscussionMenu, { room, actions, boundary: key }))
-    }
+    case 'group_relay':
+      return h(GroupReplies, { sessionId, callId: call.callId, done, content: call.content, roster, actions, useUi })
     case 'create_group':
     case 'update_group':
     case 'delete_group':
@@ -1323,7 +1299,6 @@ export function ToolCell({ node, sessionId, useRoster, useUi, useHeldCards, useC
   useLiveNote(actions, sessionId, `tool:${root.callId ?? node.key}`, note)
   useShownCards(actions, sessionId, drawn.filter(call => (CARDS.has(toolName(call)) || isComputerCall(toolName(call))) && call.callId).map(call => call.callId))
   if (drawn.length === 0) return h(CellEmpty)
-  if (roster.roomsById[sessionId]?.archivedDiscussions?.some(row => row.part === sessionId && row.turn === turn)) return h(CellEmpty)
-  const env = { turn, sessionId, roster, actions, useUi, findBot, heldCards, hooks: { useComputer } }
+  const env = { sessionId, roster, actions, useUi, findBot, heldCards, hooks: { useComputer } }
   return h(Fragment, null, drawn.map((call, index) => h(Fragment, { key: call.callId ?? index }, renderCall(call, env))))
 }

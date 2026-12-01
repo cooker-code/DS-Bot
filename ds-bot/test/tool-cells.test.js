@@ -246,6 +246,13 @@ const show = (root, options) => {
 }
 const shown = (root, options) => text(show(root, options))
 
+test('a completed group discussion stays visible with legacy archive metadata and has no archive menu', () => {
+  const roster = team({ roomsById: { room: { ...room, archivedDiscussions: [{ part: 'room', turn: 1 }] } } })
+  const out = show(call('group_relay', 'direct', { content: { replies: [{ botId: 'writer', text: 'Original group reply' }] } }), { sessionId: 'room', roster })
+  assert.match(text(out), /Original group reply/)
+  assert.equal(find(out, node => node.props?.['aria-label'] === 'Discussion actions'), undefined)
+})
+
 // One finished call of every kind ToolCell draws, and what it shows.
 const BRANCHES = [
   ['message_bot', { args: { to: 'Writer' } }, /Messaged.*Writer/],

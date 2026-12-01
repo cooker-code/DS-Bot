@@ -4,6 +4,19 @@ import { searchGroupBook } from '../src/host/group-search.js'
 
 const line = (seq, text, extra = {}) => ({ seq, time: 1_000 + seq, text, ...extra })
 
+test('legacy discussion archive markers leave search hits and their neighbours as normal history', () => {
+  const room = { archivedDiscussions: [{ from: 1, to: 3 }] }
+  const records = [line(1, '提问'), line(2, '完整历史回复'), line(3, '后续消息')]
+  const { results } = searchGroupBook(records, '历史', {}, room)
+  assert.equal(results.length, 1)
+  assert.equal(results[0].text, '完整历史回复')
+  assert.equal(results[0].before.text, '提问')
+  assert.equal(results[0].after.text, '后续消息')
+  assert.equal('archived' in results[0], false)
+  assert.equal('archived' in results[0].before, false)
+  assert.equal('archived' in results[0].after, false)
+})
+
 test('every word must match a line, newest first, with its neighbours', () => {
   const records = [
     line(1, 'The rollout plan is ready', { botId: 'b1', who: 'Kai' }),

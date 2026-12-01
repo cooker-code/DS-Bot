@@ -8,8 +8,6 @@
 
 | 操作 | 业务与输入 | 服务和成功值 |
 | --- | --- | --- |
-| `group-discussions` | 传 `roomId` 读取群自身当前及旧会话各轮，顺序为从旧到新。可传 `detail`（返回的轮 ID）读取单轮。 | `groupDiscussions` 返回含 id、part、turn、time、title 的列表；active 表示仍在执行。单轮详情含 items 正文。只读宿主可查。 |
-| `archive-discussions` | 传 `roomId,action,ids`，action 为 archive 或 restore。ids 来自该群完整轮次表。整批验证，含未知或活动轮则拒绝。 | `setDiscussionArchive` 在群库 rooms.extra_json 保存 archivedDiscussions；成功返回 true。通过 state.rooms[].archivedDiscussions 回读。重复请求无重复条目。群搜索命中返回 archived:true。 |
 | `room-context` | 传 `roomId`，只读当前成员群会话。 | `memberContext` 按 Bot ID 返回当前段 ID、最近请求模型、推理强度、支持情况、上下文百分比及换段状态。缺失字段表示无读数。群自身仅转发。 |
 | `member-summary` | 传 `roomId,botId,sessionId`，指定成员及其当前群段；旧段请求被拒绝。 | `requestMemberSummary` 返回 true 表示受理，工作中等待空闲。轮询 `room-context` 查看 pending、failed 或新段 ID；新旧段映射持久化在群库。 |
 | `delete-room` | `id` 删除指定群。 | `deleteRoom` 返回更新后的团队视图。按群 ID 查目录及回读名册。 |
