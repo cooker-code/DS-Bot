@@ -20950,6 +20950,7 @@ function turnDetector({ loud = 0.12, quiet = 0.06, quietMs = 1200 } = {}) {
 
 // src/client/capability-settings.js
 var import_react13 = require("react");
+var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 async function* folderEntries(directory, prefix = "") {
   for await (const entry of directory.values()) {
     const path2 = prefix + entry.name;
@@ -21220,13 +21221,25 @@ function BotCapabilitiesCard({ bot, roster, actions, run: run2, Card: Card3, Swi
   return (0, import_react13.createElement)(
     Card3,
     { title: t("Capabilities") },
-    items.map((item) => (0, import_react13.createElement)(SwitchRow2, {
-      key: item.name,
-      label: item.name,
-      hint: attached.has(item.name) ? codex && item.kind === "skill" ? t("Applies from the next message.") : statusText(statuses[item.name]) : void 0,
-      on: attached.has(item.name),
-      onChange: (enabled) => void run2(actions.setBotCapability(bot.id, item.name, enabled))
-    }))
+    items.map((item) => {
+      const status = attached.has(item.name) ? codex && item.kind === "skill" ? t("Applies from the next message.") : statusText(statuses[item.name]) : void 0;
+      return (0, import_react13.createElement)(SwitchRow2, {
+        key: item.name,
+        label: item.name,
+        hint: item.description || status ? (0, import_react13.createElement)(
+          import_react13.Fragment,
+          null,
+          item.description ? (0, import_react13.createElement)(
+            import_dsh_client_ui_primitives.Tooltip,
+            { label: item.description, side: "top" },
+            (0, import_react13.createElement)("span", { className: "bt-capability-description", tabIndex: 0 }, item.description)
+          ) : null,
+          status ? (0, import_react13.createElement)("span", { className: "bt-capability-status" }, status) : null
+        ) : void 0,
+        on: attached.has(item.name),
+        onChange: (enabled) => void run2(actions.setBotCapability(bot.id, item.name, enabled))
+      });
+    })
   );
 }
 
@@ -22463,7 +22476,7 @@ function MemoryDialog({ owner, actions, leaving = false }) {
 }
 
 // src/client/dsh-primitives.js
-var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
 
 // src/client/markdown-field.js
 var import_react17 = require("react");
@@ -22540,7 +22553,7 @@ function MarkdownField({
     }) : (0, import_react17.createElement)(
       "div",
       { className: "bt-project-markdown", ref: body },
-      value ? (0, import_react17.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: value, labels: mdLabels(), variant: "compact" }) : placeholder
+      value ? (0, import_react17.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: value, labels: mdLabels(), variant: "compact" }) : placeholder
     ),
     children,
     editing && showActions ? (0, import_react17.createElement)(
@@ -25401,6 +25414,9 @@ body[data-ds-dark-theme] .bt-scrim{background:rgba(0,0,0,.5)}
 .bt-settings-form{display:flex;flex-direction:column;gap:18px}
 .bt-set-section{display:flex;flex-direction:column;gap:8px}
 .bt-capabilities-head,.bt-skill-actions{flex-wrap:wrap}
+.bt-capability-description,.bt-capability-status{display:block}
+.bt-capability-description{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-capability-description:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px;border-radius:4px}
 .bt-set-section>h3,.bt-gs-heading>h3,.bt-la-sec-head>h3{font-size:13px;line-height:18px;font-weight:600;color:var(--bt-ink);margin:0;padding:0 4px}
 .bt-browser-settings{display:flex;flex-direction:column;gap:22px}
 .bt-set-card{border:.5px solid var(--bt-glass-rim);border-radius:12px;background:var(--bt-card);box-shadow:var(--bt-card-shadow);display:flex;flex-direction:column}
@@ -29904,7 +29920,7 @@ Answer: ${actionSummary(answer, view.view)}`;
 // src/client/widget-cell.js
 var import_react30 = require("react");
 var viewT = (key, params) => key === "Send" ? t("Send to Bot") : t(key, params);
-var VIEW_UI = { t: viewT, Markdown: import_dsh_client_ui_primitives.MarkdownText };
+var VIEW_UI = { t: viewT, Markdown: import_dsh_client_ui_primitives2.MarkdownText };
 var Card2 = (props) => (0, import_react30.createElement)(ViewUi.Provider, { value: VIEW_UI }, (0, import_react30.createElement)(WidgetCard, props));
 var ViewCard = Card2;
 var withUi = (Component2) => (props) => (0, import_react30.createElement)(ViewUi.Provider, { value: VIEW_UI }, (0, import_react30.createElement)(Component2, props));
@@ -32028,7 +32044,7 @@ function BtwCardView({ card, compact: compact2 = false, sessionId, actions, onDe
       "div",
       { className: "bt-btw-body" },
       card.status === "failed" ? (0, import_react36.createElement)("p", { className: "bt-btw-fail" }, failureText(card)) : null,
-      answer !== "" ? (0, import_react36.createElement)("div", { className: "bt-btw-answer" }, (0, import_react36.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: answer, labels: mdLabels(), variant: "compact" })) : null
+      answer !== "" ? (0, import_react36.createElement)("div", { className: "bt-btw-answer" }, (0, import_react36.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: answer, labels: mdLabels(), variant: "compact" })) : null
     ) : null
   );
 }
@@ -32491,7 +32507,7 @@ function FoldCodeCopy({ code, actions }) {
         await navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]);
       } else {
         const text = typeof code === "function" ? await code() : code;
-        if (!await (0, import_dsh_client_ui_primitives.writeClipboard)(text)) throw new Error("Could not copy the code block");
+        if (!await (0, import_dsh_client_ui_primitives2.writeClipboard)(text)) throw new Error("Could not copy the code block");
       }
       setCopied(true);
       setTimeout(() => setCopied(false), 1e3);
@@ -32524,7 +32540,7 @@ function Bubble({ text, index, roster, selfId, room: room2, actions, sessionId, 
   const { shown, folded, control, code, codeHead } = useFold(display.body, { limit: fold, whole: attachment, live });
   const key = msgKey ? `${msgKey}:${index}` : void 0;
   const markdown = replyMarkdown(shown);
-  const body = markdown === "" ? null : (0, import_react39.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: linkMentions(markdown, roster.bots, selfId), streaming: live, labels: mdLabels(), variant: "compact", fileMentions: mentions });
+  const body = markdown === "" ? null : (0, import_react39.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: linkMentions(markdown, roster.bots, selfId), streaming: live, labels: mdLabels(), variant: "compact", fileMentions: mentions });
   const row = (0, import_react39.useRef)(null);
   const [toolsOpen, setToolsOpen] = (0, import_react39.useState)(false);
   useDismiss(toolsOpen, () => setToolsOpen(false), [row]);
@@ -32965,7 +32981,7 @@ function EarlierUser({ row, room: room2, actions }) {
   const display = taskMessage(row.text ?? "", room2);
   const reply = splitReply(display.body, room2);
   const { shown, folded, control, code, codeHead } = useFold(reply.body);
-  const body = row.text && shown !== "" ? (0, import_react39.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: shown, labels: mdLabels(), variant: "compact" }) : null;
+  const body = row.text && shown !== "" ? (0, import_react39.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: shown, labels: mdLabels(), variant: "compact" }) : null;
   const area = foldArea(body, code, codeHead, actions);
   return (0, import_react39.createElement)(
     "div",
@@ -33585,7 +33601,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
           "div",
           { key: `user-${index}`, className: "bt-urow", "data-bt-quote-author": t("Me"), "data-bt-quote-prefix": display.prefix ?? prefix },
           (0, import_react39.createElement)(QuotePreview, { text: quote }),
-          body ? (0, import_react39.createElement)("div", { className: "bt-ububble", "data-text-interaction-source": "" }, (0, import_react39.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: body, labels: mdLabels(), variant: "compact" })) : null,
+          body ? (0, import_react39.createElement)("div", { className: "bt-ububble", "data-text-interaction-source": "" }, (0, import_react39.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: body, labels: mdLabels(), variant: "compact" })) : null,
           reply.via !== void 0 || Number.isFinite(time) ? (0, import_react39.createElement)("div", { className: "bt-utime", title: clockLabel(time) }, ...reply.via !== void 0 ? [(0, import_react39.createElement)(ViaTag, { key: "via", via: reply.via })] : [], Number.isFinite(time) ? messageClock(time) : null) : null
         );
       }
@@ -34310,7 +34326,7 @@ function AgentRow({ agent, actions, useSessions, useSessionStatus, useUi, wide, 
           actions.openMenu({ kind: "agent", id: agent.id, x: event.clientX, y: event.clientY });
         }
       },
-      (0, import_react41.createElement)("span", { className: `bt-agent-ava${running ? " bt-run" : ""}` }, (0, import_react41.createElement)(import_dsh_client_ui_primitives.FishLogo, { size: wide ? 22 : 24 })),
+      (0, import_react41.createElement)("span", { className: `bt-agent-ava${running ? " bt-run" : ""}` }, (0, import_react41.createElement)(import_dsh_client_ui_primitives2.FishLogo, { size: wide ? 22 : 24 })),
       wide ? (0, import_react41.createElement)(
         "span",
         { className: "bt-row-body" },
@@ -40985,17 +41001,17 @@ function PromptsPage({ roster, actions, run: run2, Section: Section2, Row: Row4 
 
 // src/client/settings.js
 var import_react57 = require("react");
-var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_dsh_client_ui_primitives3 = require("@deepseek-ai/dsh-client-ui-primitives");
 var capitalize2 = (word) => word[0].toUpperCase() + word.slice(1);
 var SETTINGS_PAGES = [["overview", "Overview"], ["general", "General"], ["roles", "Role definitions"], ["models", "Models"], ["local-agents", "Local agents"], ["bots", "Bots"], ["bot-models", "Bot models"], ["prompts", "Prompts"], ["groups", "Group chats"], ["connectors", "Connectors"], ["im", "IM"], ["capabilities", "Capabilities"], ["browser", "Browser"], ["computer", "Computer use"], ["schedules", "Scheduled tasks"], ["usage", "Usage"], ["secrets", "Secrets"], ["feedback", "Feedback"], ["about", "About DS Bot"]];
 var LAST_PAGES = /* @__PURE__ */ new Set(["feedback", "about"]);
 var MERGED_SECTIONS = /* @__PURE__ */ new Set(["general", "models"]);
 var LOOK_ITEMS = ["appearance", "font-size"];
-var DSH_ICONS = { account: import_dsh_client_ui_primitives2.IconUserOutlineMedium, "agent-presets": import_dsh_client_ui_primitives2.IconAgentPresetOutlineMedium, plugins: import_dsh_client_ui_primitives2.IconPersonalizationOutlineMedium, "archived-sessions": import_dsh_client_ui_primitives2.IconArchiveOutlineMedium };
+var DSH_ICONS = { account: import_dsh_client_ui_primitives3.IconUserOutlineMedium, "agent-presets": import_dsh_client_ui_primitives3.IconAgentPresetOutlineMedium, plugins: import_dsh_client_ui_primitives3.IconPersonalizationOutlineMedium, "archived-sessions": import_dsh_client_ui_primitives3.IconArchiveOutlineMedium };
 var dshPages = (dsh) => (dsh?.sections ?? []).filter((row) => row.id !== "" && !MERGED_SECTIONS.has(row.id));
 var hasSection = (dsh, id) => (dsh?.sections ?? []).some((row) => row.id === id);
 var dshItem = (dsh, id) => (0, import_react57.createElement)("div", { key: id, className: "bt-dsh-item", "data-item": id }, dsh.renderSlot("settings.general.item", {}, { only: id }));
-var PAGE_ICONS = { ...SETTINGS_ICONS, overview: SlidersIcon, roles: import_dsh_client_ui_primitives2.IconUserOutlineMedium, prompts: SlidersIcon, models: SlidersIcon, "bot-models": import_dsh_client_ui_primitives2.IconPersonalizationOutlineMedium, "local-agents": TerminalIcon, connectors: ConnectorIcon, im: ChatsIcon, capabilities: PlugIcon, browser: GlobeIcon, computer: MonitorIcon, schedules: ClockIcon, secrets: KeyIcon, feedback: FeedbackIcon, about: InfoIcon };
+var PAGE_ICONS = { ...SETTINGS_ICONS, overview: SlidersIcon, roles: import_dsh_client_ui_primitives3.IconUserOutlineMedium, prompts: SlidersIcon, models: SlidersIcon, "bot-models": import_dsh_client_ui_primitives3.IconPersonalizationOutlineMedium, "local-agents": TerminalIcon, connectors: ConnectorIcon, im: ChatsIcon, capabilities: PlugIcon, browser: GlobeIcon, computer: MonitorIcon, schedules: ClockIcon, secrets: KeyIcon, feedback: FeedbackIcon, about: InfoIcon };
 var MEMORY_SIZES = [
   { scope: "group", label: "Group memory size", size: 12e3 },
   { scope: "bot", label: "Bot memory size", size: 8e3 },
@@ -41527,7 +41543,7 @@ function SettingsDialog({ page, id, roster, actions, useUpdate, leaving = false,
           onClick: () => actions.openSettings("dsh", row.id)
         }, (0, import_react57.createElement)("span", { className: "bt-settings-icon", "aria-hidden": true }, dsh.renderSlot("settings.section.icon", { size: 16, active: section?.id === row.id }, {
           only: row.id,
-          fallback: (0, import_react57.createElement)(DSH_ICONS[row.id] ?? import_dsh_client_ui_primitives2.IconSettingsOutlineMedium, { size: 16 })
+          fallback: (0, import_react57.createElement)(DSH_ICONS[row.id] ?? import_dsh_client_ui_primitives3.IconSettingsOutlineMedium, { size: 16 })
         })), row.label)),
         (0, import_react57.createElement)("span", { className: "bt-settings-rule", "aria-hidden": true }),
         pages.filter(([key]) => LAST_PAGES.has(key)).map(([key, text]) => pageButton(key, text))
@@ -41678,7 +41694,7 @@ function createConnectionFeedback(onChange, {
 // src/client/settings-shell.js
 var import_react58 = require("react");
 var import_react_dom9 = require("react-dom");
-var import_dsh_client_ui_primitives3 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_dsh_client_ui_primitives4 = require("@deepseek-ai/dsh-client-ui-primitives");
 var SETTINGS_CHILDREN = {
   "settings.launcher": { kind: "single", scope: "root" },
   "settings.trigger": { kind: "single", scope: "root" },
@@ -41828,7 +41844,7 @@ function DesktopUpdatePill({ view, hidden, onOpen }) {
   const error = view.failed || view.presentation?.phase === "error";
   const busy = view.opening || BUSY_PHASES.has(view.presentation?.phase);
   return (0, import_react58.createElement)(
-    import_dsh_client_ui_primitives3.Tooltip,
+    import_dsh_client_ui_primitives4.Tooltip,
     { label: copy2.detail, side: "top" },
     (0, import_react58.createElement)(
       "button",
@@ -41838,7 +41854,7 @@ function DesktopUpdatePill({ view, hidden, onOpen }) {
       (0, import_react58.createElement)(
         "span",
         { className: "bt-dsh-update-icon", "aria-hidden": true },
-        error ? (0, import_react58.createElement)("span", { className: "bt-dsh-update-dot" }) : busy ? (0, import_react58.createElement)(import_dsh_client_ui_primitives3.IconLoadingOutlineRegular, { size: 14, className: "bt-spin" }) : (0, import_react58.createElement)(import_dsh_client_ui_primitives3.IconDownloadOutlineRegular, { size: 14 })
+        error ? (0, import_react58.createElement)("span", { className: "bt-dsh-update-dot" }) : busy ? (0, import_react58.createElement)(import_dsh_client_ui_primitives4.IconLoadingOutlineRegular, { size: 14, className: "bt-spin" }) : (0, import_react58.createElement)(import_dsh_client_ui_primitives4.IconDownloadOutlineRegular, { size: 14 })
       ),
       (0, import_react58.createElement)("span", null, copy2.label)
     )
@@ -41849,7 +41865,7 @@ function DesktopUpdateBadge({ useDesktopUpdate, useConnectionState }) {
   const connection = useConnectionState((value) => value);
   if ((connection === "disconnected" || connection === "connecting") && view.presentation?.phase !== "installing" || !updateShown(view)) return null;
   const copy2 = updateCopy(view);
-  return (0, import_react58.createElement)(import_dsh_client_ui_primitives3.Tooltip, { label: copy2.detail, side: "right" }, (0, import_react58.createElement)("span", { role: "img", "aria-label": copy2.label, className: "bt-dsh-update-badge" }));
+  return (0, import_react58.createElement)(import_dsh_client_ui_primitives4.Tooltip, { label: copy2.detail, side: "right" }, (0, import_react58.createElement)("span", { role: "img", "aria-label": copy2.label, className: "bt-dsh-update-badge" }));
 }
 function TriggerContent({ wide }) {
   return (0, import_react58.createElement)(import_react58.Fragment, null, (0, import_react58.createElement)(GearIcon), wide ? (0, import_react58.createElement)("span", { className: "bt-settings-trigger-label" }, t("Settings")) : null);
@@ -41923,7 +41939,7 @@ function SettingsShell(props) {
         ...shortcut?.keys?.length ? { settingsShortcut: { keys: shortcut.keys, aria: shortcut.aria } } : {}
       }, {
         fallback: (0, import_react58.createElement)(
-          import_dsh_client_ui_primitives3.Tooltip,
+          import_dsh_client_ui_primitives4.Tooltip,
           { disabled: open, label: t("Settings"), shortcutKeys: shortcut?.keys },
           (0, import_react58.createElement)("button", {
             type: "button",
@@ -41936,7 +41952,7 @@ function SettingsShell(props) {
           }, renderSlot("settings.trigger", { wide }))
         )
       }),
-      (0, import_react58.createElement)(import_dsh_client_ui_primitives3.ConnectionIndicator, {
+      (0, import_react58.createElement)(import_dsh_client_ui_primitives4.ConnectionIndicator, {
         state: wide && !installing ? indicator : void 0,
         disconnectedLabel: t("Connection lost. Refresh to retry"),
         connectingLabel: t("Reconnecting"),
@@ -41992,7 +42008,7 @@ function HostReleasePrompt({ useReleaseChange, dismissRelease, reloadPage }) {
   const unknown = t("Unknown");
   const [serviceFrom, serviceTo] = transitionText(change.previous, change.host, unknown);
   const [pageFrom, pageTo] = transitionText(change.page, change.host, unknown);
-  return (0, import_react58.createElement)(import_dsh_client_ui_primitives3.Modal, {
+  return (0, import_react58.createElement)(import_dsh_client_ui_primitives4.Modal, {
     open: true,
     title: t("The service version changed"),
     description: t("This page paused live updates. Reload to load the new version."),
@@ -42002,8 +42018,8 @@ function HostReleasePrompt({ useReleaseChange, dismissRelease, reloadPage }) {
     footer: (0, import_react58.createElement)(
       import_react58.Fragment,
       null,
-      (0, import_react58.createElement)(import_dsh_client_ui_primitives3.Button, { variant: "outline", "data-modal-autofocus": true, onClick: dismissRelease }, t("Not now")),
-      (0, import_react58.createElement)(import_dsh_client_ui_primitives3.Button, { variant: "primary", onClick: reloadPage }, t("Reload to load the new version"))
+      (0, import_react58.createElement)(import_dsh_client_ui_primitives4.Button, { variant: "outline", "data-modal-autofocus": true, onClick: dismissRelease }, t("Not now")),
+      (0, import_react58.createElement)(import_dsh_client_ui_primitives4.Button, { variant: "primary", onClick: reloadPage }, t("Reload to load the new version"))
     )
   }, (0, import_react58.createElement)(
     "div",
@@ -44012,7 +44028,7 @@ function SideEntry({ chatId, entry, actions }) {
       { className: "bt-side-a" },
       entry.status === "cancelled" ? (0, import_react63.createElement)("p", { className: "bt-side-status" }, t("Cancelled")) : null,
       entry.status === "failed" ? (0, import_react63.createElement)("p", { className: "bt-side-fail" }, failureText(entry)) : null,
-      answer !== "" ? (0, import_react63.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: answer, labels: mdLabels(), variant: "compact" }) : null
+      answer !== "" ? (0, import_react63.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: answer, labels: mdLabels(), variant: "compact" }) : null
     )
   );
 }
@@ -44945,7 +44961,7 @@ function MemberLog({ member, room: room2, bot, actions }) {
       "div",
       { key: row.seq, className: "bt-group-msg" },
       (0, import_react68.createElement)("span", { className: "bt-group-name" }, row.name, " · ", messageClock(row.time)),
-      row.detail ? (0, import_react68.createElement)("details", null, (0, import_react68.createElement)("summary", null, row.text), (0, import_react68.createElement)("pre", null, row.detail)) : (0, import_react68.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: row.text, labels: mdLabels(), variant: "compact" })
+      row.detail ? (0, import_react68.createElement)("details", null, (0, import_react68.createElement)("summary", null, row.text), (0, import_react68.createElement)("pre", null, row.detail)) : (0, import_react68.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: row.text, labels: mdLabels(), variant: "compact" })
     ))
   );
 }
@@ -45082,7 +45098,7 @@ function CommandPalette({ start, token, roster, actions, useSessions }) {
   if (people.length) sections.push([t("Bots"), people]);
   const agents = (roster.agents ?? []).filter(() => matchesName("DSH Agent")).map((agent) => ({
     key: agent.id,
-    avatar: (0, import_react69.createElement)("span", { className: "bt-palette-agent" }, (0, import_react69.createElement)(import_dsh_client_ui_primitives.FishLogo, { size: 18 })),
+    avatar: (0, import_react69.createElement)("span", { className: "bt-palette-agent" }, (0, import_react69.createElement)(import_dsh_client_ui_primitives2.FishLogo, { size: 18 })),
     title: "DSH Agent",
     subtitle: t("Plain dsh session"),
     run: () => actions.openAgent(agent.id)
@@ -45714,7 +45730,7 @@ function NewChat({ mode, sectionId = null, paneLeft, roster, actions }) {
       inputRef.current?.focus();
     } });
     if ((roster.agents ?? []).length === 0 && actions.addAgent) {
-      options.push({ key: "agent", icon: (0, import_react72.createElement)(import_dsh_client_ui_primitives.FishLogo, { size: 16 }), label: t("Add DSH Agent"), run: () => run2(async () => {
+      options.push({ key: "agent", icon: (0, import_react72.createElement)(import_dsh_client_ui_primitives2.FishLogo, { size: 16 }), label: t("Add DSH Agent"), run: () => run2(async () => {
         await actions.addAgent();
         close();
       }) });
@@ -47039,7 +47055,7 @@ function CopyTaskText({ text, label }) {
     title: status || label,
     onClick: async () => {
       try {
-        setStatus(await (0, import_dsh_client_ui_primitives.writeClipboard)(text) ? t("Copied") : t("Copy failed"));
+        setStatus(await (0, import_dsh_client_ui_primitives2.writeClipboard)(text) ? t("Copied") : t("Copy failed"));
       } catch {
         setStatus(t("Copy failed"));
       }
@@ -47097,7 +47113,7 @@ function TaskContent({ header, panelId, selectedId, text, sections, explain, exp
       { className: "bt-error", role: "alert" },
       explanationFor(block).error,
       (0, import_react78.createElement)("button", { type: "button", className: "bt-soft", onClick: () => retry((n) => n + 1) }, t("Retry"))
-    ) : explanationFor(block)?.text ? (0, import_react78.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: explanationFor(block).text, labels: mdLabels(), variant: "compact" }) : (0, import_react78.createElement)("p", { role: "status" }, t("Explaining this message…"))
+    ) : explanationFor(block)?.text ? (0, import_react78.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: explanationFor(block).text, labels: mdLabels(), variant: "compact" }) : (0, import_react78.createElement)("p", { role: "status" }, t("Explaining this message…"))
   ) : raw || search ? (0, import_react78.createElement)("pre", null, block.parts.map((piece, i) => (0, import_react78.createElement)(
     "span",
     { key: i },
@@ -47106,7 +47122,7 @@ function TaskContent({ header, panelId, selectedId, text, sections, explain, exp
       "data-current": block.offset + i - 1 === index
     }, query) : null,
     piece
-  ))) : (0, import_react78.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text: block.text, labels: mdLabels(), variant: "compact" });
+  ))) : (0, import_react78.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text: block.text, labels: mdLabels(), variant: "compact" });
   (0, import_react78.useEffect)(() => {
     active.current?.scrollIntoView({ block: "nearest" });
   }, [query, index]);
@@ -47762,7 +47778,7 @@ function ResultDocument({ roomId, taskId, file }) {
     "details",
     { onToggle: (event) => setOpen(event.currentTarget.open) },
     (0, import_react83.createElement)("summary", { className: "bt-result-document" }, file.name),
-    open && (error ? (0, import_react83.createElement)("p", { role: "alert" }, error) : text === null ? (0, import_react83.createElement)("p", { role: "status" }, t("Loading…")) : (0, import_react83.createElement)("div", { className: "bt-project-markdown" }, (0, import_react83.createElement)(import_dsh_client_ui_primitives.MarkdownText, { text, labels: mdLabels(), variant: "compact" })))
+    open && (error ? (0, import_react83.createElement)("p", { role: "alert" }, error) : text === null ? (0, import_react83.createElement)("p", { role: "status" }, t("Loading…")) : (0, import_react83.createElement)("div", { className: "bt-project-markdown" }, (0, import_react83.createElement)(import_dsh_client_ui_primitives2.MarkdownText, { text, labels: mdLabels(), variant: "compact" })))
   );
 }
 function TaskResults({ roomId, taskId, detail }) {
