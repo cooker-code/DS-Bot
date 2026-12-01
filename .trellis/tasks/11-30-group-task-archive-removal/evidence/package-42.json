@@ -1,0 +1,13 @@
+{
+  "source": "d4cd4b3238f1589d6c4822501cc60a0c9f2ecfa6",
+  "branch": "dev",
+  "displayVersion": "0.3.10.42",
+  "npmVersion": "0.3.10-local.42",
+  "package": "<repo>/ds-bot/ds-bot-0.3.10-local.42.tgz",
+  "size": 1814581,
+  "unpackedSize": 6680502,
+  "entryCount": 195,
+  "filesComparedWithGit": 195,
+  "removedArchiveModuleAbsent": true,
+  "removedClientFeatureAbsent": true
+}
