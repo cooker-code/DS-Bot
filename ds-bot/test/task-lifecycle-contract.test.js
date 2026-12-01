@@ -113,7 +113,10 @@ test('Chinese defaults preserve old versions, user content and their SQLite stat
 
 test('read-only old defaults display a Chinese translation without inventing a saved version', async t => {
   const fixture = await host(t, state => {
-    state.roleDefinitions = { reception: { id: 'reception', name: 'Reception', source: 'builtin', version: 1, enabled: true, description: '' } }
+    state.roleDefinitions = {
+      reception: { id: 'reception', name: 'Reception', source: 'builtin', version: 1, enabled: true, description: '' },
+      testing: { id: 'testing', name: 'Testing', source: 'builtin', version: 1, enabled: true, description: '' },
+    }
     state.rolePromptVersions = [
       { id: 'saved-admin', roleId: 'reception', version: 1, active: false, source: 'builtin', content: LEGACY_ROLE_PROMPTS.reception },
       { id: 'saved-admin', roleId: 'reception', version: 2, active: true, source: 'builtin', content: LEGACY_ROLE_PROMPTS.reception },
