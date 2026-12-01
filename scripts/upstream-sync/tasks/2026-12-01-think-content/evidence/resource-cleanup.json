@@ -1,0 +1,27 @@
+{
+  "testScriptProcesses": [],
+  "benchProcessSurvivors": [],
+  "testPortsListening": {
+    "3197": false,
+    "8897": false,
+    "3181": false,
+    "8881": false,
+    "3177": false,
+    "8877": false
+  },
+  "removedBenchDirectories": [
+    ".dsh-test-think-content",
+    ".dsh-test-check-smoke-8",
+    ".dsh-test-think-base"
+  ],
+  "browser": {
+    "ownedPids": [
+      60750,
+      60751,
+      60752
+    ],
+    "survivors": [],
+    "remainingTemporaryDirectories": [],
+    "browserClosed": true
+  }
+}

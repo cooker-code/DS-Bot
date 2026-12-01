@@ -1,0 +1,7 @@
+evidence/*.log
+evidence/lint.json
+evidence/scan-baseline.json
+evidence/scan-candidate.json
+evidence/scan-changed.json
+evidence/smoke/
+evidence/lint-baseline.json

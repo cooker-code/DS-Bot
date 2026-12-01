@@ -1,0 +1,11 @@
+{
+  "passed": [
+    "Live thinking can expand fully without forcing an inner scroll jump",
+    "Full Markdown renders all 28 paragraphs, strong headings, lists, code and both endpoint markers",
+    "Full thinking returns to the 140px compact preview and toggles with the keyboard",
+    "Reloaded saved thinking retains the complete first and last paragraphs",
+    "Narrow view reaches the final paragraph without horizontal page overflow",
+    "A group member conversation, matching the reported screen, expands completely and reaches the final paragraph"
+  ],
+  "pageErrors": []
+}

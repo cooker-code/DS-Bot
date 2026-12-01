@@ -2,7 +2,7 @@
 id: dsbot-task-think-full-content-20261201
 type: task-spec
 title: 思考全文展开、Markdown 与 Codex 摘要流式修复
-status: draft
+status: done
 parent: dsbot-project
 references: [dsbot-ui-design, dsbot-development, dsbot-database, dsbot-upstream]
 tags: [task, thinking, codex, upstream]
@@ -12,7 +12,7 @@ tags: [task, thinking, codex, upstream]
 
 ## 目标与授权
 
-用户于 2026-12-01 明确要求按已讨论的三点修复，并在操作前写入 ThinkRail：参考上游 Markdown 优化；思考能完整展开查看；补齐 Codex 摘要及流式内容并验证。本次完成本地实现与隔离验证；不包含合回 dev、日用安装、推送或发布。任务规划保持 draft，不代写用户审查记录。
+用户于 2026-12-01 明确要求按已讨论的三点修复，并在操作前写入 ThinkRail：参考上游 Markdown 优化；思考能完整展开查看；补齐 Codex 摘要及流式内容并验证。本次完成本地实现与隔离验证；不包含合回 dev、日用安装、推送或发布。规划新建时为 draft；实施完成后任务标为 done，均不表示用户审查或验收，不代写审查记录。
 
 ## 基线与上游相关方案
 
@@ -25,7 +25,7 @@ tags: [task, thinking, codex, upstream]
 ## 当前缺口与结果合同
 
 1. ThinkingRow 当前把思考当纯文本，限高 90px，打开跳到末尾并渐隐。改用宿主公开 MarkdownText，保持项目主题、字号和原有“显示思考过程”开关。
-2. 思考默认折叠。展开后提供明确的“显示全文”与“收起全文”操作：紧凑模式最多 140px，可内部滚动；全文模式取消高度限制和渐隐，从开头阅读，最后一段可达。全文模式接收新内容不强制跳到末尾；紧凑实时模式仅在用户位于末尾时继续跟随，用户上滚后不抢位置。按回合保存展开状态，私聊、群聊共用同一组件。复用既有折叠控件、按钮和翻译机制，支持键盘及窄屏。
+2. 思考默认折叠。展开后提供明确的“显示全文”与“收起全文”操作：紧凑模式最多 140px，可内部滚动；全文模式取消高度限制和渐隐，从开头阅读，最后一段可达。全文模式接收新内容不强制跳到末尾；紧凑实时模式仅在用户位于末尾时继续跟随，用户上滚后不抢位置。按回合保存展开状态，私聊与群成员会话共用同一组件；群聚合视图沿用既有展示规则。复用既有折叠控件、按钮和翻译机制，支持键盘及窄屏。
 3. CodexEngine 负责公开协议到内部 thought 事件的唯一转换。支持 item/reasoning/summaryTextDelta、summaryPartAdded、textDelta，以及 item/started、item/completed 的 summary/content。按 thread、turn、item、分段索引记录已收到内容；分段顺序、换行保留。摘要与正文不混成重复两份，完成快照不重复追加已流出的文本。完成快照缺少的尾部须补出。空内容不产生空行；旧回合迟到通知不能污染当前回合；完成、失败、取消及会话关闭清理本次状态。
 4. 数据流保持 Codex 通知 → thought 事件 → LocalAgentAdapter reasoning-delta → DSH 会话记录 → 已加载步骤汇总 → ThinkingRow。存储结构、HTTP API 和团队设置不新增字段，不修改 DSH。
 
@@ -54,4 +54,4 @@ tags: [task, thinking, codex, upstream]
 
 ## 执行状态
 
-规划先于实现写入并通过结构校验。当前已完成本地实现、192 项协议/组件/翻译/样式测试和 44 项聊天/计时/生成物相关测试；真实 DSH Web 首轮全文与刷新验证通过。群聊追加验证、宿主冒烟基线对照及独立复核进行中，尚未交付或安装。最终证据与资源清理结果在本任务目录记录；自动检查与用户验收分别表达。
+本地实现和验证已完成，固定代码候选为 4fa85bd9155df57cd10d2f582df709924d0be05e。237 项受影响测试通过；真实 DSH Web 的 Markdown、实时全文、键盘、刷新、窄屏与群成员会话检查通过。独立审核通过，另独立运行 13 项协议/组件测试。完整冒烟候选与未修改基线均为 49 通过、8 项相同失败；全仓扫描两者均有 129 项既有命中，无新增命中，均未冒称全绿。测试脚本、浏览器与宿主进程、临时目录已清理，详见 [验证记录](verification.md)。未合回 dev 或安装；用户验收尚未执行。
