@@ -1,0 +1,9 @@
+== build    ok (0 s)
+
+unit     skipped
+build    ok         0 s  /Users/blank/wangliang/gitcode/DS-Bot/shots/check-20261201-1204/logs/build.log
+lint     skipped
+smoke    skipped
+web      skipped
+total 0 s; screenshots: /Users/blank/wangliang/gitcode/DS-Bot/shots/check-20261201-1204
+check passed

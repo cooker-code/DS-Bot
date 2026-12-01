@@ -64,7 +64,7 @@ function catalog(state) {
 }
 function definitions(state) {
   const saved = catalog(state).definitions
-  return Object.fromEntries([...new Set([...TASK_ROLE_IDS, ...Object.keys(saved)])].map(id => [id, { ...(has(BUILTINS, id) ? { ...BUILTINS[id], description: ROLE_DESCRIPTIONS[id], protocol: id, source: 'builtin' } : {}), ...saved[id], id, protected: has(BUILTINS, id) && BUILTINS[id].protected }]))
+  return Object.fromEntries([...new Set([...TASK_ROLE_IDS, ...Object.keys(saved)])].filter(id => !saved[id]?.deletedAt).map(id => [id, { ...(has(BUILTINS, id) ? { ...BUILTINS[id], description: ROLE_DESCRIPTIONS[id], protocol: id, source: 'builtin' } : {}), ...saved[id], id, protected: has(BUILTINS, id) && BUILTINS[id].protected }]))
 }
 function activePrompt(state, role) {
   const saved = catalog(state).prompts.filter(item => item?.roleId === role && item.active !== false).sort((a, b) => a.version - b.version || a.createdAt - b.createdAt).at(-1)
@@ -367,6 +367,7 @@ export function install(rt) {
         const oldPrompts = rt.state.rolePromptVersions, oldDefinitions = rt.state.roleDefinitions, oldBindings = rt.state.roleApiBindings, oldEvents = rt.state.roleConfigEvents, oldVersion = rt.state.roleCatalogVersion
         try {
           ensureCatalog(rt.state)
+          if (!has(definitions(rt.state), role)) throw new Error('Unknown role.')
           const current = activePrompt(rt.state, role)
           if (!Number.isSafeInteger(body.expectedVersion) || body.expectedVersion !== current.version) throw new Error('Read the current role prompt before changing it.')
           result = { id: current.id, roleId: role, version: current.version + 1, purpose: body.purpose === undefined ? current.purpose : text(body.purpose, 'Prompt purpose', 200), content, active: true, source: 'user', createdAt: Date.now(), createdBy: 'user' }
@@ -419,6 +420,7 @@ export function install(rt) {
         try {
           ensureCatalog(rt.state)
           const current = definitions(rt.state)[id]
+          if (!current) throw new Error('Unknown role.')
           if (body.expectedVersion !== current.version) throw new Error('Read the current role definition before changing it.')
           if (body.name !== undefined) checkRoleName(rt.state, text(body.name, 'Role name', 120), id)
           result = { ...current, ...(protocol !== undefined && { protocol, stages: clone(BUILTINS[protocol].stages) }), ...(tools !== undefined && { tools }), name: body.name === undefined ? current.name : text(body.name, 'Role name', 120), description: body.description === undefined ? current.description : cleanDescription(body.description), enabled: body.enabled === undefined ? current.enabled !== false : body.enabled === true, version: current.version + 1, changedAt: Date.now(), changedBy: 'user' }
@@ -436,6 +438,37 @@ export function install(rt) {
       } })
       for (const room of Object.values(rt.state.rooms ?? {})) for (const card of Object.values(room.projectCards ?? {})) if (card.lifecycle) await rt.taskLifecycleChanged?.(room.id, card.id)
       return clone(result)
+    },
+    async deleteTaskRoleDefinition(body = {}) {
+      await rt.load()
+      const id = roleId(body.roleId)
+      let result
+      await rt.save({ required: true, mutate() {
+        const old = { roleDefinitions: rt.state.roleDefinitions, rolePromptVersions: rt.state.rolePromptVersions, roleApiBindings: rt.state.roleApiBindings, roleConfigEvents: rt.state.roleConfigEvents, roleCatalogVersion: rt.state.roleCatalogVersion }
+        const undo = () => Object.assign(rt.state, old)
+        try {
+          ensureCatalog(rt.state)
+          const current = definitions(rt.state)[id]
+          if (!current) throw new Error('Unknown role.')
+          if (current.protected) throw new Error('Administrator and task assistant roles cannot be deleted.')
+          if (body.expectedVersion !== current.version) throw new Error('Read the current role definition before changing it.')
+          for (const room of Object.values(rt.state.rooms ?? {})) {
+            if (roleBindingsForRoom(room, rt.state).roles[id]?.members.length) throw new Error('Remove this role from group members before deleting it.')
+            for (const card of Object.values(room.projectCards ?? {})) {
+              if (card.lifecycle?.terminal || card.lifecycle?.stages?.overall?.state === 'completed' || (!card.lifecycle && ['done', 'cancelled'].includes(card.status))) continue
+              if (card.plans?.at(-1)?.nodes?.some(node => taskRoleForNode(node) === id) || card.rounds?.some(round => !round.result && round.roleSnapshots?.some(snapshot => snapshot.roleId === id))) throw new Error('This role is used by an unfinished task. Revise or finish that task before deleting it.')
+            }
+          }
+          result = { ...current, enabled: false, deletedAt: Date.now(), deletedBy: 'user', version: current.version + 1 }
+          // Keep a tombstone so builtin seeding cannot resurrect it, and historical
+          // role versions and adopted task snapshots stay attributable.
+          rt.state.roleDefinitions = { ...rt.state.roleDefinitions, [id]: result }
+          rt.state.roleCatalogVersion = (old.roleCatalogVersion ?? 0) + 1
+          appendEvent(rt.state, { id: randomUUID(), kind: 'definition_deleted', roleId: id, at: result.deletedAt, by: 'user', beforeVersion: current.version, afterVersion: result.version, before: clone(current), after: clone(result) })
+          return undo
+        } catch (error) { undo(); throw error }
+      } })
+      return { id: result.id, deleted: true, version: result.version }
     },
   })
 }

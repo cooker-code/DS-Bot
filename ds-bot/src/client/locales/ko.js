@@ -1,6 +1,19 @@
 // Korean (ko) localization for DS Bot client and DSH settings namespaces.
 
 export const KO = {
+  "Delete role": "역할 삭제",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} 역할을 삭제할까요? 먼저 그룹 배정과 미완료 작업의 참조를 해제하세요. 기록은 유지됩니다.",
+  "Administrator and task assistant roles cannot be deleted.": "관리자와 작업 도우미 역할은 삭제할 수 없습니다.",
+  "Remove this role from group members before deleting it.": "삭제하기 전에 그룹 구성원의 이 역할 배정을 해제하세요.",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "미완료 작업에서 이 역할을 사용 중입니다. 삭제하기 전에 작업을 수정하거나 완료하세요.",
+
+  "Define roles here, then assign them in each group.": "여기서 역할을 정의한 다음 각 그룹에 배정하세요.",
+  "Roles use the shared definitions in Settings.": "역할은 설정의 공통 정의를 사용합니다.",
+  "Personal profile": "개인 소개",
+  "Expertise and preferences": "전문 분야와 선호",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "전문 분야, 소통 방식, 지속적인 선호를 기록합니다. 그룹 내 책임은 배정된 역할과 작업으로 결정됩니다.",
+  "Describe this Bot’s expertise and preferences…": "이 Bot의 전문 분야와 선호를 설명하세요…",
+
   "Chinese translation of the system instructions. The saved version is unchanged.": "시스템 지침의 중국어 번역입니다. 저장된 버전은 변경되지 않았습니다.",
   "Hand off task to assistant": "작업 도우미에게 인계",
   "Retry task handoff": "작업 인계 재시도",

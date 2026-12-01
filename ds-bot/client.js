@@ -531,6 +531,17 @@ function convertHostErrors(pairs) {
 
 // src/client/locales/ja.js
 var JA = {
+  "Delete role": "役割を削除",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} を削除しますか？グループの割り当てと未完了タスクでの使用を先に解除してください。履歴は残ります。",
+  "Administrator and task assistant roles cannot be deleted.": "管理者とタスクアシスタントの役割は削除できません。",
+  "Remove this role from group members before deleting it.": "削除する前にグループメンバーからこの役割の割り当てを解除してください。",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "この役割は未完了タスクで使用中です。削除する前にタスクを修正または完了してください。",
+  "Define roles here, then assign them in each group.": "ここで役割を定義し、各グループに割り当てます。",
+  "Roles use the shared definitions in Settings.": "役割は設定の共通定義を使用します。",
+  "Personal profile": "個人プロフィール",
+  "Expertise and preferences": "専門分野と好み",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "専門分野、コミュニケーションのスタイル、長期的な好みを記録します。グループでの責務は割り当てられた役割とタスクで決まります。",
+  "Describe this Bot’s expertise and preferences…": "この Bot の専門分野と好みを記述…",
   "Chinese translation of the system instructions. The saved version is unchanged.": "システム指示の中国語訳です。保存済みの版は変更されていません。",
   "Hand off task to assistant": "タスクアシスタントに引き継ぐ",
   "Retry task handoff": "タスクの引き継ぎを再試行",
@@ -3386,6 +3397,17 @@ var DSH_JA = {
 
 // src/client/locales/ko.js
 var KO = {
+  "Delete role": "역할 삭제",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} 역할을 삭제할까요? 먼저 그룹 배정과 미완료 작업의 참조를 해제하세요. 기록은 유지됩니다.",
+  "Administrator and task assistant roles cannot be deleted.": "관리자와 작업 도우미 역할은 삭제할 수 없습니다.",
+  "Remove this role from group members before deleting it.": "삭제하기 전에 그룹 구성원의 이 역할 배정을 해제하세요.",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "미완료 작업에서 이 역할을 사용 중입니다. 삭제하기 전에 작업을 수정하거나 완료하세요.",
+  "Define roles here, then assign them in each group.": "여기서 역할을 정의한 다음 각 그룹에 배정하세요.",
+  "Roles use the shared definitions in Settings.": "역할은 설정의 공통 정의를 사용합니다.",
+  "Personal profile": "개인 소개",
+  "Expertise and preferences": "전문 분야와 선호",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "전문 분야, 소통 방식, 지속적인 선호를 기록합니다. 그룹 내 책임은 배정된 역할과 작업으로 결정됩니다.",
+  "Describe this Bot’s expertise and preferences…": "이 Bot의 전문 분야와 선호를 설명하세요…",
   "Chinese translation of the system instructions. The saved version is unchanged.": "시스템 지침의 중국어 번역입니다. 저장된 버전은 변경되지 않았습니다.",
   "Hand off task to assistant": "작업 도우미에게 인계",
   "Retry task handoff": "작업 인계 재시도",
@@ -6286,6 +6308,17 @@ var DSH_KO = {
 
 // src/client/locales/es.js
 var ES = {
+  "Delete role": "Eliminar rol",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "¿Eliminar {name}? Primero quita las asignaciones del grupo y su uso en tareas pendientes. Se conserva el historial.",
+  "Administrator and task assistant roles cannot be deleted.": "No se pueden eliminar los roles de administrador y asistente de tareas.",
+  "Remove this role from group members before deleting it.": "Quita este rol de los miembros del grupo antes de eliminarlo.",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "Una tarea pendiente usa este rol. Modifica o termina la tarea antes de eliminarlo.",
+  "Define roles here, then assign them in each group.": "Define los roles aquí y asígnalos en cada grupo.",
+  "Roles use the shared definitions in Settings.": "Los roles usan las definiciones compartidas de Ajustes.",
+  "Personal profile": "Perfil personal",
+  "Expertise and preferences": "Especialidad y preferencias",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "Conocimientos, estilo de comunicación y preferencias duraderas. Las responsabilidades del grupo dependen de los roles y tareas asignados.",
+  "Describe this Bot’s expertise and preferences…": "Describe la especialidad y las preferencias de este Bot…",
   "Chinese translation of the system instructions. The saved version is unchanged.": "Traducción al chino de las instrucciones del sistema. La versión guardada no cambia.",
   "Hand off task to assistant": "Transferir al asistente de tareas",
   "Retry task handoff": "Reintentar transferencia de tarea",
@@ -9186,6 +9219,17 @@ var DSH_ES = {
 
 // src/client/locales/fr.js
 var FR = {
+  "Delete role": "Supprimer le rôle",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "Supprimer {name} ? Retirez d’abord les attributions du groupe et les références des tâches en cours. L’historique est conservé.",
+  "Administrator and task assistant roles cannot be deleted.": "Les rôles d’administrateur et d’assistant de tâches ne peuvent pas être supprimés.",
+  "Remove this role from group members before deleting it.": "Retirez ce rôle des membres du groupe avant de le supprimer.",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "Ce rôle est utilisé par une tâche inachevée. Modifiez ou terminez cette tâche avant de le supprimer.",
+  "Define roles here, then assign them in each group.": "Définissez les rôles ici, puis attribuez-les dans chaque groupe.",
+  "Roles use the shared definitions in Settings.": "Les rôles utilisent les définitions partagées des paramètres.",
+  "Personal profile": "Profil personnel",
+  "Expertise and preferences": "Expertise et préférences",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "Compétences, style de communication et préférences durables. Les responsabilités dans le groupe dépendent des rôles et tâches attribués.",
+  "Describe this Bot’s expertise and preferences…": "Décrivez l’expertise et les préférences de ce Bot…",
   "Chinese translation of the system instructions. The saved version is unchanged.": "Traduction chinoise des consignes système. La version enregistrée reste inchangée.",
   "Hand off task to assistant": "Transmettre à l’assistant de tâches",
   "Retry task handoff": "Réessayer la transmission",
@@ -12041,6 +12085,17 @@ var DSH_FR = {
 
 // src/client/locales/de.js
 var DE = {
+  "Delete role": "Rolle löschen",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} löschen? Zuerst Gruppenzuweisungen und Verweise in offenen Aufgaben entfernen. Der Verlauf bleibt erhalten.",
+  "Administrator and task assistant roles cannot be deleted.": "Die Rollen Administrator und Aufgabenassistent können nicht gelöscht werden.",
+  "Remove this role from group members before deleting it.": "Diese Rolle vor dem Löschen von den Gruppenmitgliedern entfernen.",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "Eine offene Aufgabe verwendet diese Rolle. Die Aufgabe vor dem Löschen ändern oder abschließen.",
+  "Define roles here, then assign them in each group.": "Rollen hier definieren und dann in den einzelnen Gruppen zuweisen.",
+  "Roles use the shared definitions in Settings.": "Rollen verwenden die gemeinsamen Definitionen aus den Einstellungen.",
+  "Personal profile": "Persönliches Profil",
+  "Expertise and preferences": "Fachkenntnisse und Vorlieben",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "Fachkenntnisse, Kommunikationsstil und dauerhafte Vorlieben. Die Verantwortung in der Gruppe ergibt sich aus zugewiesenen Rollen und Aufgaben.",
+  "Describe this Bot’s expertise and preferences…": "Fachkenntnisse und Vorlieben dieses Bots beschreiben…",
   "Chinese translation of the system instructions. The saved version is unchanged.": "Chinesische Übersetzung der Systemanweisungen. Die gespeicherte Version bleibt unverändert.",
   "Hand off task to assistant": "An den Aufgabenassistenten übergeben",
   "Retry task handoff": "Aufgabenübergabe erneut versuchen",
@@ -14942,6 +14997,17 @@ var DSH_DE = {
 // src/client/i18n.js
 var NAMESPACE = "ds-bot";
 var ZH = {
+  "Delete role": "删除角色",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "删除 {name}？请先解除群内分配并处理使用它的未完成任务。历史记录会保留。",
+  "Administrator and task assistant roles cannot be deleted.": "管理员和任务助理角色不能删除。",
+  "Remove this role from group members before deleting it.": "请先解除群成员对这个角色的分配，再删除角色。",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "这个角色仍被未完成任务使用，请先调整或完成相关任务。",
+  "Define roles here, then assign them in each group.": "在这里定义角色，再到各群分配。",
+  "Roles use the shared definitions in Settings.": "角色复用设置中的统一定义。",
+  "Personal profile": "个人说明",
+  "Expertise and preferences": "专长与偏好",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "记录专业特长、沟通风格和长期偏好。群内职责由已分配的角色和任务决定。",
+  "Describe this Bot’s expertise and preferences…": "描述这个 Bot 的专长与偏好…",
   "Plan version": "计划版本",
   "{completed} of {total} completed": "已完成 {completed} / {total}",
   "Waiting for dependencies": "等待前置工作",
@@ -22861,16 +22927,16 @@ function BotSettingsForm({ bot, roster, actions, run: run2 }) {
     ),
     (0, import_react18.createElement)(
       Card,
-      { title: t("Instructions") },
+      { title: t("Personal profile") },
       (0, import_react18.createElement)(MarkdownSetting, {
         key: bot.id,
         settings: true,
         readOnly: roster.readOnly,
-        title: t("What this Bot does"),
-        hint: t("Its job on the team. Part of the Bot's system prompt."),
-        label: t("Instructions"),
+        title: t("Expertise and preferences"),
+        hint: t("Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks."),
+        label: t("Personal profile"),
         value: bot.instructions,
-        placeholder: t("What this Bot is responsible for…"),
+        placeholder: t("Describe this Bot’s expertise and preferences…"),
         onSave: (instructions) => save({ instructions })
       })
     ),
@@ -35573,9 +35639,6 @@ function PermissionPicker({ catalog, saved, onPick, repick = false }) {
   );
 }
 
-// src/shared/task-roles.js
-var REQUIRED_ROLE_TOOLS = Object.freeze(["project_task", "message_bot", "ask_user"]);
-
 // src/client/task-role-settings.js
 var import_react44 = require("react");
 var import_react_dom7 = require("react-dom");
@@ -35586,27 +35649,6 @@ var orderedRoles = (roles) => asList(roles).sort((a, b) => {
   const rank = (role) => role.id === "reception" ? 0 : role.id === "coordination" ? 1 : 2;
   return rank(a) - rank(b);
 });
-var ACTION_LABELS = {
-  read: "Read task",
-  roles: "View team roles",
-  reply: "Reply to user",
-  delegate: "Hand off task to assistant",
-  retry_handoff: "Retry task handoff",
-  report: "Report task progress",
-  submit_requirements: "Define requirements",
-  resolve_issue: "Resolve issues",
-  inspect_recovery: "Inspect recovery",
-  resume: "Resume work",
-  takeover: "Reassign work",
-  clarify: "Ask for clarification",
-  start: "Start work",
-  checkpoint: "Save progress",
-  submit: "Submit result",
-  block: "Report blocker",
-  return_for_changes: "Request changes",
-  record_merge: "Record merge result",
-  integrate: "Merge approved changes"
-};
 var PROTOCOL_LABELS = {
   development: "Implementation and research",
   testing: "Independent review",
@@ -35615,21 +35657,17 @@ var PROTOCOL_LABELS = {
 function latestPrompt(prompts, roleId) {
   return prompts.filter((prompt) => prompt.roleId === roleId && prompt.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
 }
-function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditingChange }) {
+function RoleDefinition({ role, protocols, readOnly, onUpdated, onEditingChange }) {
   const [editing, setEditing] = (0, import_react44.useState)(false);
   const [name, setName] = (0, import_react44.useState)(role.name ?? "");
   const [protocol, setProtocol] = (0, import_react44.useState)(role.protocol ?? role.id);
   const [enabled, setEnabled] = (0, import_react44.useState)(role.enabled !== false);
-  const [selected, setSelected] = (0, import_react44.useState)(role.tools ?? null);
-  const [search, setSearch] = (0, import_react44.useState)("");
   const [busy, setBusy] = (0, import_react44.useState)(false);
   const [error, setError] = (0, import_react44.useState)("");
   const reset = () => {
     setName(role.name ?? "");
     setProtocol(role.protocol ?? role.id);
     setEnabled(role.enabled !== false);
-    setSelected(role.tools ?? null);
-    setSearch("");
     setError("");
   };
   const save = async () => {
@@ -35640,7 +35678,6 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditing
       await call("update-task-role-definition", {
         roleId: role.id,
         expectedVersion: role.version,
-        tools: selected,
         ...!role.protected && { name: name.trim(), enabled, ...role.source === "user" && { protocol } }
       });
       setEditing(false);
@@ -35652,9 +35689,6 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditing
       setBusy(false);
     }
   };
-  const names = [.../* @__PURE__ */ new Set([...tools.map((tool) => tool.name), ...selected ?? []])].sort();
-  const required = REQUIRED_ROLE_TOOLS;
-  const pick2 = (tool) => setSelected((current) => current.includes(tool) ? current.filter((name2) => name2 !== tool) : [...current, tool]);
   return (0, import_react44.createElement)(
     "section",
     { className: "bt-role-definition" },
@@ -35663,7 +35697,7 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditing
       { className: "bt-role-heading" },
       (0, import_react44.createElement)("h3", null, t(roleLabel(role))),
       !role.protected ? (0, import_react44.createElement)("span", { className: "bt-tag" }, t(role.enabled === false ? "Disabled" : "Enabled")) : null,
-      !readOnly && !editing ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: () => {
+      !readOnly && !role.protected && !editing ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", onClick: () => {
         reset();
         setEditing(true);
         onEditingChange("definition", true);
@@ -35679,29 +35713,6 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditing
         role.source === "user" ? (0, import_react44.createElement)(ProtocolPicker, { protocols, value: protocol, disabled: busy || !!readOnly, onChange: setProtocol }) : null,
         (0, import_react44.createElement)("label", { className: "bt-role-enabled" }, (0, import_react44.createElement)("input", { type: "checkbox", checked: enabled, disabled: busy || !!readOnly, onChange: (event) => setEnabled(event.target.checked) }), t("Enabled"))
       ) : null,
-      (0, import_react44.createElement)("label", { className: "bt-role-enabled" }, (0, import_react44.createElement)("input", {
-        type: "checkbox",
-        checked: selected === null,
-        disabled: busy || !!readOnly,
-        onChange: (event) => setSelected(event.target.checked ? null : [...required])
-      }), t("Use all available tools")),
-      selected !== null ? (0, import_react44.createElement)(
-        "div",
-        { className: "bt-role-tool-picker" },
-        (0, import_react44.createElement)("input", { className: "bt-input", type: "search", value: search, placeholder: t("Search tools"), "aria-label": t("Search tools"), onChange: (event) => setSearch(event.target.value) }),
-        (0, import_react44.createElement)(
-          "div",
-          { className: "bt-role-tool-list", role: "group", "aria-label": t("Allowed tools") },
-          names.filter((name2) => name2.toLowerCase().includes(search.toLowerCase())).map((name2) => (0, import_react44.createElement)(
-            "label",
-            { key: name2, className: "bt-role-enabled" },
-            (0, import_react44.createElement)("input", { type: "checkbox", checked: required.includes(name2) || selected.includes(name2), disabled: busy || !!readOnly || required.includes(name2), onChange: () => pick2(name2) }),
-            (0, import_react44.createElement)("span", null, name2),
-            required.includes(name2) ? (0, import_react44.createElement)("span", { className: "bt-set-hint" }, t("Required")) : null
-          ))
-        )
-      ) : null,
-      (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("Task, messaging, and question tools remain available. Other permissions still apply. Local agents manage their own native tools.")),
       (0, import_react44.createElement)(
         "div",
         { className: "bt-role-prompt-actions" },
@@ -35712,11 +35723,7 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditing
           onEditingChange("definition", false);
         } }, t("Cancel"))
       )
-    ) : (0, import_react44.createElement)(
-      "div",
-      { className: "bt-role-definition-body" },
-      (0, import_react44.createElement)("span", { className: "bt-set-hint" }, t("Allowed tools") + ": " + (role.tools == null ? t("All available tools") : t("{count} selected tools", { count: (/* @__PURE__ */ new Set([...role.tools, ...required])).size })))
-    ),
+    ) : null,
     (0, import_react44.createElement)(MarkdownSetting, { title: t("Role description"), label: t("Description for {role}", { role: t(roleLabel(role)) }), settings: true, value: role.description ?? "", maxLength: 2e4, readOnly: readOnly || busy, placeholder: t("No role description yet."), onEditingChange: (active) => onEditingChange("description", active), onSave: async (description) => {
       await call("update-task-role-definition", { roleId: role.id, expectedVersion: role.version, description });
       onUpdated();
@@ -35724,9 +35731,48 @@ function RoleDefinition({ role, tools, protocols, readOnly, onUpdated, onEditing
     error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null
   );
 }
-function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditingChange }) {
+function RoleDeletion({ role, readOnly, disabled, onUpdated, onEditingChange }) {
+  const [confirming, setConfirming] = (0, import_react44.useState)(false);
+  const [busy, setBusy] = (0, import_react44.useState)(false);
+  const [error, setError] = (0, import_react44.useState)("");
+  const cancelDelete = () => {
+    setConfirming(false);
+    setError("");
+    onEditingChange("delete", false);
+  };
+  const remove = async () => {
+    if (readOnly || role.protected || busy || !confirming) return;
+    setBusy(true);
+    setError("");
+    try {
+      await call("delete-task-role-definition", { roleId: role.id, expectedVersion: role.version });
+      cancelDelete();
+      onUpdated();
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (readOnly || role.protected) return null;
+  return (0, import_react44.createElement)(
+    "div",
+    { className: "bt-role-definition-body" },
+    confirming ? (0, import_react44.createElement)("p", { className: "bt-set-hint", role: "status" }, t("Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.", { name: t(roleLabel(role)) })) : null,
+    (0, import_react44.createElement)(
+      "div",
+      { className: "bt-role-prompt-actions" },
+      (0, import_react44.createElement)("button", { type: "button", className: "bt-mini bt-danger", disabled: busy || !confirming && disabled, onClick: confirming ? remove : () => {
+        setConfirming(true);
+        onEditingChange("delete", true);
+      } }, t("Delete role")),
+      confirming ? (0, import_react44.createElement)("button", { type: "button", className: "bt-mini", disabled: busy, onClick: cancelDelete }, t("Cancel")) : null
+    ),
+    error ? (0, import_react44.createElement)("p", { role: "alert", className: "bt-task-error" }, error) : null
+  );
+}
+function RolePrompt({ role, prompts, readOnly, onUpdated, onEditingChange }) {
   const prompt = latestPrompt(prompts, role.id);
-  const protocol = apiBindings.filter((binding) => binding.roleId === role.id && binding.active !== false).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
   const history = prompts.filter((item) => item.roleId === role.id).sort((a, b) => (b.version ?? 0) - (a.version ?? 0));
   const [version, setVersion] = (0, import_react44.useState)("current");
   const [editing, setEditing] = (0, import_react44.useState)(false);
@@ -35760,13 +35806,7 @@ function RolePrompt({ role, prompts, apiBindings, readOnly, onUpdated, onEditing
         await call("update-task-role-prompt", { roleId: role.id, expectedVersion: prompt.version, content });
         onUpdated();
       }
-    }),
-    (0, import_react44.createElement)(
-      "section",
-      { className: "bt-set-row bt-bs-stack", "aria-label": t("Task actions") },
-      (0, import_react44.createElement)("h3", { className: "bt-bs-label" }, t("Task actions")),
-      protocol ? (0, import_react44.createElement)("ul", { className: "bt-role-action-list" }, protocol.actions.map((action) => (0, import_react44.createElement)("li", { key: action }, t(ACTION_LABELS[action] ?? action)))) : (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("No task actions are available."))
-    )
+    })
   );
 }
 function ProtocolPicker({ protocols, value, disabled, onChange }) {
@@ -35999,6 +36039,7 @@ function RoleDefinitionsPage({ readOnly }) {
   return (0, import_react44.createElement)(
     "div",
     { className: "bt-role-definitions" },
+    (0, import_react44.createElement)("p", { className: "bt-set-hint" }, t("Define roles here, then assign them in each group.")),
     catalog ? (0, import_react44.createElement)(
       "div",
       { className: "bt-role-page-actions" },
@@ -36025,8 +36066,9 @@ function RoleDefinitionsPage({ readOnly }) {
     role && !creating ? (0, import_react44.createElement)(
       Card,
       { key: role.id },
-      (0, import_react44.createElement)(RoleDefinition, { role, tools: catalog.tools ?? [], protocols: catalog.protocols ?? [], readOnly, onUpdated: refresh, onEditingChange }),
-      (0, import_react44.createElement)(RolePrompt, { role, prompts: asList(catalog.prompts), apiBindings: asList(catalog.apiBindings), readOnly, onUpdated: refresh, onEditingChange })
+      (0, import_react44.createElement)(RoleDefinition, { role, protocols: catalog.protocols ?? [], readOnly: readOnly || editors.delete, onUpdated: refresh, onEditingChange }),
+      (0, import_react44.createElement)(RolePrompt, { role, prompts: asList(catalog.prompts), readOnly: readOnly || editors.delete, onUpdated: refresh, onEditingChange }),
+      (0, import_react44.createElement)(RoleDeletion, { role, readOnly, disabled: editing, onUpdated: refresh, onEditingChange })
     ) : null
   );
 }
@@ -36035,16 +36077,12 @@ var TASK_ROLE_SETTINGS_CSS = `
 .bt-role-page-actions .bt-role-field{flex:1;min-width:160px}
 .bt-role-page-actions .bt-select{width:100%}
 .bt-role-page-actions .bt-soft{flex:none;min-height:36px}
-.bt-role-action-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 24px;margin:0;padding-left:18px;font-size:13px;line-height:18px;color:var(--bt-ink-2)}
 .bt-role-definitions{display:flex;flex-direction:column;gap:16px}
 .bt-role-trigger{max-width:300px;min-width:140px}
 .bt-role-trigger .bt-model-name{white-space:normal;overflow-wrap:anywhere;text-align:left}
 .bt-role-heading{display:flex;align-items:center;gap:8px;padding:4px 6px}
 .bt-role-heading h3{margin:0;font-size:13px;line-height:18px;font-weight:600}
 .bt-role-heading .bt-mini{margin-left:auto}
-.bt-role-tool-picker{display:flex;flex-direction:column;gap:8px}
-.bt-role-tool-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
-.bt-role-tool-list label{min-height:28px;overflow-wrap:anywhere}
 .bt-role-error{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--bt-danger) 28%,var(--bt-line));border-radius:8px;background:color-mix(in srgb,var(--bt-danger) 7%,var(--bt-card));color:var(--bt-danger);font-size:12px;line-height:16px}
 .bt-role-error .bt-mini{flex:none}
 .bt-role-definition{border-radius:8px}
@@ -36311,6 +36349,7 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
         title: t("Members · {count}", { count: members.length }),
         headerAction: (0, import_react45.createElement)(Segmented, { label: t("Member settings"), value: memberView }, memberViews.map(([id, label]) => (0, import_react45.createElement)("button", { key: id, type: "button", "aria-pressed": memberView === id, onClick: () => setMemberView(id) }, t(label))))
       },
+      memberView === "role" ? (0, import_react45.createElement)("p", { className: "bt-set-hint" }, t("Roles use the shared definitions in Settings.")) : null,
       assistantInvalid && memberView === "role" ? (0, import_react45.createElement)(
         Row,
         { label: t(requiresTaskAssistant && !room2.projectAssistantId ? "Task assistant required" : "Invalid binding"), hint: t(assistantInvalid) },

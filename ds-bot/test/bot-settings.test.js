@@ -209,3 +209,12 @@ test('Manage offers session handoff controls and deletion without a discussion a
   assert.equal(controls.find(node => node.type === 'input').props.disabled, true)
   assert.ok(walk(remove).some(node => node.props.children.includes('Delete group')))
 })
+
+
+test('the personal profile preserves existing instructions and distinguishes expertise from group responsibilities', () => {
+  const original = 'Prefer concise answers; experienced in frontend work.'
+  const profile = settings({ ...bot, instructions: original }).find(node => node.props?.label === 'Personal profile')
+  assert.equal(profile.props.title, 'Expertise and preferences')
+  assert.equal(profile.props.value, original)
+  assert.match(profile.props.hint, /Group responsibilities come from assigned roles and tasks/)
+})

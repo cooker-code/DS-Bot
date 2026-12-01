@@ -896,3 +896,55 @@ test('repeated dispatch reuses the first frozen prompt, tools and interface acti
   assert.equal(rt.taskRoleToolAllowed(round.executionSession, 'read_file'), true)
   assert.equal(rt.taskRoleToolAllowed(round.executionSession, 'write_file'), false)
 })
+
+
+test('role deletion rejects protected, bound, unfinished and stale references, then preserves history across restart', async t => {
+  const fixture = await host(t)
+  const { call } = fixture
+  const created = (await call('create-task-role-definition', { name: 'Temporary specialist', protocol: 'development', description: 'Shared role', content: 'Preserved instructions.' })).value
+  const payload = { roleId: created.id, expectedVersion: created.version }
+  assert.equal((await call('delete-task-role-definition', { roleId: 'reception', expectedVersion: 1 })).ok, false)
+  assert.equal((await call('delete-task-role-definition', { roleId: 'coordination', expectedVersion: 1 })).ok, false)
+  const readOnly = fixture.rt.readOnly
+  fixture.rt.readOnly = () => new Error('Read-only test mirror')
+  assert.equal((await call('delete-task-role-definition', payload)).error.code, 'bot/read-only')
+  fixture.rt.readOnly = readOnly
+  let bindings = (await call('get-task-role-bindings', { roomId: 'r' })).value
+  await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.version, members: [{ botId: 'd', roleIds: [created.id] }] })
+  assert.match((await call('delete-task-role-definition', payload)).error.message, /group members/)
+  const card = { id: 'history', status: 'active', plans: [{ version: 1, by: 'm', at: 1, nodes: [{ ...developmentNode(), no: 1, roleId: created.id }] }], rounds: [{ no: 1, ownerId: 'd', result: 'Submitted', roleSnapshots: [{ id: 'historical-role-snapshot', roleId: created.id, promptBody: 'Preserved instructions.' }] }] }
+  await fixture.rt.save({ required: true, mutate() { fixture.rt.state.rooms.r.projectCards.history = card } })
+  bindings = (await call('get-task-role-bindings', { roomId: 'r' })).value
+  await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.version, members: [] })
+  assert.match((await call('delete-task-role-definition', payload)).error.message, /unfinished task/)
+  await fixture.rt.save({ required: true, mutate() { card.status = 'done' } })
+  assert.equal((await call('delete-task-role-definition', { ...payload, expectedVersion: 0 })).ok, false)
+  const locked = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'))
+  try {
+    locked.exec('BEGIN IMMEDIATE')
+    assert.equal((await call('delete-task-role-definition', payload)).ok, false)
+    assert.equal(fixture.rt.state.roleDefinitions[created.id].deletedAt, undefined)
+    assert.equal(fixture.rt.state.roleConfigEvents.some(event => event.kind === 'definition_deleted'), false)
+  } finally { locked.exec('ROLLBACK'); locked.close() }
+  assert.equal((await call('delete-task-role-definition', payload)).ok, true)
+  const catalog = (await call('task-role-catalog')).value
+  assert.equal(catalog.roles.some(role => role.id === created.id), false)
+  assert.equal(catalog.prompts.some(prompt => prompt.roleId === created.id), false)
+  assert.equal((await call('update-task-role-definition', { ...payload, description: 'resurrect' })).ok, false)
+  assert.equal((await call('update-task-role-prompt', { ...payload, content: 'resurrect' })).ok, false)
+  assert.equal((await call('set-task-role-bindings', { roomId: 'r', expectedVersion: bindings.version + 1, members: [{ botId: 'd', roleIds: [created.id] }] })).ok, false)
+  const db = new DatabaseSync(join(fixture.home, 'state', 'catalog.sqlite'), { readOnly: true })
+  try {
+    assert.ok(JSON.parse(db.prepare('SELECT extra_json FROM role_definitions WHERE role_id = ?').get(created.id).extra_json).deletedAt)
+    assert.equal(db.prepare('SELECT body FROM role_prompt_versions WHERE role_id = ?').get(created.id).body, 'Preserved instructions.')
+    assert.equal(db.prepare('SELECT actor FROM role_config_events WHERE entity_type = ?').get('definition_deleted').actor, 'user')
+  } finally { db.close() }
+  await fixture.restart()
+  assert.equal((await call('task-role-catalog')).value.roles.some(role => role.id === created.id), false)
+  assert.equal(fixture.rt.state.rooms.r.projectCards.history.rounds[0].roleSnapshots[0].promptBody, 'Preserved instructions.')
+  assert.equal((await call('delete-task-role-definition', payload)).ok, false)
+  const builtin = (await call('task-role-catalog')).value.roles.find(role => role.id === 'testing')
+  assert.equal((await call('delete-task-role-definition', { roleId: 'testing', expectedVersion: builtin.version })).ok, true)
+  await fixture.restart()
+  assert.equal((await call('task-role-catalog')).value.roles.some(role => role.id === 'testing'), false)
+})

@@ -469,6 +469,8 @@ export function install(rt) {
           return ok(await rt.createTaskRoleDefinition(body))
         case 'update-task-role-definition':
           return ok(await rt.updateTaskRoleDefinition(body))
+        case 'delete-task-role-definition':
+          return ok(await rt.deleteTaskRoleDefinition(body))
         case 'task-role-history': {
           await rt.load()
           const room = rt.roomOf(body.roomId)

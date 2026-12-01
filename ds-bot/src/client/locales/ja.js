@@ -1,6 +1,19 @@
 // Japanese (ja) localization for DS Bot client and DSH settings namespaces.
 
 export const JA = {
+  "Delete role": "役割を削除",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} を削除しますか？グループの割り当てと未完了タスクでの使用を先に解除してください。履歴は残ります。",
+  "Administrator and task assistant roles cannot be deleted.": "管理者とタスクアシスタントの役割は削除できません。",
+  "Remove this role from group members before deleting it.": "削除する前にグループメンバーからこの役割の割り当てを解除してください。",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "この役割は未完了タスクで使用中です。削除する前にタスクを修正または完了してください。",
+
+  "Define roles here, then assign them in each group.": "ここで役割を定義し、各グループに割り当てます。",
+  "Roles use the shared definitions in Settings.": "役割は設定の共通定義を使用します。",
+  "Personal profile": "個人プロフィール",
+  "Expertise and preferences": "専門分野と好み",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "専門分野、コミュニケーションのスタイル、長期的な好みを記録します。グループでの責務は割り当てられた役割とタスクで決まります。",
+  "Describe this Bot’s expertise and preferences…": "この Bot の専門分野と好みを記述…",
+
   "Chinese translation of the system instructions. The saved version is unchanged.": "システム指示の中国語訳です。保存済みの版は変更されていません。",
   "Hand off task to assistant": "タスクアシスタントに引き継ぐ",
   "Retry task handoff": "タスクの引き継ぎを再試行",

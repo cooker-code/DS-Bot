@@ -7,7 +7,7 @@ function start() {
   const ctx = fakeContext()
   const bots = new Map([
     ['main', { name: 'Chief' }],
-    ['worker', { name: 'Dev', instructions: 'Check files.' }],
+    ['worker', { name: 'Dev', role: 'Reviewer', instructions: 'Check files.' }],
   ])
   install({
     ctx,
@@ -62,4 +62,15 @@ test('the group relay and non-Bot sessions do not get progress instructions', (t
   assert.match(prompt('room'), /end your turn with an empty reply/)
   assert.doesNotMatch(prompt('room'), /progress|milestone/)
   assert.equal(prompt('outside'), '')
+})
+
+
+test('personal expertise is preserved for private and group sessions without assigning task authority', t => {
+  const { ctx, prompt } = start()
+  t.after(() => ctx.dispose())
+  assert.match(prompt('worker'), /Your profile label: Reviewer/)
+  assert.match(prompt('worker'), /## Personal expertise and preferences\nCheck files\./)
+  assert.match(prompt('worker'), /does not assign a group role or grant task authority/)
+  assert.equal(prompt('group-worker'), prompt('worker'))
+  assert.equal(ctx.sections.get('task-role-protocol').order, 10310)
 })

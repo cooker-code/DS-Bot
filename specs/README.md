@@ -1,3 +1,13 @@
+---
+id: dsbot-specs-index
+type: module-design
+status: draft
+title: 项目规范导航
+parent: dsbot-architecture
+references: [dsbot-project, dsbot-tools, dsbot-task-roles, dsbot-thinkrail]
+tags: [specs, index]
+---
+
 # 项目规范
 
 这里保存 DS Bot 的项目级现行规范正文。AGENTS.md 按任务引导读取；Thinkrail 根据 YAML 元数据组织规格关系。
@@ -8,6 +18,8 @@
 | 运行边界、目录与文件归属 | [architecture.md](architecture.md) |
 | UI 主题、设置、布局、组件、动效、文案与可访问性 | [design-ui.md](design-ui.md) |
 | 数据库、API 写入、持久化、锁与离线维护 | [database.md](database.md) |
+| 工具完整来源、默认运行清单、条件工具与权限边界 | [tools.md](tools.md) |
+| 角色简介和指引加载、任务工具推进、共享与群配置分工 | [task-roles.md](task-roles.md) |
 | 开发环境、代码约定、测试选择与验收 | [development.md](development.md) |
 | 发布检查、本地打包、日用安装与版本 | [release.md](release.md) |
 | 上游检索、参考与采用边界 | [upstream.md](upstream.md) |

@@ -162,6 +162,8 @@ test('role tool lists validate, preserve mandatory workflow tools and adopt per 
   const saved = await rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 1, tools: ['read_file', 'read_file'], description: '' })
   assert.deepEqual(saved.tools, ['read_file'])
   await assert.rejects(rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 1, tools: null }), /current role definition/)
+  const described = await rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: saved.version, description: 'Shared expertise role' })
+  assert.deepEqual(described.tools, ['read_file'])
   const card = { id: 'card', plans: [{ version: 1, nodes: [{ stage: 'development' }] }], rounds: [] }
   shared.projectCards.card = card
   const round = { ownerId: 'dev', executionSession: 'gd', planNode: { version: 1, node: 1 } }
@@ -171,7 +173,7 @@ test('role tool lists validate, preserve mandatory workflow tools and adopt per 
   assert.equal(rt.taskRoleToolAllowed('gd', 'write_file'), false)
   assert.equal(rt.taskRoleToolAllowed('gd', 'project_task'), true)
   assert.equal(rt.taskRoleToolAllowed('private-chat', 'write_file'), true)
-  await rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: 2, tools: null })
+  await rt.updateTaskRoleDefinition({ roleId: 'development', expectedVersion: described.version, tools: null })
   assert.equal(rt.taskRoleToolAllowed('gd', 'write_file'), false)
   assert.deepEqual(round.roleSnapshots[0].tools, ['read_file'])
   round.result = 'Complete'

@@ -11,6 +11,19 @@ import { DSH_DE, HOST_ERRORS_DE, DE } from './locales/de.js'
 export const NAMESPACE = 'ds-bot'
 
 const ZH = {
+  "Delete role": "删除角色",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "删除 {name}？请先解除群内分配并处理使用它的未完成任务。历史记录会保留。",
+  "Administrator and task assistant roles cannot be deleted.": "管理员和任务助理角色不能删除。",
+  "Remove this role from group members before deleting it.": "请先解除群成员对这个角色的分配，再删除角色。",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "这个角色仍被未完成任务使用，请先调整或完成相关任务。",
+
+  "Define roles here, then assign them in each group.": "在这里定义角色，再到各群分配。",
+  "Roles use the shared definitions in Settings.": "角色复用设置中的统一定义。",
+  "Personal profile": "个人说明",
+  "Expertise and preferences": "专长与偏好",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "记录专业特长、沟通风格和长期偏好。群内职责由已分配的角色和任务决定。",
+  "Describe this Bot’s expertise and preferences…": "描述这个 Bot 的专长与偏好…",
+
   'Plan version': '计划版本',
   '{completed} of {total} completed': '已完成 {completed} / {total}',
   'Waiting for dependencies': '等待前置工作',

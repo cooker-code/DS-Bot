@@ -1,6 +1,19 @@
 // German (de) localization for DS Bot client and DSH settings namespaces.
 
 export const DE = {
+  "Delete role": "Rolle löschen",
+  "Delete {name}? Group assignments and unfinished tasks must release it first. History is kept.": "{name} löschen? Zuerst Gruppenzuweisungen und Verweise in offenen Aufgaben entfernen. Der Verlauf bleibt erhalten.",
+  "Administrator and task assistant roles cannot be deleted.": "Die Rollen Administrator und Aufgabenassistent können nicht gelöscht werden.",
+  "Remove this role from group members before deleting it.": "Diese Rolle vor dem Löschen von den Gruppenmitgliedern entfernen.",
+  "This role is used by an unfinished task. Revise or finish that task before deleting it.": "Eine offene Aufgabe verwendet diese Rolle. Die Aufgabe vor dem Löschen ändern oder abschließen.",
+
+  "Define roles here, then assign them in each group.": "Rollen hier definieren und dann in den einzelnen Gruppen zuweisen.",
+  "Roles use the shared definitions in Settings.": "Rollen verwenden die gemeinsamen Definitionen aus den Einstellungen.",
+  "Personal profile": "Persönliches Profil",
+  "Expertise and preferences": "Fachkenntnisse und Vorlieben",
+  "Skills, communication style, and lasting preferences. Group responsibilities come from assigned roles and tasks.": "Fachkenntnisse, Kommunikationsstil und dauerhafte Vorlieben. Die Verantwortung in der Gruppe ergibt sich aus zugewiesenen Rollen und Aufgaben.",
+  "Describe this Bot’s expertise and preferences…": "Fachkenntnisse und Vorlieben dieses Bots beschreiben…",
+
   "Chinese translation of the system instructions. The saved version is unchanged.": "Chinesische Übersetzung der Systemanweisungen. Die gespeicherte Version bleibt unverändert.",
   "Hand off task to assistant": "An den Aufgabenassistenten übergeben",
   "Retry task handoff": "Aufgabenübergabe erneut versuchen",

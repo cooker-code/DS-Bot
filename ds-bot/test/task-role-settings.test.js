@@ -12,8 +12,9 @@ const react = {
 }
 const { outputFiles } = await build({ entryPoints: [fileURLToPath(new URL('../src/client/task-role-settings.js', import.meta.url))],
   bundle: true, write: false, format: 'cjs', platform: 'browser', external: ['react', 'react-dom', '@deepseek-ai/*'] })
+const requests = []
 const module = { exports: {} }
-runInNewContext(outputFiles[0].text, { module, exports: module.exports, document: { body: {} },
+runInNewContext(outputFiles[0].text, { fetch: async (_url, options) => { requests.push(JSON.parse(options.body)); return { ok: true, json: async () => ({ ok: true, value: {} }) } }, module, exports: module.exports, document: { body: {} },
   require: name => name === 'react' ? react : name === 'react-dom' ? { createPortal: node => node } : {} })
 const walk = node => !node || typeof node !== 'object' ? [] : [node, ...(node.props?.children ?? []).flatMap(walk)]
 const setup = (overrides = {}) => {
@@ -134,15 +135,83 @@ test('switching roles waits for every open editor, and read-only users can still
   } finally { page.restore() }
 })
 
-test('current instructions are directly readable and task actions use user-facing names', () => {
+test('role instructions stay readable without a tool selector or task action list', () => {
   const page = rolePage()
   try {
     page.render().find(node => node.type === 'select').props.onChange({ target: { value: 'development' } })
     const prompt = page.render().find(node => node.type.name === 'RolePrompt')
+    const definition = page.render().find(node => node.type.name === 'RoleDefinition')
     react.useState = initial => [initial, () => {}]
     const nodes = walk(prompt.type(prompt.props))
     assert.equal(nodes.some(node => node.type === 'details' || node.type === 'summary' || node.type === 'code'), false)
     assert.equal(nodes.find(node => node.type.name === 'MarkdownSetting').props.value, 'Current instructions')
-    assert.deepEqual(nodes.filter(node => node.type === 'li').map(node => node.props.children[0]), ['Start work', 'Save progress', 'Submit result', 'Report blocker'])
+    assert.equal(nodes.some(node => node.type === 'li' || node.props['aria-label'] === 'Task actions'), false)
+    const fields = walk(definition.type(definition.props))
+    assert.equal(fields.some(node => node.props.children.includes('Allowed tools') || node.props.children.includes('Use all available tools')), false)
   } finally { page.restore() }
+})
+
+
+test('editing role details preserves existing tool restrictions by omitting them from the write', async () => {
+  const page = rolePage()
+  try {
+    page.render().find(node => node.type === 'select').props.onChange({ target: { value: 'development' } })
+    const definition = page.render().find(node => node.type.name === 'RoleDefinition')
+    const props = { ...definition.props, role: { ...definition.props.role, version: 7, tools: ['read_file'] } }
+    const cells = []; let slot = 0
+    react.useState = initial => { const index = slot++; if (!(index in cells)) cells[index] = initial; return [cells[index], value => { cells[index] = value }] }
+    const render = () => { slot = 0; return walk(definition.type(props)) }
+    render().find(node => node.type === 'button' && node.props.children.includes('Edit role')).props.onClick()
+    const fields = render()
+    assert.equal(fields.some(node => node.type === 'input' && node.props.type === 'search'), false)
+    await fields.find(node => node.type === 'button' && node.props.children.includes('Save changes')).props.onClick()
+    const write = requests.at(-1)
+    assert.equal(write.endpoint, 'update-task-role-definition')
+    assert.equal(write.payload.expectedVersion, 7)
+    assert.equal(Object.hasOwn(write.payload, 'tools'), false)
+  } finally { page.restore() }
+})
+
+test('protected roles expose description and instruction editors without an empty role editor', () => {
+  const page = rolePage()
+  try {
+    const definition = page.render().find(node => node.type.name === 'RoleDefinition')
+    react.useState = initial => [initial, () => {}]
+    const fields = walk(definition.type(definition.props))
+    assert.equal(fields.some(node => node.type === 'button' && node.props.children.includes('Edit role')), false)
+    assert.equal(fields.find(node => node.type.name === 'MarkdownSetting').props.readOnly, false)
+  } finally { page.restore() }
+})
+
+
+test('deleting a role requires confirmation, locks editors, and submits the current version', async () => {
+  const page = rolePage()
+  try {
+    page.render().find(node => node.type === 'select').props.onChange({ target: { value: 'development' } })
+    const deletion = page.render().find(node => node.type.name === 'RoleDeletion')
+    const props = { ...deletion.props, role: { ...deletion.props.role, version: 4 } }
+    const cells = []; let slot = 0
+    react.useState = initial => { const index = slot++; if (!(index in cells)) cells[index] = initial; return [cells[index], value => { cells[index] = value }] }
+    const render = () => { slot = 0; return walk(deletion.type(props)) }
+    const before = requests.length
+    render().find(node => node.props.children.includes('Delete role')).props.onClick()
+    assert.equal(requests.length, before)
+    const confirm = render()
+    assert.equal(confirm.some(node => node.props.role === 'status' && node.props.children[0].includes('History is kept')), true)
+    await confirm.find(node => node.props.children.includes('Delete role')).props.onClick()
+    assert.equal(requests.at(-1).endpoint, 'delete-task-role-definition')
+    assert.equal(requests.at(-1).payload.expectedVersion, 4)
+    assert.equal(requests.at(-1).payload.roleId, 'development')
+  } finally { page.restore() }
+})
+
+test('protected and read-only roles expose no delete operation', () => {
+  for (const readOnly of [false, true]) {
+    const page = rolePage(readOnly)
+    try {
+      const deletion = page.render().find(node => node.type.name === 'RoleDeletion')
+      react.useState = initial => [initial, () => {}]
+      assert.equal(deletion.type(deletion.props), null)
+    } finally { page.restore() }
+  }
 })

@@ -169,6 +169,7 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
     h(Card, { title: t('Members · {count}', { count: members.length }),
       headerAction: h(Segmented, { label: t('Member settings'), value: memberView }, memberViews.map(([id, label]) =>
         h('button', { key: id, type: 'button', 'aria-pressed': memberView === id, onClick: () => setMemberView(id) }, t(label)))) },
+      memberView === 'role' ? h('p', { className: 'bt-set-hint' }, t('Roles use the shared definitions in Settings.')) : null,
       assistantInvalid && memberView === 'role' ? h(Row, { label: t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'), hint: t(assistantInvalid) },
         h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'),
           onChange: () => update({ projectAssistantId: null }) },
