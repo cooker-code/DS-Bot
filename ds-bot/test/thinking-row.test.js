@@ -25,8 +25,14 @@ const { outputFiles } = await build({
   external: ['react', 'react-dom', '@deepseek-ai/dsh-client-ui-primitives'],
 })
 const module = { exports: {} }
+const resizeCallbacks = new Set()
+class ResizeObserver {
+  constructor(callback) { this.callback = callback; resizeCallbacks.add(callback) }
+  observe() {}
+  disconnect() { resizeCallbacks.delete(this.callback) }
+}
 runInNewContext(outputFiles[0].text, {
-  module, exports: module.exports, window, document, Intl, Date, TextEncoder, setTimeout, clearTimeout,
+  module, exports: module.exports, window, document, Intl, Date, TextEncoder, setTimeout, clearTimeout, ResizeObserver,
   require: name => name === '@deepseek-ai/dsh-client-ui-primitives'
     ? { MarkdownText: props => { mdCalls.push(props); return React.createElement('div', { className: 'md_markdown' }, props.text) } }
     : require(name),
@@ -41,9 +47,10 @@ const props = { text: sample, viewKey: 'thinking-ui:1', live: true }
 
 // jsdom has no layout engine; fix the scroll geometry. Real CSS sizing and
 // Markdown rendering are checked separately in the isolated DSH Web browser.
+let contentHeight = 900
 function geometry(box) {
-  Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => box.hasAttribute('data-full') ? 900 : 140 })
-  Object.defineProperty(box, 'scrollHeight', { configurable: true, get: () => 900 })
+  Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => box.hasAttribute('data-full') ? contentHeight : Math.min(contentHeight, 140) })
+  Object.defineProperty(box, 'scrollHeight', { configurable: true, get: () => contentHeight })
 }
 
 after(async () => {
@@ -114,4 +121,18 @@ test('a different turn remains folded and settled opening starts from the beginn
   assert.equal(box.scrollTop, 0)
   await click(find('summary'))
   assert.equal(find('details').open, false)
+})
+
+test('a narrower layout reveals the full-view control when previously short thinking overflows', async () => {
+  await act(() => root.render(null))
+  contentHeight = 100
+  await render({ text: 'A paragraph', viewKey: 'thinking-ui:3', live: false })
+  geometry(find('.bt-think-text'))
+  await click(find('summary'))
+  assert.equal(find('.bt-think-more'), null)
+  contentHeight = 400
+  await act(() => { for (const callback of resizeCallbacks) callback() })
+  assert.equal(find('.bt-think-more').textContent, 'Show full thinking')
+  await click(find('.bt-think-more'))
+  assert.equal(find('.bt-think-text').hasAttribute('data-full'), true)
 })

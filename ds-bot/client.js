@@ -32726,6 +32726,17 @@ function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource }) {
     else if (restore?.top !== void 0) el.scrollTop = restore.top;
     measure();
   }, [text, open, full2, live]);
+  (0, import_react39.useEffect)(() => {
+    const el = box.current;
+    if (!open || !el || typeof ResizeObserver === "undefined") return void 0;
+    const observer = new ResizeObserver(() => {
+      if (!full2 && live && atEnd.current) el.scrollTop = el.scrollHeight;
+      measure();
+    });
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [open, full2, live]);
   const toggleFull = () => {
     const next = !full2;
     atEnd.current = false;

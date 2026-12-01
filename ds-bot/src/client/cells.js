@@ -268,6 +268,17 @@ export function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource
     else if (restore?.top !== undefined) el.scrollTop = restore.top
     measure()
   }, [text, open, full, live])
+  useEffect(() => {
+    const el = box.current
+    if (!open || !el || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => {
+      if (!full && live && atEnd.current) el.scrollTop = el.scrollHeight
+      measure()
+    })
+    observer.observe(el)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
+  }, [open, full, live])
   const toggleFull = () => {
     const next = !full
     atEnd.current = false
