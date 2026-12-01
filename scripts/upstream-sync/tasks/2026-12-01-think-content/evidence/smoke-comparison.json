@@ -25,5 +25,8 @@
       "detached capabilities disappear from Chief: Chief reported undefined"
     ]
   },
-  "sameFailures": true
+  "sameFailures": true,
+  "baselineHostAndSmokeCode": "9bf6bac17b7d0c74142d8ded54cb686240185fb6",
+  "baselineWorkspaceConcurrentHead": "e66416735",
+  "affectedHostMockSmokeBenchUnchanged": true
 }

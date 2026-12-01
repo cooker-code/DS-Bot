@@ -14,7 +14,7 @@ references: [dsbot-message-layout, dsbot-local-agents, dsbot-upstream]
 - 用户要求的规划先于源码修改写入 ThinkRail；本会话 2026-12-01 13:48（Asia/Taipei）的保存与结构校验记录可核对该顺序。Git 中同时保存规划和实现，不将一次提交本身当作先后顺序证明。
 - 本地基线：9bf6bac17b7d0c74142d8ded54cb686240185fb6。固定代码候选：4fa85bd9155df57cd10d2f582df709924d0be05e，分支 codex/fix-think-full-content。
 - Markdown 渲染、紧凑/全文切换与 Codex 摘要/正文流式接收已实现。DSH 仅使用公开插件接口；数据库与业务 HTTP API 无变化。
-- 本次完成源码修复和隔离验证。未合回 dev，未打包安装、推送或发布；日用插件仍为此前版本。主目录既有 specs/development.md 与 .DS_Store 改动保留。
+- 本次完成源码修复和隔离验证。未合回 dev，未打包安装、推送或发布；本次未改变日用插件的安装状态。主目录既有 specs/development.md 与 .DS_Store 改动保留。
 
 ## 用户可见验收证据
 
@@ -34,7 +34,7 @@ references: [dsbot-message-layout, dsbot-local-agents, dsbot-upstream]
 - 受影响用例：237/237通过，0失败、0跳过。覆盖Codex接收、真实React思考组件、聊天行、思考汇总/计时、文字交互、客户端生成物、翻译及样式。
 - npm run build及node scripts/build-client.mjs --check通过。源码和client.js一致；office.js无附带变化。
 - lint：0错误，86警告；警告来自既有规则命中，另以同一oxlint对未改基线运行比较。
-- 完整宿主冒烟未全绿：候选49通过、8失败；未修改基线在同一DSH 0.2.2-rc.5、同样上下文窗口与检查比例下也是49通过、同样8失败。[逐项对照](evidence/smoke-comparison.json)保留完整失败文本。它们涉及原地压缩/换段、图片项目卡/派工/引用、MCP和技能夹具；本次未扩修这些既有问题。
+- 完整宿主冒烟未全绿：候选49通过、8失败；未修改基线在同一DSH 0.2.2-rc.5、同样上下文窗口与检查比例下也是49通过、同样8失败。[逐项对照](evidence/smoke-comparison.json)保留完整失败文本。它们涉及原地压缩/换段、图片项目卡/派工/引用、MCP和技能夹具；本次未扩修这些既有问题。对照运行期间，其他会话将主目录dev推进至e66416735并修改了其他界面；已核实本次对照依赖的host、mock、smoke和bench源码相对9bf6bac17仍完全一致。
 - 全仓敏感资料扫描：候选与基线均有129个must fix命中，主要来自既有历史记录、旧命名及路径；按规则、文件和命中文本作多重集比较，本次新增命中0。[扫描对照](evidence/scan-comparison.json)。因此不能把全仓扫描写成通过。
 - Codex校验基于公开协议样本、假CLI的真实JSON-RPC进程与适配器集成，不使用日用登录或付费模型。未声称运行了真实Codex模型验收。CLI/模型从未返回的内容及旧记录中已缺失的摘要不做重建。
 
