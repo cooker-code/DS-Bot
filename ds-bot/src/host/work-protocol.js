@@ -46,7 +46,7 @@ export function install(rt) {
     if (!exec.userWorkControl && side === 'from' && work.dispatchId && info?.exchangeId !== work.dispatchId && info?.parentExchangeId !== work.dispatchId) invalid('This delegated work belongs to another dispatch round.')
     const original = side === 'from' ? work.callerSession : work.toSession
     const owner = rt.groupOwners.get(original) ?? rt.pastOwners.get(original)
-    const expected = threadCurrentOfPart(self, original) ?? rt.roomOf(owner?.roomId)?.sessions?.[self.id] ?? original
+    const expected = rt.taskSessionDestination?.(original, work.taskId, self.id) ?? threadCurrentOfPart(self, original) ?? rt.roomOf(owner?.roomId)?.sessions?.[self.id] ?? original
     if (!managerCancel && expected !== exec.agent?.id) invalid('Continue this work in its original conversation.')
     return work
   }
@@ -54,6 +54,8 @@ export function install(rt) {
     const bot = rt.botOf(work[side])
     const original = side === 'from' ? work.callerSession : work.toSession
     if (!bot || !original) invalid('The original work conversation is unavailable.')
+    const taskSession = rt.taskSessionDestination?.(original, work.taskId, bot.id)
+    if (taskSession !== undefined) return taskSession
     const thread = threadCurrentOfPart(bot, original)
     if (thread) return thread
     const member = rt.groupOwners.get(original) ?? rt.pastOwners.get(original)
@@ -290,7 +292,8 @@ export function install(rt) {
     for (const item of branch) {
       let sid, agent
       try {
-        sid = item.work.toSession ? destination(item.work, 'to') : rt.chatOf(item.work.to)
+        const task = rt.taskSessionOf?.(item.work.toSession)
+        sid = task && task.card.id === item.work.taskId ? task.binding.sessionId : item.work.toSession ? destination(item.work, 'to') : rt.chatOf(item.work.to)
         agent = await rt.resolveAgent(sid)
       } catch { unavailable++; continue }
       for (const list of [agent.inbox?.nextStep, agent.inbox?.nextTurn]) {

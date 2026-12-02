@@ -1,6 +1,9 @@
 ---
 name: office
 description: Create, edit, inspect, or convert Office documents, spreadsheets, presentations, and PDFs. Also how to read a PDF, scanned or not, that the user sent, since the read tool opens text files only. Load before rendering, conversion, or recalculation to choose the relevant workflow and enable Office tools on the next step.
+id: "dsbot-source-ds-bot-src-office-skills-office-skill"
+type: "skill"
+status: "active"
 ---
 
 # Office task routing

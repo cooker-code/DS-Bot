@@ -1,3 +1,5 @@
+import { formalResultNeedsCoordination } from './project-result-state.js'
+import { assistantId } from './project-assistant.js'
 // Persistent lifecycle for explicit work. Sessions use the local thread model;
 // taskId always means a project card, never an upstream background-task key.
 import { isAckLikeText, isWorkTool, isSilentTurnText, HISTORY_TIMEOUT_MS, WORK_REWORK_CHECKPOINT, PAIR_LOOP_TTL_MS } from './constants.js'
@@ -77,6 +79,27 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       if (flushing.has(id)) continue
       flushing.add(id)
       try {
+        if (item.formalCoordination) {
+          const { roomId, taskId, resultId, toId } = item.formalCoordination
+          const room = rt.roomOf(roomId), card = room?.projectCards?.[taskId]
+          const formal = card?.lifecycle?.formalResults?.[resultId]
+          if (!formal || assistantId(room) !== toId || !formalResultNeedsCoordination(card, formal, toId) || formal.coordinationDeliveries?.[toId]) { delete outbox()[id]; await save(); continue }
+          const sessionId = await rt.taskCoordinationSession?.(room, card, toId) ?? await rt.memberSession(room, toId)
+          const issues = (formal.issueIds ?? []).map(id => card.lifecycle.issues.find(issue => issue.id === id)).filter(Boolean)
+          const text = formal.text + (issues.length ? '\nRelated task issues: ' + JSON.stringify(issues.map(({ id, state, reason, evidence, waitingFor, resolutionEvidence, decisions }) => ({ id, state, reason, evidence, waitingFor, resolutionEvidence, decision: decisions?.at(-1) }))) : '') + (issues.length && issues.every(issue => issue.state === 'resolved') ? '\nThe issue is resolved, but the original blocked round still requires inspect_recovery and resume, or an explicit waiting decision. Preserve existing evidence.' : '')
+          await rt.deliver({ roomId, taskId, fromId: item.fromId, toId, sessionId, text,
+            role: 'reply', handoffType: 'Result return', replyTo: item.id, protocolReturn: item.id, exchangeId: id, protocolDeliveryId: id,
+            validateDestination: () => assistantId(rt.roomOf(roomId)) === toId && rt.roomOf(roomId)?.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId] === formal && formalResultNeedsCoordination(card, formal, toId) })
+          await rt.save({ required: true, mutate() {
+            const current = rt.roomOf(roomId)?.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId]
+            if (!current) return
+            const before = structuredClone(current.coordinationDeliveries)
+            ;(current.coordinationDeliveries ??= {})[toId] = { id, deliveredAt: Date.now() }
+            const pending = outbox()[id]; delete outbox()[id]
+            return () => { current.coordinationDeliveries = before; outbox()[id] = pending }
+          } })
+          continue
+        }
         const work = item.work
         // deliver deduplicates by exchangeId against the actual inbox and log.
         await send(work, 'from', item.text, { protocolDeliveryId: id, protocolReturn: item.id, role: 'reply', replyTo: item.id, exchangeId: id, silent: !work.parent && (isSilentTurnText(item.text) || isAckLikeText(item.text)),
@@ -100,7 +123,8 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       const resultId = `result-${id}`
       // Save the return address and the whole reply in the same SQLite transaction as
       // the terminal receipt. A host restart cannot strand an already closed work.
-      if (work.projectNotice?.toId !== work.from) outbox()[resultId] = { id, work: structuredClone(work), text, ...(long ? { long } : {}) }
+      const canonical = formalProjectRoot(id, work) && rt.roomOf(work.fromRoom)?.projectCards?.[work.taskId]?.lifecycle?.formalResults?.['formal-result:' + id]?.coordinationVersion === 1
+      if (!canonical && work.projectNotice?.toId !== work.from) outbox()[resultId] = { id, work: structuredClone(work), text, ...(long ? { long } : {}) }
       rt.closeWork(id, rt.botOf(work.to)?.name ?? 'Teammate', text)
       const loop = pair(work.from, work.to) ?? { bounces: 0 }
       loop.bounces = work.worked ? 0 : loop.bounces + 1
@@ -191,6 +215,24 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
     noteProtocolActivity(sid, name) { const work = workForSource(rt.live.get(sid)?.info); if (work?.protocol && isWorkTool(name)) work.worked = true },
     completeProtocolWork: complete,
     completeFormalProjectWork: (id, text, long) => complete(id, text, long, { formalReceipt: true }),
+    async enqueueFormalCoordination(roomId, taskId, resultId) {
+      const room = rt.roomOf(roomId), card = room?.projectCards?.[taskId]
+      const formal = card?.lifecycle?.formalResults?.[resultId], toId = assistantId(room)
+      if (!formal || formal.coordinationVersion !== 1 || !toId || formal.coordinationDeliveries?.[toId]?.deliveredAt) { await drainOutbox(); return }
+      const unresolved = (formal.issueIds ?? []).map(id => card.lifecycle.issues.find(issue => issue.id === id)).filter(issue => issue && issue.state !== 'resolved')
+      if (!formalResultNeedsCoordination(card, formal, toId)) { await drainOutbox(); return }
+      const round = card.rounds.find(item => item.dispatchId === formal.dispatchId)
+      if (!round) return
+      const id = 'result-' + formal.dispatchId + ':' + toId
+      await rt.save({ required: true, mutate() {
+        if (assistantId(room) !== toId || room.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId] !== formal || outbox()[id]) return
+        outbox()[id] = { id: formal.dispatchId, fromId: round.ownerId,
+          formalCoordination: { roomId, taskId, resultId, toId },
+          text: formal.text + (unresolved.length ? '\nRelated task issues: ' + JSON.stringify(unresolved.map(({ id, reason, evidence, waitingFor }) => ({ id, reason, evidence, waitingFor }))) : '') }
+        return () => { delete outbox()[id] }
+      } })
+      await drainOutbox()
+    },
     bufferProtocolNote: bufferNote, flushProtocolNotes: flushNotes,
     resumePausedWork: resume, protocolWorksView: view,
     protocolSkipReplay(args) {

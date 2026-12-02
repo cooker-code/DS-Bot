@@ -1,3 +1,4 @@
+import { taskInputError } from './task-action-contracts.js'
 import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
@@ -310,7 +311,10 @@ export function install(rt) {
         const snapshot = round.roleSnapshots?.find(snapshot => snapshot.roleId === role && snapshot.botId === botId)
         return [{ role, description: snapshot ? snapshot.description ?? '' : definitions(rt.state)[role]?.description ?? '', apiBinding: snapshot ? { actions: frozenActions(snapshot, node) ?? activeApiBinding(rt.state, role).actions, version: snapshot.apiBindingVersion } : activeApiBinding(rt.state, role), body: snapshot?.promptBody ?? activePrompt(rt.state, role).content, tools: snapshot ? snapshot.tools ?? null : definitions(rt.state)[role]?.tools ?? null }]
       }
-      const roles = room.sessions?.[botId] === sessionId ? ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId)) : []
+      const taskOwner = rt.taskSessionOf?.(sessionId)
+      const roles = taskOwner ? taskOwner.binding.phase === 'ready' && taskOwner.binding.sessionId === sessionId &&
+        taskOwner.binding.purpose === 'coordination' && assistantId(room) === botId ? ['coordination'] : []
+        : room.sessions?.[botId] === sessionId ? ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId)) : []
       return roles.map(role => ({ role, description: definitions(rt.state)[role]?.description ?? '', apiBinding: activeApiBinding(rt.state, role), body: activePrompt(rt.state, role).content, tools: definitions(rt.state)[role]?.tools ?? null }))
     },
     taskRolePrompt(sessionId) {
@@ -329,7 +333,7 @@ export function install(rt) {
       // Older rounds predate frozen interface actions and keep the established
       // stage protocol, including the legacy test-and-merge receipt workflow.
       const actions = frozenActions(adopted, node) ?? ACTIONS[taskRoleForNode({ ...node, roleId: undefined })] ?? []
-      if (!actions.includes(action)) throw new Error(`The assigned role work protocol does not allow project_task ${action}. Use its listed formal actions: ${actions.join(', ')}.`)
+      if (!actions.includes(action)) throw taskInputError(`The assigned role work protocol does not allow project_task ${action}. Use its listed formal actions: ${actions.join(', ')}.`)
     },
     taskRoleToolAllowed(sessionId, name) {
       const allowed = rt.taskRoleTools(sessionId)

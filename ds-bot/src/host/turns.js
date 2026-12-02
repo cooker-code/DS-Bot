@@ -932,7 +932,9 @@ export function install(rt) {
     const id = session?.id
     if (id === undefined) return
     const switchedEnd = event.type === 'turn/end' && live.get(id)?.switched === true && rt.pastOwners?.has(id)
-    if (!rt.isBotSession(id) && !rt.roomOf(id) && !switchedEnd) {
+    const taskOwner = rt.taskSessionOf?.(id)
+    const drainingTask = taskOwner?.binding.sessionId === id && live.get(id)?.turn !== undefined && event.type !== 'turn/start'
+    if (!rt.isBotSession(id) && !rt.roomOf(id) && !switchedEnd && !drainingTask) {
       // A deleted Bot's Session can still be ending its turn; nothing of it stays.
       if (live.delete(id)) setActivity(id, undefined)
       return
@@ -1110,6 +1112,7 @@ export function install(rt) {
             ...(source.batch ? { batch: source.batch } : {}),
             ...(source.batchEnd ? { batchEnd: true } : {}),
             ...(source.fromRoomId ? { fromRoomId: source.fromRoomId } : {}),
+            ...(source.fromPart ? { fromPart: source.fromPart } : {}),
             // A post written into a running round already carries its log seq, or true
             // when its event needed none; the relay must not write it again.
             ...(source.logged !== undefined ? { logged: source.logged } : {}),

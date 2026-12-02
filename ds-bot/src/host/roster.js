@@ -949,7 +949,7 @@ export function install(rt) {
     if (permissionChanged) await rt.refreshRoomPermission?.(asked)
     if (renamed) await retitleRoom(asked)
     if (rolesChanged) for (const card of Object.values(asked.projectCards ?? {})) if (card.lifecycle) await rt.taskLifecycleChanged?.(asked.id, card.id)
-    if (assistantChanged || taskManagementEnabled) rt.scheduleProjectHandoffScan?.(0)
+    if (assistantChanged || taskManagementEnabled || removed.length) rt.scheduleProjectHandoffScan?.(0)
     return { room: asked, changes }
   }
 

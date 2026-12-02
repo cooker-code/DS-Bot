@@ -1,6 +1,9 @@
 ---
 name: goal-grill
 description: Align with the user before writing a group goal — find the facts yourself, ask only the open decisions in one numbered round with a recommended answer each, then write the goal with checks and stages.
+id: "dsbot-source-ds-bot-src-host-skills-goal-grill-skill"
+type: "skill"
+status: "active"
 ---
 
 # Align a goal before you write it

@@ -14,6 +14,8 @@ export const lifecycleDeliveryId = ({ taskId, round, dispatchId }) => `lifecycle
 export function registerLifecycleDispatch(card, input, now = Date.now()) {
   const lifecycle = card?.lifecycle, round = card?.rounds?.[input.round - 1]
   if (lifecycle?.schemaVersion !== 1 || !round || round.ownerId !== input.ownerId || !round.dispatchId) return
+  round.sessionRouting ??= 'task_binding'
+  if (round.planNode) beginValidation(card, round)
   const id = lifecycleDeliveryId({ taskId: input.taskId ?? card.id, round: input.round, dispatchId: round.dispatchId })
   return (lifecycle.deliveries ??= {})[id] ??= { id, kind: 'execution', roomId: input.roomId, taskId: input.taskId ?? card.id,
     version: input.version, node: input.node, round: input.round, dispatchId: round.dispatchId, ownerId: input.ownerId,
@@ -58,7 +60,7 @@ export function stageFormalProjectResult(card, round, text, now = Date.now()) {
     if (existing.text !== String(text ?? round.result ?? '')) throw new Error('This formal dispatch already has a different saved outcome.')
     return existing
   }
-  return results[id] = { id, dispatchId: round.dispatchId, text: String(text ?? round.result ?? ''), state: 'pending', createdAt: now }
+  return results[id] = { id, coordinationVersion: 1, dispatchId: round.dispatchId, text: String(text ?? round.result ?? ''), state: 'pending', createdAt: now }
 }
 
 export function install(rt) {
@@ -81,20 +83,23 @@ export function install(rt) {
       const formal = []
       for (const room of Object.values(rt.state.rooms ?? {})) for (const card of Object.values(room.projectCards ?? {})) {
         if (key && keyOf(room.id, card.id) !== key) continue
-        for (const item of Object.values(card.lifecycle?.formalResults ?? {})) if (item.state === 'pending') formal.push({ room, card, item })
+        for (const item of Object.values(card.lifecycle?.formalResults ?? {})) if (item.state === 'pending' || item.coordinationVersion === 1) formal.push({ room, card, item })
       }
       for (const { room, card, item } of formal) {
         try {
           if (!rt.completeFormalProjectWork) throw new Error('The formal work settlement capability is unavailable.')
-          await rt.completeFormalProjectWork(item.dispatchId, item.text)
-          if (rt.protocolClosed && !rt.protocolClosed(item.dispatchId)) throw new Error('The formal work still has an unresolved question, wait or return obligation.')
-          await rt.save({ required: true, mutate() {
-            const current = locate(room.id, card.id)?.card.lifecycle?.formalResults?.[item.id]
-            if (!current || current.state !== 'pending') return
-            const before = clone(current)
-            current.state = 'settled'; current.settledAt = Date.now()
-            return () => { for (const key of Object.keys(current)) delete current[key]; Object.assign(current, before) }
-          } })
+          if (item.state === 'pending') {
+            await rt.completeFormalProjectWork(item.dispatchId, item.text)
+            if (rt.protocolClosed && !rt.protocolClosed(item.dispatchId)) throw new Error('The formal work still has an unresolved question, wait or return obligation.')
+            await rt.save({ required: true, mutate() {
+              const current = locate(room.id, card.id)?.card.lifecycle?.formalResults?.[item.id]
+              if (!current || current.state !== 'pending') return
+              const before = clone(current)
+              current.state = 'settled'; current.settledAt = Date.now()
+              return () => { for (const key of Object.keys(current)) delete current[key]; Object.assign(current, before) }
+            } })
+          }
+          await rt.enqueueFormalCoordination?.(room.id, card.id, item.id)
         } catch (error) {
           rt.warn('ds-bot: formal project result remains pending: %s', error)
           await rt.reportTaskIssue?.(room.id, card.id, { kind: 'formal_settlement', reason: String(error.message ?? error), evidence: item.id, waitingFor: 'Coordinator resolution of the saved work return obligation' })
@@ -119,7 +124,7 @@ export function install(rt) {
           // legal coordinator instead of targeting the old dispatching part.
           const managerId = assistantId(room)
           if (!managerId) throw new Error('Appoint a task assistant before delivering the saved task work.')
-          const managerSession = managerId && await rt.memberSession(room, managerId)
+          const managerSession = managerId && (await rt.taskCoordinationSession?.(room, card, managerId) ?? await rt.memberSession(room, managerId))
           if (!managerSession) throw new Error('The current project coordinator session is unavailable.')
           if (!stillActive()) continue
           const round = card.rounds[delivery.round - 1]
@@ -167,11 +172,13 @@ export function install(rt) {
       if (stopped) break
       try { await rt.dispatchLifecycleReady?.(roomId, taskId, ready) }
       catch (error) {
+        if (error.code === 'TASK_NOT_READY') continue
         if (!error.issueId) await rt.reportTaskIssue?.(roomId, taskId, { kind: 'dispatch', stage: ready.stage, itemId: ready.itemId,
           reason: String(error.message ?? error), evidence: 'Automatic ready-node dispatch' })
       }
     }
-    await rt.flushTaskIssues?.(roomId, taskId)
+    try { await rt.flushTaskIssues?.(roomId, taskId) }
+    catch (error) { rt.warn('ds-bot: task issue notification remains pending: %s', error) }
     await flushLifecycleOutbox(roomId, taskId)
     await rt.flushLifecycleNotifications?.(roomId, taskId)
     return result

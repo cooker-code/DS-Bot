@@ -1,9 +1,10 @@
+import { taskActionContext } from './task-action-contracts.js'
 const roleHeading = (id, title, lines) => ['## ' + title, ...lines.map(line => '- ' + line)].join('\n')
 
 const P00 = roleHeading('P00', 'Formal task protocol', [
   'A task is not complete because a Bot says it is complete. Read its current lifecycle and use the required project_task action to record an analysis, delivery, review, problem, decision, or integration result.',
   'Treat the assigned work item, requirement version, plan version, execution round, and fixed artifact as authoritative. Do not substitute a new task, artifact, or owner in prose.',
-  'If anything blocks progress, record the concrete problem and send it to the appointed coordinator. Do not silently waive a required test, Git operation, approval, or authorization.',
+  'If a real business or permission condition blocks progress, record it for the appointed coordinator. Normal waiting is not an API issue. Correct a rejected, definitely not_saved tool call once from its current contract; if that still fails, report one issue with both diagnostics. Do not retry a saved or unknown operation. Do not silently waive a required test, Git operation, approval, or authorization.',
   'Role names and Bot introductions describe responsibilities only. They do not grant group membership, execution, Git, or administrator permissions.',
 ])
 
@@ -17,6 +18,7 @@ export function taskRoleEventContext({ card, node, round, role, returnTo } = {})
     ['Workspace', round?.workspace?.workDir ?? node?.workDir], ['Branch', round?.workspace?.workRef ?? node?.workRef],
     ['Return to', returnTo],
   ].filter(([, value]) => value !== undefined && value !== '')
+  if (card) fields.push(['Current tool contract', JSON.stringify(taskActionContext(card, round))])
   return fields.length ? ['## Task context (host supplied)', ...fields.map(([label, value]) => `- ${label}: ${value}`),
     '- Use only these recorded facts for this event. Do not infer another task, candidate, directory, recipient, or permission.'].join('\n') : ''
 }

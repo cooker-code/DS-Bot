@@ -1,3 +1,5 @@
+import { taskPlanItemId } from './project-question-state.js'
+import { taskInputError } from './task-action-contracts.js'
 import { randomUUID } from 'node:crypto'
 import { assistantId } from './project-assistant.js'
 import { workspacePolicyOf, usesGitWorkspace } from '../shared/project-workspace.js'
@@ -10,12 +12,12 @@ import { taskRoleAllows, taskRoleForNode } from './task-role-plugins.js'
 import { developmentProducerRounds, isInputProducer } from './project-producers.js'
 
 export function field(value, label, max) {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error('Supply ' + label + ' (up to ' + max + ' characters).')
+  if (typeof value !== 'string' || !value.trim() || value.length > max) throw taskInputError('Supply ' + label + ' (up to ' + max + ' characters).')
   return value.trim()
 }
 export function checkOwner(room, manager, owner, contract) {
   const combined = contract?.card?.lifecycle && taskRoleAllows(contract.card.lifecycle.roleSnapshot, taskRoleForNode(contract.node), owner)
-  if ((!combined && (owner === manager || (assistantId(room) && owner === room.admin))) || !room.members.includes(owner)) throw new Error('Pick a qualified executing Bot from this group; management and execution require separate contexts.')
+  if ((!combined && (owner === manager || (assistantId(room) && owner === room.admin))) || !room.members.includes(owner)) throw taskInputError('Pick a qualified executing Bot from this group; management and execution require separate contexts.')
 }
 const contextFields = ['repository', 'baseRef', 'workRef', 'workDir', 'environment', 'contextGap']
 export const planParameters = {
@@ -45,7 +47,7 @@ export const planParameters = {
     } } },
 }
 
-export const planItemId = (card, plan, node) => card.planItemLinks?.[plan.version + ':' + node.no] ?? plan.version + ':' + node.no
+export const planItemId = taskPlanItemId
 
 function sameWork(a, b) {
   const execution = node => Object.fromEntries(Object.entries(node).filter(([key]) => !['no', 'title', 'dependsOn', 'reuseRound', 'itemId', 'ownerId'].includes(key)))
@@ -71,9 +73,9 @@ function inheritPlanItems(card, latest, nodes, rawNodes, version, requirementsVe
   for (const node of nodes) {
     const raw = rawNodes[node.no - 1]
     const previous = previousPlanNode(card, latest, raw)
-    if (raw.itemId && !previous) throw new Error('Use a work item ID from the current plan.')
+    if (raw.itemId && !previous) throw taskInputError('Use a work item ID from the current plan.')
     const itemId = previous ? planItemId(card, latest, previous) : version + ':' + node.no
-    if (used.has(itemId)) throw new Error('A work item may appear only once in a plan.')
+    if (used.has(itemId)) throw taskInputError('A work item may appear only once in a plan.')
     used.add(itemId)
     if (previous) links[version + ':' + node.no] = itemId
     if (!previous || node.reuseRound || !sameWork(previous, node) || node.contextGap) continue
@@ -104,7 +106,7 @@ function checkParallelScopes(nodes) {
     if (!node.writePaths?.length || node.reuseRound) continue
     for (const earlier of nodes.slice(0, node.no - 1)) {
       if (earlier.workDir === node.workDir && earlier.writePaths?.length && !earlier.reuseRound && !inputs.has(earlier.no) &&
-          pathsOverlap(earlier.writePaths, node.writePaths)) throw new Error('Nodes ' + earlier.no + ' and ' + node.no +
+          pathsOverlap(earlier.writePaths, node.writePaths)) throw taskInputError('Nodes ' + earlier.no + ' and ' + node.no +
           ' have overlapping write paths. Add a dependency or divide the files.')
     }
   }
@@ -145,31 +147,31 @@ export function sameCheckout(a, b) {
 export function savePlan(card, args, room, actor) {
   const latest = card.plans?.at(-1)
   const v = args.version
-  if (!Number.isSafeInteger(v) || v < 1 || (v !== (latest?.version ?? 0) + 1 && v !== latest?.version)) throw new Error('Read the current plan version before planning.')
-  if (!Array.isArray(args.nodes) || !args.nodes.length || args.nodes.length > 100) throw new Error('Provide a complete plan of 1 to 100 nodes.')
+  if (!Number.isSafeInteger(v) || v < 1 || (v !== (latest?.version ?? 0) + 1 && v !== latest?.version)) throw taskInputError('Read the current plan version before planning.')
+  if (!Array.isArray(args.nodes) || !args.nodes.length || args.nodes.length > 100) throw taskInputError('Provide a complete plan of 1 to 100 nodes.')
   const reason = v > 1 ? field(args.reason, 'the reason for changing the plan', 2000) : undefined
   const nodes = args.nodes.map((raw, i) => {
     const no = i + 1
     checkOwner(room, actor, raw.ownerId, { card, node: raw })
     const dependsOn = raw.dependsOn ?? []
     if (!Array.isArray(dependsOn) || new Set(dependsOn).size !== dependsOn.length ||
-        dependsOn.some(n => !Number.isSafeInteger(n) || n < 1 || n >= no)) throw new Error('Each dependency must name a distinct earlier node in this plan.')
+        dependsOn.some(n => !Number.isSafeInteger(n) || n < 1 || n >= no)) throw taskInputError('Each dependency must name a distinct earlier node in this plan.')
     const node = { no, ownerId: raw.ownerId, dependsOn: [...dependsOn].sort((a, b) => a - b) }
     if (raw.stage !== undefined || card.lifecycle) {
       const stage = raw.stage ?? (raw.independentReview ? 'testing' : 'development')
-      if (!['development', 'testing', 'integration'].includes(stage)) throw new Error('Choose a supported task stage.')
+      if (!['development', 'testing', 'integration'].includes(stage)) throw taskInputError('Choose a supported task stage.')
       node.stage = stage
     }
     if (raw.roleId !== undefined) node.roleId = field(raw.roleId, 'an existing role ID', 64)
     if (raw.deliveryKind !== undefined) {
-      if (!['code', 'document', 'investigation', 'other'].includes(raw.deliveryKind)) throw new Error('Choose a supported delivery kind.')
+      if (!['code', 'document', 'investigation', 'other'].includes(raw.deliveryKind)) throw taskInputError('Choose a supported delivery kind.')
       node.deliveryKind = raw.deliveryKind
     }
     for (const key of ['title', 'instructions', 'deliverable', 'acceptance']) node[key] = field(raw[key], key, key === 'title' ? 200 : 4000)
     const prior = previousPlanNode(card, latest, raw)
-    if (prior?.fixedOwner && raw.ownerId !== prior.ownerId) throw new Error('This node requires its designated owner.')
+    if (prior?.fixedOwner && raw.ownerId !== prior.ownerId) throw taskInputError('This node requires its designated owner.')
     for (const key of ['fixedOwner', 'independentReview']) {
-      if (prior?.[key] && raw[key] === false) throw new Error('A plan revision must preserve the existing node constraints.')
+      if (prior?.[key] && raw[key] === false) throw taskInputError('A plan revision must preserve the existing node constraints.')
       if (raw[key] === true || prior?.[key]) node[key] = 1
     }
     for (const key of contextFields) if (raw[key] != null) node[key] = field(raw[key], key, 2000)
@@ -177,20 +179,20 @@ export function savePlan(card, args, room, actor) {
     if (raw.workspaceMode) node.workspaceMode = raw.workspaceMode
     if (raw.writePaths) node.writePaths = raw.writePaths
     if (raw.mergeToDev) {
-      if (!prior?.mergeToDev) throw new Error('Keep feature validation on the feature branch. Plan an independent read-only test and arrange integration separately.')
+      if (!prior?.mergeToDev) throw taskInputError('Keep feature validation on the feature branch. Plan an independent read-only test and arrange integration separately.')
       if (!node.independentReview || !usesGitWorkspace(node) || node.writePaths?.length !== 0 || ['dev', 'main', 'master'].includes(node.workRef))
-        throw new Error('Test and merge requires independent review on a read-only candidate feature checkout.')
+        throw taskInputError('Test and merge requires independent review on a read-only candidate feature checkout.')
       if (raw.candidateCommit) {
         if (!latest || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(raw.candidateCommit) ||
             dependsOn.some(no => args.nodes[no - 1]?.writePaths?.length))
-          throw new Error('Pin an existing candidate from a previous developer round.')
+          throw taskInputError('Pin an existing candidate from a previous developer round.')
         node.candidateCommit = raw.candidateCommit
-      } else if (!dependsOn.length) throw new Error('Depend on the developer candidate round.')
+      } else if (!dependsOn.length) throw taskInputError('Depend on the developer candidate round.')
       node.mergeToDev = 1
     }
     if (raw.reuseRound != null) {
       const previous = card.rounds[raw.reuseRound - 1]?.planNode
-      if (!Number.isSafeInteger(raw.reuseRound) || !previous?.acceptedAt || previous.version >= v) throw new Error('Reuse an approved artifact from an earlier plan of this card.')
+      if (!Number.isSafeInteger(raw.reuseRound) || !previous?.acceptedAt || previous.version >= v) throw taskInputError('Reuse an approved artifact from an earlier plan of this card.')
       node.reuseRound = raw.reuseRound
     }
     return node
@@ -200,40 +202,40 @@ export function savePlan(card, args, room, actor) {
   if (latest?.nodes.some(old => (old.fixedOwner || old.independentReview) &&
       !allowedRetiredStages.has(old.stage ?? (old.independentReview ? 'testing' : 'development')) &&
       !nodes.some(node => (itemLinks.links[v + ':' + node.no] ?? v + ':' + node.no) === planItemId(card, latest, old))))
-    throw new Error('A plan revision must preserve the existing constrained nodes.')
+    throw taskInputError('A plan revision must preserve the existing constrained nodes.')
   for (const node of nodes.filter(n => n.reuseRound)) {
     const reused = card.rounds[node.reuseRound - 1]
     const original = card.plans.find(plan => plan.version === reused.planNode.version)?.nodes[reused.planNode.node - 1]
-    if (!original || !sameWork(original, node)) throw new Error('Reused output must satisfy the same execution requirements.')
-    if (node.fixedOwner && reused.ownerId !== node.ownerId) throw new Error('This node requires its designated owner.')
+    if (!original || !sameWork(original, node)) throw taskInputError('Reused output must satisfy the same execution requirements.')
+    if (node.fixedOwner && reused.ownerId !== node.ownerId) throw taskInputError('This node requires its designated owner.')
     if (node.independentReview && isInputProducer(card, reused, reused.ownerId))
-      throw new Error('The review must be independent of upstream producers.')
+      throw taskInputError('The review must be independent of upstream producers.')
     const previousInputs = card.rounds[node.reuseRound - 1].planNode.inputs.map(input => input.round).sort((a, b) => a - b)
     const currentInputs = node.dependsOn.map(no => nodes[no - 1].reuseRound).sort((a, b) => a - b)
-    if (node.contextGap || !isDeepStrictEqual(previousInputs, currentInputs)) throw new Error('Reused output must have the same approved inputs and no unresolved context gap.')
+    if (node.contextGap || !isDeepStrictEqual(previousInputs, currentInputs)) throw taskInputError('Reused output must have the same approved inputs and no unresolved context gap.')
   }
   if (latest?.version === v) {
-    if (latest.reason !== reason || !isDeepStrictEqual(nodes, latest.nodes)) throw new Error('That plan version already has different details.')
+    if (latest.reason !== reason || !isDeepStrictEqual(nodes, latest.nodes)) throw taskInputError('That plan version already has different details.')
     return
   }
   const policy = workspacePolicyOf(room)
   const gitNodes = nodes.filter(usesGitWorkspace)
   if (card.workspace && policy !== 'auto' && card.workspace.workspaceMode !== policy && nodes.some(n => taskWorkspaceFor(card, n)))
-    throw new Error('Select a task workspace that matches the group policy before revising the plan.')
+    throw taskInputError('Select a task workspace that matches the group policy before revising the plan.')
   for (const node of gitNodes) {
-    if (policy !== 'auto' && node.workspaceMode !== policy) throw new Error('This group requires workspaceMode=' + policy + ' for new Git plans.')
-    if (!card.workspace && policy === 'auto' && !node.workspaceReason) throw new Error('Supply workspaceReason to explain this Git workspace choice to the user.')
+    if (policy !== 'auto' && node.workspaceMode !== policy) throw taskInputError('This group requires workspaceMode=' + policy + ' for new Git plans.')
+    if (!card.workspace && policy === 'auto' && !node.workspaceReason) throw taskInputError('Supply workspaceReason to explain this Git workspace choice to the user.')
   }
   const first = gitNodes[0]
   const previous = taskCheckout(card)
   const changesTree = first && previous?.workDir && (first.workDir !== previous.workDir ||
     (usesGitWorkspace(previous) && !sameCheckout(first, previous)))
   if (changesTree || gitNodes.some(n => !sameCheckout(n, first)))
-    throw new Error('Use the same task worktree and branch for every Git step.')
+    throw taskInputError('Use the same task worktree and branch for every Git step.')
   checkParallelScopes(nodes)
-  if (!card.lifecycle && latest && nodeViews(card, latest).every(node => ['verified','omitted'].includes(node.status))) throw new Error('This task is complete.')
+  if (!card.lifecycle && latest && nodeViews(card, latest).every(node => ['verified','omitted'].includes(node.status))) throw taskInputError('This task is complete.')
   if ((card.humanAcceptanceRequired || (card.humanReview && card.humanReview.status !== 'approved')) && nodes.every(node => node.reuseRound))
-    throw new Error('Keep a final deliverable for the requested human acceptance.')
+    throw taskInputError('Keep a final deliverable for the requested human acceptance.')
   const at = Date.now()
   if (latest) for (const round of card.rounds) {
     const b = round.planNode
@@ -397,20 +399,20 @@ export function plannedSummary(card) {
 
 export function dispatchNode(card, args, room, actor, assignment) {
   const plan = card.plans.at(-1)
-  if (args.version !== plan.version) throw new Error('Read the current plan version before dispatch.')
+  if (args.version !== plan.version) throw taskInputError('Read the current plan version before dispatch.')
   const views = nodeViews(card, plan)
   const node = views.find(n => n.no === args.node)
-  if (!node || node.reuseRound) throw new Error('Choose an executable node in the current plan.')
+  if (!node || node.reuseRound) throw taskInputError('Choose an executable node in the current plan.')
   if (node.round) {
-    if (card.rounds[node.round - 1].planNode.block) throw new Error('Inspect the blocked node and choose a recovery decision before dispatch.')
+    if (card.rounds[node.round - 1].planNode.block) throw taskInputError('Inspect the blocked node and choose a recovery decision before dispatch.')
     return node.round
   }
-  if (node.status !== 'ready') throw new Error('Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.')
+  if (node.status !== 'ready') throw taskInputError('Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.')
   checkOwner(room, actor, node.ownerId, { card, node })
   const inputs = node.dependsOn.map(no => ({ node: no, round: views[no - 1].round }))
-  if (node.independentReview && isInputProducer(card, { planNode: { inputs } }, node.ownerId)) throw new Error('The review must be independent of upstream producers. Revise the plan before dispatch.')
+  if (node.independentReview && isInputProducer(card, { planNode: { inputs } }, node.ownerId)) throw taskInputError('The review must be independent of upstream producers. Revise the plan before dispatch.')
   if (node.mergeToDev && !node.candidateCommit && inputs.filter(i => card.rounds[i.round - 1].mainReview?.commit).length !== 1)
-    throw new Error('Test and merge requires one approved code candidate.')
+    throw taskInputError('Test and merge requires one approved code candidate.')
   const round = assignment(node.ownerId, node.instructions)
   const workspace = taskWorkspaceFor(card, plan.nodes[node.no - 1])
   if (workspace) round.workspace = workspace
@@ -424,10 +426,10 @@ export function approveRound(card, args, actor) {
   const binding = round?.planNode
   const plan = card.plans.at(-1)
   const selected = nodeViews(card, plan).find(node => node.no === args.node && node.round === args.round)
-  if (!binding || binding.supersededBy || binding.block || args.version !== plan.version || !selected || !round.result) throw new Error('Approve a submitted round of this node in the current plan.')
+  if (!binding || binding.supersededBy || binding.block || args.version !== plan.version || !selected || !round.result) throw taskInputError('Approve a submitted round of this node in the current plan.')
   const artifact = field(args.artifact, 'the verified artifact reference', 2000)
   if (binding.acceptedAt) {
-    if (binding.artifact !== artifact) throw new Error('That round already has a different approved artifact.')
+    if (binding.artifact !== artifact) throw taskInputError('That round already has a different approved artifact.')
     return
   }
   Object.assign(binding, { acceptedAt: Date.now(), acceptedBy: actor, artifact })
@@ -488,12 +490,12 @@ export function requestAcceptance(card, args) {
   const nodes = nodeViews(card, plan)
   const node = nodes.find(n => n.no === args.node)
   if (plan.version !== args.version || !node || node.round !== args.round || node.status !== 'review' ||
-      nodes.some(n => n !== node && !['verified', 'omitted'].includes(n.status))) throw new Error('Request human acceptance for the final submitted node.')
+      nodes.some(n => n !== node && !['verified', 'omitted'].includes(n.status))) throw taskInputError('Request human acceptance for the final submitted node.')
   const artifact = field(args.artifact, 'the artifact to review', 2000)
   const current = card.humanReview
   if (current?.version === args.version && current.round === args.round) {
     if (current.artifact === artifact && current.status === 'pending') return
-    throw new Error('Revise the plan before requesting acceptance of a different delivery.')
+    throw taskInputError('Revise the plan before requesting acceptance of a different delivery.')
   }
   if (current) (card.previousReviews ??= []).push(current)
   card.humanReview = { id: randomUUID(), version: args.version, node: args.node, round: args.round,

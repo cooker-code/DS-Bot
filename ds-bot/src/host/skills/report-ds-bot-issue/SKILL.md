@@ -1,6 +1,9 @@
 ---
 name: report-ds-bot-issue
 description: Offer to report a DS Bot bug when a user hits an error or asks to report one. Prepare a redacted draft and show it for approval before DS Bot can publish it on GitHub.
+id: "dsbot-source-ds-bot-src-host-skills-report-ds-bot-issue-skill"
+type: "skill"
+status: "active"
 ---
 
 # Report a DS Bot bug

@@ -1,33 +1,44 @@
-import { planItemId } from './project-plan.js'
+import { taskPlanItemId, allProjectQuestions, questionState, evaluateTaskReadiness, hasHistoricalAnswerCompletion, touchQuestionRevision } from './project-question-state.js'
+import { taskInputError } from './task-action-contracts.js'
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { assistantId } from './project-assistant.js'
 import { taskManagementEnabled } from '../shared/task-settings.js'
 
 const invalid = message => Object.assign(new Error(message), { code: 'bot/invalid' })
-const allQuestions = card => card.questions?.length ? card.questions : card.clarification ? [{ id: 'legacy', question: card.clarification, nodes: [], options: [] }] : []
+const allQuestions = allProjectQuestions
 export const openProjectQuestions = card => allQuestions(card).filter(question => !question.answer && !question.withdrawnAt)
-function questionItemIds(card, question) {
-  if (question.itemIds) return question.itemIds
-  const plan = card.plans?.find(plan => plan.version === question.version)
-  return question.nodes.flatMap(no => plan?.nodes[no - 1] ? [planItemId(card, plan, plan.nodes[no - 1])] : [])
-}
-
 export function questionBlocksNode(card, no) {
-  const plan = card.plans?.at(-1)
-  const node = plan?.nodes[no - 1]
-  return openProjectQuestions(card).some(question => !question.nodes.length ||
-    (node && questionItemIds(card, question).includes(planItemId(card, plan, node))))
+  const plan = card.plans?.at(-1), node = plan?.nodes[no - 1]
+  if (!node) return openProjectQuestions(card).some(question => !(question.nodes?.length || question.itemIds?.length))
+  const candidate = { ...node, itemId: taskPlanItemId(card, plan, node) }
+  return evaluateTaskReadiness({ ...card, lifecycle: card.lifecycle && { ...card.lifecycle, issues: [] } }, candidate).questionIds.length > 0
 }
 export const publicProjectQuestions = card => allQuestions(card).map(({ imOrigin: _origin, ...question }) => {
-  if (!question.answer) return question
+  if (!question.answer) return { ...question, handling: questionState(card, question) }
   const { deliveries: _deliveries, ...answer } = question.answer
-  return { ...question, answer }
+  if (card.lifecycle && questionState(card, question) === 'applied') delete answer.error
+  const waitingFor = (card.lifecycle?.issues ?? []).filter(issue => issue.state !== 'resolved' && issue.decisions?.some(decision => decision.questionIds?.includes(question.id))).map(issue => issue.waitingFor ?? issue.reason)
+  return { ...question, answer, handling: questionState(card, question), ...(waitingFor.length ? { waitingFor } : {}) }
 })
 
 export function setProjectQuestions(rt, room, card, args, actor) {
-  const supplied = args.questions ?? [{ question: args.reason }]
-  if (!Array.isArray(supplied) || !supplied.length || supplied.length > 10) throw invalid('Provide one to ten focused questions.')
+  const operation = args.questionOperation ?? 'append'
+  if (!['append', 'revise', 'withdraw'].includes(operation)) throw taskInputError('Use append, revise or withdraw for questionOperation.')
+  const requestId = args.questionRequestId
+  if (typeof requestId !== 'string' || !requestId.trim() || requestId.length > 200) throw taskInputError('Supply a stable questionRequestId before writing questions. Reuse it unchanged on retry; omitted questionOperation means append.')
+  const input = JSON.parse(JSON.stringify({ operation, questionId: args.questionId, reason: args.reason, questions: args.questions, questionPhase: args.questionPhase }))
+  if (args.questionPhase !== undefined && !['requirements', 'execution'].includes(args.questionPhase)) throw taskInputError('Use requirements or execution for questionPhase.')
+  const previousRequest = card.questionRequests?.[requestId]
+  if (previousRequest) {
+    if (!isDeepStrictEqual(previousRequest.input, input)) throw taskInputError('This questionRequestId already has different content. Read its saved questions.')
+    return previousRequest.questionIds
+  }
+  const target = operation === 'append' ? undefined : allQuestions(card).find(question => question.id === args.questionId)
+  if (operation !== 'append' && (!target || target.withdrawnAt || target.answer)) throw taskInputError('Revise or withdraw only the specified open, unanswered question on this card.')
+  if (operation !== 'append' && (typeof args.reason !== 'string' || !args.reason.trim())) throw taskInputError('Explain why this question is revised or withdrawn.')
+  const supplied = operation === 'withdraw' ? [] : args.questions ?? [{ question: args.reason }]
+  if (!Array.isArray(supplied) || (operation !== 'withdraw' && !supplied.length) || supplied.length > 10 || (operation === 'revise' && supplied.length !== 1)) throw invalid('Provide one to ten focused questions.')
   const plan = card.plans?.at(-1)
   const text = (value, limit) => typeof value === 'string' && value.trim() && value.length <= limit ? value.trim() : undefined
   const origin = room.projectIntakeOrigins?.[card.intakes?.[0]]
@@ -38,15 +49,22 @@ export function setProjectQuestions(rt, room, card, args, actor) {
     if (!question || !Array.isArray(raw.options ?? []) || options.length > 6 || options.some(option => !text(option?.label, 200) || (option.description !== undefined && !text(option.description, 500))) || new Set(options.map(option => option.label)).size !== options.length) throw invalid('Supply a question and distinct short answer options.')
     const nodes = raw.nodes ?? []
     if (!Array.isArray(nodes) || new Set(nodes).size !== nodes.length || nodes.some(no => !Number.isSafeInteger(no) || !plan?.nodes[no - 1])) throw invalid('Question dependencies must name nodes in the current plan.')
-    return { id: randomUUID(), question, options, nodes, itemIds: nodes.map(no => planItemId(card, plan, plan.nodes[no - 1])), version: plan?.version, askedBy: actor, askedAt: Date.now(),
+    return { id: randomUUID(), question, options, nodes, itemIds: nodes.map(no => taskPlanItemId(card, plan, plan.nodes[no - 1])), version: plan?.version, askedBy: actor, askedAt: Date.now(), requestId, phase: args.questionPhase ?? (card.lifecycle?.requirements ? 'execution' : 'requirements'),
+      ...(target && { supersedesQuestionId: target.id }),
       ...(raw.detail && { detail: text(raw.detail, 1000) }), ...(origin && { imOrigin: origin }) }
   })
-  const pending = openProjectQuestions(card)
-  if (isDeepStrictEqual(pending.map(({ question, options, nodes }) => ({ question, options, nodes })), questions.map(({ question, options, nodes }) => ({ question, options, nodes })))) return
-  for (const question of pending) question.withdrawnAt = Date.now()
+  if (target) { target.withdrawnAt = Date.now(); target.withdrawalReason = args.reason; target.withdrawnBy = actor }
   ;(card.questions ??= []).push(...questions)
-  card.clarification = questions.map(question => question.question).join('\n')
+  ;(card.questionRequests ??= {})[requestId] = { input, questionIds: questions.map(question => question.id), by: actor, at: Date.now() }
+  const pending = openProjectQuestions(card)
+  if (pending.length) card.clarification = pending.map(question => question.question).join('\n')
+  else delete card.clarification
+  touchQuestionRevision(card)
+  return questions.map(question => question.id)
 }
+
+const answerCoordinator = (room, card) => assistantId(room) ?? (!card.lifecycle ? room.admin : undefined)
+const needsAnswerDelivery = (room, card, question) => Boolean(question.answer && !hasHistoricalAnswerCompletion(card) && !(card.lifecycle && questionState(card, question) === 'applied') && !question.answer.deliveries?.[answerCoordinator(room, card)]?.deliveredAt)
 
 export function installProjectQuestions(rt) {
   let stopped = false, timer, running, dirty = false
@@ -83,18 +101,20 @@ export function installProjectQuestions(rt) {
           change(saved.answer)
           return () => { saved.answer = before }
         } })
-        if (!question.answer || question.answer.deliveredAt) continue
+        if (!needsAnswerDelivery(room, card, question)) continue
+        const coordinatorId = answerCoordinator(room, card)
         rt.restoreProjectQuestionOrigin?.(room.id, question.imOrigin)
-        const recipients = [...new Set([room.admin, assistantId(room)].filter(Boolean))]
+        const recipients = coordinatorId ? [coordinatorId] : []
         try {
+          if (!recipients.length) throw new Error('Answer saved; appoint a legal task assistant to continue delivery.')
           for (const botId of recipients) {
             const coordinator = botId === (assistantId(room) ?? room.admin)
             const text = `The user answered a clarification on the existing task ${card.id}.\nQuestion: ${question.question}\nAnswer: ${question.answer.text}\n` +
-              (coordinator ? 'Read this card and the current plan. Apply this answer, revise only affected work, then recover the original blocked round or dispatch ready nodes and deliver their returned round. Preserve existing artifacts. Report the concrete next action to the group.' : 'Record this business decision on the original card when needed and report it to the user. The task assistant has the same answer and coordinates execution.')
+              (coordinator ? 'Read this card and the current plan. Adopt questionIds in submit_requirements or the original resolve_issue decision. An answer is not a permission grant or a recovery instruction. Verify actual readiness, preserve existing evidence, and continue only affected work.' : 'Record this business decision on the original card when needed and report it to the user. The task assistant has the same answer and coordinates execution.')
             let receipt
             await update(answer => { receipt = (answer.deliveries ??= {})[botId] ??= { id: randomUUID() } })
             if (!receipt || receipt.deliveredAt) continue
-            const sessionId = await rt.memberSession(room, botId)
+            const sessionId = await rt.taskCoordinationSession?.(room, card, botId) ?? await rt.memberSession(room, botId)
             if (stopped) return
             let found = false
             if (receipt.sessionId && receipt.sessionId !== sessionId) for await (const event of rt.eventsBackwards(receipt.sessionId, AbortSignal.timeout(5000))) {
@@ -105,7 +125,7 @@ export function installProjectQuestions(rt) {
               if (stopped) return
               await rt.deliver({ toId: botId, sessionId, roomId: room.id, taskId: card.id, exchangeId: receipt.id,
                 deduplicate: true, recordExchange: false, role: 'request', audience: 'user', text,
-                validateDestination: () => !stopped && Boolean(current()?.answer) && rt.roomOf(room.id) === room && (room.admin === botId || assistantId(room) === botId) })
+                validateDestination: () => !stopped && Boolean(current()?.answer) && (!card.lifecycle || questionState(rt.roomOf(room.id).projectCards[card.id], current()) !== 'applied') && rt.roomOf(room.id) === room && (assistantId(room) ?? (!card.lifecycle ? room.admin : undefined)) === botId })
             }
             await update(answer => { const saved = answer.deliveries?.[botId]; if (saved?.id === receipt.id) saved.deliveredAt = Date.now() })
           }
@@ -132,7 +152,7 @@ export function installProjectQuestions(rt) {
         running = undefined
         if (stopped) return
         if (dirty) schedule()
-        else if (Object.values(rt.state.rooms).some(room => Object.values(room.projectCards ?? {}).some(card => card.questions?.some(question => question.answer && !question.answer.deliveredAt)))) {
+        else if (Object.values(rt.state.rooms).some(room => Object.values(room.projectCards ?? {}).some(card => card.questions?.some(question => needsAnswerDelivery(room, card, question))))) {
           timer = setTimeout(schedule, 30_000); timer.unref?.()
         }
       })
@@ -163,9 +183,11 @@ export function installProjectQuestions(rt) {
       const previousQuestions = card.questions
       if (!card.questions?.length) card.questions = [question]
       const previous = card.clarification
+      const previousLifecycle = card.lifecycle && structuredClone(card.lifecycle)
       question.answer = { text, selected, custom, by: 'user', at: Date.now() }
+      touchQuestionRevision(card)
       if (!openProjectQuestions(card).length) delete card.clarification
-      return () => { card.questions = previousQuestions; delete question.answer; if (previous !== undefined) card.clarification = previous }
+      return () => { if (previousLifecycle) card.lifecycle = previousLifecycle; card.questions = previousQuestions; delete question.answer; if (previous !== undefined) card.clarification = previous }
     } })
     schedule()
     return { saved: true, questionId, delivered: Boolean(question.answer.deliveredAt) }

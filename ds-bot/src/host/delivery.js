@@ -83,7 +83,7 @@ export function install(rt) {
   // result that came back goes on with. `merged`: a request that takes in an earlier
   // one its recipient had not read, under that one's exchange. `fromPart`: the Session
   // of the sending Bot, which a reply comes back to when that is a background part.
-  async function deliver({ deduplicate = false, validateDestination, taskId, requirementVersion, retryOf, handoffText, parentExchangeId, workProtocol = false, silent = false, workQuestion, workAnswer = false, protocolReturn, protocolDeliveryId, controlNotice = false, groupHandoffSeqs, projectActorId, cardRound, dispatchInput, retryFailedAt, previousOutput, intakeId, intakeSeq, fromId, fromName: senderName, toId, sessionId, text, role, replyTo, roomId, audience, note, exchangeId = randomUUID(), steer = false, deferred = false, resumed = false, retried = false, resent = false, merged = false, abandoned = false, recordExchange = true, askedBy, fromRoomId, fromPart, images = [], files = [], length, work }) {
+  async function deliver({ deduplicate = false, validateDestination, taskId, requirementVersion, retryOf, handoffType, handoffText, parentExchangeId, workProtocol = false, silent = false, workQuestion, workAnswer = false, protocolReturn, protocolDeliveryId, controlNotice = false, groupHandoffSeqs, projectActorId, cardRound, dispatchInput, retryFailedAt, previousOutput, intakeId, intakeSeq, fromId, fromName: senderName, toId, sessionId, text, role, replyTo, roomId, audience, note, exchangeId = randomUUID(), steer = false, deferred = false, resumed = false, retried = false, resent = false, merged = false, abandoned = false, recordExchange = true, askedBy, fromRoomId, fromPart, images = [], files = [], length, work }) {
     if (!controlNotice && [exchangeId, work, replyTo, workQuestion].some(id => rt.protocolCancelled?.(id))) return exchangeId
     const key = taskId ?? intakeId
     const from = rt.botOf(fromId)
@@ -104,6 +104,8 @@ export function install(rt) {
       role,
       exchangeId,
       ...(silent ? { silent: true } : {}),
+      ...(controlNotice ? { controlNotice: true } : {}),
+      ...(handoffType ? { handoffType } : {}),
       ...(workProtocol || state.works?.[exchangeId]?.protocol || state.works?.[exchangeId]?.protocolInherited || state.works?.[work]?.protocol ? { workProtocol: true } : {}),
       senderName: fromName,
       ...(work ? { work } : {}),
@@ -127,6 +129,8 @@ export function install(rt) {
     }
     const member = rt.groupOwners.get(sessionId) ?? rt.pastOwners.get(sessionId)
     const destination = () => {
+      const taskSession = rt.taskSessionDestination?.(sessionId, key, toId)
+      if (taskSession !== undefined) return taskSession
       if (!member?.roomId || member.botId !== toId) return sessionId ?? rt.chatOf(toId)
       const current = rt.roomOf(member.roomId)?.sessions?.[toId]
       if (!current) throw new Error('The recipient no longer has a session in this group.')
@@ -137,7 +141,7 @@ export function install(rt) {
     // replaces it with its added text.
     const book = fromId !== undefined && from !== undefined && recordExchange && EXCHANGE_ROLES.has(role) && !deferred && !resumed && !retried ? pairBook(fromId, toId) : undefined
     if (book !== undefined && (merged || !rt.ledger.records(book).some(record => record.event === undefined && record.id === exchangeId))) {
-      rt.ledger.append(book, { id: exchangeId, ...scopeFields(key), from: fromId, to: toId, role, text, ...(handoffText !== undefined && { handoffText }), ...(parentExchangeId && { parentExchangeId }), time: Date.now(), ...(length !== undefined ? { length, files } : {}), ...(replyTo ? { replyTo } : {}), ...(audience === 'user' ? { audience } : {}), ...(roomId ? { roomId } : {}) })
+      rt.ledger.append(book, { id: exchangeId, ...scopeFields(key), from: fromId, to: toId, role, text, ...(handoffType ? { handoffType } : {}), ...(silent ? { silent: true } : {}), ...(controlNotice ? { controlNotice: true } : {}), ...(protocolReturn ? { protocolReturn } : {}), ...(handoffText !== undefined && { handoffText }), ...(parentExchangeId && { parentExchangeId }), time: Date.now(), ...(length !== undefined ? { length, files } : {}), ...(replyTo ? { replyTo } : {}), ...(audience === 'user' ? { audience } : {}), ...(roomId ? { roomId } : {}) })
       await rt.ledger.written(book)
     }
     let agent, targetSessionId

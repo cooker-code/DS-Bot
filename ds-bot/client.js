@@ -15007,6 +15007,36 @@ var DSH_DE = {
 // src/client/i18n.js
 var NAMESPACE = "ds-bot";
 var ZH = {
+  "About task handoffs": "作业交接类型说明",
+  "Management handoff": "管理交接",
+  "Execution supplement": "执行补充",
+  "Coordination request": "协调请求",
+  "Ordinary reply": "普通回复",
+  "Silent note": "静默便笺",
+  "Control notice": "控制通知",
+  "User question": "用户提问",
+  "User answer": "用户答复",
+  "Type not recorded": "类型未记录",
+  "A user requirement or supplement; it does not create an execution round by itself.": "用户提出的需求或补充，本身不创建执行轮次。",
+  "The group admin hands the original requirement to the task coordinator.": "群管理员将原需求交给任务助理组织处理。",
+  "A saved work item and round are assigned to their executor.": "将已保存的工作节点和轮次派给执行者。",
+  "Information added to an existing execution; no second result is required.": "补充或纠正原执行的信息，不要求第二次交卷。",
+  "A request to check facts or make a concrete coordination decision.": "请求核实事实或作出具体协调决定。",
+  "The formal result of a work item, with its saved outcome.": "正式工作回传结果，同时展示已保存的实际状态。",
+  "An answer to a message; it does not complete a project work item.": "对一条消息的答复，不代表正式交卷。",
+  "Information is saved without starting a new model turn.": "保存信息，不启动接收者的新回合。",
+  "A pause or cancellation notice; actual stopping requires separate evidence.": "暂停或取消的控制通知；实际停止仍需单独核实。",
+  "A saved question on this task that the user can answer.": "原任务中已保存、可由用户填写的问题。",
+  "A saved answer to that question; it does not grant new permissions.": "用户对原问题已保存的回答，不自动授予新权限。",
+  "Sent, delivered and started are different events. Missing timestamps are not inferred.": "发送、送达和开工是不同的事件，缺少时间记录时不推算。",
+  "Answer applied to this task": "答案已纳入本任务",
+  "Answer saved; awaiting coordinator review": "答案已保存，待助理处理",
+  "Answer applied; waiting for {condition}": "答案已处理，仍等待：{condition}",
+  "Draft for the previous question": "原问题的未提交草稿",
+  "First start after intake: {minutes}m {seconds}s": "需求输入到首次开工：{minutes}分{seconds}秒",
+  "First start time not recorded": "首次开工时间未记录",
+  "Delivered": "送达",
+  "Started": "开工",
   "Show full thinking": "显示全文",
   "Show less thinking": "收起全文",
   "Delete role": "删除角色",
@@ -17729,6 +17759,7 @@ var ChatsIcon = lineIcon(["M3.5 5.5A1.5 1.5 0 0 1 5 4h7a1.5 1.5 0 0 1 1.5 1.5V10
 var ImIcon = lineIcon(["M6.5 3.5h7A1.5 1.5 0 0 1 15 5v10a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 15V5a1.5 1.5 0 0 1 1.5-1.5z", "M8 15.8h4", "M8 6.5h4A1 1 0 0 1 13 7.5v2a1 1 0 0 1-1 1h-2.5L8 12v-5.5A1 1 0 0 1 8 6.5z"]);
 var QueueIcon = lineIcon(["M4 6h12", "M4 10h12", "M4 14h8", "M14 12.5l2 1.5-2 1.5"]);
 var SETTINGS_ICONS = { general: GearIcon, bots: PeopleIcon, groups: ChatsIcon, im: ImIcon, usage: GaugeIcon };
+var HelpCircleIcon = lineIcon(["M10 3.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z", "M8.25 7.8a1.75 1.75 0 1 1 2.6 1.5c-.65.35-.85.7-.85 1.45", "M10 13.3h.01"]);
 
 // src/client/sources.js
 function createSource(initial) {
@@ -25943,6 +25974,9 @@ body[data-bt-effects=off] [class*="_centerCol"]{transition:none!important}
 body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"]):not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"]) *:not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"])::before,body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"])::after,body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"]) *::before,body[data-bt-effects=off] :is([class^="bt-"],[class*=" bt-"]) *::after{animation:none!important;transition:none!important}
 body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us):not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *:not(.bt-spin):not(.bt-model-spin):not(.bt-mem-spin):not(.bt-loading-spin),body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us)::before,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us)::after,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *::before,body[data-bt-effects=off] :is(.bt-settings-layer,.bt-mem-layer,.bt-palette-layer,.bt-panel,.bt-dialog,.bt-scrim,.bt-menu,.bt-drop,.bt-toast,.bt-avedit,.bt-react-strip,.bt-app,.bt-us) *::after{animation:none!important;transition:none!important}
 body[data-bt-effects=off] :is(.bt-spin,.bt-model-spin,.bt-mem-spin,.bt-loading-spin){animation-timing-function:steps(8)!important;transition:none!important}
+.bt-handoff-times{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0;font-size:12px;color:var(--bt-ink-2)}
+.bt-handoff-times dd{margin:0;overflow-wrap:anywhere}
+.bt-section-title>.bt-tool:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px}
 `;
 var CONVERSATION_CSS = `
 /* The menus above the composer ("@", "/", and the picker a command such as /model
@@ -26986,9 +27020,14 @@ function useOptionKeys(count, onPick, ownRef) {
   }, [count, ownRef]);
   return count > 0 && listening <= 1;
 }
-function QuestionView({ question, onAnswer, onDismiss, onInteract, busy = false, ownAnswer = false, raised = false, enterToSend = true }) {
-  const [own, setOwn] = (0, import_react24.useState)("");
-  const [picked, setPicked] = (0, import_react24.useState)([]);
+function QuestionView({ question, onAnswer, onDismiss, onInteract, busy = false, ownAnswer = false, raised = false, enterToSend = true, draft, onDraftChange }) {
+  const [own, setOwn] = (0, import_react24.useState)(() => draft?.custom ?? "");
+  const [picked, setPicked] = (0, import_react24.useState)(() => draft?.selected ?? []);
+  const draftChanged = (0, import_react24.useRef)(onDraftChange);
+  draftChanged.current = onDraftChange;
+  (0, import_react24.useEffect)(() => {
+    draftChanged.current?.({ custom: own, selected: picked });
+  }, [own, picked]);
   const ownRef = (0, import_react24.useRef)(null);
   const titleId = (0, import_react24.useId)();
   const options = optionsOf(question);
@@ -43805,6 +43844,7 @@ var TASK_CSS = `
 .bt-result-gallery .bt-task-image-open img{width:100%;max-height:140px;object-fit:contain}
 .bt-result-document{cursor:pointer;color:var(--bt-accent);text-decoration:underline;margin-top:8px}
 .bt-task-execution-status{font-size:13px;line-height:1.5;margin:12px 0 20px}
+.bt-task-execution-status>small{display:block;margin-top:4px;color:var(--bt-ink-2)}
 .bt-task-execution-status[data-status=blocked]>strong,.bt-task-execution-status[data-status=failed]>strong{color:var(--bt-danger)}
 .bt-task-execution-status p{margin:6px 0;white-space:pre-wrap}
 .bt-task-blocker{margin-top:8px;padding-inline-start:12px;border-inline-start:2px solid var(--bt-danger)}
@@ -44323,6 +44363,8 @@ function ProjectQuestionDock({ sessionId, useRoster }) {
   const [saved, setSaved] = (0, import_react65.useState)([]);
   const lock = (0, import_react65.useRef)(false);
   const panel = (0, import_react65.useRef)(null);
+  const drafts = (0, import_react65.useRef)(/* @__PURE__ */ new Map());
+  const knownQuestions = (0, import_react65.useRef)(/* @__PURE__ */ new Set());
   const pending = (room2?.projectCards ?? []).flatMap((card2) => (card2.questions ?? []).filter((question2) => !question2.answer && !question2.withdrawnAt && !saved.includes(question2.id)).map((question2) => ({ card: card2, question: question2 })));
   const current = pending.find((item) => item.card.taskId === selected) ?? pending[0];
   (0, import_react65.useEffect)(() => {
@@ -44330,7 +44372,14 @@ function ProjectQuestionDock({ sessionId, useRoster }) {
     hide(false);
     setSaved([]);
     setError("");
+    drafts.current.clear();
+    knownQuestions.current.clear();
   }, [sessionId]);
+  const pendingIds = pending.map((item) => item.question.id).join(",");
+  (0, import_react65.useEffect)(() => {
+    if (pending.some((item) => !knownQuestions.current.has(item.question.id))) hide(false);
+    for (const item of pending) knownQuestions.current.add(item.question.id);
+  }, [pendingIds]);
   (0, import_react65.useEffect)(() => {
     if (!target || target.roomId !== room2?.id) return;
     select(target.taskId);
@@ -44347,11 +44396,12 @@ function ProjectQuestionDock({ sessionId, useRoster }) {
     return last ? (0, import_react65.createElement)(
       "div",
       { className: "bt-q-dock bt-project-question-head", role: "status" },
-      (0, import_react65.createElement)("span", null, t(last.answer?.deliveredAt ? "Answer delivered to the task coordinator" : "Answer saved; delivery pending")),
+      (0, import_react65.createElement)("span", null, t(last.handling === "applied" ? "Answer applied to this task" : last.answer?.deliveredAt ? "Answer delivered to the task coordinator" : "Answer saved; delivery pending")),
       (0, import_react65.createElement)("button", { type: "button", className: "bt-mini", onClick: () => setSaved([]) }, t("Close"))
     ) : null;
   }
   const { card, question } = current;
+  const previousDraft = drafts.current.get(question.supersedesQuestionId);
   const ownQuestions = card.questions.filter((item) => !item.withdrawnAt);
   const answer = async (value) => {
     if (lock.current) return;
@@ -44380,8 +44430,9 @@ function ProjectQuestionDock({ sessionId, useRoster }) {
         (0, import_react65.createElement)("span", { className: "bt-project-question-title" }, card.title),
         (0, import_react65.createElement)("span", null, t("Question {current} of {total}", { current: ownQuestions.findIndex((item) => item.id === question.id) + 1, total: ownQuestions.length }))
       ),
-      (0, import_react65.createElement)(QuestionView, { key: question.id, question, onAnswer: answer, onDismiss: () => hide(true), busy, ownAnswer: true, raised: true, enterToSend: sendsOnEnter(roster.prefs) }),
-      (0, import_react65.createElement)("p", { className: "bt-project-question-head" }, t("Received by {name}; the task coordinator continues the work.", { name: roster.byId?.[room2.admin]?.name ?? t("Group admin") })),
+      (0, import_react65.createElement)(QuestionView, { key: question.id, question, onAnswer: answer, draft: drafts.current.get(question.id), onDraftChange: (value) => drafts.current.set(question.id, value), onDismiss: () => hide(true), busy, ownAnswer: true, raised: true, enterToSend: sendsOnEnter(roster.prefs) }),
+      previousDraft?.custom && (0, import_react65.createElement)("details", null, (0, import_react65.createElement)("summary", null, t("Draft for the previous question")), (0, import_react65.createElement)("p", null, previousDraft.custom)),
+      (0, import_react65.createElement)("p", { className: "bt-project-question-head" }, t("Received by {name}; the task coordinator continues the work.", { name: roster.byId?.[room2.projectAssistantId ?? room2.admin]?.name ?? t("Group admin") })),
       error && (0, import_react65.createElement)("p", { role: "alert" }, error)
     )
   );
@@ -44398,7 +44449,8 @@ function ProjectQuestionHistory({ questions = [], roster }) {
       (0, import_react65.createElement)("strong", null, question.question),
       (0, import_react65.createElement)("p", null, t("Asked by {name}", { name: roster.byId?.[question.askedBy]?.name ?? t("Not recorded") })),
       (0, import_react65.createElement)("p", null, question.answer?.text ?? t(question.withdrawnAt ? "Superseded question" : "Waiting for your answer")),
-      question.answer && (0, import_react65.createElement)("small", { role: "status" }, t(question.answer.deliveredAt ? "Answer delivered to the task coordinator" : "Answer saved; delivery pending")),
+      question.answer && (0, import_react65.createElement)("small", { role: "status" }, question.waitingFor?.length ? t("Answer applied; waiting for {condition}", { condition: question.waitingFor.join("; ") }) : t(question.handling === "applied" ? "Answer applied to this task" : "Answer saved; awaiting coordinator review")),
+      question.answer && question.handling !== "applied" && !question.answer.deliveredAt && (0, import_react65.createElement)("small", { role: "status" }, t("Answer saved; delivery pending")),
       question.answer?.error && (0, import_react65.createElement)("p", { role: "alert" }, question.answer.error)
     )))
   );
@@ -47083,6 +47135,28 @@ function MembersSection({ title, controls, children }) {
   );
 }
 
+// src/shared/task-handoffs.js
+var TASK_HANDOFF_TYPES = {
+  "User request": "A user requirement or supplement; it does not create an execution round by itself.",
+  "Management handoff": "The group admin hands the original requirement to the task coordinator.",
+  Dispatch: "A saved work item and round are assigned to their executor.",
+  "Execution supplement": "Information added to an existing execution; no second result is required.",
+  "Coordination request": "A request to check facts or make a concrete coordination decision.",
+  "Result return": "The formal result of a work item, with its saved outcome.",
+  "Ordinary reply": "An answer to a message; it does not complete a project work item.",
+  "Silent note": "Information is saved without starting a new model turn.",
+  "Control notice": "A pause or cancellation notice; actual stopping requires separate evidence.",
+  "User question": "A saved question on this task that the user can answer.",
+  "User answer": "A saved answer to that question; it does not grant new permissions."
+};
+function recordedHandoffType(record) {
+  if (Object.hasOwn(TASK_HANDOFF_TYPES, record.handoffType)) return record.handoffType;
+  if (record.silent) return "Silent note";
+  if (record.controlNotice) return "Control notice";
+  if (record.protocolReturn) return "Result return";
+  if (record.role === "reply") return "Ordinary reply";
+}
+
 // src/shared/retry-prompts.js
 var RETRY_TEXT = "Your last reply wrote a tool call as plain text (<tool_call>…), so it did not run and nothing happened. Call the tool through the tool interface now, then reply as you meant to.";
 var RETRY_PROMISE_TEXT = "Your last reply said you would start working, but you ended the turn without calling any tool, so nothing ran. Call the tools you need and do the work now. If your last reply already was your whole answer, call skip_group_turn; it stays posted.";
@@ -47438,10 +47512,12 @@ function TaskExecutionStatus({ detail, onAnswer }) {
     block: detail.rounds?.[node.round - 1]?.planNode?.block,
     contextGap: node.contextGap
   }));
+  const elapsed = detail.timing?.firstStartedAt - detail.timing?.receivedAt;
   return (0, import_react80.createElement)(
     "div",
     { className: "bt-task-execution-status", "data-status": detail.status, role: "status" },
     TASK_STATUS[detail.status] && (0, import_react80.createElement)("strong", null, t(TASK_STATUS[detail.status])),
+    detail.timing && (0, import_react80.createElement)("small", null, Number.isFinite(elapsed) && elapsed >= 0 ? t("First start after intake: {minutes}m {seconds}s", { minutes: Math.floor(elapsed / 6e4), seconds: Math.floor(elapsed / 1e3) % 60 }) : t("First start time not recorded")),
     detail.clarification && (0, import_react80.createElement)("button", { type: "button", className: "bt-mini", onClick: onAnswer }, t("{count} questions need your answer", { count: detail.questions?.filter((question) => !question.answer && !question.withdrawnAt).length || 1 })),
     blocked.map(({ key, title, block, contextGap }) => (0, import_react80.createElement)(
       "div",
@@ -47501,7 +47577,7 @@ function contextLabel(edge) {
     edge.round && t("Round {number}", { number: edge.round })
   ].filter(Boolean).join(" · ");
 }
-function HandoffContext({ edge, onPlan, note }) {
+function HandoffContext({ edge, onPlan, note, help = false }) {
   const id = (0, import_react81.useId)();
   const trigger = (0, import_react81.useRef)(null);
   const tooltip = (0, import_react81.useRef)(null);
@@ -47551,7 +47627,7 @@ function HandoffContext({ edge, onPlan, note }) {
       window.removeEventListener("keydown", key, true);
     };
   }, [Boolean(place)]);
-  if (!note && !edge?.planVersion && !edge?.requirementVersion && !edge?.node) return null;
+  if (!help && !note && !edge?.planVersion && !edge?.requirementVersion && !edge?.node) return null;
   const version = note?.version ?? edge?.planVersion;
   const description = note?.description ?? [contextLabel(edge), edge.planReason && t("Plan change reason") + " · " + edge.planReason].filter(Boolean).join("\n");
   return (0, import_react81.createElement)(
@@ -47561,20 +47637,28 @@ function HandoffContext({ edge, onPlan, note }) {
       ref: trigger,
       type: "button",
       className: "bt-tool",
-      "aria-label": description,
+      "aria-label": help ? t("About task handoffs") : description,
+      "aria-expanded": help ? Boolean(place) : void 0,
       "data-plan-note-version": note?.version,
       "aria-describedby": place ? id : void 0,
       onMouseEnter: show2,
       onMouseLeave: leave,
-      onFocus: show2,
+      onFocus: (event) => {
+        if (!help || event.currentTarget.matches(":focus-visible")) show2();
+      },
       onBlur: close,
       onClick: (event) => {
         event.preventDefault();
         event.stopPropagation();
-        close();
-        if (version) onPlan(version);
+        if (help) {
+          if (place) close();
+          else show2();
+        } else {
+          close();
+          if (version) onPlan(version);
+        }
       }
-    }, (0, import_react81.createElement)(InfoIcon)),
+    }, (0, import_react81.createElement)(help ? HelpCircleIcon : InfoIcon)),
     place && (0, import_react_dom13.createPortal)((0, import_react81.createElement)("div", {
       ref: tooltip,
       id,
@@ -47640,6 +47724,10 @@ function HandoffRow({ entry, children, onPlan, reveal, explain, explanationVersi
     "details",
     { ref: row, id: entry.id, className: "bt-handoff-row", onToggle: (e) => setOpen(e.currentTarget.open) },
     children,
+    open && (0, import_react81.createElement)("dl", { className: "bt-handoff-times" }, ["Sent", "Delivered", "Started"].map((label, index) => {
+      const value = [entry.incoming.sentAt, entry.incoming.deliveredAt, entry.incoming.startedAt][index];
+      return (0, import_react81.createElement)(import_react81.Fragment, { key: label }, (0, import_react81.createElement)("dt", null, t(label)), (0, import_react81.createElement)("dd", null, Number.isFinite(value) ? new Date(value).toLocaleString() : t("Not recorded")));
+    })),
     open && (0, import_react81.createElement)(TaskContent, {
       key: tab,
       header: (0, import_react81.createElement)(
@@ -47662,7 +47750,7 @@ function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer }) {
   const [planVersion, selectPlan] = (0, import_react81.useState)(null);
   const [reveal, setReveal] = (0, import_react81.useState)(null);
   const id = (0, import_react81.useId)();
-  const name = (id2) => roster?.byId?.[id2]?.name ?? id2;
+  const name = (id2) => id2 === "user" ? t("User") : roster?.byId?.[id2]?.name ?? id2;
   const messages = history?.messages.map((edge) => ({
     ...edge,
     nodeTitle: detail.plans?.find((plan) => plan.version === edge.planVersion)?.nodes?.find((node) => node.no === edge.node)?.title,
@@ -47672,7 +47760,8 @@ function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer }) {
     const bot = roster?.byId?.[entry.owner];
     const label = [
       String(index + 1) + ". " + (entry.incoming.sender === "user" ? t("User") : name(entry.incoming.from)) + " → " + name(entry.incoming.to),
-      ["User request", "Result return", "Dispatch"].includes(entry.incoming.kind) && t(entry.incoming.kind),
+      t(entry.incoming.handoffType ?? (entry.incoming.sender === "user" ? "User request" : ["User request", "Result return", "Dispatch"].includes(entry.incoming.kind) ? entry.incoming.kind : entry.incoming.kind === "Bot reply" ? "Ordinary reply" : "Type not recorded")),
+      entry.incoming.outcome && t(entry.incoming.outcome),
       entry.reason && t("Retry")
     ].filter(Boolean).join(" · ");
     return { ...entry, id: id + "-" + index, label, background: paintCss(colorOf(bot ?? { id: entry.owner })) };
@@ -47691,7 +47780,7 @@ function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer }) {
     (0, import_react81.createElement)(TaskExecutionStatus, { detail, onAnswer }),
     (0, import_react81.createElement)(TaskPlans, { plans: detail.plans, roster, version: planVersion, onSelect: selectPlan }),
     (0, import_react81.createElement)(ProjectQuestionHistory, { questions: detail.questions, roster }),
-    (0, import_react81.createElement)("h3", { className: "bt-section-title" }, t("Task handoffs")),
+    (0, import_react81.createElement)("h3", { className: "bt-section-title" }, t("Task handoffs"), (0, import_react81.createElement)(HandoffContext, { help: true, note: { description: Object.entries(TASK_HANDOFF_TYPES).map(([label, description]) => t(label) + ": " + t(description)).join("\n\n") + "\n\n" + t("Sent, delivered and started are different events. Missing timestamps are not inferred.") } })),
     notes.filter((note) => !note.after).map(noteIcon),
     !history && (0, import_react81.createElement)("small", { role: "status" }, t("Loading message history…")),
     history?.incomplete && (0, import_react81.createElement)("small", { role: "status" }, t("Some session history is unavailable.")),
@@ -47726,7 +47815,7 @@ function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer }) {
         entry.label,
         (0, import_react81.createElement)(HandoffContext, { edge: entry.incoming, onPlan: selectPlan }),
         notes.filter((note) => note.after === entry.key).map(noteIcon),
-        Number.isFinite(entry.at) && (0, import_react81.createElement)("time", null, new Date(entry.at).toLocaleString())
+        Number.isFinite(entry.at) && (0, import_react81.createElement)("time", { title: [t("Sent") + ": " + (Number.isFinite(entry.incoming.sentAt) ? new Date(entry.incoming.sentAt).toLocaleString() : t("Not recorded")), t("Delivered") + ": " + (Number.isFinite(entry.incoming.deliveredAt) ? new Date(entry.incoming.deliveredAt).toLocaleString() : t("Not recorded")), t("Started") + ": " + (Number.isFinite(entry.incoming.startedAt) ? new Date(entry.incoming.startedAt).toLocaleString() : t("Not recorded"))].join("\n") }, new Date(entry.at).toLocaleString())
       )
     ))
   );
