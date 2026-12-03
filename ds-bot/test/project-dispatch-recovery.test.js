@@ -90,3 +90,91 @@ test('auxiliary repair is visible without fabricating formal start, and assigned
   assert.equal(card.lifecycle.issues.at(-1).itemId, '1:1')
   assert.equal(card.lifecycle.issues.at(-1).stage, 'development')
 })
+
+test('legacy unknown can be retired only with two original requests, a complete inspection and no work or recipient evidence', async () => {
+  const { rt, room, card, args, dispatch } = fixture()
+  const delivery = Object.values(card.lifecycle.deliveries)[0]
+  delete delivery.attempt
+  delivery.ownerId = 'dev'
+  rt.protocolWorksView = () => []
+  card.lifecycle.issues[0].openedBy = 'system'
+  card.lifecycle.issues.push({ id: 'issue-2', kind: 'delivery', openedBy: 'system', evidence: delivery.id, state: 'waiting' })
+  const inbox = []
+  rt.resolveAgent = async () => ({ inbox: { nextTurn: inbox } })
+  const inspect = () => inspectUndeliveredDispatch(rt, room, card, args)
+  const initial = await inspect()
+  assert.equal(initial.facts.deliveryState, 'unconfirmed')
+  assert.equal(initial.facts.replacementEligible, true)
+  inbox.push({ source: { exchangeId: 'dispatch' } })
+  assert.equal((await inspect()).facts.replacementEligible, undefined)
+  assert.throws(() => initial.assertCurrent(card), /changed/)
+  inbox.length = 0
+  rt.state.works.dispatch = { protocol: true, dispatchId: 'dispatch' }
+  assert.equal((await inspect()).facts.replacementEligible, undefined)
+  delete rt.state.works.dispatch
+  rt.eventsBackwards = async function* () { yield* []; throw new Error('unreadable') }
+  assert.equal((await inspect()).facts.replacementEligible, undefined)
+  rt.eventsBackwards = async function* () { yield* [] }
+  delete rt.state.requests[dispatch.key]
+  assert.equal((await inspect()).facts.replacementEligible, undefined)
+})
+
+test('existing protocol work and matching recipient history confirm receipt without reopening requests or starting work', async () => {
+  const { rt, room, card, args, named } = fixture()
+  const delivery = Object.values(card.lifecycle.deliveries)[0]
+  delete delivery.attempt
+  card.taskSessions = { exec: { botId: 'dev', purpose: 'execution', workId: 'dispatch', phase: 'ready', sessionId: 'execution' } }
+  rt.state.works.dispatch = { protocol: true, from: 'assistant', to: 'dev', taskId: 'task', dispatchId: 'dispatch',
+    fromRoom: 'room', toSession: 'execution', state: 'open' }
+  rt.eventsBackwards = async function* () { yield { type: 'user/message', data: { source: {
+    kind: 'bot', role: 'request', roomId: 'room', taskId: 'task', exchangeId: 'dispatch', senderSessionId: 'assistant' } } } }
+  const observation = await inspectUndeliveredDispatch(rt, room, card, args)
+  assert.equal(observation.facts.receivedSessionId, 'execution')
+  const draft = structuredClone(card)
+  resumeUndeliveredDispatch(draft, { ...args, inspection: observation.facts.inspection, questionIds: ['permission'],
+    issueResolutions: [{ issueId: 'issue-1', decision: 'Loaded repaired service and found original receipt', resolutionEvidence: 'Original recipient history' }] }, 'assistant', observation)
+  assert.equal(draft.rounds.length, 1)
+  assert.equal(draft.rounds[0].startedAt, undefined)
+  assert.equal(draft.rounds[0].deliveryReceipt.dispatchId, 'dispatch')
+  assert.equal(draft.lifecycle.deliveries[delivery.id].state, 'sent')
+  assert.equal(rt.state.requests[named.key].outcome, 'uncertain')
+})
+
+test('a buffered receipt flushes and rechecks persisted history before the original round is reconciled', async () => {
+  const { rt, room, card, args } = fixture()
+  const delivery = Object.values(card.lifecycle.deliveries)[0]
+  delete delivery.attempt
+  card.taskSessions = { exec: { botId: 'dev', purpose: 'execution', workId: 'dispatch', phase: 'ready', sessionId: 'execution' } }
+  rt.state.works.dispatch = { protocol: true, from: 'assistant', to: 'dev', taskId: 'task', dispatchId: 'dispatch',
+    fromRoom: 'room', toSession: 'execution', state: 'open' }
+  const source = { kind: 'bot', role: 'request', roomId: 'room', taskId: 'task', exchangeId: 'dispatch', senderSessionId: 'assistant' }
+  let flushed = 0, persisted = false
+  rt.resolveAgent = async () => ({ session: 'execution', inbox: { nextTurn: [{ source }] } })
+  rt.eventsBackwards = async function* () { if (persisted) yield { type: 'user/message', data: { source } } }
+  rt.ctx = { sessions: { flush: async () => { flushed++; persisted = true } } }
+  const observation = await inspectUndeliveredDispatch(rt, room, card, args)
+  assert.equal(observation.facts.receiptEvidence, 'inbox_or_active_turn')
+  observation.confirmedReceipt = await observation.confirmBufferedReceipt()
+  assert.equal(flushed, 1)
+  assert.equal(observation.confirmedReceipt.receiptEvidence, 'session_history')
+  const draft = structuredClone(card)
+  resumeUndeliveredDispatch(draft, { ...args, inspection: observation.facts.inspection, questionIds: ['permission'],
+    issueResolutions: [{ issueId: 'issue-1', decision: 'Persisted receipt confirmed', resolutionEvidence: 'Execution Session history after flush' }] }, 'assistant', observation)
+  assert.equal(draft.rounds[0].deliveryReceipt.basis, 'reconciled_session_history')
+  assert.equal(draft.rounds[0].startedAt, undefined)
+})
+
+test('a buffered receipt that does not enter persisted history keeps the round unreconciled', async () => {
+  const { rt, room, card, args } = fixture()
+  const delivery = Object.values(card.lifecycle.deliveries)[0]
+  delete delivery.attempt
+  card.taskSessions = { exec: { botId: 'dev', purpose: 'execution', workId: 'dispatch', phase: 'ready', sessionId: 'execution' } }
+  rt.state.works.dispatch = { protocol: true, from: 'assistant', to: 'dev', taskId: 'task', dispatchId: 'dispatch', fromRoom: 'room', toSession: 'execution' }
+  const source = { kind: 'bot', role: 'request', roomId: 'room', taskId: 'task', exchangeId: 'dispatch', senderSessionId: 'assistant' }
+  rt.resolveAgent = async () => ({ session: 'execution', inbox: { nextTurn: [{ source }] } })
+  rt.ctx = { sessions: { flush: async () => {} } }
+  const observation = await inspectUndeliveredDispatch(rt, room, card, args)
+  await assert.rejects(observation.confirmBufferedReceipt(), /not found in the persisted/)
+  assert.equal(card.rounds[0].sentAt, undefined)
+  assert.equal(delivery.state, 'pending')
+})

@@ -100,6 +100,18 @@ test('v1 reception delegates analysis; A08 publishes v2 and durable execution po
   const round = current().rounds[0]
   assert.equal(round.ownerId, 'd')
   await eventually(() => current().lifecycle.deliveries[Object.keys(current().lifecycle.deliveries)[0]]?.state === 'sent')
+  assert.deepEqual(round.deliveryReceipt && {
+    dispatchId: round.deliveryReceipt.dispatchId,
+    sessionId: round.deliveryReceipt.sessionId,
+    basis: round.deliveryReceipt.basis,
+  }, {
+    dispatchId: round.dispatchId,
+    sessionId: taskSession(rt, taskId, 'd', 'execution'),
+    basis: 'session_flush',
+  })
+  assert.equal(typeof round.deliveryReceipt.receivedAt, 'number')
+  assert.equal(typeof round.deliveryReceipt.confirmedAt, 'number')
+  assert.equal(agent(taskSession(rt, taskId, 'd', 'execution')).calls.length, 1)
   // A natural-language final reply is not a formal project receipt. The work stays
   // open until the owner uses project_task submit/block/wait/stop for this round.
   await rt.completeProtocolWork(round.dispatchId, 'The report is complete.')

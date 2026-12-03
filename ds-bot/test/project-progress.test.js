@@ -70,6 +70,119 @@ test('preparing a lifecycle execution does not mark it started; only the awaited
   assert.equal(typeof events['agent/pre-step'], 'function')
 })
 
+test('the first execution session owns lifecycle start and repeats from it are idempotent', async () => {
+  const value = card()
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  const room = { id: 'room', members: ['manager', 'developer'], projectCards: { task: value } }
+  const rt = { state: { rooms: { room } }, roomOf: () => room, teamTools: [], ctx: { on() {} },
+    save: async ({ mutate }) => mutate(), warn() {} }
+  install(rt)
+  await rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'first', start: true })
+  const startedAt = value.rounds[0].startedAt
+  await rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'first', start: true })
+  assert.equal(value.rounds[0].startedAt, startedAt)
+  assert.equal(value.rounds[0].executionSession, 'first')
+  assert.equal(value.rounds[0].planNode.session, 'first')
+  await assert.rejects(rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'second', start: true }), /different execution session/)
+  assert.equal(value.rounds[0].executionSession, 'first')
+  assert.equal(value.rounds[0].planNode.session, 'first')
+})
+
+function executionStep(dispatchId = 'dispatch-1') {
+  return () => ({ kind: 'accept', messages: [{ role: 'user', source: {
+    kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: dispatchId,
+  } }] })
+}
+
+function executionRuntime(value, { beforeSave } = {}) {
+  const events = {}, room = { id: 'room', members: ['manager', 'developer'], projectCards: { task: value } }
+  const rt = { state: { rooms: { room } }, roomOf: () => room, teamTools: [], live: new Map(),
+    ctx: { on: (name, listener) => { events[name] = listener } }, selfOf: () => 'developer', load: async () => {},
+    save: async options => { beforeSave?.(); return options.mutate() }, warn() {} }
+  install(rt)
+  return { events, rt }
+}
+
+test('a superseded formal dispatch is rejected before its stale message can start a model turn', async () => {
+  const value = card()
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  value.rounds[0].planNode.supersededBy = 2
+  const { events } = executionRuntime(value)
+  const result = await events['agent/pre-step']({ agent: { id: 'old-session' }, signal: AbortSignal.timeout(1000) }, executionStep())
+  assert.deepEqual(result, { kind: 'reject' })
+  assert.equal(value.rounds[0].startedAt, undefined)
+})
+
+test('legacy cards and a later lifecycle notification do not have their turns rejected as stale execution', async () => {
+  const legacy = { id: 'task', rounds: [{ dispatchId: 'dispatch-1', ownerId: 'developer' }] }
+  const legacyRuntime = executionRuntime(legacy)
+  const legacyStep = await legacyRuntime.events['agent/pre-step']({ agent: { id: 'old-session' }, signal: AbortSignal.timeout(1000) }, executionStep())
+  assert.equal(legacyStep.kind, 'accept')
+
+  const value = card()
+  const delivery = registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  value.rounds[0].result = 'submitted'
+  const { events } = executionRuntime(value)
+  const laterNotice = () => ({ kind: 'accept', messages: [{ role: 'user', source: {
+    kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1', protocolDeliveryId: 'p08:' + delivery.id,
+  } }] })
+  const notificationStep = await events['agent/pre-step']({ agent: { id: 'old-session' }, signal: AbortSignal.timeout(1000) }, laterNotice)
+  assert.equal(notificationStep.kind, 'accept')
+})
+
+test('a current ordinary input is not confused with a stale handoff in prompt history', async () => {
+  const value = card()
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  value.rounds[0].planNode.supersededBy = 2
+  const { events } = executionRuntime(value)
+  const result = await events['agent/pre-step']({ agent: { id: 'old-session' }, signal: AbortSignal.timeout(1000) }, () => ({ kind: 'accept', messages: [
+    { role: 'user', source: { kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1' } },
+    { role: 'user', source: { kind: 'user' } },
+  ] }))
+  assert.equal(result.kind, 'accept')
+})
+
+test('two competing formal pre-steps create one durable start receipt and reject the other session', async () => {
+  const value = card()
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  const { events } = executionRuntime(value)
+  const [first, second] = await Promise.all([
+    events['agent/pre-step']({ agent: { id: 'first' }, signal: AbortSignal.timeout(1000) }, executionStep()),
+    events['agent/pre-step']({ agent: { id: 'second' }, signal: AbortSignal.timeout(1000) }, executionStep()),
+  ])
+  assert.equal([first, second].filter(result => result.kind === 'accept').length, 1)
+  assert.equal([first, second].filter(result => result.kind === 'reject').length, 1)
+  assert.equal(value.rounds[0].executionSession, 'first')
+  assert.equal(value.rounds[0].planNode.session, 'first')
+  assert.equal(typeof value.rounds[0].startedAt, 'number')
+})
+
+test('a replacement that wins while a formal pre-step is preparing rejects the stale input', async () => {
+  const value = card()
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  const { events } = executionRuntime(value, { beforeSave: () => { value.rounds[0].planNode.supersededBy = 2 } })
+  const result = await events['agent/pre-step']({ agent: { id: 'first' }, signal: AbortSignal.timeout(1000) }, executionStep())
+  assert.deepEqual(result, { kind: 'reject' })
+  assert.equal(value.rounds[0].startedAt, undefined)
+})
+
+test('a saved execution binding keeps a pre-start round for its bound session and permits its switched successor', async () => {
+  const value = card()
+  registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  value.rounds[0].sessionBindingId = 'binding'
+  value.taskSessions = { binding: { id: 'binding', botId: 'developer', purpose: 'execution', workId: 'dispatch-1', phase: 'ready', sessionId: 'bound' } }
+  const { events } = executionRuntime(value)
+  const rejected = await events['agent/pre-step']({ agent: { id: 'other' }, signal: AbortSignal.timeout(1000) }, executionStep('dispatch-1'))
+  assert.deepEqual(rejected, { kind: 'reject' })
+  const accepted = await events['agent/pre-step']({ agent: { id: 'bound' }, signal: AbortSignal.timeout(1000) }, executionStep('dispatch-1'))
+  assert.equal(accepted.kind, 'accept')
+  value.taskSessions.binding.sessionId = 'successor'
+  value.rounds[0].executionSession = 'successor'
+  value.rounds[0].planNode.session = 'successor'
+  const switched = await events['agent/pre-step']({ agent: { id: 'successor' }, signal: AbortSignal.timeout(1000) }, executionStep('dispatch-1'))
+  assert.equal(switched.kind, 'accept')
+})
+
 test('submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart', () => {
   const value = card(), round = value.rounds[0]
   round.result = 'fixed and checked'

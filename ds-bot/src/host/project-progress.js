@@ -37,6 +37,17 @@ export function missingFormalResult(round) {
   return Boolean(binding && !binding.supersededBy && !binding.block && !round.result && !round.failedAt)
 }
 
+function claimedExecutionSession(card, round) {
+  const binding = round?.sessionBindingId && card?.taskSessions?.[round.sessionBindingId]
+  const claims = [round?.executionSession, round?.planNode?.session, binding?.sessionId].filter(Boolean)
+  return claims.length ? claims : undefined
+}
+
+function sessionOwnsExecution(card, round, sessionId) {
+  const claims = claimedExecutionSession(card, round)
+  return !claims || claims.every(id => id === sessionId)
+}
+
 export function recordFormalTurnEnd(card, round, now = Date.now()) {
   if (card?.lifecycle?.schemaVersion !== 1 || !missingFormalResult(round)) return { action: 'none' }
   const binding = round.planNode
@@ -118,6 +129,29 @@ export function install(rt) {
           return saved?.state === 'pending' && activeLifecycleDelivery(current, saved)
         }
         if (!stillActive()) continue
+        // Receipt persistence and marking the lifecycle outbox sent are separate
+        // saves. A restart in that gap must settle the already-received delivery,
+        // never route it through message_bot (which would prepare the worktree
+        // again before its inbox/history dedupe check).
+        const receipt = () => {
+          const current = locate(room.id, card.id)?.card
+          const saved = current?.lifecycle?.deliveries?.[delivery.id]
+          const round = saved && current?.rounds?.[saved.round - 1]
+          const confirmed = round?.deliveryReceipt
+          return saved?.kind === 'execution' && round?.dispatchId === saved.dispatchId &&
+            confirmed?.dispatchId === saved.dispatchId && typeof confirmed.sessionId === 'string' && confirmed.sessionId &&
+            Number.isFinite(confirmed.receivedAt) && Number.isFinite(round.sentAt) ? { saved, round } : undefined
+        }
+        const alreadyReceived = receipt()
+        if (alreadyReceived) {
+          await updateDelivery(room.id, card.id, delivery.id, current => {
+            const confirmed = receipt()
+            if (!confirmed || current.state !== 'pending') return
+            current.state = 'sent'
+            current.sentAt = confirmed.round.sentAt
+          })
+          continue
+        }
         const tool = rt.teamTools.find(item => item.name === 'message_bot'), target = rt.botOf(delivery.ownerId)
         if (!tool || !target) { await rt.reportTaskIssue?.(room.id, card.id, { kind: 'delivery', reason: 'The saved execution recipient is unavailable.', evidence: delivery.id }); continue }
         try {
@@ -136,7 +170,15 @@ export function install(rt) {
             protocolDeliveryId: delivery.id, parentExchangeId: delivery.dispatchId, text: delivery.message, cardRound: delivery.round, resumed: true })
           else await tool.execute({ to: target.name, taskId: card.id, card_round: delivery.round, request_id: delivery.id, reply_to: 'user', when: 'now', message: 'Execute the saved assignment. The host will provide its durable task handoff.' },
             { agent: { id: managerSession }, protocolDispatch: true, projectContext: { roomId: room.id, taskId: card.id, role: 'request' } })
-          await updateDelivery(room.id, card.id, delivery.id, current => { if (current.state === 'pending') { current.state = 'sent'; current.sentAt = Date.now() } })
+          await updateDelivery(room.id, card.id, delivery.id, current => {
+            if (current.state !== 'pending') return
+            const savedRound = locate(room.id, card.id)?.card.rounds[current.round - 1]
+            if (current.kind === 'execution' && !(savedRound?.dispatchId === current.dispatchId &&
+                Number.isFinite(savedRound.sentAt) && savedRound.executionSession))
+              throw Object.assign(new Error('The original execution has no confirmed receiving Session.'), { deliveryUncertain: true })
+            current.state = 'sent'
+            current.sentAt = current.kind === 'execution' ? savedRound.sentAt : Date.now()
+          })
         } catch (error) {
           if (!stillActive()) continue
           if (error?.deliveryUncertain) {
@@ -190,6 +232,8 @@ export function install(rt) {
     if (!found || !round || !delivery || !activeLifecycleDelivery(found.card, delivery)) throw new Error('The saved lifecycle dispatch is no longer current.')
     const attemptId = !start ? randomUUID() : undefined
     try {
+      if (!sessionOwnsExecution(found.card, round, sessionId))
+        throw Object.assign(new Error('A different execution session owns this task round.'), { code: 'TASK_CONTEXT_CONFLICT' })
       if (attemptId) await updateDelivery(roomId, taskId, delivery.id, current => {
         current.attempt = { id: attemptId, state: 'preparing', sessionId, dispatchId: round.dispatchId, at: Date.now() }
       })
@@ -211,16 +255,26 @@ export function install(rt) {
       await rt.save({ required: true, mutate() {
         const fresh = locate(roomId, taskId)?.card, target = fresh?.rounds?.[roundNumber - 1]
         const current = Object.values(fresh?.lifecycle?.deliveries ?? {}).find(item => item.id === delivery.id)
-        if (!fresh || !target || !current || !activeLifecycleDelivery(fresh, current) || target.dispatchId !== round.dispatchId) throw new Error('The lifecycle dispatch changed while its execution folder was being prepared.')
+        if (!fresh || !target || !current || !activeLifecycleDelivery(fresh, current) || target.dispatchId !== round.dispatchId)
+          throw Object.assign(new Error('The lifecycle dispatch changed while its execution folder was being prepared.'), { code: 'TASK_CONTEXT_CONFLICT' })
         const before = clone(target)
-        if (!target.startedAt) beginValidation(fresh, target)
+        if (!sessionOwnsExecution(fresh, target, sessionId))
+          throw Object.assign(new Error('A different execution session owns this task round.'), { code: 'TASK_CONTEXT_CONFLICT' })
+        if (target.startedAt) {
+          if (target.executionSession !== sessionId || target.planNode.session !== sessionId)
+            throw Object.assign(new Error('A different execution session already started this task round.'), { code: 'TASK_CONTEXT_CONFLICT' })
+          return () => {}
+        }
+        beginValidation(fresh, target)
         if (baseline) target.reviewBase ??= baseline
-        target.startedAt ??= Date.now()
+        target.startedAt = Date.now()
+        target.startReceipt = { dispatchId: target.dispatchId, sessionId, startedAt: target.startedAt }
         target.executionSession = sessionId
         target.planNode.session = sessionId
         return () => { for (const key of Object.keys(target)) delete target[key]; Object.assign(target, before) }
       } })
     } catch (error) {
+      if (error?.code === 'TASK_CONTEXT_CONFLICT') throw error
       await rt.reportTaskIssue?.(roomId, taskId, { kind: 'worktree', round: roundNumber, reason: String(error?.message ?? error),
         ...(attemptId && { preDispatchFailure: { deliveryId: delivery.id, attemptId } }), waitingFor: 'Coordinator verification of the assigned execution folder' })
       throw error
@@ -276,14 +330,26 @@ export function install(rt) {
     const decision = await next()
     if (decision.kind === 'reject' || signal?.aborted) return decision
     await rt.load()
-    const source = rt.live.get(agent.id)?.info ?? decision.messages?.findLast(message =>
-      message.role === 'user' && message.source?.kind === SOURCE_KIND)?.source
+    const latestInput = decision.messages?.findLast(message => message.role === 'user')
+    const source = rt.live.get(agent.id)?.info ?? latestInput?.source
     if (source?.kind !== SOURCE_KIND || !source.taskId || !source.roomId || !source.exchangeId) return decision
     const found = locate(source.roomId, source.taskId)
+    if (found?.card.lifecycle?.schemaVersion !== 1) return decision
     const roundNumber = found?.card.rounds?.findIndex(round => round.dispatchId === source.exchangeId) + 1
     const round = found?.card.rounds?.[roundNumber - 1]
-    if (!roundNumber || !round || round.ownerId !== rt.selfOf(agent.id) || round.startedAt) return decision
-    await prepareLifecycleExecution({ roomId: source.roomId, taskId: source.taskId, round: roundNumber, sessionId: agent.id, signal, start: true })
+    if (!roundNumber || !round || round.ownerId !== rt.selfOf(agent.id)) return decision
+    const delivery = Object.values(found.card.lifecycle?.deliveries ?? {}).find(item => item.kind === 'execution' && item.round === roundNumber)
+    if (!delivery || (source.protocolDeliveryId && source.protocolDeliveryId !== delivery.id)) return decision
+    if (!activeLifecycleDelivery(found.card, delivery))
+      return { kind: 'reject' }
+    if (!sessionOwnsExecution(found.card, round, agent.id)) return { kind: 'reject' }
+    if (round.startedAt) return decision
+    try {
+      await prepareLifecycleExecution({ roomId: source.roomId, taskId: source.taskId, round: roundNumber, sessionId: agent.id, signal, start: true })
+    } catch (error) {
+      if (error?.code === 'TASK_CONTEXT_CONFLICT') return { kind: 'reject' }
+      throw error
+    }
     return decision
   })
   rt.waitForLifecycleIdle = async () => { while (queued.size) await Promise.all([...queued.values()].map(job => job.promise)) }

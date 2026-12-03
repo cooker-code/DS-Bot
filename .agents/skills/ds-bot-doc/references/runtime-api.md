@@ -175,6 +175,13 @@ IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_
 
 原 project-task-list/detail、state.rooms[].projectCards 与 project_task read/list 返回可选 recovery：state=working/waiting、issueIds、functionStarted、可选 workId/workRef/ownerId/waitingFor。来自原卡未解决问题与关联辅助work，不能代替正式轮次或表示修复已加载。delegate_work 可选 issueId，限同卡未解决问题。
 
-原 inspect_recovery 对尚未开工的生命周期派工返回 kind=undelivered_dispatch、deliveryId、deliveryState=not_sent/received/unconfirmed、checkedSessions、inspection。仅 not_sent 可用原 resume、相同 ownerId 和 inspection，携带显式 issueResolutions 与 questionIds 同事务解决旧派工问题并恢复原轮投递；不得清除未知请求或换名重发。已送达、历史不可读、版本变化、未采用答案或其他未解决阻塞均拒绝恢复。原执行中恢复合同不变。requests_json 保留 retryable 恢复资格与 recoveryHistory，失败沿原必需保存回滚。
+对尚未开工的生命周期派工，`inspect_recovery` 返回 `kind=undelivered_dispatch`、原轮次、派工编号、目标负责人、检查过的会话、`deliveryState` 和 `inspection`。`resume` 必须由当前卡的合法管理会话提交，绑定同一计划版本、节点、原轮次、负责人和本次 inspection。在同一次保存中按 `issueResolutions` 处置原派工问题，并用 `questionIds` 采用属于当前节点的答案。
 
-安全边界：空收件历史不证明未发送。只有原 delivery 同一 dispatch 的持久 attempt.state=not_sent 证明，且收件/历史无反证时，inspect 才返回 not_sent。新尝试先保存 preparing 并替换旧证明；准备成功后为 prepared。历史 uncertain 缺少该证明时返回 unconfirmed，不自动重置请求。
+| 核查结果 | 原卡如何推进 |
+| --- | --- |
+| `not_sent` | 原尝试明确记录在发送前失败，收件侧无反证。恢复原身份并保留请求历史。 |
+| 已收件且有 `receivedSessionId` | 目标执行会话、协议 work 和收到的消息互相对应。恢复只登记原轮收件事实，沿已有 work 继续。 |
+| 结果未知且 `replacementEligible:true` | 对已登记派工准备问题、保有两层旧 uncertain 请求且没有尝试回执、执行绑定、活动工作或收件迹象的旧轮，管理者可明确传 `replaceUnconfirmed:true`。在同一事务保留原请求、撤销旧轮执行资格，并为相同计划节点和负责人登记一个后继轮次。旧投递结果仍为未知。 |
+| 其余情况 | 保留阻塞，报告检查范围及仍缺少的依据。 |
+
+任务详情的 `rounds[].deliveryReceipt` 提供已确认收件的派工编号、会话、时间和确认依据。执行会话首次开工时，`rounds[].startReceipt` 保存派工编号、会话和开工时间。后续重复调用保留首次记录。替换关系由旧轮的 `planNode.supersededBy` 和新轮的 `planNode.previousRound` 互相指向。已开工的恢复仍使用既有恢复合同。

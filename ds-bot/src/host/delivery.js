@@ -127,6 +127,35 @@ export function install(rt) {
       ...(fromRoomId ? { senderRoomId: fromRoomId } : {}),
       ...(abandoned ? { abandoned: true } : {}),
     }
+    const saveFormalDeliveryReceipt = async (targetSessionId, basis = 'session_flush') => {
+      if (cardRound === undefined || dispatchInput === undefined) return
+      const receivedAt = Date.now()
+      try {
+        await rt.save({ required: true, mutate() {
+          const round = rt.roomOf(roomId)?.projectCards?.[taskId]?.rounds[cardRound - 1]
+          if (round?.dispatchId !== exchangeId || round.ownerId !== toId || round.planNode?.supersededBy)
+            throw new Error('The dispatched round changed after its message entered the execution session.')
+          if (round.executionSession && round.executionSession !== targetSessionId)
+            throw new Error('A different execution session already owns the dispatched round.')
+          const receipt = round.deliveryReceipt
+          if (receipt && (receipt.dispatchId !== exchangeId || receipt.sessionId !== targetSessionId))
+            throw new Error('A different delivery receipt already owns the dispatched round.')
+          const before = structuredClone(round)
+          round.executionSession ??= targetSessionId
+          round.deliveryReceipt ??= { dispatchId: exchangeId, sessionId: targetSessionId, receivedAt, basis, confirmedAt: receivedAt }
+          round.sentAt ??= receivedAt
+          round.dispatchInput ??= dispatchInput ?? text
+          if (Number.isSafeInteger(requirementVersion)) round.requirementVersion ??= requirementVersion
+          const names = [...images, ...files].map(file => file.name).filter(Boolean)
+          if (names.length) round.inputFiles ??= names
+          return () => { for (const key of Object.keys(round)) delete round[key]; Object.assign(round, before) }
+        } })
+      } catch (error) {
+        // The Session accepted the assignment.  A missing or conflicting task
+        // receipt must be reconciled before any caller attempts another delivery.
+        throw Object.assign(error, { deliveryUncertain: true })
+      }
+    }
     const member = rt.groupOwners.get(sessionId) ?? rt.pastOwners.get(sessionId)
     const destination = () => {
       const taskSession = rt.taskSessionDestination?.(sessionId, key, toId)
@@ -161,12 +190,29 @@ export function install(rt) {
       source,
     })
     if (!silent && (deduplicate || protocolDeliveryId || source.workProtocol || role === 'reply' && replyTo && rt.protocolClosed?.(replyTo))) {
-      const exists = [...(agent.inbox?.nextStep ?? []), ...(agent.inbox?.nextTurn ?? [])].some(item => (protocolDeliveryId ? item.source?.protocolDeliveryId === protocolDeliveryId : item.source?.exchangeId === exchangeId))
-      let logged = exists
-      if (!logged) for await (const event of rt.eventsBackwards(targetSessionId, AbortSignal.timeout(HISTORY_TIMEOUT_MS))) {
-        if (event.type === 'user/message' && (protocolDeliveryId ? event.data?.source?.protocolDeliveryId === protocolDeliveryId : event.data?.source?.exchangeId === exchangeId && !resumed)) { logged = true; break }
+      const matchesId = item => protocolDeliveryId ? item?.protocolDeliveryId === protocolDeliveryId : item?.exchangeId === exchangeId
+      const formal = dispatchInput !== undefined && cardRound !== undefined
+      const confirmSource = item => {
+        if (formal && !(item.kind === SOURCE_KIND && item.role === 'request' && item.taskId === taskId &&
+            item.roomId === roomId && item.senderSessionId === fromId && item.exchangeId === exchangeId))
+          throw Object.assign(new Error('The existing Session message does not match the original project handoff.'), { deliveryUncertain: true })
       }
-      if (logged) return exchangeId
+      const queued = [...(agent.inbox?.nextStep ?? []), ...(agent.inbox?.nextTurn ?? [])].find(item => matchesId(item.source))
+      let logged = queued?.source
+      if (!logged) for await (const event of rt.eventsBackwards(targetSessionId, AbortSignal.timeout(HISTORY_TIMEOUT_MS))) {
+        if (event.type === 'user/message' && matchesId(event.data?.source) && (protocolDeliveryId || !resumed)) {
+          logged = event.data.source
+          break
+        }
+      }
+      if (logged) {
+        confirmSource(logged)
+        if (queued && formal) {
+          try { await ctx.sessions.flush(agent.session) } catch (error) { throw Object.assign(error, { deliveryUncertain: true }) }
+        }
+        await saveFormalDeliveryReceipt(targetSessionId, queued ? 'session_flush' : 'session_history')
+        return exchangeId
+      }
     }
     if (silent) return rt.bufferProtocolNote(targetSessionId, message, book)
     const retryRoom = taskId && (retried || resumed || retryFailedAt !== undefined)
@@ -200,18 +246,7 @@ export function install(rt) {
       else if (merged) state.exchanges[earlier] = entry
       void rt.save().catch(() => {})
     }
-    if (cardRound !== undefined) {
-      // The group may have advanced to another session or round during delivery.
-      const round = rt.roomOf(roomId)?.projectCards?.[taskId]?.rounds[cardRound - 1]
-      if (round?.dispatchId !== exchangeId || round.ownerId !== toId) throw new Error('The dispatched round is no longer available.')
-      round.executionSession = targetSessionId
-      round.sentAt ??= Date.now()
-      round.dispatchInput ??= dispatchInput ?? text
-      if (Number.isSafeInteger(requirementVersion)) round.requirementVersion ??= requirementVersion
-      const names = [...images, ...files].map(file => file.name).filter(Boolean)
-      if (names.length) round.inputFiles ??= names
-      await rt.save({ required: true })
-    }
+    await saveFormalDeliveryReceipt(targetSessionId)
     if (retryRound) {
       const run = rt.roomOf(retryRoom.id)?.projectCards?.[taskId]?.rounds.find(r => r.dispatchId === exchangeId && r.ownerId === toId)
       if (run) {

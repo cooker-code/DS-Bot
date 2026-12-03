@@ -24,6 +24,11 @@ export const recoveryParameters = Object.fromEntries(Object.entries({
   expectedCommit: 'Full commit verified against the selected artifact when resuming in a Git worktree.',
 }).map(([key, description]) => [key, { type: 'string', description }]))
 
+recoveryParameters.replaceUnconfirmed = {
+  type: 'boolean',
+  description: 'Explicitly replace one inspected, never-started legacy dispatch whose saved delivery outcome remains unconfirmed.',
+}
+
 export function currentBinding(card, round) {
   const b = round?.planNode
   return Boolean(b && !card.completedWithTaskId && !b.supersededBy && currentPlanNode(card, round))

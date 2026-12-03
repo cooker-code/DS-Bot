@@ -439,7 +439,7 @@ export function nodeHandoff(card, round) {
   const binding = round.planNode
   const node = { ...executionNode(card, round), ...round.workspace }
   const old = card.rounds[binding.previousRound - 1]
-  const decision = old?.planNode.block.decisions.at(-1)
+  const decision = old?.planNode?.block?.decisions.at(-1)
   return [
     ...(card.lifecycle ? [taskRoleEventContext({ card, node, round: { ...round, number: card.rounds.indexOf(round) + 1 }, role: taskRoleForNode(node), returnTo: 'The appointed task assistant via the formal result API' })] : []),
     ...(decision ? ['Resume from round ' + binding.previousRound, 'Reviewed artifact: ' + decision.artifact,
