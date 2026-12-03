@@ -20,5 +20,11 @@
   "portsReleased": [
     3193,
     8893
+  ],
+  "preexistingDetachedWorktrees": [
+    {
+      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-capture-status-1129",
+      "reason": "原有 detached 上游快照，非本次清理对象；保留原状态"
+    }
   ]
 }
