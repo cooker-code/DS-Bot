@@ -4,7 +4,7 @@ type: "guide"
 title: "模块总览"
 status: draft
 parent: "dsbot-docs-architecture"
-references: [dsbot-code-structure, dsbot-runtime-flows, dsbot-database-design, dsbot-tools, dsbot-task-roles, dsbot-implementation-comparison]
+references: [dsbot-admin-task-cards, dsbot-code-structure, dsbot-runtime-flows, dsbot-database-design, dsbot-tools, dsbot-task-roles, dsbot-implementation-comparison]
 tags: [features, requirements, source-audit]
 ---
 
@@ -188,3 +188,5 @@ ThinkRail 中本页是[架构](../architecture/README.md)下的模块导航；�
 | [浏览器后端插件入口](../architecture/modules/browser-backends.md)，dsbot-browser-backends | Bot 与用户选择编号、脚本或目标式操作 | browser-plugins 三个入口；共享 host/browser 实现 | 属于 dsbot-module-capabilities；[目标](../architecture/modules/browser-backends-goals.md)，dsbot-browser-backends-goals |
 
 各模块的既有日期设计继续在原目录，当前实现与历史方案差异由[设计对照](../implementation-comparison.md)负责。表中目标是可核对的范围整理，不代表全部能力已运行验收。
+
+- [管理员任务卡取消与名称](tasks/2026-12-03-admin-task-cards.md)：管理员取消、看板取消和历史卡保护；与任务专用会话一同集成。

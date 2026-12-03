@@ -65,7 +65,6 @@ architecture（架构）、standards（规范）、adr（Architecture Decision R
 | Git、GitHub、分支与集成 | [git.md](git.md) |
 | Thinkrail 格式、规格维护方式与更新责任 | [thinkrail.md](thinkrail.md) |
 | 架构与工程决策记录 | [adr/](adr/) |
-| 管理员任务卡取消与名称（草稿） | [admin-task-cards.md](features/admin-task-cards.md) |
 
 ## 文档在哪里维护
 

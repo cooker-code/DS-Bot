@@ -3,6 +3,7 @@ id: dsbot-admin-task-cards
 type: feature
 title: 管理员任务卡取消与名称
 status: draft
+parent: dsbot-module-tasks
 references: [dsbot-runtime-api, dsbot-task-roles]
 ---
 
