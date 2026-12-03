@@ -140,6 +140,20 @@ test('formal directory preparation failure releases both request identities befo
   await assert.rejects(send(), /directory service unavailable/)
   assert.equal(Object.keys(host.rt.state.requests).filter(key => key.includes(deliveryId) || key.includes('project-dispatch:' + taskId)).length, 0)
   assert.equal(freshSends(host.agentOf('gb')).length, 0)
+  // Readiness can change while directory preparation is awaiting its service.
+  const preparingCard = host.rt.roomOf('r1').projectCards[taskId]
+  preparingCard.lifecycle.deliveries = { [deliveryId]: { id: deliveryId, state: 'pending' } }
+  host.rt.prepareLifecycleExecution = async () => {
+    preparingCard.lifecycle.deliveries[deliveryId].attempt = { id: 'race-attempt', state: 'prepared', dispatchId: 'dispatch', sessionId: 'gb' }
+    preparingCard.lifecycle.issues.push({ id: 'race-issue', state: 'waiting', reason: 'A new requirement is not ready' })
+    return { attemptId: 'race-attempt', deliveryId }
+  }
+  await assert.rejects(send(), error => error.code === 'TASK_NOT_READY')
+  assert.equal(preparingCard.lifecycle.deliveries[deliveryId].attempt.state, 'not_sent')
+  assert.equal(preparingCard.lifecycle.deliveries[deliveryId].state, 'blocked')
+  assert.equal(freshSends(host.agentOf('gb')).length, 0)
+  assert.equal(Object.keys(host.rt.state.requests).filter(key => key.includes(deliveryId) || key.includes('project-dispatch:' + taskId)).length, 0)
+  preparingCard.lifecycle.issues = []
   // Imported old failure: both durable admissions survived as uncertain.
   for (const [key, value] of Object.entries(originalRequests)) host.rt.state.requests[key] = { ...value, outcome: 'uncertain' }
   const card = host.rt.roomOf('r1').projectCards[taskId]

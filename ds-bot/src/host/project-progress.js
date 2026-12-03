@@ -204,7 +204,7 @@ export function install(rt) {
         await updateDelivery(roomId, taskId, delivery.id, current => {
           if (current.attempt?.id === attemptId) current.attempt.state = 'prepared'
         })
-        return
+        return { attemptId, deliveryId: delivery.id }
       }
       const scope = codeDelivery(found.card, round)
       const baseline = scope && !round.reviewBase ? await reviewBaseline(rt, found.room, scope.repository, scope.branch) : undefined
@@ -244,6 +244,11 @@ export function install(rt) {
     return job.promise
   }
   Object.assign(rt, { registerLifecycleDispatch, stageFormalProjectResult, flushLifecycleOutbox, queueProjectAdvance, advanceTask, prepareLifecycleExecution,
+    markLifecycleDispatchUnsent: ({ roomId, taskId, deliveryId, attemptId }) => updateDelivery(roomId, taskId, deliveryId, current => {
+      if (current.attempt?.id === attemptId && current.attempt.state === 'prepared') {
+        current.attempt.state = 'not_sent'; current.state = 'blocked'
+      }
+    }),
     async lifecycleTurnEnd(roomId, taskId, roundNumber) {
       let outcome = { action: 'none' }
       await rt.save({ required: true, mutate() {

@@ -440,13 +440,20 @@ export function install(rt) {
         // handoff is visible, but do not record start until its own pre-step.
         // A busy recipient gets an independent part above, so this never moves
         // another card's active execution folder.
-        if (handoff && projectRoom.projectCards[key]?.lifecycle?.schemaVersion === 1) {
-          try { await rt.prepareLifecycleExecution?.({ roomId: projectRoom.id, taskId: key, round: args.card_round, sessionId: chat, signal: exec.signal, start: false }) }
-          catch (error) { if (request) request.unsent = true; throw error }
+        if (handoff) {
+          let prepared
+          try {
+            if (projectRoom.projectCards[key]?.lifecycle?.schemaVersion === 1)
+              prepared = await rt.prepareLifecycleExecution?.({ roomId: projectRoom.id, taskId: key, round: args.card_round, sessionId: chat, signal: exec.signal, start: false })
+            developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round, exec.projectContext)
+          } catch (error) {
+            if (request) request.unsent = true
+            if (prepared?.attemptId) await rt.markLifecycleDispatchUnsent?.({ roomId: projectRoom.id, taskId: key, ...prepared })
+            throw error
+          }
         }
         if (handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
         try {
-          if (handoff) developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round, exec.projectContext)
           await rt.deliver({ ...scopeFields(key), ...(projectRoom ? { roomId: projectRoom.id } : {}), ...(projectRecipient ? { sessionId: chat } : {}), ...(handoff ? { cardRound: args.card_round, dispatchInput: text, handoffText: message, requirementVersion: handoff.requirementVersion } : {}), ...(source?.exchangeId && !joins && { parentExchangeId: source.exchangeId }), ...callerRoom(exec), fromId: sender.id, toId: target.id, ...(fromPart ? { fromPart } : {}), text: long.text, images: handoff?.images ?? (joins ? before.images : []), files: [...long.files, ...(handoff?.files ?? []), ...(joins ? before.files : [])], length: long.length, role: 'request', steer, exchangeId, ...(joins ? { merged: true } : {}), ...(toUser ? { audience: 'user' } : {}) })
         } catch (error) {
           // The delivery stays noted for the next start while its Bot exists
