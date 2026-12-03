@@ -38,6 +38,9 @@ test('old development rounds receive current local-commit and self-test scope wi
     assert.equal(taskRoleEventContext({ card: { id: 'current' }, role, round }).includes(DEVELOPMENT_GIT_POLICY), false)
   const current = { roleSnapshots: [{ promptBody: taskRolePromptText(['development']) }] }
   assert.equal(taskRoleEventContext({ card: { id: 'current' }, role: 'development', round: current }).includes(DEVELOPMENT_GIT_POLICY), false)
+  const custom = { roleSnapshots: [{ promptId: 'user-development', promptBody: '此任务的本地提交先交用户确认。' }] }
+  assert.equal(taskRoleEventContext({ card: { id: 'current' }, role: 'development', round: custom }).includes(DEVELOPMENT_GIT_POLICY), false)
+  assert.ok(taskRoleEventContext({ card: { id: 'legacy' }, role: 'development' }).includes(DEVELOPMENT_GIT_POLICY))
 })
 
 test('the known old testing snapshot retains its legacy merge receipt without widening arbitrary interfaces', () => {

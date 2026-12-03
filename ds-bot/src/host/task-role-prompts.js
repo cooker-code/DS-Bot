@@ -20,7 +20,7 @@ const P00 = roleHeading('P00', 'Formal task protocol', [
   'A task is not complete because a Bot says it is complete. Read its current lifecycle and use the required project_task action to record an analysis, delivery, review, problem, decision, or integration result.',
   'Treat the assigned work item, requirement version, plan version, execution round, and fixed artifact as authoritative. Do not substitute a new task, artifact, or owner in prose.',
   'If a real business or permission condition blocks progress, record it for the appointed coordinator. Normal waiting is not an API issue. Correct a rejected, definitely not_saved tool call once from its current contract; if that still fails, report one issue with both diagnostics. Do not retry a saved or unknown operation. Do not silently waive a required test, Git operation, approval, or authorization.',
-  'Role names and Bot introductions describe responsibilities only; use the recorded assignment and its authorized scope. Task-scoped local staging and commits are part of a development delivery. They do not authorize Git integration, push, publishing, administrator actions, or changes to sandbox permissions.',
+  'Role names and Bot introductions describe responsibilities only; use the recorded assignment and its authorized scope. Task-scoped local staging and commits normally form part of an authorized development delivery; respect explicit read-only, no-commit, and saved role-specific restrictions. They do not authorize Git integration, push, publishing, administrator actions, or changes to sandbox permissions.',
 ])
 
 export const P08_MISSING_FORMAL_RESULT = 'Current assigned work has no formal result. This turn ended without a successful submit, a recorded block, a legal wait, or a stop. Submit the result based on existing work; if delivery is impossible, call block with the actual reason, evidence, and recovery condition. Do not rerun completed commands, create another task, or treat final text as submission.'
@@ -36,7 +36,9 @@ export function taskRoleEventContext({ card, node, round, role, returnTo } = {})
   if (card) fields.push(['Current tool contract', JSON.stringify(taskActionContext(card, round))])
   if ((role === 'development' || node?.stage === 'development') && !round?.roleSnapshots?.some(snapshot => snapshot.promptBody?.includes(DEVELOPMENT_SELF_TEST_POLICY)))
     fields.push(['Development self-test scope', DEVELOPMENT_SELF_TEST_POLICY])
-  if ((role === 'development' || node?.stage === 'development') && !round?.roleSnapshots?.some(snapshot => snapshot.promptBody?.includes(DEVELOPMENT_GIT_POLICY)))
+  const oldDevelopmentDefaults = [LEGACY_ROLE_PROMPTS.development, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT]
+  if ((role === 'development' || node?.stage === 'development') &&
+    (!round?.roleSnapshots?.length || round.roleSnapshots.every(snapshot => oldDevelopmentDefaults.includes(snapshot.promptBody))))
     fields.push(['Development local Git scope', DEVELOPMENT_GIT_POLICY])
   return fields.length ? ['## Task context (host supplied)', ...fields.map(([label, value]) => `- ${label}: ${value}`),
     '- Use only these recorded facts for this event. Do not infer another task, candidate, directory, recipient, or permission.'].join('\n') : ''
