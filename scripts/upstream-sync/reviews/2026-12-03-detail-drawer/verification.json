@@ -1,0 +1,43 @@
+{
+  "fixtureSaved": {
+    "number": 2937,
+    "wanted": 0,
+    "reason": "仅隔离副本：验证抽屉内保存选择",
+    "revision": 1
+  },
+  "fixtureProcessExited": true,
+  "fixtureFilesRemoved": true,
+  "temporaryBrowserTabClosed": true,
+  "viewportRestored": 1233,
+  "dailyFactsAndChoicesUnchanged": true,
+  "auditBackup": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/backups/2026-12-03-before-detail-drawer-2026-12-03T14-36-27+08-00.sqlite3",
+  "workUnchanged": true,
+  "indexUnchanged": true,
+  "devUnchanged": true,
+  "browser": {
+    "desktopViewport": 1233,
+    "desktopDrawer": 616.5,
+    "narrowViewport": 680,
+    "narrowDrawer": 680,
+    "communityTableWidth": 1167,
+    "prTableWidth": 1167,
+    "contentContainerWidth": 1169,
+    "keyboardCycle": true,
+    "closeMethods": [
+      "Escape",
+      "button",
+      "backdrop"
+    ],
+    "communityToPR": true,
+    "prToDesign": true,
+    "secondPageAfterClose": "51–54 / 54",
+    "scrollPreserved": true
+  },
+  "candidate": {
+    "scripts/upstream-sync/upstream_catalog/assets/app.js": "fa7fce57b1bdd4249000de58e990418077b65158f1d3e507c7c44940698a74d7",
+    "scripts/upstream-sync/upstream_catalog/assets/index.html": "375a0c43524e231c52c7134a6b28c42229ab28600eeb383aa25a4f58aac96516",
+    "scripts/upstream-sync/upstream_catalog/assets/style.css": "5b87823d62244cc9e74c83a9e3079e2800b5ef295343d6abc698c3c377952c87"
+  },
+  "independentReview": "review_client：布局、焦点修复和Tab循环只读复核通过",
+  "checks": "Node syntax、唯一ID、dialog初始关闭、git diff --check通过"
+}

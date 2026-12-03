@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from upstream_catalog.store import Store, CatalogError, SCHEMA
+from upstream_catalog.store import Store, CatalogError, SCHEMA, REPO_ID
 from upstream_catalog.source import sync, snapshot, coverage
 from upstream_catalog import community
 
@@ -33,6 +33,47 @@ class CommunityTests(unittest.TestCase):
     def apply(self,sha,number=1,historical=False):
         bundle=community.prepare(self.store,self.repo,[(number,snapshot(self.repo,sha))],sha,historical)
         with self.store.db:return community.apply(self.store,bundle)
+
+    def test_all_community_columns_have_bidirectional_sorting(self):
+        with self.store.db:
+            for identity,title,stage,date in [
+                (1,'Alpha','已实现','2026-11-22T23:00:00-08:00'),
+                (2,'beta','设计/计划','2026-11-23T06:30:00Z'),
+                (3,'gamma','进行中','invalid'),
+                (4,'delta','待核实',''),
+            ]:
+                self.store.db.execute('INSERT INTO designs(id,repo_id,path,title,purpose,kind,document_state,blob_sha,source_sha,changed_at,synced_at,upstream_stage,needs_review) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(identity,REPO_ID,f'docs/plans/{identity}.md',title,'排序测试','design','active',self.base,self.base,date,'2026-11-26',stage,0))
+            for number,identity in [(1,1),(2,2),(1,3),(2,3)]:
+                self.store.db.execute('INSERT INTO pr_designs VALUES(?,?,?,?,?,?,?,?,?)',(REPO_ID,number,identity,'implementation','M','docs/plans/feature.md',None,self.base,self.base))
+        expected = {
+            'title':([1,2,4,3],[3,4,2,1]),
+            'stage':([1,3,2,4],[4,2,3,1]),
+            'status':([1,3,2,4],[2,3,1,4]),
+            'weight':([4,2,1,3],[1,3,2,4]),
+            'changed':([2,1,3,4],[1,2,3,4]),
+        }
+        before = self.store.stats()
+        for column,orders in expected.items():
+            for direction,identities in zip(('asc','desc'),orders):
+                with self.subTest(column=column,direction=direction):
+                    args = dict(kind='design',sort=column,direction=direction)
+                    self.assertEqual([r['id'] for r in community.list_entries(self.store,args)['rows']],identities)
+                    self.assertEqual(community.list_entries(self.store,{**args,'limit':'1','offset':'1'})['rows'][0]['id'],identities[1])
+        self.assertEqual(community.list_entries(self.store,{'kind':'design','status':'暂缓','sort':'title','direction':'desc'})['total'],2)
+        self.assertEqual(self.store.stats(),before)
+        for args in ({'sort':'unknown'},{'sort':'title','direction':'invalid'}):
+            with self.assertRaises(CatalogError):community.list_entries(self.store,args)
+
+    def test_community_sort_covers_more_than_one_page_and_keeps_ties_stable(self):
+        records = {str(i):dict(sha=str(i),purpose=f'变更 {i:03}',weight=(i%10)+1,reviewed=True,mergedAt='2026-11-26T00:00:00Z') for i in range(55)}
+        with self.store.db:self.store.set_meta('direct_commits',records)
+        args = dict(kind='commit',q='变更',sort='title',direction='desc',limit='50')
+        first = community.list_entries(self.store,args)
+        second = community.list_entries(self.store,{**args,'offset':'50'})
+        self.assertEqual(first['total'],55)
+        self.assertEqual([r['sha'] for r in first['rows']+second['rows']],[str(i) for i in reversed(range(55))])
+        ties = {**args,'sort':'changed'}
+        self.assertEqual(community.list_entries(self.store,ties),community.list_entries(self.store,ties))
     def test_capture_all_sources_before_analysis_and_preserve_choices(self):
         first=self.plan()
         self.git('commit','--allow-empty','-m','修正无 PR 的直接提交')

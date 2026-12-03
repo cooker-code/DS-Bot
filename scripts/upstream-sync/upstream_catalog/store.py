@@ -175,7 +175,7 @@ class Store:
             if not 1 <= value <= 10:raise CatalogError('Invalid weight')
             conditions.append('p.weight' + op + '?');params.append(value)
         if args.get('stale') == '1':conditions.append('p.needs_review=1')
-        for term in str(args.get('q', '')).strip().split():
+        for term in str(args.get('q') or '').strip().split():
             conditions.append("(CAST(p.number AS TEXT)||' '||p.title||' '||coalesce(p.purpose,'')||' '||coalesce(p.scenario,'')||' '||coalesce(p.local_difference,'')||' '||coalesce(p.upstream_json,'')) LIKE ?")
             params.append('%' + term.lstrip('#') + '%')
         try:limit, offset = int(args.get('limit') or 50), int(args.get('offset') or 0)
@@ -183,31 +183,48 @@ class Store:
         if not 1 <= limit <= 100 or offset < 0:raise CatalogError('Invalid pagination')
         join = ' FROM prs p LEFT JOIN preferences c ON c.repo_id=p.repo_id AND c.pr_number=p.number WHERE ' + ' AND '.join(conditions)
         total = self.db.execute('SELECT count(*)' + join, params).fetchone()[0]
+        # Expressions are allowlisted; missing displayed values stay last in either direction.
         orders = {
-            'created': "datetime(json_extract(p.upstream_json,'$.createdAt')) DESC,p.number DESC",
-            'merged': "datetime(coalesce(json_extract(p.upstream_json,'$.githubMergedAt'),json_extract(p.upstream_json,'$.mergedAt'))) DESC,p.number DESC",
-            'time': 'datetime(p.updated_at) DESC,p.number',
-            'status': RANK + ',p.weight DESC,p.number',
+            'number': ('p.number', 'asc'),
+            'title': ('p.title COLLATE NOCASE', 'asc'),
+            'status': (RANK, 'asc'),
+            'wanted': ('CASE c.wanted WHEN 1 THEN 0 WHEN 0 THEN 1 ELSE 2 END', 'asc'),
+            'weight': ("CASE WHEN p.purpose IS NOT NULL AND p.purpose<>'' THEN p.weight END", 'desc'),
+            'group': ("nullif(p.dependency_group,'')", 'asc'),
+            'local': ("CASE json_extract((SELECT value FROM metadata WHERE key='pr_comparison:'||p.number),'$.presence') WHEN 'equivalent' THEN 0 WHEN 'related' THEN 1 WHEN 'absent' THEN 2 WHEN 'excluded' THEN 3 END", 'asc'),
+            'difference': ("nullif(json_extract((SELECT value FROM metadata WHERE key='pr_comparison:'||p.number),'$.difference'),'') COLLATE NOCASE", 'asc'),
+            'created': ("julianday(json_extract(p.upstream_json,'$.createdAt'))", 'desc'),
+            'merged': ("julianday(coalesce(json_extract(p.upstream_json,'$.githubMergedAt'),json_extract(p.upstream_json,'$.mergedAt')))", 'desc'),
+            'synced': ("julianday(json_extract(p.upstream_json,'$.sourceSyncedAt'))", 'desc'),
+            'time': ('julianday(p.updated_at)', 'desc'),
         }
         sort = args.get('sort') or 'status'
         if sort not in orders:raise CatalogError('Invalid sort')
-        order = orders[sort]
+        expression, fallback = orders[sort]
+        direction = args.get('direction') or fallback
+        if direction not in ('asc','desc'):raise CatalogError('Invalid sort direction')
+        tie = ',p.weight DESC' if sort == 'status' else ''
+        number_direction = 'DESC' if sort in ('created','merged') else 'ASC'
+        order = f'({expression}) IS NULL,{expression} {direction.upper()}{tie},p.number {number_direction}'
         rows = self.db.execute('SELECT p.*,c.wanted,c.reason choice_reason,c.decided_at,c.revision choice_revision' + join + ' ORDER BY ' + order + ' LIMIT ? OFFSET ?', [*params, limit, offset]).fetchall()
         return {'total': total, 'offset': offset, 'rows': [self.public_row(r) for r in rows]}
 
-    @staticmethod
-    def public_row(row):
+    def public_row(self, row):
         out = dict(row)
         source = json.loads(out.get('upstream_json') or '{}')
         out['pr_created_at'] = source.get('createdAt')
         out['pr_merged_at'] = source.get('githubMergedAt') or source.get('mergedAt')
         out['synced_at'] = source.get('sourceSyncedAt')
+        from .comparisons import get
+        out['comparison'] = get(self,out['number'])
         return out
 
     def detail(self, number):
         row = self.db.execute('SELECT p.*,c.wanted,c.reason choice_reason,c.decided_at,c.revision choice_revision FROM prs p LEFT JOIN preferences c ON c.repo_id=p.repo_id AND c.pr_number=p.number WHERE p.repo_id=? AND p.number=?', (REPO_ID, number)).fetchone()
         if not row:raise CatalogError('PR not found')
         out = self.public_row(row)
+        from .discussions import cached
+        out['discussion'] = cached(self,number)
         out['history'] = [dict(r) for r in self.db.execute('SELECT * FROM events WHERE repo_id=? AND pr_number=? ORDER BY id DESC', (REPO_ID, number))]
         if self.db.execute('PRAGMA user_version').fetchone()[0] >= 2:
             from .community import for_pr

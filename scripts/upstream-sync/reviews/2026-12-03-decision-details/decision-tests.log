@@ -1,0 +1,13 @@
+test_comparison_is_independent_from_adoption_and_repeat_is_idempotent (test_decision_details.DecisionTests.test_comparison_is_independent_from_adoption_and_repeat_is_idempotent) ... ok
+test_complete_discussions_keep_all_types_and_skip_repeat_network_reads (test_decision_details.DecisionTests.test_complete_discussions_keep_all_types_and_skip_repeat_network_reads) ... ok
+test_design_does_not_infer_complete_adoption_from_one_merged_pr (test_decision_details.DecisionTests.test_design_does_not_infer_complete_adoption_from_one_merged_pr) ... ok
+test_discussion_http_cache_origin_and_dev_guard (test_decision_details.DecisionTests.test_discussion_http_cache_origin_and_dev_guard) ... ok
+test_discussion_identity_is_validated_before_writing (test_decision_details.DecisionTests.test_discussion_identity_is_validated_before_writing) ... ok
+test_empty_complete_is_different_from_missing_and_failure_keeps_old_cache (test_decision_details.DecisionTests.test_empty_complete_is_different_from_missing_and_failure_keeps_old_cache) ... ok
+test_every_rest_connection_is_paginated_and_all_pages_are_kept (test_decision_details.DecisionTests.test_every_rest_connection_is_paginated_and_all_pages_are_kept) ... ok
+test_invalid_or_unreviewed_comparison_is_not_silently_accepted (test_decision_details.DecisionTests.test_invalid_or_unreviewed_comparison_is_not_silently_accepted) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.698s
+
+OK
