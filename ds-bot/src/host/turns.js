@@ -750,13 +750,13 @@ export function install(rt) {
   // corrected (a 403 content audit arrives as AUTH). Keep the corrected failure with
   // the part and turn it belongs to; the view sends it to the card, and the next
   // completed turn in that part drops it.
-  const rememberFailure = (id, turn, failure, session) => {
+  const rememberFailure = (id, turn, failure, session, source) => {
     const bot = rt.botOf(rt.selfOf(id))
     if (bot === undefined || turn === undefined) return
     const provider = session?.requestHeader?.()?.config?.provider
     const message = failure.message ? cleanText(failure.message, { redact: rt.redactSecrets }).slice(0, 500) : ''
     const failures = bot.failures ??= {}
-    failures[id] = { turn, ...failure, message, ...(provider ? { provider } : {}), at: Date.now() }
+    failures[id] = { turn, ...failure, message, ...(provider ? { provider } : {}), ...scopeFields(scopeOf(source)), at: Date.now() }
     const keys = Object.keys(failures)
     if (keys.length > 6) {
       for (const key of keys.sort((a, b) => (failures[a].at ?? 0) - (failures[b].at ?? 0)).slice(0, keys.length - 6)) delete failures[key]
@@ -1362,7 +1362,7 @@ export function install(rt) {
               catch (error) { rt.warn('ds-bot: could not settle failed checklist: %s', error) }
             })
             rt.projectRequestFailed?.(id, info, failure)
-            rememberFailure(id, turn, failure, session)
+            rememberFailure(id, turn, failure, session, info)
           }
           if (blockBot(id, session, failure) && owner !== undefined && info?.role === 'kickoff') rt.holdKickoffAgain(owner)
           if (groupOwner !== undefined) rt.blockTasks?.(groupOwner.roomId, groupOwner.botId, { cause: 'failed', code: failure.code, ...(failure.status ? { status: failure.status } : {}) })

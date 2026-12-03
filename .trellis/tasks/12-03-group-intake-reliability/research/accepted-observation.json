@@ -1,0 +1,143 @@
+{
+  "room_id": "session-b39f62b8-49e1-468c-8887-d08ea903f7e0",
+  "samples": [
+    {
+      "observed_at": "2026-12-03T19:09:45+08:00",
+      "detail": {
+        "taskId": "4cf52f25-5f7f-4980-bb74-69000ad180aa",
+        "title": "新增任务卡默认展示状态设置",
+        "status": "planning",
+        "classificationReason": "用户要求新增任务卡默认展示状态设置，是独立于既有任务卡完成状态核对的新功能，可通过设置入口和默认筛选效果验证。",
+        "parentTaskId": null,
+        "requirements": [
+          {
+            "seq": 3142,
+            "text": "[intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1] 1，在设置 - 角色定义的下面增加一个 任务卡设置，\n    内容 是  设置任务卡的默认展示状态\n 比如将 任务卡 中的 已取消的状态默认不勾选，"
+          }
+        ],
+        "requirement": "1，在设置 - 角色定义的下面增加一个 任务卡设置，\n    内容 是  设置任务卡的默认展示状态\n 比如将 任务卡 中的 已取消的状态默认不勾选，",
+        "taskSessions": [
+          {
+            "bindingId": "4777100f-d630-4fd5-9a75-cc67bf82a9d5",
+            "purpose": "coordination",
+            "workId": "e4218673-22f5-4e75-a0a9-a628718e832e",
+            "botId": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+            "phase": "ready",
+            "sessionId": "session-b9079ef3-029a-4de5-b59b-0364f4c11686",
+            "parts": []
+          }
+        ],
+        "handoff": {
+          "status": "delivered",
+          "toId": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+          "attempts": 1,
+          "deliveredAt": 1796294911578
+        },
+        "rounds": [],
+        "timing": {
+          "receivedAt": 1796291911859
+        },
+        "nextAction": {
+          "kind": "publish_requirements"
+        }
+      }
+    },
+    {
+      "observed_at": "2026-12-03T19:09:45+08:00",
+      "detail": {
+        "taskId": "7c449d19-a028-420e-9b96-8d86be3384a7",
+        "title": "新增任务卡默认展示状态设置",
+        "status": "planning",
+        "classificationReason": "消息3142提出独立的新功能：设置中新增任务卡设置并配置任务卡默认展示状态，不是上一张已完成任务的状态询问。",
+        "parentTaskId": "4cf52f25-5f7f-4980-bb74-69000ad180aa",
+        "requirements": [
+          {
+            "seq": 3144,
+            "text": "[intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2] @小圈 你为什么没有接受这个任务"
+          }
+        ],
+        "requirement": "@小圈 你为什么没有接受这个任务",
+        "taskSessions": [
+          {
+            "bindingId": "f7494b09-1336-49c1-be84-56d341cfab19",
+            "purpose": "coordination",
+            "workId": "9ce4321e-7e51-444d-8c0d-b668aa06bbcd",
+            "botId": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+            "phase": "ready",
+            "sessionId": "session-c1ca057f-0cb1-4332-af13-74a931442c0d",
+            "parts": []
+          }
+        ],
+        "handoff": {
+          "status": "delivered",
+          "toId": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+          "attempts": 1,
+          "deliveredAt": 1796296081158
+        },
+        "rounds": [],
+        "timing": {
+          "receivedAt": 1796292924345
+        },
+        "nextAction": {
+          "kind": "publish_requirements"
+        }
+      }
+    }
+  ],
+  "relevant_group_events": [
+    {
+      "line": 4785,
+      "who": "User",
+      "intakeId": "intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1",
+      "text": "[intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1] 1，在设置 - 角色定义的下面增加一个 任务卡设置，\n    内容 是  设置任务卡的默认展示状态\n 比如将 任务卡 中的 已取消的状态默认不勾选，",
+      "session": true,
+      "seq": 3142,
+      "time": 1796291911859
+    },
+    {
+      "line": 4786,
+      "who": "DS Bot",
+      "kind": "notice",
+      "reason": "failed",
+      "names": [
+        "小圈"
+      ],
+      "about": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "detail": "PI_AI_ERROR: WebSocket error",
+      "code": "PI_AI_ERROR",
+      "message": "WebSocket error",
+      "seq": 3143,
+      "time": 1796292620106
+    },
+    {
+      "line": 4790,
+      "who": "User",
+      "intakeId": "intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2",
+      "text": "[intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2] @小圈 你为什么没有接受这个任务",
+      "session": true,
+      "seq": 3144,
+      "time": 1796292924345
+    },
+    {
+      "line": 4804,
+      "intakeId": "intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1",
+      "who": "小圈",
+      "botId": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "text": "[intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1] 新增“任务卡设置”，放在“设置 → 角色定义”下方，用来配置任务卡默认展示哪些状态；我会将“已取消默认不勾选”的场景一并交任务助理核实和推进。",
+      "replyToSeq": 3142,
+      "seq": 3155,
+      "time": 1796294900785
+    },
+    {
+      "line": 4811,
+      "intakeId": "intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2",
+      "who": "小圈",
+      "botId": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "text": "[intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2] 刚才没有完成接单，是我遗漏了。现在正式接收：在“设置 → 角色定义”下方新增“任务卡设置”，用于配置任务卡默认展示状态，并核对“已取消”默认不勾选的效果。",
+      "replyToSeq": 3144,
+      "seq": 3160,
+      "time": 1796294920631
+    }
+  ],
+  "query_method": "Authorized local project-task-detail API and plugin-owned group ledger; no DSH private session files."
+}

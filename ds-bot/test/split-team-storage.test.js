@@ -19,6 +19,54 @@ test('the published split schema ships with the plugin', () => {
     readFileSync(new URL('../../docs/design/project-task-model.sql',import.meta.url)))
 })
 
+test('v11 task bindings upgrade to reception atomically without losing old bindings or unknown data', t => {
+  const { dir, storage } = fixture(t)
+  const binding = { id: 'old', botId: 'assistant', purpose: 'coordination', workId: 'appointment', phase: 'ready',
+    sessionId: 'coordination-session', createdAt: 1, parts: [{ sessionId: 'earlier' }], contextRefs: [{ seq: 8, roomId: 'r' }],
+    checkpoint: { text: 'Retain verified work' }, transition: { state: 'unknown' }, extension: { retain: true } }
+  const card = { id: 'c', rounds: [], plans: [], taskSessions: { old: binding } }
+  const team = { version: 1, rooms: { r: { id: 'r', projectCards: { c: card } } } }
+  storage.import(team, guard)
+  const path = join(dir, 'rooms', 'id-r', 'room.sqlite'), saved = path + '.fixture'
+  renameSync(path, saved)
+  const old = new DatabaseSync(path)
+  try {
+    const ddl = readFileSync(new URL('../src/host/team-storage/split-schema.sql', import.meta.url), 'utf8')
+    old.exec(ddl.split('-- @database room\n')[1].split('-- @room-upgrade 12')[0].replaceAll('room.', 'main.'))
+    old.prepare('ATTACH DATABASE ? AS fixture').run(saved)
+    for (const { name } of old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").all()) {
+      const cols = old.prepare('SELECT name FROM pragma_table_info(?)').all(name).map(col => col.name).join(',')
+      old.exec('INSERT INTO main.' + name + '(' + cols + ') SELECT ' + cols + ' FROM fixture.' + name)
+    }
+    old.exec('PRAGMA user_version=11')
+  } finally { old.close() }
+  rmSync(saved)
+  assert.deepEqual(storage.read(), team)
+  const reception = { id: 'reception', botId: 'admin', purpose: 'reception', workId: 'accepted-work', phase: 'ready',
+    sessionId: 'admin-task-session', createdAt: 2, parts: [], contextRefs: [] }
+  card.taskSessions.reception = reception
+  card.managementReception = { id: reception.workId, sessionBindingId: reception.id, status: 'delivered', attempts: [{ at: 3 }] }
+  assert.throws(() => storage.write(team, check => { if (check === false) throw Error('interrupted migration') }), /interrupted migration/)
+  const interrupted = new DatabaseSync(path, { readOnly: true })
+  try {
+    assert.equal(interrupted.prepare('PRAGMA user_version').get().user_version, 11)
+    assert.equal(interrupted.prepare('SELECT count(*) AS n FROM task_session_bindings').get().n, 1)
+  } finally { interrupted.close() }
+  storage.write(team, guard)
+  assert.deepEqual(storage.read(), team)
+  const db = new DatabaseSync(path)
+  try {
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 12)
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+    assert.throws(() => db.exec("UPDATE task_session_bindings SET purpose='other' WHERE binding_id='reception'"), /CHECK/)
+    assert.throws(() => db.exec("UPDATE task_session_bindings SET session_id=NULL WHERE binding_id='reception'"), /CHECK/)
+    assert.throws(() => db.exec("INSERT INTO task_session_bindings SELECT 'duplicate',task_pk,bot_id,purpose,work_id,NULL,'allocating',parts_json,context_refs_json,checkpoint_json,transition_json,created_at,closed_at,extra_json FROM task_session_bindings WHERE binding_id='old'"), /UNIQUE/)
+  } finally { db.close() }
+  team.rooms.other = { id: 'other' }
+  storage.write(team, guard)
+  assert.deepEqual(storage.read(), team)
+})
+
 test('an old submitted code round loads and the next write requires main-branch evidence for review', t => {
   const { dir, storage } = fixture(t)
   const round = { ownerId: 'dev', startedAt: 1, submittedAt: 2, result: 'Delivered',

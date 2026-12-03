@@ -28,11 +28,16 @@ export function stageMissingTaskAssistant(rt, room, card) {
 }
 
 export async function projectNotice(rt, room, toId, scope, event, text, attachments = {}, details) {
-  const key = rt.requestIdentity({ caller: toId, context: 'project-coordination:' + room.id,
+  const card = room.projectCards?.[scope.taskId]
+  if (toId === room.admin && card?.managementReception && card.managementReception.adminId !== toId)
+    await rt.taskReceptionSession(room, card, toId)
+  const appointment = toId === room.admin ? card?.managementReception?.id : undefined
+  const key = rt.requestIdentity({ caller: toId, context: 'project-coordination:' + room.id + (appointment ? ':' + appointment : ''),
     name: event, payload: { event, details } })
   const result = await rt.admitRequest(key, async () => rt.deliver({
-    ...scope, roomId: room.id, toId,
-    sessionId: await rt.taskCoordinationSession?.(room, room.projectCards?.[scope.taskId], toId) ?? await rt.memberSession(room, toId), role: 'request', audience: 'user',
+    ...scope, roomId: room.id, toId, exchangeId: event,
+    sessionId: await rt.taskReceptionSession?.(room, card, toId) ??
+      await rt.taskCoordinationSession?.(room, card, toId) ?? await rt.memberSession(room, toId), role: 'request', audience: 'user',
     recordExchange: false, text, ...attachments,
     ...(typeof details === 'string' ? { handoffText: details } : details?.goal && { handoffText: [details.goal, details.acceptance].join('\n\n') }),
   }))

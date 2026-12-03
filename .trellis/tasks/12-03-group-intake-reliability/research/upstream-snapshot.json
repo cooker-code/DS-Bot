@@ -1,0 +1,35 @@
+{
+  "source_ref": "upstream/dev@248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+  "local_decisions": [
+    {
+      "number": 1887,
+      "url": "https://github.com/Fei-Craft/DS-Bot/pull/1887",
+      "title": "Bot 后台任务",
+      "status": "暂缓",
+      "merge_sha": "f85773506037e38644d6327f738f73525b2f56fb",
+      "purpose": "【历史重评】【建议成组适配】提供独立后台任务会话、读取/跟进/停止及完成回报。",
+      "scenario": "Bot前台继续聊，后台长任务独立执行；群任务仅同群可见，重启后仍回原调用方。",
+      "solution": "将任务创建、身份、工具、终态/取消、恢复、回报与只读查看作为完整组设计，优先映射现有任务会话而非再造第二执行事实源。 配套/后续加固（非硬前置）：#2130。"
+    },
+    {
+      "number": 2207,
+      "url": "https://github.com/Fei-Craft/DS-Bot/pull/2207",
+      "title": "失败轮结束后唤醒排队消息",
+      "status": "暂缓",
+      "merge_sha": "f7e1bfe1ba5729257f22be3bb43106628db21ac3",
+      "purpose": "【历史重评】【建议优先适配】失败回合结束后唤醒仍在队列的输入，迁移消息不被当作丢弃。",
+      "scenario": "模型传输错误后，已排队的用户跟进或工作结果仍继续送达，不必手动再发一句唤醒。",
+      "solution": "检查pending waking输入才唤醒，保持原ID、顺序与卡轮次；验证传输失败、followup、Bot结果和移动但未取消的输入。"
+    },
+    {
+      "number": 2951,
+      "url": "https://github.com/Fei-Craft/DS-Bot/pull/2951",
+      "title": "fix(host): settle delegated work reliably and unblock parent wakeup under 429/paused siblings",
+      "status": "暂缓",
+      "merge_sha": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+      "purpose": "【建议成组适配】修复委托结算与父工作唤醒，一个子任务429/暂停不再扣住其他完成报告。",
+      "scenario": "A派B/C，B遇429时C的结果仍回原A；重启或晚到注记不会被误记为已送达。",
+      "solution": "把真实入箱并持久flush、结果归属、去重、等待释放和重启回放作为完整组映射；验证B暂停C完成、旧轮迟到、取消、重启和多人共会话，不运行上游删功能迁移。"
+    }
+  ]
+}

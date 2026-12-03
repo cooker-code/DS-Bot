@@ -1108,7 +1108,7 @@ export function install(rt) {
     }
     if (deferWake) for (const [name, target] of [['nextStep', 'next-step'], ['nextTurn', 'next-turn']]) {
       const current = [...agent.inbox[name]]
-      for (const message of current) agent.inbox.remove(message.id)
+      for (const message of current) removeForMove(agent, message)
       const all = [...current, ...deferred.filter(message => inboxTargetOf(message) === target)]
       for (const message of all.reverse()) agent.inbox.prepend(target, message)
     }
@@ -1123,6 +1123,14 @@ export function install(rt) {
 
   // A message's inbox boundary, the same one forward() delivers it to.
   const inboxTargetOf = message => (message.source?.kind === 'user' || message.source?.kind === SOURCE_KIND || message.source?.kind === REPLY_KIND ? 'next-turn' : 'next-step')
+
+  const movingInboxMessages = new Set()
+  const removeForMove = (agent, message) => {
+    if (message.id !== undefined) movingInboxMessages.add(message.id)
+    try { return agent.inbox.remove(message.id) }
+    finally { movingInboxMessages.delete(message.id) }
+  }
+  rt.isMovingInboxMessage = id => movingInboxMessages.has(id)
 
   // Input a switch could not hand on goes back into the part's own durable inbox, in
   // order: input followup would deliver waits for the next turn, the rest waits for
@@ -1143,7 +1151,7 @@ export function install(rt) {
   // a turn that starts during unload would run without DS Bot's hooks.
   const wake = (agent) => {
     const pending = [...agent.inbox.nextStep, ...agent.inbox.nextTurn]
-    for (const message of pending) agent.inbox.remove(message.id)
+    for (const message of pending) removeForMove(agent, message)
     pending.forEach((message, index) => agent.send(message, inboxTargetOf(message), index === 0))
   }
 
@@ -1903,7 +1911,7 @@ export function install(rt) {
 
   // The newest turn/end among the Session's last events in memory.
   function lastTurnEnd(agent) {
-    const latest = agent.session.seq - 1
+    const latest = (agent.session?.seq ?? 0) - 1
     for (let seq = latest; seq >= Math.max(0, latest - 199); seq -= 1) {
       const event = agent.session.eventAt?.(seq)
       if (event?.type === 'turn/end') return event
@@ -1915,6 +1923,33 @@ export function install(rt) {
     if (!rescued.has(agent.id)) return
     const end = lastTurnEnd(agent)
     if (end !== undefined && end.data?.reason?.kind !== 'error') rescued.delete(agent.id)
+  }
+
+  // Adapted from upstream #2207: wake existing input, preserving its identity and
+  // queue position, after a failed driver has stopped. Never retry the failed work.
+  const failedInboxWakes = new WeakMap()
+  function wakeFailedTurnInbox(agent, end) {
+    if (agent.status !== 'idle' || lastTurnEnd(agent) !== end || readOnly() || ctx.fiber?.uid === null) return
+    if (failedInboxWakes.get(agent) === end) return
+    if (!rt.isBotSession(agent.id) || switches.has(agent.id) || rt.isHandingOff?.(agent.id)) return
+    const nextTurn = agent.inbox?.nextTurn ?? [], nextStep = agent.inbox?.nextStep ?? []
+    const target = nextTurn.length ? 'next-turn' : 'next-step'
+    const tail = nextTurn.length ? nextTurn.at(-1)
+      : nextStep.some(message => inboxTargetOf(message) === 'next-turn' || message.source?.kind === 'subagent-settled') ? nextStep.at(-1) : undefined
+    if (!tail) return
+    const queue = target === 'next-turn' ? nextTurn : nextStep, before = [...queue]
+    if (!removeForMove(agent, tail)) return
+    try {
+      agent.send(tail, target, true)
+      failedInboxWakes.set(agent, end)
+    } catch (error) {
+      if (!queue.some(message => message.id === tail.id)) {
+        const preceding = before.slice(0, -1).filter(message => queue.includes(message))
+        for (const message of preceding) removeForMove(agent, message)
+        for (const message of [...preceding, tail].reverse()) agent.inbox.prepend(target, message)
+      }
+      throw error
+    }
   }
 
   ctx.effect(() => {
@@ -1988,7 +2023,11 @@ export function install(rt) {
     }
     if (status === 'idle' && rt.isBotSession(agent.id)) {
       releaseRescued(agent)
-      void checkContext(agent).catch(error => rt.warn('ds-bot: context check for %s failed: %s', agent.id, error))
+      const end = lastTurnEnd(agent)
+      if (end?.data?.reason?.kind === 'error') {
+        void Promise.resolve().then(() => wakeFailedTurnInbox(agent, end))
+          .catch(error => rt.warn('ds-bot: waking queued input in %s failed: %s', agent.id, error))
+      } else void checkContext(agent).catch(error => rt.warn('ds-bot: context check for %s failed: %s', agent.id, error))
     }
   })
 

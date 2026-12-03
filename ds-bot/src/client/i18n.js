@@ -11,6 +11,18 @@ import { DSH_DE, HOST_ERRORS_DE, DE } from './locales/de.js'
 export const NAMESPACE = 'ds-bot'
 
 const ZH = {
+  'Received; waiting for the administrator': '已接收，等待管理员领取',
+  'Received; administrator connection needs recovery': '已接收，管理员连接异常，等待恢复',
+  'Administrator is checking this message': '管理员正在确认这条消息',
+  'Processing failed; waiting for recovery': '本次处理失败，等待恢复',
+  'Processing status unconfirmed': '处理状态待确认',
+  'Administrator transfer unconfirmed': '管理员任务交接结果待确认',
+  'Accepted; waiting for the administrator': '已受理，等待管理员领取任务',
+  'Administrator is handling this task': '管理员正在处理此任务',
+  'Sent to the task assistant': '已交给任务助理',
+  'Message handled': '消息已处理',
+  'Task cancelled': '任务已取消',
+  'Task completed': '任务已完成',
   "About task handoffs": "作业交接类型说明",
   "Management handoff": "管理交接",
   "Execution supplement": "执行补充",

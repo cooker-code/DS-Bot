@@ -559,15 +559,15 @@ tags: [database, schema, fields]
 
 ### room task_session_bindings
 
-群库 @room-upgrade 11，主键 binding_id，task_pk 外键连接本库 tasks。UNIQUE(task_pk,bot_id,purpose,work_id) 确保同次正式工作只占一份绑定；session_id 非空时本表唯一。跨群、历史 parts 和待目标的全局冲突由 store.indexSessions 核实，不是跨 SQLite 库外键。此表只保存工作与 Session 的绑定及可核实摘要，不复制 DSH Session 的完整事件；`phase` 也只表示绑定可否用于投递，不能作为项目卡完成状态。
+群库 @room-upgrade 11 引入，v12 扩展 reception 用途。主键 binding_id，task_pk 外键连接本库 tasks。UNIQUE(task_pk,bot_id,purpose,work_id) 确保同次正式工作只占一份绑定；session_id 非空时本表唯一。跨群、历史 parts 和待目标的全局冲突由 store.indexSessions 核实，不是跨 SQLite 库外键。此表只保存工作与 Session 的绑定及可核实摘要，不复制 DSH Session 的完整事件；`phase` 也只表示绑定可否用于投递，不能作为项目卡完成状态。
 
 | 字段 | 类型 | 用途与约束 |
 | --- | --- | --- |
 | binding_id | TEXT NOT NULL | 稳定绑定主键，重试保持 |
 | task_pk | INTEGER NOT NULL | 本库 tasks 归属 |
 | bot_id | TEXT NOT NULL | 实际 Bot，成员资格由业务核实 |
-| purpose | TEXT NOT NULL | coordination / execution |
-| work_id | TEXT NOT NULL | 非空协调任命 ID 或原 dispatchId |
+| purpose | TEXT NOT NULL | reception / coordination / execution |
+| work_id | TEXT NOT NULL | 非空管理员／助理任命 ID 或原 dispatchId |
 | session_id | TEXT NULL UNIQUE | 当前实际 Session；ready 必须非空 |
 | phase | TEXT NOT NULL | allocating / ready / unknown / closed |
 | parts_json | JSON array NOT NULL | 同一绑定的历史 Session、时间及交接事实 |

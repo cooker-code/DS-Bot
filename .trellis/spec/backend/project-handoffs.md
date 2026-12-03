@@ -26,6 +26,8 @@ references: [dsbot-design-task-lifecycle-role-plugins, dsbot-design-task-flow-re
 
 ## 新生命周期卡
 
+受理时须区分当前消息与原始需求来源；`newWorkSourceSeq`、新版投递必填与旧在途兼容、事务内来源去重及拒绝结果统一见[项目工作接口](../../../.agents/skills/ds-bot-doc/references/runtime-api.md)。同源幂等由代码保证，查询／补充／新交付的自然语言分类由 Prompt 指导；不能用 relate 或同名合并替代受理身份校验。
+
 `reply/acceptWork` 保存用户原文 v1，受理时不制定验收。`delegate/retry_handoff` 无需提前提供验收。助理在管理会话按实际 skill／源码证据分析，通过 `submit_requirements` 同次提交 v2、验收、来源、角色快照、typed plan 和完成政策。
 
 新卡 `dispatch` 与 delivery 同次保存，宿主自动投递，禁止再补一次 `message_bot`。真实收件者 pre-step 核对授权目录和绑定成功才开工；正式 `submit/block` 同次登记原 work 的结果义务，最终文字不结算项目执行。五阶段与 TODO owner/status/receipt 从原 plan、round、issue 和有效回执投影。未知投递和 Git 结果先核实，不通过更换 ID 重做。
@@ -39,6 +41,34 @@ references: [dsbot-design-task-lifecycle-role-plugins, dsbot-design-task-flow-re
 发送前保存固定 exchangeId。相同目标、来源序号和正文指纹复用投递记录；结果不确定时先核对当前及历史会话，已入队或已记入持久消息的不重发。修订正文产生新交接；入队前再次校验角色和当前记录身份，不能让旧正文迟到。`handoff` 是最近记录，`scan/unassigned` 才是当前正文的诊断结果。
 
 宿主在保存、任命变更及重载后通知空闲管理员；多卡共用一条群级批次通知，不将该通知绑定到单张卡。失败按30秒提醒管理员检查，最多三轮；管理员决定并调用正式重试。关闭时取消定时器并等待扫描及投递完成。
+
+新收件 v2 必须先 reply/acceptWork，不能通过历史首版 plan 绕过 reception；旧在途合同保持兼容，恢复投递保留 receptionContractVersion。缺助理的新收件保存原话与 assistant_missing，管理员不能自行规划或选择替代助理。
+
+新卡已有 `managementReception` 时，上述恢复通知改送各卡的 reception 绑定；群级批次仅适用于未采用该绑定的历史卡，不能将多张新卡的业务恢复堆进同一管理员会话。
+
+## 管理员 reception 与收件状态（2026-12-03）
+
+触发：保存新正式卡的原 required save 同次调用 `reserveTaskReception(room,card,{intakeId,seq})`，预留 `purpose=reception` 及 `managementReception`。事务外调用 `transferTaskReception(room,card)`，返回 `{taskId,sessionId,transferred:true}`；`reply acceptWork` 另返回 `replied:true` 并结束共享入口回合。接待会话仅持有原话 v1 和显式公开前文，不复制混合群历史。`taskReceptionSession(room,card,botId)` 解析到当前合法管理员任期；已部署旧卡缺字段时返回 undefined，沿原路由继续。
+
+`managementReception` 保存 id、adminId、sourceIntakeId/sourceSeq、sessionBindingId、exchangeId、status、attempts、sessionId、deliveredAt 以及安全错误/nextAttemptAt。id 和 exchangeId 在同一任期内稳定；投递使用原 exchangeId 和 deduplicate，持久 flush 成功才写 delivered。unknown 创建不自动再分配；投递重试沿原 ready Session 和原消息身份，最多三次。换任创建新任期并保留 history，不能复活旧绑定。v12 的 CHECK、事务迁移及完整字段以[数据库表](../../../specs/database-tables.md#room-task_session_bindings)为准。
+
+| 输入／状态 | 行为与验证 |
+| --- | --- |
+| 卡已保存但 Session 尚未领取 | 显示已受理待领取；不宣称处理中 |
+| 相同 task/Bot/reception/work 重试或补充 | 复用唯一绑定及物理 Session；不再创建任务 |
+| 创建结果不明 | binding.phase=unknown，拒绝新创建及日常群回退 |
+| 已入队但写回执失败 | 复用原 exchangeId，不能产生第二次模型输入 |
+| 同 Bot 另一卡、旧任期、旧段或非管理员 | 管理动作拒绝，不能借成员身份越权 |
+| 完成通知尚待报告 | 只允许 read/context/report；助理随后离群不阻止当前管理员完成报告，持久报告后关闭，重复报告幂等 |
+| 取消或普通迟到通知 | 不打开旧 reception，不恢复业务推进 |
+
+`groupRowsView` 从收件及实际 active turn、精确范围的 failure、卡和交接事实派生 `kind=intake-status`，字段为 intakeId、taskId?、status、receivedAt、waiting、warning、mutable。原需求附近最多一个状态行。无法核实领取时用等待／待确认，其他工作的错误不标为本次失败。`intakePending=true` 的历史区仍随团队 revision 读取，不进入 settledRows 永久缓存；状态不写 ledger、不发送模型消息、不占 `replyToSeq` 首答位置。
+
+普通空群的首次显式 group_relay 可转为欢迎控制事件，不能写空 User 行；背景等待和任务群不得借此制造输入。群队列先选中真实 post，再取 scope；“没有选中 post”不能用 undefined scope 代替。没有匹配输入时仅保存等待，相关运行状态变化后接续；禁止用空文本 post 补批次。失败驱动 idle 只唤醒原排队消息一次，先区分 inbox move 与丢弃，再保持原 ID、目标队列和顺序。唤醒写入抛错时恢复原队列，不删除 unread 投递记录。
+
+基线：原需求先保存唯一卡、进入本卡管理员会话，再 delegate 到助理会话；追问引用原来源时读取原卡并回复。错误做法：用 undefined scope 当成存在的输入；把“已入队”显示成“已领取”；或因交接回执未知另建 Session。正确做法：按真实输入/回执推进，未知时保留身份和事实。
+
+必需验证：`group-work` 覆盖空转、实际首答、追问、新接待交接与丢回执恢复；`project-intake-status` 覆盖等待和精确错误；`plugin-reload` 覆盖失败唤醒、移动语义和失败还原；`task-sessions` 覆盖双卡、换任、unknown、完成报告和取消；`split-team-storage` 覆盖 v11→v12 原形往返及中断回滚；`tool-cells` 覆盖真实答复与状态并存。
 
 ## 验证和错误矩阵
 

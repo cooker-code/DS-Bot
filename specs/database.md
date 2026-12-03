@@ -118,6 +118,6 @@ def rehearse_intro(copy_root, bot_id, proposed_intro):
 
 ## 正式任务会话的持久归属
 
-群库 v11 的 task_session_bindings 保存 task/Bot/purpose/work 与当前 Session、历史分段、来源、可信 checkpoint 和 transition。绑定预留、current 指针与相关 round/work 引用在原 required save/SQLite 事务下更新，网络创建与投递在事务外执行。创建结果不明保留 unknown 和可见问题，不以再次派工代替核实；旧在途工作按原持久路由继续。
+群库 v11 引入 task_session_bindings，v12 将 purpose 的 CHECK 扩为 reception / coordination / execution，分别对应管理员接待、助理协调与专业执行。迁移在原 SQLite 事务内重建该表并完整复制原列，失败回滚原版本和原绑定；未知扩展不丢失。它保存 task/Bot/purpose/work 与当前 Session、历史分段、来源、可信 checkpoint 和 transition。绑定预留、current 指针与相关 round/work 引用在原 required save/SQLite 事务下更新，网络创建与投递在事务外执行。新卡受理同次保存 tasks.extra_json.managementReception 交接义务，创建结果不明保留 unknown 和可见问题，不以再次派工代替核实；旧在途工作按原持久路由继续。
 
 任务换段 marker 的 taskId/bindingId/operationId 与已领取输入 payload 在团队 state.switching 持久保存；清结前必须完成目标 flush。checkpoint 的公开覆盖按 surface-position 解释，operationSeqs 关联正式压缩事件；覆盖不代表消费。完整字段、唯一性及原形往返见 [task_session_bindings](database-tables.md#room-task_session_bindings)。当前没有安装或改写日用数据库。

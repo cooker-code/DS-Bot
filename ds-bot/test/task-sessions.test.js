@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { install, taskSessionEntries } from '../src/host/task-sessions.js'
+import { install, reconcileTaskSessions, taskSessionEntries } from '../src/host/task-sessions.js'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -24,6 +24,125 @@ function fixture() {
   const input = { roomId: 'r', taskId: 'a', botId: 'bot', purpose: 'coordination', workId: 'appointment-a' }
   return { rt, room, created, archived, input, failCreate: error => { createError = error }, failSave: error => { saveError = error } }
 }
+
+test('administrator acceptance reserves separate durable receptions and supplements stay on their own card', async () => {
+  const f = fixture()
+  f.room.sessions.admin = 'daily-admin'
+  f.rt.groupOwners.set('daily-admin', { roomId: 'r', botId: 'admin' })
+  const a = f.room.projectCards.a, b = f.room.projectCards.b
+  const first = f.rt.reserveTaskReception(f.room, a, { intakeId: 'intake-a', seq: 1 })
+  f.rt.reserveTaskReception(f.room, b, { intakeId: 'intake-b', seq: 2 })
+  const [sessionA, sessionAgain, sessionB] = await Promise.all([
+    f.rt.taskReceptionSession(f.room, a, 'admin'), f.rt.taskReceptionSession(f.room, a, 'admin'),
+    f.rt.taskReceptionSession(f.room, b, 'admin'),
+  ])
+  assert.equal(sessionA, sessionAgain)
+  assert.notEqual(sessionA, sessionB)
+  assert.notEqual(sessionA, 'daily-admin')
+  assert.equal(f.rt.reserveTaskReception(f.room, a, { intakeId: 'supplement', seq: 3 }), first)
+  assert.equal(f.rt.taskSessionDestination('daily-admin', 'a', 'admin'), sessionA)
+  assert.equal(f.rt.taskReceptionAllows(sessionA, f.room, a, 'admin'), true)
+  assert.equal(f.rt.taskReceptionAllows('daily-admin', f.room, a, 'admin'), false)
+  assert.equal(f.rt.taskReceptionAllows(sessionA, f.room, b, 'admin'), false)
+  assert.equal(f.created.length, 2)
+})
+
+test('the same professional Bot on two cards and a manager acting as executor always receive distinct work sessions', async () => {
+  const f = fixture(), sessions = []
+  f.rt.reserveTaskReception(f.room, f.room.projectCards.a, { intakeId: 'i', seq: 1 })
+  const reception = await f.rt.taskReceptionSession(f.room, f.room.projectCards.a, 'admin')
+  for (const taskId of ['a', 'b']) for (const botId of ['bot', 'admin']) {
+    const workId = taskId + '-' + botId
+    f.room.projectCards[taskId].rounds.push({ dispatchId: workId, ownerId: botId })
+    const binding = await f.rt.taskSessionForWork({ roomId: 'r', taskId, botId, purpose: 'execution', workId })
+    sessions.push(binding.sessionId)
+    assert.notEqual(binding.sessionId, 'mixed')
+    assert.notEqual(binding.sessionId, reception)
+    assert.equal((await f.rt.taskSessionForWork({ roomId: 'r', taskId, botId, purpose: 'execution', workId })).sessionId, binding.sessionId)
+  }
+  assert.equal(new Set(sessions).size, 4)
+})
+
+test('a restarted administrator reception retains its saved session, source and appointment without allocating again', async () => {
+  const first = fixture(), card = first.room.projectCards.a
+  first.rt.reserveTaskReception(first.room, card, { intakeId: 'original', seq: 8 })
+  const session = await first.rt.taskReceptionSession(first.room, card, 'admin')
+  card.managementReception.status = 'delivered'
+  const next = fixture()
+  next.room.projectCards.a = JSON.parse(JSON.stringify(card))
+  assert.equal(await next.rt.taskReceptionSession(next.room, next.room.projectCards.a, 'admin'), session)
+  assert.equal(next.room.projectCards.a.managementReception.sourceSeq, 8)
+  assert.equal(next.created.length, 0)
+})
+
+test('an uncertain administrator allocation keeps its original binding and cannot fall back to daily chat', async () => {
+  const f = fixture(), card = f.room.projectCards.a
+  const record = f.rt.reserveTaskReception(f.room, card, { intakeId: 'i', seq: 1 })
+  f.failCreate(new Error('response lost'))
+  await assert.rejects(f.rt.taskReceptionSession(f.room, card, 'admin'), /response lost/)
+  const binding = card.taskSessions[record.sessionBindingId]
+  assert.equal(binding.phase, 'unknown')
+  f.failCreate(undefined)
+  await assert.rejects(f.rt.taskReceptionSession(f.room, card, 'admin'), /unknown|uncertain/)
+  assert.equal(card.managementReception, record)
+  assert.equal(f.created.length, 0)
+})
+
+test('administrator replacement closes the old reception and creates a new appointment on the same card', async () => {
+  const f = fixture(), card = f.room.projectCards.a
+  f.rt.reserveTaskReception(f.room, card, { intakeId: 'i', seq: 1 })
+  const oldSession = await f.rt.taskReceptionSession(f.room, card, 'admin')
+  f.room.admin = 'bot'
+  reconcileTaskSessions(f.rt.state)
+  const newSession = await f.rt.taskReceptionSession(f.room, card, 'bot')
+  assert.notEqual(oldSession, newSession)
+  assert.equal(f.rt.taskReceptionAllows(oldSession, f.room, card, 'admin'), false)
+  assert.equal(f.rt.taskReceptionAllows(newSession, f.room, card, 'bot'), true)
+  assert.equal(card.managementReception.history.length, 1)
+  assert.equal(card.managementReception.sourceIntakeId, 'i')
+})
+
+test('administrator replacement during physical creation rejects and archives the obsolete result', async () => {
+  const f = fixture(), card = f.room.projectCards.a
+  f.rt.reserveTaskReception(f.room, card, { intakeId: 'i', seq: 1 })
+  const create = f.rt.makeWorkPart
+  let release, entered
+  const ready = new Promise(resolve => { entered = resolve }), gate = new Promise(resolve => { release = resolve })
+  f.rt.makeWorkPart = async () => { entered(); await gate; return create() }
+  const pending = f.rt.taskReceptionSession(f.room, card, 'admin')
+  await ready
+  f.room.admin = 'bot'
+  reconcileTaskSessions(f.rt.state)
+  release()
+  await assert.rejects(pending, /administrator|current/)
+  assert.deepEqual(f.archived, ['new-1'])
+  f.rt.makeWorkPart = create
+  assert.equal(await f.rt.taskReceptionSession(f.room, card, 'bot'), 'new-2')
+})
+
+test('completed reception remains open for its saved final report then closes without reopening', async () => {
+  const f = fixture(), card = f.room.projectCards.a
+  f.rt.reserveTaskReception(f.room, card, { intakeId: 'i', seq: 1 })
+  const session = await f.rt.taskReceptionSession(f.room, card, 'admin')
+  card.lifecycle = { stages: { overall: { state: 'completed' } }, notifications: { notice: { kind: 'completed' } } }
+  reconcileTaskSessions(f.rt.state)
+  assert.equal(await f.rt.taskReceptionSession(f.room, card, 'admin'), session)
+  card.lifecycle.notifications.notice.reportedAt = 10
+  reconcileTaskSessions(f.rt.state)
+  assert.equal(card.taskSessions[card.managementReception.sessionBindingId].phase, 'closed')
+  await assert.rejects(f.rt.taskReceptionSession(f.room, card, 'admin'), /current|closed/)
+  assert.equal(f.created.length, 1)
+})
+
+test('cancellation closes reception even with a pending completion notice; legacy cards keep their daily route', async () => {
+  const f = fixture(), card = f.room.projectCards.a
+  assert.equal(await f.rt.taskReceptionSession(f.room, card, 'admin'), undefined)
+  f.rt.reserveTaskReception(f.room, card, { intakeId: 'i', seq: 1 })
+  await f.rt.taskReceptionSession(f.room, card, 'admin')
+  card.cancelledAt = 20
+  reconcileTaskSessions(f.rt.state)
+  await assert.rejects(f.rt.taskReceptionSession(f.room, card, 'admin'), /current/)
+})
 
 test('new formal tasks never inherit the group member session, even when idle', async () => {
   const f = fixture()

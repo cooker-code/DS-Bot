@@ -480,6 +480,20 @@ function decide(body) {
   const userText = textOf(last?.content)
     .replace(/^Recent public conversation \(context only\): .*$/gm, '')
     .replace(/\s*<system-reminder>\s*Updated instructions from:[\s\S]*$/, '').trim()
+  if (tools.has('project_task') && userText.includes('native-intake-reliability')) {
+    if (userText.includes('You are now in its dedicated administrator session.')) {
+      const taskId = /Task: ([a-f0-9-]{36})/.exec(userText)?.[1]
+      return [tool('project_task', { action: 'delegate', taskId })]
+    }
+    if (userText.includes('Handle it in your session for this group.')) {
+      const seq = Number(/CURRENT USER MESSAGE #(\d+)/.exec(userText)?.[1])
+      if (userText.includes('why was it not accepted? native-intake-reliability'))
+        return [tool('project_task', { action: 'reply', message: '原需求已受理，管理员专用会话已交给任务助理。' })]
+      return [tool('project_task', { action: 'reply', acceptWork: true, newWorkSourceSeq: seq,
+        title: '任务卡展示设置', classificationReason: '新增可独立交付的任务卡设置', message: '已受理这条原始需求，随后在本任务专用会话交接。' })]
+    }
+    return [text('任务助理已收到原始需求 v1；本次只验证接收和交接，尚未发布执行计划。')]
+  }
   if (/思考全文|think-full/i.test(userText)) {
     const paragraphs = Array.from({ length: 28 }, (_, i) => `**Step ${i + 1}**\n\nRead the requirement, inspect the evidence, and check the complete result.\n\n- Preserve each paragraph.\n- Keep the reader's place.`)
     return [{ ...think(['**THINK_START**', '```js\nconst complete = true\n```', ...paragraphs, '**THINK_END**'].join('\n\n')), slow: true }, text('Thinking display check complete.')]

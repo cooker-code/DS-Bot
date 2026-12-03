@@ -19,6 +19,10 @@ references: [dsbot-ui-design, dsbot-database, dsbot-design-task-flow-reliability
 
 ## 正式工作会话边界（2026-12-02 候选）
 
+2026-12-03 用户选择并批准 A：新卡保存受理后，管理员也按卡进入 purpose=reception 的空白任务 Session；原群入口返回 transferred 后结束该回合，交接、澄清和报告在专用会话继续。相同任务补充回原绑定，换任产生新任期，未知创建保留原身份并停止自动创建。已在途历史卡不搬迁。总体完成后仅保留原完成通知的报告窗口，群报告持久送达后关闭 reception；迟到通知不能重开。来源、迁移和错误合同见[可靠交接规范](../../../.trellis/spec/backend/project-handoffs.md)，现象、根因图、上游 PR 依据及本次验证归[本轮 Trellis PRD](../../../.trellis/tasks/12-03-group-intake-reliability/prd.md)。
+
+群需求原消息旁显示由事实派生的单行接收状态与等待时间。未领取、实际处理中、交接结果不明、助理已收到和已完成分别展示；它不是 Bot 回复，不占首条正式答复，不写入群消息账本或唤醒模型。已关闭历史消息区只要还有可变受理状态，也随团队 revision 刷新。
+
 新接收的正式协调工作按 task、Bot、coordination 任命分配空白 DSH Session；新正式执行按原 dispatchId 分配 execution Session。先持久预留，确认创建及绑定后才投递，不依赖上下文管家或会话占用。相同工作的补充、问题答复、依赖结果和重复交接续接该绑定；不同任务、不同正式轮次、换任后的协调工作分别拥有会话。旧在途 work 保留原路由，不能因卡有新会话就搬迁旧执行。
 
 角色资格同时核对任务、Bot、用途、正式工作和当前会话；群成员身份或 Bot 名称不授予其他卡权限。详情返回 taskSessions 只读归属和安全错误；新绑定损坏/unknown 明确阻塞，不能退回日用群会话。停止按本卡所有绑定及分段定位，不影响同 Bot 的另一卡。

@@ -707,3 +707,29 @@ CREATE TABLE room.task_session_bindings (
     UNIQUE (task_pk, bot_id, purpose, work_id),
     CHECK (phase <> 'ready' OR session_id IS NOT NULL)
 ) STRICT;
+
+-- @room-upgrade 12
+-- task_session_bindings：一份正式任务工作与其当前/历史会话、来源和有效检查点的归属。
+CREATE TABLE room.task_session_bindings_v12 (
+    binding_id TEXT PRIMARY KEY NOT NULL, -- 稳定的任务会话绑定编号，创建重试保持不变。
+    task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), -- 本群任务的物理连接键。
+    bot_id TEXT NOT NULL, -- 实际接收 Bot；跨 bots.sqlite 的合法成员由业务校验。
+    purpose TEXT NOT NULL CHECK (purpose IN ('reception', 'coordination', 'execution')), -- 管理员接待、助理协调或正式执行用途。
+    work_id TEXT NOT NULL CHECK (length(work_id) > 0), -- 本次协调任命的稳定标识，或 execution 的原 dispatchId。
+    session_id TEXT UNIQUE, -- 已创建的当前 DSH Session ID；未取得可核实结果时为空。
+    phase TEXT NOT NULL CHECK (phase IN ('allocating', 'ready', 'unknown', 'closed')), -- 分配、可投递、结果不明或已关闭；不代替任务完成状态。
+    parts_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(parts_json) AND json_type(parts_json) = 'array'), -- 同一绑定的历史分段及时间，不放其他任务会话。
+    context_refs_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(context_refs_json) AND json_type(context_refs_json) = 'array'), -- 原话、前文决定、需求版本及依赖结果的稳定来源引用。
+    checkpoint_json TEXT CHECK (checkpoint_json IS NULL OR (json_valid(checkpoint_json) AND json_type(checkpoint_json) = 'object')), -- 最近有效且核实归属的摘要、覆盖范围和下一步。
+    transition_json TEXT CHECK (transition_json IS NULL OR (json_valid(transition_json) AND json_type(transition_json) = 'object')), -- 待换段操作及已核实目标；提交前不覆盖当前 Session。
+    created_at INTEGER NOT NULL, -- 首次预留绑定时间，Unix 毫秒。
+    closed_at INTEGER, -- 关闭时间；关闭不删除 transcript 或证据。
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 未建模扩展字段，原样往返。
+    UNIQUE (task_pk, bot_id, purpose, work_id),
+    CHECK (phase <> 'ready' OR session_id IS NOT NULL)
+) STRICT;
+
+INSERT INTO room.task_session_bindings_v12 (binding_id,task_pk,bot_id,purpose,work_id,session_id,phase,parts_json,context_refs_json,checkpoint_json,transition_json,created_at,closed_at,extra_json)
+SELECT binding_id,task_pk,bot_id,purpose,work_id,session_id,phase,parts_json,context_refs_json,checkpoint_json,transition_json,created_at,closed_at,extra_json FROM room.task_session_bindings;
+DROP TABLE room.task_session_bindings;
+ALTER TABLE room.task_session_bindings_v12 RENAME TO task_session_bindings;

@@ -15007,6 +15007,18 @@ var DSH_DE = {
 // src/client/i18n.js
 var NAMESPACE = "ds-bot";
 var ZH = {
+  "Received; waiting for the administrator": "已接收，等待管理员领取",
+  "Received; administrator connection needs recovery": "已接收，管理员连接异常，等待恢复",
+  "Administrator is checking this message": "管理员正在确认这条消息",
+  "Processing failed; waiting for recovery": "本次处理失败，等待恢复",
+  "Processing status unconfirmed": "处理状态待确认",
+  "Administrator transfer unconfirmed": "管理员任务交接结果待确认",
+  "Accepted; waiting for the administrator": "已受理，等待管理员领取任务",
+  "Administrator is handling this task": "管理员正在处理此任务",
+  "Sent to the task assistant": "已交给任务助理",
+  "Message handled": "消息已处理",
+  "Task cancelled": "任务已取消",
+  "Task completed": "任务已完成",
   "About task handoffs": "作业交接类型说明",
   "Management handoff": "管理交接",
   "Execution supplement": "执行补充",
@@ -33539,6 +33551,14 @@ function helperFailureReason(reply) {
   return reply.helper ? `${reply.helper} (${why})` : why;
 }
 function RelayEvent({ reply, bot, sessionId, actions }) {
+  if (reply.kind === "intake-status") {
+    return (0, import_react39.createElement)(
+      "div",
+      { className: `bt-event${reply.warning ? " bt-event-error" : ""}`, role: "status" },
+      t(reply.status),
+      reply.waiting && Number.isFinite(reply.receivedAt) ? (0, import_react39.createElement)(Elapsed, { at: reply.receivedAt }) : null
+    );
+  }
   if (reply.kind === "failed") {
     return (0, import_react39.createElement)(
       "div",
@@ -33645,7 +33665,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
   }, [sessionId, preview]);
   const rowsKey = range === void 0 ? void 0 : `${sessionId}:${range.from}:${range.to ?? ""}:${range.anchor ?? ""}`;
   const [view, setView] = (0, import_react39.useState)(() => rowsKey === void 0 ? null : settledRows.get(rowsKey) ?? null);
-  const quietKey = view?.open === true && view.active !== true ? roster.revision : void 0;
+  const quietKey = (view?.open === true || view?.intakePending === true) && view.active !== true ? roster.revision : void 0;
   (0, import_react39.useEffect)(() => {
     if (rowsKey === void 0) return void 0;
     const known = settledRows.get(rowsKey);
@@ -33660,7 +33680,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
       const next = await actions.groupRows(sessionId, range.from, range.to, range.anchor);
       if (stop) return;
       if (next !== null && Array.isArray(next?.rows)) {
-        if (!next.open) settledRows.set(rowsKey, next);
+        if (!next.open && !next.intakePending) settledRows.set(rowsKey, next);
         const key = JSON.stringify(next);
         if (key !== seen) {
           seen = key;

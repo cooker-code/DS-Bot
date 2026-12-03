@@ -1,11 +1,28 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { install, knowledgeSkillsFor, roleBindingsForRoom, snapshotTaskRoles, taskRoleAllows, taskRoleForNode } from '../src/host/task-role-plugins.js'
-import { P08_MISSING_FORMAL_RESULT, taskRoleEventContext, taskRolePromptText, DEVELOPMENT_SELF_TEST_POLICY, DEVELOPMENT_GIT_POLICY, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT } from '../src/host/task-role-prompts.js'
+import { P08_MISSING_FORMAL_RESULT, taskRoleEventContext, taskRolePromptText, DEVELOPMENT_SELF_TEST_POLICY, DEVELOPMENT_GIT_POLICY, PREVIOUS_RECEPTION_PROMPT, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT } from '../src/host/task-role-prompts.js'
 
 const room = (overrides = {}) => ({ id: 'room', admin: 'admin', members: ['admin', 'assistant', 'dev', 'tester', 'git'], projectAssistantId: 'assistant', ...overrides })
 const policy = (overrides = {}) => ({
   development: { required: true }, testing: { required: false, reason: 'Not selected' }, integration: { required: false, reason: 'No Git' }, ...overrides,
+})
+
+test('administrator defaults upgrade once for task reception while preserving edited prompts and prior versions', () => {
+  for (const source of ['builtin', 'user']) {
+    const original = { id: 'stable-reception', roleId: 'reception', version: 2,
+      source, content: PREVIOUS_RECEPTION_PROMPT, active: true, createdAt: 1 }
+    const state = { roleDefinitions: {}, rolePromptVersions: [original] }
+    const rt = { state, load: async () => {}, save: async ({ mutate }) => mutate() }
+    install(rt); rt.ensureTaskRoleCatalog()
+    const versions = state.rolePromptVersions.filter(p => p.roleId === 'reception').sort((a, b) => a.version - b.version)
+    assert.equal(versions.find(prompt => prompt.version === 2).content, PREVIOUS_RECEPTION_PROMPT)
+    assert.equal(versions.at(-1).version, source === 'builtin' ? 3 : 2)
+    assert.equal(versions.at(-1).content.includes('newWorkSourceSeq'), source === 'builtin')
+    const length = state.rolePromptVersions.length
+    rt.ensureTaskRoleCatalog()
+    assert.equal(state.rolePromptVersions.length, length)
+  }
 })
 
 test('development defaults upgrade only exact built-in prompts and retain user instructions and history', () => {

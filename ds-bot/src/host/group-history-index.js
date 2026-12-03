@@ -5,8 +5,10 @@ export function groupHistoryIndex() {
   return book => {
     const known = cache.get(book)
     if (known?.revision === book.revision) return known
-    const anchors = [], byId = new Map(), rounds = []
+    const anchors = [], byId = new Map(), rounds = [], firstIntakes = new Map()
     for (const record of book.records) {
+      if (record.intakeId && record.who === 'User' && !record.botId && !record.kind && record.reminderFor === undefined && !firstIntakes.has(record.intakeId))
+        firstIntakes.set(record.intakeId, record.seq)
       if (record.event === 'anchor') {
         const entry = { record, next: undefined }
         anchors.push(entry)
@@ -29,7 +31,7 @@ export function groupHistoryIndex() {
       }
       return starts[lo]
     }
-    const value = { revision: book.revision, byId, rounds, nextFrom }
+    const value = { revision: book.revision, byId, rounds, firstIntakes, nextFrom }
     cache.set(book, value)
     return value
   }

@@ -136,6 +136,7 @@ async function openRoomTurn(t, host) {
   t.after(() => stop.abort())
   void host.tool('group_relay', {}, 'r1', { callId: 'c1', signal: stop.signal }).then(async (value) => { result = await afterRound(rt, 'r1', value) })
   await settle(() => host.agentOf('gb').calls.length === 1)
+  assert.equal(rt.ledger.records('group-r1').filter(row => row.who === 'User' && !row.text).length, 0, 'the initial control cue is not a blank user message')
   run(host, 'gb', 1, host.agentOf('gb').calls[0])
   return () => result
 }

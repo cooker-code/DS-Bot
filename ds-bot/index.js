@@ -30,6 +30,7 @@ import * as agentCommands from './src/host/agent-commands.js'
 import * as projectTasks from './src/host/project-tasks.js'
 import * as projectHandoffs from './src/host/project-handoffs.js'
 import * as taskSessions from './src/host/task-sessions.js'
+import * as projectReception from './src/host/project-reception.js'
 import * as taskCheckpoints from './src/host/task-checkpoints.js'
 import * as projectProgress from './src/host/project-progress.js'
 import * as projectIntegration from './src/host/project-integration.js'
@@ -93,7 +94,7 @@ export function createRuntime(ctx, config = {}) {
       mainRole: config.mainRole ?? 'Chief of Staff',
     },
   }
-  for (const module of [...MODULES, taskSessions, taskCheckpoints]) module.install(rt)
+  for (const module of [...MODULES, taskSessions, projectReception, taskCheckpoints]) module.install(rt)
   // A live Agent can be scoped before the last module has added its tools (the memory
   // module starts a load during install): complete the scope now that every tool is in.
   rt.syncScopedTools?.()

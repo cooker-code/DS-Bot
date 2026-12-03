@@ -16,6 +16,9 @@ export function taskSessionOf(state, sessionId) {
 }
 
 const finished = card => card.cancelledAt || card.lifecycle?.terminal || card.lifecycle?.stages?.overall?.state === 'completed'
+export const receptionReportPending = card => !card.cancelledAt && !card.lifecycle?.terminal &&
+  card.lifecycle?.stages?.overall?.state === 'completed' && Object.values(card.lifecycle.notifications ?? {})
+    .some(notice => notice.kind === 'completed' && !notice.reportedAt)
 const fail = message => { throw Object.assign(new Error(message), { code: 'TASK_SESSION_UNAVAILABLE' }) }
 
 export function reconcileTaskSessions(state) {
@@ -23,7 +26,8 @@ export function reconcileTaskSessions(state) {
   for (const { room, card, binding } of taskSessionEntries(state)) {
     if (binding.phase === 'closed') continue
     const round = binding.purpose === 'execution' && card.rounds?.find(item => item.dispatchId === binding.workId)
-    if (!finished(card) && room.members.includes(binding.botId) &&
+    if ((!finished(card) || (binding.purpose === 'reception' && receptionReportPending(card))) && room.members.includes(binding.botId) &&
+      (binding.purpose !== 'reception' || room.admin === binding.botId) &&
       (binding.purpose !== 'coordination' || assistantId(room) === binding.botId) &&
       (!round || (!round.result && !round.failedAt && !round.planNode?.supersededBy))) continue
     changed.push([binding, binding.phase, binding.closedAt])
@@ -37,8 +41,9 @@ export function install(rt) {
   const creating = new Map()
   const locate = input => {
     const room = rt.roomOf(input.roomId), card = room?.projectCards?.[input.taskId]
-    if (!room || !card || !room.members.includes(input.botId) || !rt.botOf(input.botId) || finished(card)) fail('The task session work is no longer current.')
-    if (!['coordination', 'execution'].includes(input.purpose) || typeof input.workId !== 'string' || !input.workId) fail('A formal task work identity is required.')
+    if (!room || !card || !room.members.includes(input.botId) || !rt.botOf(input.botId) || (finished(card) && !(input.purpose === 'reception' && receptionReportPending(card)))) fail('The task session work is no longer current.')
+    if (!['reception', 'coordination', 'execution'].includes(input.purpose) || typeof input.workId !== 'string' || !input.workId) fail('A formal task work identity is required.')
+    if (input.purpose === 'reception' && room.admin !== input.botId) fail('The task administrator is no longer current.')
     if (input.purpose === 'execution') {
       const round = card.rounds?.find(item => item.dispatchId === input.workId)
       if (!round || round.ownerId !== input.botId || round.result || round.failedAt || round.planNode?.supersededBy) fail('The formal execution assignment is no longer current.')
@@ -120,9 +125,9 @@ export function install(rt) {
     creating.set(key, run)
     return run
   }
-  const current = (room, card, botId) => {
-    const matches = Object.values(card?.taskSessions ?? {}).filter(binding => binding.purpose === 'coordination' && binding.botId === botId && binding.phase !== 'closed')
-    if (matches.length > 1) fail('Conflicting current coordination appointments; inspect their original bindings.')
+  const current = (room, card, botId, purpose = 'coordination') => {
+    const matches = Object.values(card?.taskSessions ?? {}).filter(binding => binding.purpose === purpose && binding.botId === botId && binding.phase !== 'closed')
+    if (matches.length > 1) fail('Conflicting current management appointments; inspect their original bindings.')
     return matches[0]
   }
   Object.assign(rt, {
@@ -135,6 +140,39 @@ export function install(rt) {
         : room.sessions?.[botId] === sessionId && !Object.values(room.projectCards?.[taskId]?.taskSessions ?? {}).some(binding => binding.purpose === 'coordination' && binding.botId === botId) && !(room.projectCards?.[taskId]?.managementHandoff?.toId === botId && room.projectCards?.[taskId]?.managementHandoff?.sessionRouting === 'task_binding')
     },
     reserveTaskSession: reserve,
+    taskReceptionAllows(sessionId, room, card, botId) {
+      if (room.admin !== botId || !room.members.includes(botId)) return false
+      const entry = taskSessionOf(rt.state, sessionId)
+      if (entry) return entry.room === room && entry.card === card && entry.binding.botId === botId &&
+        entry.binding.purpose === 'reception' && entry.binding.phase === 'ready' && entry.binding.sessionId === sessionId && !entry.binding.transition &&
+        card.managementReception?.adminId === botId && card.managementReception.sessionBindingId === entry.binding.id
+      return room.sessions?.[botId] === sessionId && !card?.managementReception
+    },
+    reserveTaskReception(room, card, original) {
+      const old = card.managementReception
+      if (old?.adminId === room.admin) return old
+      const history = old ? [...old.history ?? [], { ...old, history: undefined }] : undefined
+      const record = { id: randomUUID(), adminId: room.admin, sourceIntakeId: original.intakeId, sourceSeq: original.seq,
+        exchangeId: randomUUID(), sessionRouting: 'task_binding', status: 'pending', attempts: [], ...(history && { history }) }
+      const binding = reserve({ roomId: room.id, taskId: card.id, botId: room.admin, purpose: 'reception', workId: record.id })
+      record.sessionBindingId = binding.id
+      card.managementReception = record
+      return record
+    },
+    async taskReceptionSession(room, card, botId) {
+      if (!card?.managementReception || botId !== room.admin) return undefined
+      let record = card.managementReception
+      if (record.adminId !== botId) await rt.save({ required: true, mutate() {
+        const before = structuredClone(card)
+        record = rt.reserveTaskReception(room, card, { intakeId: record.sourceIntakeId, seq: record.sourceSeq })
+        return () => { for (const key of Object.keys(card)) delete card[key]; Object.assign(card, before) }
+      } })
+      locate({ roomId: room.id, taskId: card.id, botId, purpose: 'reception', workId: record.id })
+      const binding = card.taskSessions?.[record.sessionBindingId]
+      if (!binding || binding.purpose !== 'reception' || binding.botId !== botId || binding.workId !== record.id ||
+          binding !== current(room, card, botId, 'reception')) fail('The saved administrator session binding is missing or mismatched.')
+      return (await taskSessionForWork({ roomId: room.id, taskId: card.id, botId, purpose: 'reception', workId: record.id })).sessionId
+    },
     reserveTaskCoordination(room, card, botId, record) {
       const previous = card.taskSessions
       const binding = current(room, card, botId) ?? reserve({ roomId: room.id, taskId: card.id, botId, purpose: 'coordination', workId: record.id })
@@ -186,7 +224,9 @@ export function install(rt) {
       let entry = taskSessionOf(rt.state, sessionId)
       if (!entry) {
         const owner = rt.groupOwners.get(sessionId), room = rt.roomOf(owner?.roomId), card = room?.projectCards?.[taskId]
-        const binding = card && assistantId(room) === botId && room.sessions?.[botId] === sessionId ? current(room, card, botId) : undefined
+        const binding = card && room.sessions?.[botId] === sessionId ?
+          botId === room.admin && card.managementReception ? card.taskSessions?.[card.managementReception.sessionBindingId]
+            : assistantId(room) === botId ? current(room, card, botId) : undefined : undefined
         if (!binding) return undefined
         entry = { room, card, binding }
       }

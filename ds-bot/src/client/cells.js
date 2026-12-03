@@ -1022,6 +1022,10 @@ function helperFailureReason(reply) {
 // for a reply that is not a member's message or the user's own line. `bot` is the
 // resolved member the reply names.
 function RelayEvent({ reply, bot, sessionId, actions }) {
+  if (reply.kind === 'intake-status') {
+    return h('div', { className: `bt-event${reply.warning ? ' bt-event-error' : ''}`, role: 'status' },
+      t(reply.status), reply.waiting && Number.isFinite(reply.receivedAt) ? h(Elapsed, { at: reply.receivedAt }) : null)
+  }
   if (reply.kind === 'failed') {
     return h('div', { className: 'bt-event bt-event-error', role: 'status' },
       modelFailureLine(bot.name, reply.code, reply.status, reply.text))
@@ -1073,7 +1077,7 @@ function RelayEvent({ reply, bot, sessionId, actions }) {
   return null
 }
 
-// Rows a later call closed do not change: each is read from the group's book once per page.
+// Closed history is cached, except while its original intake status can still change.
 const settledRows = new Map()
 
 function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi }) {
@@ -1111,7 +1115,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
   const rowsKey = range === undefined ? undefined : `${sessionId}:${range.from}:${range.to ?? ''}:${range.anchor ?? ''}`
   const [view, setView] = useState(() => (rowsKey === undefined ? null : settledRows.get(rowsKey) ?? null))
   // An open cell that is quiet is read again when the team changes, not on a clock.
-  const quietKey = view?.open === true && view.active !== true ? roster.revision : undefined
+  const quietKey = (view?.open === true || view?.intakePending === true) && view.active !== true ? roster.revision : undefined
   useEffect(() => {
     if (rowsKey === undefined) return undefined
     const known = settledRows.get(rowsKey)
@@ -1125,7 +1129,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
       const next = await actions.groupRows(sessionId, range.from, range.to, range.anchor)
       if (stop) return
       if (next !== null && Array.isArray(next?.rows)) {
-        if (!next.open) settledRows.set(rowsKey, next)
+        if (!next.open && !next.intakePending) settledRows.set(rowsKey, next)
         const key = JSON.stringify(next)
         if (key !== seen) { seen = key; setView(next) }
         if (!next.open || next.active !== true) return

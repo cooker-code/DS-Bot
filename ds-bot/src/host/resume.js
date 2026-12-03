@@ -110,6 +110,7 @@ const triggerOf = info => ({
   ...(info.senderSessionId ? { senderSessionId: info.senderSessionId } : {}),
   ...(info.senderPart ? { senderPart: info.senderPart } : {}),
   ...(info.intakeSeq !== undefined ? { intakeSeq: info.intakeSeq } : {}),
+  ...(info.receptionContractVersion !== undefined ? { receptionContractVersion: info.receptionContractVersion } : {}),
   ...(info.roomId ? { roomId: info.roomId } : {}),
   ...(info.work ? { work: info.work } : {}),
   ...(info.audience ? { audience: info.audience } : {}),
@@ -206,6 +207,7 @@ export function install(rt) {
   // A message is done with once a turn takes it up, or once it leaves the inbox untaken
   // while DS Bot runs: the user stopped the Bot, or DS Bot moved or withdrew it.
   ctx.on('agent/inbox/discarded', ({ message } = {}) => {
+    if (rt.isMovingInboxMessage?.(message?.id)) return
     if (message?.source?.kind === SOURCE_KIND && message.source.exchangeId) forgetQueued(message.source.exchangeId)
   })
   // Exchanges a turn took up since this start, until the resends are done, so a resend
@@ -284,7 +286,7 @@ export function install(rt) {
       if (room === undefined || !room.members.includes(bot.id)) return
       if (trigger?.roomId === room.id && scopeOf(trigger) && trigger.role === 'request') {
         if (!record.resumed) await rt.deliver({ toId: bot.id, sessionId: await rt.memberSession(room, bot.id),
-          ...scopeFields(scopeOf(trigger)), intakeSeq: trigger.intakeSeq, fromId: trigger.senderSessionId, fromRoomId: trigger.senderRoomId,
+          ...scopeFields(scopeOf(trigger)), intakeSeq: trigger.intakeSeq, receptionContractVersion: trigger.receptionContractVersion, fromId: trigger.senderSessionId, fromRoomId: trigger.senderRoomId,
           exchangeId: trigger.exchangeId, role: 'request', audience: trigger.audience, roomId: room.id, resumed: true, text })
         return
       }
@@ -305,7 +307,7 @@ export function install(rt) {
       const dispatch = room?.projectCards?.[trigger.taskId]?.rounds.some(round => round.dispatchId === trigger.exchangeId && round.ownerId === bot.id)
       const coordinator = room && !dispatch && (rt.isAdminOf(room, bot.id) || assistantId(room) === bot.id)
       const target = coordinator ? { sessionId: await rt.memberSession(room, bot.id) } : ownPart
-      await rt.deliver({ toId: bot.id, ...target, ...scopeFields(scopeOf(trigger)), intakeSeq: trigger.intakeSeq, role: 'request', audience: 'user',
+      await rt.deliver({ toId: bot.id, ...target, ...scopeFields(scopeOf(trigger)), intakeSeq: trigger.intakeSeq, receptionContractVersion: trigger.receptionContractVersion, role: 'request', audience: 'user',
         fromId: trigger.senderSessionId, fromRoomId: trigger.senderRoomId, exchangeId: trigger.exchangeId, roomId: trigger.roomId, resumed: true, text })
       return
     }

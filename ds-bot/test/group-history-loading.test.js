@@ -42,6 +42,8 @@ test('large mounts are bounded, and a failed batch can retry without a poisoned 
 test('anchor indexes preserve equal seq, task boundaries, combined scopes and revision invalidation', () => {
   const index = groupHistoryIndex()
   const book = { revision: 0, records: [
+    { seq: 1, who: 'User', intakeId: 'intake-a' },
+    { seq: 2, who: 'User', intakeId: 'intake-a' },
     { event: 'anchor', id: 'plain', from: 1 },
     { event: 'anchor', id: 'a', from: 1, scopeKeys: ['task:a'] },
     { event: 'anchor', id: 'b', from: 2, scopeKeys: ['task:b'] },
@@ -49,6 +51,7 @@ test('anchor indexes preserve equal seq, task boundaries, combined scopes and re
     { event: 'round', from: 1, calledIds: ['dev'] },
   ] }
   const first = index(book)
+  assert.equal(first.firstIntakes.get('intake-a'), 1)
   assert.equal(index(book), first)
   assert.equal(first.byId.get('plain').next, 1)
   assert.equal(first.byId.get('a').next, 3)

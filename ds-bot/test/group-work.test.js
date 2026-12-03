@@ -24,6 +24,23 @@ const taskSession = (taskId, botId, purpose = 'execution', roomId = 'r1') => {
   return binding?.sessionId ?? room.sessions[botId]
 }
 
+async function delegateAccepted(host, card, fields = {}) {
+  const session = taskSession(card.id, rt.roomOf('r1').admin, 'reception')
+  host.begin(session)
+  return JSON.parse(await host.tool('project_task', { action: 'delegate', taskId: card.id, ...fields }, session))
+}
+
+// Tests of imported pre-reception workflows explicitly restore their historical
+// fixture shape, instead of using the new administrator binding for legacy rights.
+function importedLegacy(card) {
+  card = rt.roomOf('r1').projectCards[card.id]
+  delete card.lifecycle
+  delete card.managementReception
+  for (const [id, binding] of Object.entries(card.taskSessions ?? {})) if (binding.purpose === 'reception') delete card.taskSessions[id]
+  card.legacy = true
+  rt.indexSessions()
+}
+
 const seed = (room = {}, extraRooms = {}, bots = {}, top = {}) => ({
   version: 1,
   mainBotIds: ['a'],
@@ -156,8 +173,9 @@ for (const action of ['submit', 'block']) test(`a message_bot dispatch can ${act
   const received = host.round('intake', host.say('Use the confirmed scope and check one technical fact'))
   await until(() => received() !== undefined)
   host.begin('ga')
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   const project = (args, session = 'ga') => host.tool('project_task', args, session).then(JSON.parse)
-  const { taskId } = await project({ action: 'plan', version: 1, title: 'Continue the original requirement', acceptance: 'Evidence is recorded', nodes: [
+  const { taskId } = await project({ action: 'plan', newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, version: 1, title: 'Continue the original requirement', acceptance: 'Evidence is recorded', nodes: [
     { title: 'Confirm implementation inputs', ownerId: 'b', instructions: 'Reuse the approved investigation', deliverable: 'Confirmed inputs', acceptance: 'Exact remaining technical gaps' },
     { title: 'Implement', ownerId: 'c', dependsOn: [1], instructions: 'Use confirmed inputs', deliverable: 'Implementation', acceptance: 'Verified' },
   ] })
@@ -195,13 +213,13 @@ for (const action of ['submit', 'block', 'final', 'notice-failure']) test(`forma
   await until(() => received() !== undefined)
   host.begin('ga')
   const project = (args, session) => host.tool('project_task', args, session).then(JSON.parse)
-  await project({ action: 'delegate', plan: 'Continue the original requirement', acceptance: 'Record the exact result' }, 'ga')
+  await project({ action: 'delegate', newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, plan: 'Continue the original requirement', acceptance: 'Record the exact result' }, 'ga')
   // This loop verifies the pre-lifecycle work/notification protocol.  Make the
   // fixture an explicit imported legacy card rather than using a newly accepted
   // v1 task to bypass the current A08 analysis contract.
   const legacyCard = Object.values(rt.roomOf('r1').projectCards)[0]
-  delete legacyCard.lifecycle
-  legacyCard.legacy = true
+  await delegateAccepted(host, legacyCard)
+  importedLegacy(legacyCard)
   const coordinator = taskSession(legacyCard.id, 'c', 'coordination')
   host.begin(coordinator)
   const nodes = [{ title: 'Confirm inputs', ownerId: 'b', instructions: 'Reuse the investigation', deliverable: 'Inputs', acceptance: 'Evidence recorded' }]
@@ -2825,9 +2843,10 @@ test('clarified requirements retain user v1 and advance independently of plan-on
   const ended = host.round('requirement', host.say('Use reading scores instead of wrong counts'))
   await until(() => ended() !== undefined)
   host.begin('ga')
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   const project = args => host.tool('project_task', args, 'ga').then(JSON.parse)
   const nodes = [{ title: 'Inspect scores', ownerId: 'b', instructions: 'Inspect the score source', deliverable: 'Score evidence', acceptance: 'Source verified', dependsOn: [] }]
-  const spec = { action: 'plan', version: 1, title: 'Reading scores', acceptance: 'Uses the real score', plan: '1. Read sentence_score from the actual reading assessment.', nodes }
+  const spec = { action: 'plan', newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, version: 1, title: 'Reading scores', acceptance: 'Uses the real score', plan: '1. Read sentence_score from the actual reading assessment.', nodes }
   const { taskId } = await project(spec)
   const read = () => project({ action: 'read', taskId })
   assert.deepEqual((await read()).requirementHistory.map(row => row.text), ['Use reading scores instead of wrong counts'])
@@ -2888,7 +2907,7 @@ test('a group manager failure exposes its sanitized cause once on the original g
   const end = { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT', message: 'fetch failed at https://model.example/?token=example-secret' } } }
   host.emit('ga', 'turn/end', end)
   host.emit('ga', 'turn/end', end)
-  const rows = call => rt.groupRowsView('r1', call().from, undefined, call().anchor).rows
+  const rows = call => rt.groupRowsView('r1', call().from, undefined, call().anchor).rows.filter(row => row.kind !== 'intake-status')
   assert.deepEqual(rows(first).map(row => [row.kind, row.name, row.code]), [['failed', 'Chief', 'TRANSPORT']])
   assert.match(rows(first)[0].text, /fetch failed/)
   assert.doesNotMatch(rows(first)[0].text, /example-secret/)
@@ -2919,7 +2938,7 @@ test('only the dispatched owner turn exposes its failure on a card with no publi
   const unrelated = { role: 'request', audience: 'user', taskId, senderSessionId: 'a', exchangeId: 'unrelated-private-message' }
   rt.projectRequestFailed('b', unrelated, { code: 'UNKNOWN', message: 'Private conversation' })
   const rows = rt.groupRowsView('r1', first().from, undefined, first().anchor).rows
-  assert.deepEqual(rows.map(row => [row.kind, row.name, row.code, row.text]), [['failed', 'Writer', 'UNKNOWN', failure.message]])
+  assert.deepEqual(rows.filter(row => row.kind !== 'intake-status').map(row => [row.kind, row.name, row.code, row.text]), [['failed', 'Writer', 'UNKNOWN', failure.message]])
   const card = () => host.tool('project_task', { action: 'read', roomId: 'r1', taskId }, 'ga').then(JSON.parse)
   assert.equal((await card()).status, 'failed')
   host.ctx.sessionController.inspect = async () => ({ events: [
@@ -2963,8 +2982,11 @@ test('Z site clarification creates one durable card and an explicit supplement r
   const first = host.round('first', host.say('Investigate Z site'), 'group-part-2')
   await until(() => first() !== undefined)
   host.begin('ga')
-  await host.tool('project_task', { action: 'reply', acceptWork: true, classificationReason: 'Deliver a site investigation', message: 'I will investigate Z site.' }, 'ga')
-  const clarify = () => host.tool('project_task', { action: 'clarify', questionRequestId: 'group-question-1', reason: 'Which site URL?', title: 'Z site' }, 'ga').then(JSON.parse)
+  await host.tool('project_task', { action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Deliver a site investigation', message: 'I will investigate Z site.' }, 'ga')
+  const [accepted] = Object.values(room.projectCards)
+  const reception = taskSession(accepted.id, 'a', 'reception')
+  host.begin(reception)
+  const clarify = () => host.tool('project_task', { action: 'clarify', taskId: accepted.id, questionRequestId: 'group-question-1', reason: 'Which site URL?', title: 'Z site' }, reception).then(JSON.parse)
   const [card, replay] = await Promise.all([clarify(), clarify()])
   assert.equal(card.status, 'blocked')
   assert.equal(card.issues.find(issue => issue.kind === 'assistant_missing')?.state, 'open')
@@ -2979,7 +3001,7 @@ test('Z site clarification creates one durable card and an explicit supplement r
   assert.equal(post.source.taskId, card.taskId)
   const next = host.round('supplement', post, 'group-part-2')
   await until(() => next() !== undefined)
-  assert.equal(host.begin('ga').source.taskId, card.taskId)
+  assert.equal(host.begin(reception).source.taskId, card.taskId)
   assert.deepEqual(Object.keys(savedTeam(rt.home).rooms.r1.projectCards), [card.taskId])
   assert.equal(room.projectCards[card.taskId].clarification, 'Which site URL?')
   const question = room.projectCards[card.taskId].questions.at(-1)
@@ -3114,9 +3136,10 @@ test('the same worker receives each project dispatch in the assigning group', as
     const intake = host.round(roomId, host.say(goal), roomId)
     await until(() => intake() !== undefined)
     host.begin(manager)
+    rt.live.get(manager).info = { ...rt.live.get(manager).info, receptionContractVersion: 1 } // Imported v1 workflow.
     const project = (session, args) => host.tool('project_task', args, session).then(JSON.parse)
     await project(manager, { action: 'branches' })
-    const { taskId } = await project(manager, { action: 'plan', version: 1, title: goal, acceptance: 'Verified',
+    const { taskId } = await project(manager, { action: 'plan', newWorkSourceSeq: rt.live.get(manager).info.intakeSeq, version: 1, title: goal, acceptance: 'Verified',
       workspaceMode: 'current', workRef: 'dev', workspaceReason: 'Inspect the project on dev',
       nodes: [{ ownerId: 'b', title: goal, writePaths: [], instructions: 'Read sources', deliverable: 'Report', acceptance: 'Verified' }] })
     await project(manager, { action: 'dispatch', taskId, version: 1, node: 1 })
@@ -3150,12 +3173,14 @@ test('a user-appointed assistant handles one intake, dispatch and review while t
   const sent = host.round('from-user', host.say('Change the empty label into a dash.'))
   await until(() => sent() !== undefined)
   const intake = host.begin('ga')
-  assert.match(text(intake), /project_task delegate/)
+  assert.match(text(intake), /dedicated administrator session/)
   const project = (bot, args) => host.tool('project_task', args, bot).then(JSON.parse)
-  const handoff = { action: 'delegate', plan: 'Change the empty label.', acceptance: 'Display a dash.' }
+  const handoff = { action: 'delegate', newWorkSourceSeq: intake.source.intakeSeq, plan: 'Change the empty label.', acceptance: 'Display a dash.' }
   await assert.rejects(project('b', { ...handoff, roomId: room.id }), { code: 'TASK_ROLE_REQUIRED' })
   await project('ga', handoff)
   const [accepted] = Object.values(room.projectCards)
+  const reception = taskSession(accepted.id, 'a', 'reception')
+  await delegateAccepted(host, accepted, handoff)
   assert.equal(accepted.classificationReason, handoff.plan)
   assert.equal(accepted.goal, 'Change the empty label into a dash.')
   assert.equal(accepted.requirementHistory, undefined, 'new intake keeps the raw v1 request instead of manufacturing v2 history')
@@ -3172,7 +3197,8 @@ test('a user-appointed assistant handles one intake, dispatch and review while t
   await assert.rejects(project('ga', plan), /original task/)
   const { taskId } = await project(taskSession(accepted.id, 'c', 'coordination'), plan)
   assert.equal(taskId, accepted.id)
-  await project('ga', handoff)
+  await assert.rejects(project('ga', { ...handoff, taskId }), /dedicated administrator/)
+  await project(reception, { ...handoff, taskId })
   assert.equal(host.agentOf(taskSession(accepted.id, 'c', 'coordination')).calls.length, 1)
   assert.equal(room.projectCards[taskId].requirementHistory.length, 1)
   const key = { taskId, version: 1, node: 1 }
@@ -3189,16 +3215,18 @@ test('a user-appointed assistant handles one intake, dispatch and review while t
   assert.equal((await project(taskSession(taskId, 'b'), submit)).status, 'done')
   assert.equal((await project(taskSession(accepted.id, 'c', 'coordination'), { action: 'read', taskId: cardB })).status, 'planning')
   await rt.waitForLifecycleIdle()
-  assert.equal(host.agentOf('ga').calls.length, 2)
-  host.begin('ga')
+  assert.equal(host.agentOf('ga').calls.length, 1)
+  host.begin(reception)
+  // Reporting saved results is still the current administrator's responsibility
+  // if the coordinator leaves after completion.
+  await rt.updateRoom(room.id, { remove: ['c'] })
   const feedback = { action: 'report', message: 'The empty label now displays a dash.' }
-  await project('ga', feedback)
-  await project('ga', feedback)
+  await project(reception, feedback)
+  await project(reception, feedback)
   assert.equal(host.agentOf('r1').calls.length, 1)
   const broadcast = host.agentOf('r1').calls[0]
   assert.equal(broadcast.source.quiet, true)
   assert.equal(broadcast.source.taskId, taskId)
-  await rt.updateRoom(room.id, { remove: ['c'] })
   assert.equal(room.projectAssistantId, 'c')
   await assert.rejects(project('ga', { action: 'plan' }), { code: 'TASK_ASSISTANT_INVALID' })
 })
@@ -3208,21 +3236,22 @@ test('appointing an assistant automatically finds an accepted unassigned card an
   const sent = host.round('unassigned-user', host.say('Create a daily chat detail table.'))
   await until(() => sent() !== undefined)
   host.begin('ga')
-  await host.tool('project_task', { action: 'reply', acceptWork: true, classificationReason: 'Deliver the new daily table.', message: 'I will identify its sources and plan the work.' }, 'ga')
+  await host.tool('project_task', { action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Deliver the new daily table.', message: 'I will identify its sources and plan the work.' }, 'ga')
   const room = rt.roomOf('r1')
   const [original] = Object.values(room.projectCards)
+  const reception = taskSession(original.id, 'a', 'reception')
   host.finish('ga', 'Accepted')
   await rt.updateRoom(room.id, { projectAssistantId: 'c' })
-  await until(() => host.agentOf('ga').calls.some(message => text(message).includes(original.id) && text(message).includes('unassigned cards')))
-  const recovery = host.agentOf('ga').calls.find(message => text(message).includes(original.id) && text(message).includes('unassigned cards'))
-  host.begin('ga', recovery)
-  const scan = JSON.parse(await host.tool('project_task', { action: 'scan' }, 'ga'))
+  await until(() => host.agentOf(reception).calls.some(message => text(message).includes(original.id) && text(message).includes('retry_handoff')))
+  const recovery = host.agentOf(reception).calls.find(message => text(message).includes(original.id) && text(message).includes('retry_handoff'))
+  host.begin(reception, recovery)
+  const scan = JSON.parse(await host.tool('project_task', { action: 'scan', taskId: original.id }, reception))
   assert.equal(scan.unassigned.find(row => row.taskId === original.id).status, 'not_sent')
   const normalized = { title: 'Daily chat details', plan: '1. Create the daily chat detail table.', acceptance: '1. Verify its source, grain and daily update.' }
-  const result = JSON.parse(await host.tool('project_task', { action: 'retry_handoff', taskId: original.id, ...normalized }, 'ga'))
+  const result = JSON.parse(await host.tool('project_task', { action: 'retry_handoff', taskId: original.id, ...normalized }, reception))
   assert.equal(result.delegated, true)
   assert.equal(savedTeam(host.home).rooms.r1.projectCards[original.id].goal, 'Create a daily chat detail table.')
-  host.finish('ga', 'Handed the original card to the appointed assistant.')
+  host.finish(reception, 'Handed the original card to the appointed assistant.')
   const assistant = host.begin(taskSession(original.id, 'c', 'coordination'))
   assert.equal(assistant.source.taskId, original.id)
   const plan = { action: 'submit_requirements', taskId: original.id, version: 1,
@@ -3254,22 +3283,24 @@ test('failed assistant delivery preserves the original document and the admin ca
     if (args.toId === 'c') throw new Error('Temporary assistant delivery failure')
     return deliver(args)
   }
-  const accepted = JSON.parse(await host.tool('project_task', { action: 'reply', acceptWork: true, title: 'Daily table', plan: '1. Create the daily table.', acceptance: '1. Daily data is verifiable.', message: 'Accepted the daily table.' }, 'ga'))
-  assert.equal(accepted.delegated, false)
+  const accepted = JSON.parse(await host.tool('project_task', { action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Deliver daily table', title: 'Daily table', plan: '1. Create the daily table.', acceptance: '1. Daily data is verifiable.', message: 'Accepted the daily table.' }, 'ga'))
+  assert.equal(accepted.transferred, true)
   const room = rt.roomOf('r1')
   const [card] = Object.values(room.projectCards)
+  const reception = taskSession(card.id, 'a', 'reception')
+  assert.equal((await delegateAccepted(host, card)).delegated, false)
   const stored = savedTeam(host.home).rooms.r1.projectCards[card.id]
   assert.equal(stored.goal, 'Create a daily table.')
   assert.match(stored.managementHandoff.error, /Temporary assistant delivery failure/)
   host.finish('ga', 'Delivery failed; the original card is retained.')
   rt.deliver = deliver
   rt.eventsBackwards = async function* () {}
-  card.managementHandoff.nextAttemptAt = Date.now() - 1
+  room.projectCards[card.id].managementHandoff.nextAttemptAt = Date.now() - 1
   await rt.recoverProjectHandoffs()
-  const recovery = host.agentOf('ga').calls.find(message => text(message).includes(card.id) && text(message).includes('unassigned cards'))
+  const recovery = host.agentOf(reception).calls.find(message => text(message).includes(card.id) && text(message).includes('retry_handoff'))
   assert.ok(recovery)
-  host.begin('ga', recovery)
-  assert.equal(JSON.parse(await host.tool('project_task', { action: 'retry_handoff', taskId: card.id }, 'ga')).delegated, true)
+  host.begin(reception, recovery)
+  assert.equal(JSON.parse(await host.tool('project_task', { action: 'retry_handoff', taskId: card.id }, reception)).delegated, true)
   assert.equal(host.agentOf(taskSession(card.id, 'c', 'coordination')).calls.length, 1)
   assert.equal(savedTeam(host.home).rooms.r1.projectCards[card.id].managementHandoff.status, 'delivered')
   host.finish('ga', 'Original card successfully delivered.')
@@ -3457,8 +3488,8 @@ test('a project manager answers the original group input once before planning, w
   const group = host.round('early', host.say('Make unmarked values display as a dash.'))
   await until(() => group() !== undefined)
   const input = host.begin('ga')
-  const owners = JSON.parse(text(input).match(/^Eligible node owners \(id, name, role\): (.+)$/m)[1])
-  assert.deepEqual(owners.map(owner => owner.id), room.members.filter(id => id !== 'a'))
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
+  assert.match(text(input), /No task assistant is appointed/)
   const first = { action: 'reply', message: 'I will check how the unmarked value is rendered and where the dash belongs.' }
   const project = (args, session = 'ga') => host.tool('project_task', args, session)
   await assert.rejects(project({ ...first, roomId: room.id }, 'b'), { code: 'TASK_ROLE_REQUIRED' })
@@ -3466,13 +3497,13 @@ test('a project manager answers the original group input once before planning, w
   await Promise.all([project(first), project(first)])
   await project({ ...first, message: 'A rephrased retry.' })
   const rows = (await host.call('group-rows', { roomId: room.id, from: group().from, anchor: group().anchor })).value.rows
-  assert.deepEqual(rows.map(row => [row.botId, row.text]), [['a', '[' + input.source.intakeId + '] ' + first.message]])
+  assert.deepEqual(rows.filter(row => row.kind !== 'intake-status').map(row => [row.botId, row.text]), [['a', '[' + input.source.intakeId + '] ' + first.message]])
   assert.equal(room.projectInbox[0].status, 'planning')
   assert.deepEqual(Object.keys(room.projectCards ?? {}), [])
   for (const id of ['r1', 'a', 'gb', 'b']) assert.equal(host.agentOf(id).calls.length, 0)
   // A rejected plan cannot retract the public answer or start a worker.
   const node = { ownerId: 'a', title: 'Check display', instructions: 'Inspect values', deliverable: 'Result', acceptance: 'Shows a dash' }
-  const plan = { action: 'plan', version: 1, title: 'Empty display', acceptance: 'Shows a dash', nodes: [node] }
+  const plan = { action: 'plan', newWorkSourceSeq: input.source.intakeSeq, version: 1, title: 'Empty display', acceptance: 'Shows a dash', nodes: [node] }
   await assert.rejects(project(plan), /qualified executing Bot/)
   const saved = JSON.parse(await project({ ...plan, nodes: [{ ...node, ownerId: 'b' }] }))
   assert.equal(saved.status, 'dispatching')
@@ -3517,7 +3548,7 @@ test('a manager can explain why a group question was answered as chat without at
   host.begin('ga')
   const answer = 'The manager coordinates work and the engineer develops it.'
   await host.tool('project_task', { action: 'chat', reason, message: answer }, 'ga')
-  assert.match((await host.call('group-rows', { roomId: room.id, from: first().from, anchor: first().anchor })).value.rows[0].text, /engineer develops it/)
+  assert.match((await host.call('group-rows', { roomId: room.id, from: first().from, anchor: first().anchor })).value.rows.find(row => !row.kind).text, /engineer develops it/)
   host.finish('ga', 'The manager coordinates work and the engineer develops it.')
 
   const follow = host.round('why', host.say('为什么这个没有建 task 呢？'))
@@ -3764,6 +3795,27 @@ test('project dispatch validates the card before sending and never merges unread
   assert.match(text(posted), new RegExp('\\[' + cardB + '\\] My result'))
 })
 
+test('an unscoped busy manager leaves a different task waiting without generating empty calls', async t => {
+  const host = await start(t, taskNotice)
+  const room = rt.roomOf('r1')
+  rt.live.set('ga', { turn: 1, info: { role: 'room', roomId: room.id } })
+  const post = { taskId: cardA, text: 'Check the original task result' }
+  room.taskQueue = [post]
+  const before = rt.ledger.records('group-r1').length
+  for (let i = 0; i < 3; i++) await rt.resumeRoomTasks(room)
+  assert.deepEqual(room.taskQueue, [post])
+  assert.equal(rt.ledger.records('group-r1').length, before)
+  assert.equal(host.agentOf('ga').calls.length, 0)
+  rt.live.delete('ga')
+  await rt.resumeRoomTasks(room)
+  await until(() => host.agentOf('ga').calls.length === 1)
+  assert.equal(host.begin('ga').source.taskId, cardA)
+  host.finish('ga', 'Checked the result')
+  await until(() => rt.roomRounds('r1').length === 0)
+  assert.equal(room.taskQueue?.length ?? 0, 0)
+  assert.equal(rt.ledger.records('group-r1').filter(row => row.who === 'User' && !row.text).length, 0)
+})
+
 test('a saved task queue resumes without mixing pending cards on startup', async t => {
   const queue = [cardA, cardB].map(taskId => ({ taskId, text: `[${taskId}] check` }))
   const host = await start(t, { ...taskNotice, taskQueue: queue })
@@ -3808,6 +3860,7 @@ test('a picture intake releases two independent node rounds only after approval 
   const ended = host.round('picture', request)
   await until(() => ended() !== undefined)
   const manager = host.begin('ga'), intakeId = manager.source.intakeId
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   const project = (args, session = 'ga') => host.tool('project_task', args, session).then(JSON.parse)
   const list = () => project({ action: 'list' })
   await until(() => rt.roomOf('r1').projectInbox[0]?.status === 'planning')
@@ -3815,7 +3868,7 @@ test('a picture intake releases two independent node rounds only after approval 
   const nodes = ['b','d','c'].map((ownerId, i) => ({
     title: ['Develop','Review','Test'][i], ownerId, instructions: 'Inspect the source', deliverable: 'Evidence', acceptance: 'Compare the image', dependsOn: i ? [1] : [],
   }))
-  const spec = { action: 'plan', version: 1, title: 'Empty source', acceptance: 'Shows a dash', nodes }
+  const spec = { action: 'plan', newWorkSourceSeq: manager.source.intakeSeq, version: 1, title: 'Empty source', acceptance: 'Shows a dash', nodes }
   await assert.rejects(project({ ...spec, nodes: [{...nodes[0],dependsOn:[2]}, nodes[1]] }), /earlier node/)
   assert.equal((await project({action:'clarify', reason:'Which source?'})).status, 'clarify')
   assert.equal((await list()).cards.length, 0)
@@ -3936,17 +3989,17 @@ test('the Main Bot prepares Git assignments and reserves disjoint files across c
     const message = host.agentOf('ga').calls.find(call => !before.has(call) && text(call).includes(title))
     assert.ok(message, 'the manager takes the group intake, not an asynchronous lifecycle notice')
     host.begin('ga', message)
+    rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported Git workflow.
     return message
   }
   await intake('Split work by path')
-  await project({ action: 'reply', acceptWork: true, classificationReason: 'Preserve the imported Git planning fixture.', message: 'I will preserve this imported Git planning fixture.' })
+  await project({ action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Preserve the imported Git planning fixture.', message: 'I will preserve this imported Git planning fixture.' })
   // This fixture deliberately turns its freshly accepted lifecycle card into an imported
   // legacy card.  Let lifecycle notifications/handoffs finish first so none can later
   // save a clone that restores the lifecycle while this test uses the legacy contract.
   await rt.waitForLifecycleIdle()
   const legacyGit = Object.values(rt.roomOf('r1').projectCards)[0]
-  delete legacyGit.lifecycle
-  legacyGit.legacy = true
+  importedLegacy(legacyGit)
   const node = (ownerId, paths, mode = 'current') => ({ ownerId, title: 'Edit files', instructions: 'Use your assigned paths',
     acceptance: 'Files verified', deliverable: 'Commit', workspaceReason: mode === 'current' ? 'Files are disjoint.' : 'Independent delivery.', workspaceMode: mode, workRef: mode === 'current' ? 'main' : feature.branch, writePaths: paths })
   const plan = { action: 'plan', title: 'Split work by path', version: 1, acceptance: 'Deliver scoped changes' }
@@ -4032,7 +4085,7 @@ test('the Main Bot prepares Git assignments and reserves disjoint files across c
   host.finish('ga', 'Initial plan assigned')
   await intake('Change another label')
   await setPolicy('worktree')
-  const next = await project({ ...plan, title: 'Change another label', nodes: [node('c', ['src/a'], 'worktree')] })
+  const next = await project({ ...plan, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, title: 'Change another label', nodes: [node('c', ['src/a'], 'worktree')] })
   await assert.rejects(dispatch(next.taskId, 1), /overlapping files/)
   const firstDelivery = { action: 'submit', taskId, round: rounds[0].dispatchRound, result: 'Owned file ready' }
   await assert.rejects(project({ ...firstDelivery, commit: secondCommit }, taskSession(taskId, 'b')), /assigned files/)
@@ -4076,8 +4129,9 @@ test('interrupted picture task hands its checkpoint to one successor; a delayed 
   const ended = host.round('intake',req)
   await until(() => ended() !== undefined)
   host.begin('ga')
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   const project = (args, actor='ga') => host.tool('project_task', args, actor).then(JSON.parse)
-  const {taskId} = await project({action:'plan',version:1,title:'Check source',acceptance:'Both cases pass',nodes:[
+  const {taskId} = await project({action:'plan',newWorkSourceSeq:rt.live.get('ga').info.intakeSeq,version:1,title:'Check source',acceptance:'Both cases pass',nodes:[
     {title:'Check source',ownerId:'b',workDir:folder,workRef:'candidate-v1',instructions:'Run both checks',deliverable:'Test report',acceptance:'Both pass'},
   ]})
   const key={taskId,version:1,node:1}
@@ -4144,8 +4198,9 @@ test('same-owner recovery keeps its checkpoint through another interruption and 
   const received = host.round('intake', host.say('Only Writer may verify this report'))
   await until(() => received() !== undefined)
   host.begin('ga')
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   const project = (args, actor = 'ga') => host.tool('project_task', args, actor).then(JSON.parse)
-  const { taskId } = await project({ action: 'plan', title: 'Check report', version: 1, acceptance: 'Both steps', nodes: [
+  const { taskId } = await project({ action: 'plan', newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, title: 'Check report', version: 1, acceptance: 'Both steps', nodes: [
     { title: 'Check report', ownerId: 'b', fixedOwner: true, instructions: 'Check two items', deliverable: 'Report', acceptance: 'Both pass' },
   ] })
   const key = { taskId, version: 1, node: 1 }
@@ -4182,9 +4237,10 @@ test('an intake has one phase through pickup, scoped clarification, dispatch and
   await until(() => opened() !== undefined)
   assert.equal(room().projectInbox[0].status, 'pending')
   host.begin('ga')
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   await until(() => room().projectInbox[0].status === 'planning')
   assert.ok(room().projectInbox[0].planningAt >= room().projectInbox[0].receivedAt)
-  const spec = { action: 'plan', version: 1, title: 'Lifecycle', humanAcceptanceRequired: true, acceptance: 'Verified', nodes: [
+  const spec = { action: 'plan', newWorkSourceSeq: room().projectInbox[0].seq, version: 1, title: 'Lifecycle', humanAcceptanceRequired: true, acceptance: 'Verified', nodes: [
     { title: 'Prepare', ownerId: 'b', instructions: 'Inspect', deliverable: 'Receipt', acceptance: 'Checked' },
   ] }
   await assert.rejects(project({ ...spec, nodes: [{ ...spec.nodes[0], ownerId: 'a' }] }), /qualified executing Bot/)
@@ -4335,10 +4391,11 @@ test('a task checkout selection binds future dispatches and preserves already di
   const intake = host.round('start', host.say('Implement a feature in three steps'))
   await until(() => intake() !== undefined)
   host.begin('ga')
+  rt.live.get('ga').info = { ...rt.live.get('ga').info, receptionContractVersion: 1 } // Imported v1 workflow.
   const nodes = ['one', 'two', 'three'].map((name, i) => ({ ownerId: i === 1 ? 'c' : 'b', title: name, deliverable: 'Commit',
     instructions: 'Edit ' + name, acceptance: 'Tests pass', workspaceMode: 'current', workspaceReason: 'Use the project checkout',
     workRef: 'main', writePaths: [name] }))
-  const { taskId } = await project({ action: 'plan', version: 1, title: 'Feature', acceptance: 'Verified', workspaceMode: 'current', workRef: 'main', workspaceReason: 'Use the project checkout',
+  const { taskId } = await project({ action: 'plan', newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, version: 1, title: 'Feature', acceptance: 'Verified', workspaceMode: 'current', workRef: 'main', workspaceReason: 'Use the project checkout',
     nodes: nodes.map(({ workspaceMode, workRef, workspaceReason, ...step }) => step) })
   const target = { roomId: 'r1', taskId }
   const pick = (previous, selection) => host.call('select-task-workspace', { ...target, previous, selection })
@@ -4444,14 +4501,13 @@ test('accepted work, plan controls and group task diagnostics share the durable 
   const sent = host.round('work', host.say('Inspect the site without changing it'))
   await until(() => sent() !== undefined)
   host.begin('ga')
-  await assert.rejects(project({ action: 'reply', acceptWork: true, message: 'OK' }), /verifiable outcome/)
+  await assert.rejects(project({ action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, message: 'OK' }), /verifiable outcome/)
   assert.equal(Object.keys(rt.roomOf('r1').projectCards ?? {}).length, 0)
-  await project({ action: 'reply', message: 'I will check the site.', acceptWork: true, classificationReason: 'Read-only investigation' })
+  await project({ action: 'reply', message: 'I will check the site.', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Read-only investigation' })
   const [card] = Object.values(rt.roomOf('r1').projectCards)
   // This diagnostics test is deliberately the legacy durable-card surface; the
   // current A08 lifecycle path is covered in task-lifecycle-flow.
-  delete card.lifecycle
-  card.legacy = true
+  importedLegacy(card)
   assert.equal(card.classificationReason, 'Read-only investigation')
   const key = { roomId: 'r1', taskId: card.id }
   const edit = { ...key, node: 1, version: 1, field: 'fixedOwner', value: true }
@@ -4517,14 +4573,14 @@ test('a delegated feature candidate returns with feedback then integrates the re
   await until(() => request() !== undefined)
   host.begin('ga')
   const act = (who, args) => host.tool('project_task', args, who).then(JSON.parse)
-  const response = await act('ga', { action: 'reply', acceptWork: true, message: 'We will check the members toggle.',
+  const response = await act('ga', { action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Deliver the members toggle', message: 'We will check the members toggle.',
     plan: 'Add the members arrow', acceptance: 'Click and keyboard toggle; integrate into dev.' })
-  assert.equal(response.delegated, true)
+  assert.equal(response.transferred, true)
   // This is an imported historical merge-receipt workflow.  It intentionally
   // exercises its legacy plan/return_for_changes contract, not A08.
   const legacyFeature = Object.values(rt.roomOf('r1').projectCards)[0]
-  delete legacyFeature.lifecycle
-  legacyFeature.legacy = true
+  await delegateAccepted(host, legacyFeature)
+  importedLegacy(legacyFeature)
   host.begin(taskSession(legacyFeature.id, 'd', 'coordination'))
   const manager = args => act(taskSession(legacyFeature.id, 'd', 'coordination'), args)
   const branch = 'feat/members-arrow'
@@ -4645,14 +4701,14 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   await until(() => request() !== undefined)
   host.begin('ga')
   const act = (who, args) => host.tool('project_task', args, who).then(JSON.parse)
-  const response = await act('ga', { action: 'reply', acceptWork: true, message: 'We will check the members toggle.',
+  const response = await act('ga', { action: 'reply', acceptWork: true, newWorkSourceSeq: rt.live.get('ga').info.intakeSeq, classificationReason: 'Deliver the members toggle', message: 'We will check the members toggle.',
     plan: 'Add the members arrow', acceptance: 'Click and keyboard toggle on the feature branch.' })
-  assert.equal(response.delegated, true)
+  assert.equal(response.transferred, true)
   // Preserve the old active-card replan/reclaim fixture as an explicit legacy
   // card; current cards use the separate A08 lifecycle coverage.
   const legacyActive = Object.values(rt.roomOf('r1').projectCards)[0]
-  delete legacyActive.lifecycle
-  legacyActive.legacy = true
+  await delegateAccepted(host, legacyActive)
+  importedLegacy(legacyActive)
   host.begin(taskSession(legacyActive.id, 'd', 'coordination'))
   const manager = args => act(taskSession(legacyActive.id, 'd', 'coordination'), args)
   const branch = 'feat/members-arrow'
@@ -4852,4 +4908,112 @@ test('task current, history and pending targets cannot claim any existing conver
   delete card.taskSessions
   rt.indexSessions()
   assert.equal(host.agentOf('gc').calls.length, 0)
+})
+
+test('R3 original provenance survives delivery and a reminder cannot accept the same deliverable twice', async t => {
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c' })
+  const room = rt.roomOf('r1')
+  const original = rt.logRoom(room, { who: 'User', intakeId: 'intake-r3-original', text: '在设置中增加任务卡默认展示状态设置。', session: true })
+  await forwardProjectIntake(rt, room, original.intakeId, original.seq)
+  const first = host.begin('ga')
+  assert.equal(first.source.receptionContractVersion, 2)
+  assert.match(text(first), /CURRENT USER MESSAGE/)
+  await assert.rejects(host.tool('project_task', { action: 'reply', acceptWork: true, classificationReason: '独立交付', message: '接收' }, 'ga'), /newWorkSourceSeq/)
+  const result = JSON.parse(await host.tool('project_task', { action: 'reply', acceptWork: true,
+    newWorkSourceSeq: original.seq, classificationReason: '新增独立的设置功能', message: '已受理任务卡设置。' }, 'ga'))
+  assert.equal(result.transferred, true)
+  const [card] = Object.values(room.projectCards)
+  const reminder = rt.logRoom(room, { who: 'User', intakeId: 'intake-r3-inquiry', text: '@Chief 你为什么没有接受这个任务', session: true })
+  await forwardProjectIntake(rt, room, reminder.intakeId, reminder.seq)
+  const current = host.begin('ga')
+  assert.match(text(current), /REFERENCE CONTEXT ONLY/)
+  assert.match(text(current), /CURRENT USER MESSAGE/)
+  await assert.rejects(host.tool('project_task', { action: 'reply', acceptWork: true,
+    newWorkSourceSeq: original.seq, classificationReason: '原功能是独立交付', message: '重新接收' }, 'ga'), { code: 'TASK_SOURCE_ALREADY_ACCEPTED', commitState: 'not_saved' })
+  await host.tool('project_task', { action: 'reply', message: '原需求已受理，正在由管理员专用会话继续交接。' }, 'ga')
+  const persisted = savedTeam(host.home).rooms.r1.projectCards
+  assert.deepEqual(Object.keys(persisted), [card.id])
+  assert.equal(persisted[card.id].parentTaskId, undefined)
+  assert.deepEqual(persisted[card.id].requirementSources, [original.seq])
+  assert.equal(persisted[card.id].rounds.length, 0)
+})
+
+test('administrator transfer recovers a lost delivery receipt on the same session without consuming the first real reply', async t => {
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c' })
+  const round = host.round('transfer-receipt', host.say('Add default task-card display settings.'))
+  await until(() => round() !== undefined)
+  const room = rt.roomOf('r1'), view = () => rt.groupRowsView(room.id, round().from, undefined, round().anchor)
+  assert.equal(view().rows.find(row => row.kind === 'intake-status').status, 'Received; waiting for the administrator')
+  const input = host.begin('ga')
+  assert.equal(view().rows.find(row => row.kind === 'intake-status').status, 'Administrator is checking this message')
+  const deliver = rt.deliver
+  rt.deliver = async args => {
+    const result = await deliver(args)
+    if (args.toId === 'a' && args.taskId && args.text.includes('dedicated administrator session')) throw Error('transfer acknowledgement lost')
+    return result
+  }
+  const args = { action: 'reply', acceptWork: true, newWorkSourceSeq: input.source.intakeSeq,
+    classificationReason: 'Deliver a task-card display preference', message: 'I accepted the original settings requirement.' }
+  const accepted = JSON.parse(await host.tool('project_task', args, 'ga'))
+  assert.equal(accepted.transferred, false)
+  const [card] = Object.values(room.projectCards), session = taskSession(card.id, 'a', 'reception')
+  assert.equal(view().rows.find(row => row.kind === 'intake-status').status, 'Administrator transfer unconfirmed')
+  assert.equal(host.agentOf(session).calls.length, 1)
+  rt.deliver = deliver
+  card.managementReception.nextAttemptAt = 0
+  await rt.recoverTaskReceptions()
+  assert.equal(card.managementReception.status, 'delivered')
+  assert.equal(host.agentOf(session).calls.length, 1)
+  assert.equal(view().rows.find(row => row.kind === 'intake-status').status, 'Accepted; waiting for the administrator')
+  await host.tool('project_task', args, 'ga')
+  assert.equal(Object.keys(room.projectCards).length, 1)
+  const answers = view().rows.filter(row => row.kind === undefined)
+  assert.equal(answers.length, 1)
+  assert.match(answers[0].text, /I accepted the original settings requirement\.$/)
+  assert.equal(rt.ledger.records('group-r1').filter(row => row.kind === 'intake-status').length, 0)
+})
+
+test('unknown administrator creation is visible and recovery never allocates a replacement or falls back to daily intake', async t => {
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c' })
+  const round = host.round('unknown-reception', host.say('Create an independent display preference.'))
+  await until(() => round() !== undefined)
+  const input = host.begin('ga')
+  let allocations = 0
+  host.ctx.sessionController.create = async () => { allocations++; throw Error('creation acknowledgement unknown') }
+  const result = JSON.parse(await host.tool('project_task', { action: 'reply', acceptWork: true,
+    newWorkSourceSeq: input.source.intakeSeq, classificationReason: 'Deliver the preference', message: 'The card is saved; its administrator transfer needs recovery.' }, 'ga'))
+  assert.equal(result.transferred, false)
+  const room = rt.roomOf('r1'), [card] = Object.values(room.projectCards)
+  const binding = card.taskSessions[card.managementReception.sessionBindingId]
+  assert.equal(binding.phase, 'unknown')
+  await rt.recoverTaskReceptions()
+  assert.equal(allocations, 1)
+  assert.equal(host.agentOf('ga').calls.length, 1)
+  assert.equal(rt.groupRowsView(room.id, round().from, undefined, round().anchor).rows.find(row => row.kind === 'intake-status').status,
+    'Administrator transfer unconfirmed')
+})
+
+test('a restarted v2 intake keeps its original contract and cannot reopen the legacy first-plan path', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const first = await start(t, taskNotice), room = rt.roomOf('r1')
+  const original = rt.logRoom(room, { who: 'User', intakeId: 'intake-' + cardA, text: 'Add a default task view', session: true })
+  await forwardProjectIntake(rt, room, original.intakeId, original.seq)
+  first.begin('ga')
+  let notes
+  await settle(() => {
+    try { notes = JSON.parse(readFileSync(join(first.home, 'inflight.json'), 'utf8')); return notes.turns.ga?.trigger?.receptionContractVersion === 2 }
+    catch { return false }
+  })
+  const savedRoom = structuredClone(room)
+  await first.ctx.dispose()
+  const next = await start(t, savedRoom, undefined, undefined, undefined, undefined, undefined, { 'inflight.json': notes })
+  rt.groupRowsView('r1', 1)
+  t.mock.timers.tick(3000)
+  await settle(() => next.agentOf('ga').calls.length === 1)
+  const resumed = next.begin('ga')
+  assert.equal(resumed.source.receptionContractVersion, 2)
+  assert.equal(resumed.source.intakeId, original.intakeId)
+  assert.equal(resumed.source.exchangeId, notes.turns.ga.trigger.exchangeId)
+  await assert.rejects(next.tool('project_task', { action: 'plan', newWorkSourceSeq: original.seq }, 'ga'), /reply\/acceptWork first/)
+  assert.equal(Object.keys(rt.roomOf('r1').projectCards ?? {}).length, 0)
 })

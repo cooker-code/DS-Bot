@@ -1,0 +1,117 @@
+{
+  "checked_at": "2026-12-03T19:20:15+08:00",
+  "documents": [
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/design.md",
+      "id": "dsbot-group-intake-reliability-design-20261203"
+    },
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/implement.md",
+      "id": "dsbot-group-intake-reliability-implementation-20261203"
+    },
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/prd.md",
+      "id": "dsbot-group-intake-reliability-20261203"
+    },
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/prototype/brief.md",
+      "id": "dsbot-group-intake-reliability-prototype-20261203"
+    },
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/research/findings.md",
+      "id": "dsbot-group-intake-reliability-findings-20261203"
+    },
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/research/root-cause.md",
+      "id": "dsbot-group-intake-reliability-root-cause-20261203"
+    },
+    {
+      "file": ".trellis/tasks/12-03-group-intake-reliability/research/upstream-prs.md",
+      "id": "dsbot-group-intake-reliability-upstream-20261203"
+    }
+  ],
+  "errors": [],
+  "user_decision": "2026-12-03: 按照A走",
+  "planning_status": {
+    "contract_version": "2",
+    "legacy": false,
+    "planning_tier": "complex",
+    "profile": {
+      "interaction_change": "true",
+      "data_model_change": "true",
+      "public_contract_change": "true",
+      "cross_layer_change": "true",
+      "state_lifecycle_change": "true",
+      "security_compatibility_rollout_change": "true",
+      "technical_tradeoff": "true"
+    },
+    "prd": {
+      "requirement_groups": 4,
+      "requirement_ids": [
+        "R1.1",
+        "R1.2",
+        "R1.3",
+        "R2.1",
+        "R2.2",
+        "R2.3",
+        "R3.1",
+        "R3.2",
+        "R3.3",
+        "R4.1",
+        "R4.2",
+        "R4.3",
+        "R4.4",
+        "R4.5"
+      ],
+      "outcome_ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    "checks": {
+      "profile_complete": true,
+      "prd": true,
+      "complex_artifacts": true,
+      "interaction_diagram": true,
+      "database_design": true,
+      "ui_prototype": {
+        "required": true,
+        "entry": "prototype/intake-status.svg",
+        "preview": "prototype/intake-status.png",
+        "status": "pending_user_approval",
+        "current_digest": "sha256:65d77becd0a9761d034e1dae051151e1eaa61bb70a054e66c001d283310264be",
+        "prd_reference_current": true,
+        "valid": false,
+        "errors": [
+          "pending_approval"
+        ]
+      }
+    },
+    "valid": false,
+    "errors": []
+  },
+  "planning_command_exit": 1,
+  "ddl_preflight": {
+    "environment": "in-memory SQLite only",
+    "accepted_purposes": [
+      "coordination",
+      "execution",
+      "reception"
+    ],
+    "rejected": [
+      "invalid purpose",
+      "ready without Session",
+      "duplicate work identity"
+    ],
+    "limits": "Target DDL only; no implementation migration or daily DB executed"
+  },
+  "visual_review": {
+    "prototype_png": "Viewed full local PNG: original request, one status row and mutually-exclusive alternative-state examples are legible; corrected accepted-but-not-claimed wording to waiting. No browser launched.",
+    "root_diagram": "Read trigger -> real result deferred -> empty call generated -> immediate retry loop. Empty calls and new demand meet at same admin session; result is delayed pickup. Mermaid client rendering not separately tested."
+  },
+  "scope": "Planning content/structure and draft DDL only; no product implementation, daily mutation, migration, UI runtime acceptance or approval fabricated."
+}

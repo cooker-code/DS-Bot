@@ -21,7 +21,7 @@ import { scopedModelInput } from './project-execution.js'
 import { randomUUID } from 'node:crypto'
 import { inboundScope, mentionedProjectCard, outgoingScope, scopeFields, scopeOf, tagged, taskRoom } from './task-routing.js'
 import { isIntakeReceipt, taskMessage } from '../shared/task-message.js'
-import { forwardProjectIntake, projectDestination } from './project-intake.js'
+import { forwardProjectIntake, projectDestination, projectIntakeStatus } from './project-intake.js'
 import { projectRoomForCard } from './project-tasks.js'
 import { claimsFor } from './claims.js'
 import { readFileSync } from 'node:fs'
@@ -351,7 +351,16 @@ export function install(rt) {
       if (next !== undefined) end = next - 1
     }
     // Not the messages the group's own Session shows itself.
-    const rows = rt.ledger.range(bookOf(roomId), from, end).filter(record => record.session !== true && (!anchorKeys || anchorKeys.includes(scopeOf(record)))).map(rowOf).filter(Boolean)
+    const rows = []
+    for (const record of rt.ledger.range(bookOf(roomId), from, end)) {
+      if (anchorKeys && !anchorKeys.includes(scopeOf(record))) continue
+      if (record.session !== true) {
+        const row = rowOf(record)
+        if (row) rows.push(row)
+      }
+      const status = room && projectIntakeStatus(rt, room, record, index.firstIntakes.get(record.intakeId))
+      if (status) rows.push(status)
+    }
     const called = new Set()
     for (const event of index.rounds) {
       if (event.event === 'round' && event.from >= from && (end === undefined || event.from <= end) &&
@@ -359,7 +368,7 @@ export function install(rt) {
         for (const id of event.calledIds ?? []) called.add(id)
       }
     }
-    return { rows, open: end === undefined, ...(called.size && { calledIds: [...called] }) }
+    return { rows, open: end === undefined, ...(rows.some(row => row.kind === 'intake-status' && row.mutable) && { intakePending: true }), ...(called.size && { calledIds: [...called] }) }
   }
   const groupRows = (roomId, from, to, anchor) => rowsView(roomId, from, to, anchor).rows
   const jsonText = text => JSON.stringify(text).slice(1, -1)
@@ -510,7 +519,7 @@ export function install(rt) {
     const card = room.projectCards?.[source.taskId]
     if (source.senderSessionId) {
       if (!card?.rounds.some(round => round.ownerId === member.id && round.dispatchId === source.exchangeId)) return
-    } else if (projectDestination(rt, room)?.sessionId !== sessionId) return
+    } else if (projectDestination(rt, room)?.sessionId !== sessionId && !rt.taskReceptionAllows?.(sessionId, room, card, member.id)) return
     // A newly assigned card may still have only its original intake's row in the chat.
     const key = card && !rt.ledger.records(bookOf(room.id)).some(row => row.event === 'anchor' && row.scopeKeys?.includes(card.id))
       ? card.intakes[0] : scopeOf(source)
@@ -1713,15 +1722,16 @@ export function install(rt) {
   }, 'ds-bot: group rounds')
 
   function startRound(room, queued, agent, key = randomUUID()) {
+    if (!queued.length) return
     if (taskRoom(room)) {
-      if (!queued.length) return
       const busyKeys = new Set(Object.values(room.sessions ?? {}).map(id => rt.live.get(id)).filter(entry => entry?.turn !== undefined).map(entry => scopeOf(entry.info)))
-      const firstKey = scopeOf(busyKeys.size ? queued.find(post => busyKeys.has(scopeOf(post))) : queued[0])
-      if (!firstKey && busyKeys.size && !busyKeys.has(undefined)) {
+      const first = busyKeys.size ? queued.find(post => busyKeys.has(scopeOf(post))) : queued[0]
+      if (!first) {
         deferPosts(room, queued)
         void rt.save().catch(error => rt.warn('ds-bot: could not save pending group tasks: %s', error))
         return
       }
+      const firstKey = scopeOf(first)
       const other = queued.filter(post => scopeOf(post) !== firstKey)
       if (other.length) {
         deferPosts(room, other)
@@ -1749,7 +1759,7 @@ export function install(rt) {
     return run
   }
   async function runRoundFrom(room, queued, agent, key, signal, holder) {
-    const posts = queued.length > 0 ? queued : [{ text: '' }]
+    const posts = [...queued]
     // A goal post queued for a goal that moved on is dropped: a check or resume
     // for a goal that is gone, idle or no longer active is stale, and a draft for
     // a goal that was written or stopped keeps only its user line.
@@ -1761,6 +1771,7 @@ export function install(rt) {
         delete post.goalId
       }
     }
+    if (!posts.length) return
     // A post a running round already logged stays inside the round this relay opens.
     const startSeq = Math.min(room.seq + 1, ...posts.map(post => post.logged).filter(seq => typeof seq === 'number'))
     // The opening greeting is a cue for the admin, not a line of the group; a member's
@@ -1982,6 +1993,10 @@ export function install(rt) {
       const anchor = randomUUID()
       rt.ledger.append(bookOf(room.id), { event: 'anchor', id: anchor, ...(taskRoom(room) ? { scopeKeys: [...new Set(queued.map(scopeOf))] } : {}), from, time: Date.now() })
       const hadPosts = queued.length > 0
+      // A first explicit relay in an ordinary, empty room is its welcome cue.
+      // Keep that supported control action without inventing a blank User line;
+      // background retries and task rooms still require a real queued input.
+      if (!hadPosts && !taskRoom(room) && room.seq === 0) queued = [{ text: '', kickoff: true }]
       if (queued.some(post => post.intakeId)) queued = await forwardUserIntakes(room, queued)
       const running = runningRound(room.id)
       if (running !== undefined) {

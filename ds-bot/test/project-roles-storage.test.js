@@ -115,7 +115,7 @@ test('old catalog and room versions upgrade on the next guarded write without re
   const room = new DatabaseSync(join(dir, 'rooms', 'id-a', 'room.sqlite'))
   try {
     catalog.exec('DROP TABLE role_config_events; DROP TABLE role_api_bindings; DROP TABLE role_prompt_versions; DROP TABLE role_definitions; PRAGMA user_version=1')
-    room.exec('DROP TABLE task_role_snapshots; DROP TABLE role_config_events; DROP TABLE group_member_roles; PRAGMA user_version=9')
+    room.exec('DROP TABLE task_session_bindings; DROP TABLE task_role_snapshots; DROP TABLE role_config_events; DROP TABLE group_member_roles; PRAGMA user_version=9')
   } finally { catalog.close(); room.close() }
   const before = storage.read()
   assert.equal(before.rooms.a.admin, 'admin')
@@ -128,7 +128,7 @@ test('old catalog and room versions upgrade on the next guarded write without re
   const afterRoom = new DatabaseSync(join(dir, 'rooms', 'id-a', 'room.sqlite'), { readOnly: true })
   try {
     assert.equal(afterCatalog.prepare('PRAGMA user_version').get().user_version, 2)
-    assert.equal(afterRoom.prepare('PRAGMA user_version').get().user_version, 10)
+    assert.equal(afterRoom.prepare('PRAGMA user_version').get().user_version, 12)
     assert.deepEqual(afterRoom.prepare('PRAGMA foreign_key_check').all(), [])
   } finally { afterCatalog.close(); afterRoom.close() }
 })

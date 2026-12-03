@@ -1,0 +1,30 @@
+{
+  "checkedFiles": [
+    ".agents/skills/ds-bot-doc/references/runtime-api.md",
+    ".trellis/spec/backend/project-handoffs.md",
+    "specs/architecture.md",
+    "specs/code-structure.md",
+    "specs/database-tables.md",
+    "specs/database.md",
+    "specs/features/tasks/2026-11-19-project-task-dispatch.md",
+    "specs/task-roles.md",
+    ".trellis/tasks/12-03-group-intake-reliability/design.md",
+    ".trellis/tasks/12-03-group-intake-reliability/implement.md",
+    ".trellis/tasks/12-03-group-intake-reliability/prd.md",
+    ".trellis/tasks/12-03-group-intake-reliability/prototype/brief.md",
+    ".trellis/tasks/12-03-group-intake-reliability/research/duplicate-task-implementation.md",
+    ".trellis/tasks/12-03-group-intake-reliability/research/duplicate-task-review.md",
+    ".trellis/tasks/12-03-group-intake-reliability/research/findings.md",
+    ".trellis/tasks/12-03-group-intake-reliability/research/implementation-validation.md",
+    ".trellis/tasks/12-03-group-intake-reliability/research/root-cause.md",
+    ".trellis/tasks/12-03-group-intake-reliability/research/upstream-prs.md"
+  ],
+  "checks": [
+    "YAML identity and status",
+    "unique changed IDs",
+    "relation targets",
+    "parent cycles",
+    "relative file links"
+  ],
+  "errors": []
+}

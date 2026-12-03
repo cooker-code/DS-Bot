@@ -111,7 +111,16 @@ parent: "dsbot-module-tasks"
 
 ### 功能分支开发、独立测试与 dev 集成
 
+新收件 v2 不允许用历史首版 `plan` 绕过正式受理与 reception；先 `reply acceptWork`，再由管理员专用会话交给任务助理。只有旧在途合同继续支持历史首版计划，恢复消息保留原 receptionContractVersion。助理随后离群不阻止当前管理员报告原卡已保存的结果；这项报告资格不授予继续派工或改需求的权限。
+
+管理员独立接待：新卡 `reply acceptWork` 保存任务及 `managementReception` 后返回 `replied,taskId,transferred,sessionId?`；共享入口回合到此结束。`transferred=true` 表示已送入管理员专用会话，不表示已经领取、交助理或开工。`false` 时卡已保留，状态和原会话绑定供检查；不能改用另一 ID 重建。随后在本卡合法 `purpose=reception` 会话调用 `delegate/retry_handoff`，日常群入口不能代它推进本卡。新任命和普通同卡补充分别建立新任期与续用原任期。旧无 reception 记录的在途卡继续原路由。总体完成时只允许原完成通知对外报告，持久报告后关闭绑定，重复报告返回原结果；取消不保留报告窗口。
+
+`group-rows` / `group-rows-batch` 的原 `rows/open/active` 投影可附 `intakePending:true`。原消息附近 `rows[].kind=intake-status` 包含 `intakeId,taskId?,status,receivedAt,waiting,warning,mutable`，由已保存收件、真实领取、精确失败及任务交接派生。状态行不是 Bot 回复，不占首答幂等，不写入账本或触发模型。已关闭消息范围若仍有 mutable 状态，随团队 revision 刷新；等待从 receivedAt 计算。
+
 新生命周期卡中，小圈 `reply acceptWork=true` 保存原话 v1，再以 delegate 交助理；不提前制定验收。助理读取原卡与技能证据，以 submit_requirements 保存 v2、验收、阶段政策、完整节点及 Git 安排。宿主自动派发就绪节点，不重复 message_bot。以下关于手动 plan/approve 的细节仅用于无生命周期的历史卡。submit 和 return_for_changes 可用 resultFiles 提交工作目录内的 Markdown 与截图，宿主保存快照并在任务详情按轮展示。开发轮 submit 提交功能分支的完整 commit。功能任务的独立测试节点设置 independentReview=true、writePaths=[]，依赖已认可的开发轮。测试只读验证该功能分支的固定候选，按当前轮次记录逐项证据，submit 只读回执后由管理者认可结单，候选保留在功能分支。测试失败用 return_for_changes 提供 feedback 与 evidence，由助理安排开发返工后复测。环境故障用 block。需要集成时另行安排。新建计划或改版新增 mergeToDev 节点会被拒绝。已有历史 mergeToDev 节点仍按原约定使用 record_merge 和 testedCommit，可在 rounds 查看合并回执。群库保存节点设置、轮次证据及原始退回意见。实现见 project-tasks.js、project-plan.js 和 project-branches.js。
+
+受理来源：`project_task.newWorkSourceSeq` 为同群原始用户需求的消息序号（安全整数，不晚于当前输入）。新生成的受理投递携带内部 `receptionContractVersion=2`，新建卡必须显式选择来源；旧在途输入未带该标记时允许沿原收件继续，不重写历史快照。`reply acceptWork`、隐式受理的 `delegate` 和历史首版 `plan` 统一核对来源。当前输入是催问而原需求尚未受理时，可选择前文原需求，卡与交接归原收件，回复仍针对催问。另一收件重复受理已有关联卡的来源时返回 `TASK_SOURCE_ALREADY_ACCEPTED`、`phase=input`、`commitState=not_saved`，错误含 `existingTaskId` 并在正文给出原卡 ID；调用方读取原卡并回复，不能改用催问序号绕过拒绝。同一原收件的重试复用原卡；来源解析与查重在原保存事务内再次执行。未来消息、系统/成员消息、纯提醒、被删除或不存在的来源拒绝；不按同名判重，不承诺判断所有自然语言意图。实现为 `project-tasks.js/acceptanceSource,acceptWork`，消息版本经 `project-intake.js → delivery.js` 保留；沿用原 tasks/task_intakes 与交接记录，无新增数据库字段。
+
 
 新版计划派回原开发归档时，若前驱测试已认可并记录集成，宿主核实旧轮已经改版、原执行已停止、同一工作树干净且仍指向刚集成的候选，才将重叠路径交回原开发。原轮 rounds[].ownershipTransfer 记录接收节点、候选和集成轮。
 

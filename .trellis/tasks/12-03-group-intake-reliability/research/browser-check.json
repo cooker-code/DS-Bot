@@ -1,0 +1,36 @@
+{
+  "mode": "isolated real UI, scripted model; fresh headless Chrome; no screenshot or GIF",
+  "wide": {
+    "statuses": 2,
+    "completeAnswers": 2,
+    "inquiryAnswer": 1
+  },
+  "themes": {
+    "light": "rgba(20, 20, 20, 0.6)",
+    "dark": "rgba(242, 242, 242, 0.6)",
+    "statusRows": 2,
+    "mode": "system color-scheme, application default theme"
+  },
+  "narrow": {
+    "width": 390,
+    "statusRowsFit": true
+  },
+  "errors": [],
+  "result": "passed",
+  "cleanup": {
+    "ownedProfiles": [
+      "playwright_chromiumdev_profile-uVFGUX"
+    ],
+    "remainingProfiles": [],
+    "ownedPids": [
+      52579,
+      52586,
+      52587,
+      52588,
+      52590,
+      52591,
+      52592
+    ],
+    "remainingPids": []
+  }
+}

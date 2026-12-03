@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
-import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
+import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_RECEPTION_PROMPT, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
@@ -27,7 +27,8 @@ const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
   return saved && !has(saved, 'description') || needsPromptUpgrade(id, prompt)
 })
 const needsPromptUpgrade = (id, prompt) => prompt.source === 'builtin' &&
-  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'development' && [PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT].includes(prompt.content))
+  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'reception' && prompt.content === PREVIOUS_RECEPTION_PROMPT ||
+    id === 'development' && [PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT].includes(prompt.content))
 const protocolFor = (state, id) => definitions(state)[id]?.protocol ?? id
 const ordinaryIds = state => Object.keys(definitions(state)).filter(id => !['reception', 'coordination'].includes(id))
 const checkRoleName = (state, name, except) => {
@@ -319,7 +320,8 @@ export function install(rt) {
       }
       const taskOwner = rt.taskSessionOf?.(sessionId)
       const roles = taskOwner ? taskOwner.binding.phase === 'ready' && taskOwner.binding.sessionId === sessionId &&
-        taskOwner.binding.purpose === 'coordination' && assistantId(room) === botId ? ['coordination'] : []
+        ((taskOwner.binding.purpose === 'coordination' && assistantId(room) === botId) ||
+          (taskOwner.binding.purpose === 'reception' && room.admin === botId)) ? [taskOwner.binding.purpose] : []
         : room.sessions?.[botId] === sessionId ? ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId)) : []
       return roles.map(role => ({ role, description: definitions(rt.state)[role]?.description ?? '', apiBinding: activeApiBinding(rt.state, role), body: activePrompt(rt.state, role).content, tools: definitions(rt.state)[role]?.tools ?? null }))
     },

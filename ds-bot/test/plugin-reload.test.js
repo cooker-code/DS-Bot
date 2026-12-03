@@ -117,6 +117,66 @@ const cleanup = (t, home, ctx) => t.after(async () => {
 })
 
 const text = message => (message?.content ?? []).map(block => block.text ?? '').join('\n')
+
+for (const queueName of ['nextTurn', 'nextStep']) test(`failed driver wakes existing ${queueName} once without discarding its durable delivery notes`, async t => {
+  const home = freshHome(), dsh = dshSide()
+  const { rt, ctx } = await loadPlugin(dsh, home)
+  cleanup(t, home, ctx)
+  await rt.load()
+  const agent = dsh.agentOf('gb', { status: 'idle' })
+  const end = { type: 'turn/end', data: { reason: { kind: 'error' } } }
+  Object.assign(agent.session, { seq: 1, eventAt: seq => seq === 0 ? end : undefined })
+  const queue = agent.inbox[queueName]
+  agent.followup = message => queue.push(message)
+  agent.inbox.prepend = (target, message) => agent.inbox[target === 'next-turn' ? 'nextTurn' : 'nextStep'].unshift(message)
+  agent.inbox.remove = id => {
+    const at = queue.findIndex(message => message.id === id)
+    if (at < 0) return false
+    const [message] = queue.splice(at, 1)
+    for (const listener of ctx.listeners.get('agent/inbox/discarded') ?? []) listener({ agent, message })
+    return true
+  }
+  const sends = []
+  agent.send = (message, target, wake) => { sends.push({ message, target, wake }); queue.push(message) }
+  for (const id of ['first', 'second']) await rt.deliver({ fromId: 'a', toId: 'b', sessionId: 'gb', exchangeId: id, role: 'request', audience: 'bot', text: id })
+  const original = [...queue]
+  assert.equal(rt.unreadOf('gb').length, 2)
+  const idle = () => { for (const listener of ctx.listeners.get('agent/status') ?? []) listener({ agent, status: 'idle' }) }
+  idle(); idle()
+  await settle(() => sends.length === 1)
+  assert.deepEqual(queue, original)
+  assert.equal(sends[0].message, original[1])
+  assert.equal(sends[0].target, queueName === 'nextTurn' ? 'next-turn' : 'next-step')
+  assert.equal(sends[0].wake, true)
+  assert.equal(rt.unreadOf('gb').length, 2)
+})
+
+test('failed-driver wake restores the original queue order when send throws and ordinary next-step notes stay asleep', async t => {
+  const home = freshHome(), dsh = dshSide(), agent = dsh.agentOf('gb', { status: 'idle' })
+  const { rt, ctx } = await loadPlugin(dsh, home)
+  cleanup(t, home, ctx)
+  await rt.load()
+  const end = { type: 'turn/end', data: { reason: { kind: 'error' } } }
+  Object.assign(agent.session, { seq: 1, eventAt: seq => seq === 0 ? end : undefined })
+  const queue = agent.inbox.nextTurn
+  const messages = [{ id: 'one', source: { kind: 'user' } }, { id: 'two', source: { kind: 'user' } }]
+  queue.push(...messages)
+  agent.inbox.remove = id => { const at = queue.findIndex(message => message.id === id); if (at < 0) return false; queue.splice(at, 1); return true }
+  agent.inbox.prepend = (target, message) => queue.unshift(message)
+  let sends = 0
+  agent.send = () => { sends++; throw Error('inbox flush rejected') }
+  const idle = () => { for (const listener of ctx.listeners.get('agent/status') ?? []) listener({ agent, status: 'idle' }) }
+  idle()
+  await settle(() => sends === 1)
+  assert.deepEqual(queue, messages)
+  queue.length = 0
+  const note = { id: 'note', source: { kind: 'system' } }
+  agent.inbox.nextStep.push(note)
+  idle()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(sends, 1)
+  assert.deepEqual(agent.inbox.nextStep, [note])
+})
 let seq = 0
 const emit = (ctx, id, type, data) => {
   for (const listener of ctx.listeners.get('session/event') ?? []) {

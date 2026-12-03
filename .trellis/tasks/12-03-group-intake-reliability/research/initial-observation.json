@@ -1,0 +1,155 @@
+{
+  "observed_at": "2026-12-03T18:29:20+08:00",
+  "room_id": "session-b39f62b8-49e1-468c-8887-d08ea903f7e0",
+  "admin_session_id": "session-e08cea8a-8d35-4c62-a414-07aacf2acc96",
+  "inflight_snapshot_at": "2026-12-03T18:29:18.755+08:00",
+  "unconsumed_delivery_count": 261,
+  "roles": {
+    "room": 257,
+    "request": 3,
+    "reply": 1
+  },
+  "deferred_room_call_count": 256,
+  "empty_user_prompt_room_call_count": 256,
+  "original_intakes_still_queued": [
+    {
+      "position_1_based": 260,
+      "enqueued_at": "2026-12-03T17:58:32.039+08:00",
+      "intakeId": "intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1",
+      "intakeSeq": 3142,
+      "exchangeId": "089970c3-7e32-4839-b6eb-3952729f1c0e",
+      "role": "request"
+    },
+    {
+      "position_1_based": 261,
+      "enqueued_at": "2026-12-03T18:15:24.490+08:00",
+      "intakeId": "intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2",
+      "intakeSeq": 3144,
+      "exchangeId": "f01747ca-4755-485b-a7ae-c82ad9797099",
+      "role": "request"
+    }
+  ],
+  "current_turn": {
+    "botId": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+    "roomId": "session-b39f62b8-49e1-468c-8887-d08ea903f7e0",
+    "since": 1796293758649,
+    "trigger": {
+      "role": "room",
+      "exchangeId": "70652797-1bd6-4153-983b-036ce49a962a",
+      "roomId": "session-b39f62b8-49e1-468c-8887-d08ea903f7e0"
+    }
+  },
+  "today_empty_ledger_user_count": 1378,
+  "empty_ledger_interval": {
+    "first": "2026-12-03T16:43:27.159+08:00",
+    "last": "2026-12-03T16:48:21.880+08:00"
+  },
+  "relevant_group_events": [
+    {
+      "line": 4785,
+      "who": "User",
+      "intakeId": "intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1",
+      "text": "[intake-fa06c2e3-0967-4104-8d60-6b4ce13e0de1] 1，在设置 - 角色定义的下面增加一个 任务卡设置，\n    内容 是  设置任务卡的默认展示状态\n 比如将 任务卡 中的 已取消的状态默认不勾选，",
+      "session": true,
+      "seq": 3142,
+      "time": 1796291911859,
+      "time_local": "2026-12-03T17:58:31.859+08:00"
+    },
+    {
+      "line": 4786,
+      "who": "DS Bot",
+      "kind": "notice",
+      "reason": "failed",
+      "names": [
+        "小圈"
+      ],
+      "about": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "detail": "PI_AI_ERROR: WebSocket error",
+      "code": "PI_AI_ERROR",
+      "message": "WebSocket error",
+      "seq": 3143,
+      "time": 1796292620106,
+      "time_local": "2026-12-03T18:10:20.106+08:00"
+    },
+    {
+      "line": 4790,
+      "who": "User",
+      "intakeId": "intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2",
+      "text": "[intake-972f835d-29c4-4fd4-b9ed-ad0db02792b2] @小圈 你为什么没有接受这个任务",
+      "session": true,
+      "seq": 3144,
+      "time": 1796292924345,
+      "time_local": "2026-12-03T18:15:24.345+08:00"
+    },
+    {
+      "line": 4791,
+      "botId": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "who": "小圈",
+      "kind": "skipped",
+      "seq": 3145,
+      "time": 1796293069495,
+      "time_local": "2026-12-03T18:17:49.495+08:00"
+    },
+    {
+      "line": 4792,
+      "botId": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "who": "小圈",
+      "kind": "skipped",
+      "seq": 3146,
+      "time": 1796293072454,
+      "time_local": "2026-12-03T18:17:52.454+08:00"
+    },
+    {
+      "line": 4793,
+      "botId": "session-7e911a44-5057-4315-9377-90b30063e4cb",
+      "who": "小圈",
+      "kind": "skipped",
+      "seq": 3147,
+      "time": 1796293078228,
+      "time_local": "2026-12-03T18:17:58.228+08:00"
+    }
+  ],
+  "relevant_diagnostics": [
+    {
+      "line": 610,
+      "time": 1796288705150,
+      "level": "error",
+      "source": "turn",
+      "text": "WebSocket error",
+      "code": "PI_AI_ERROR",
+      "bot": "小圈",
+      "where": "group \"DS-Bot群\"",
+      "sessionId": "session-e08cea8a-8d35-4c62-a414-07aacf2acc96",
+      "time_local": "2026-12-03T17:05:05.150+08:00"
+    },
+    {
+      "line": 613,
+      "time": 1796292620102,
+      "level": "error",
+      "source": "turn",
+      "text": "WebSocket error",
+      "code": "PI_AI_ERROR",
+      "bot": "小圈",
+      "where": "group \"DS-Bot群\"",
+      "sessionId": "session-e08cea8a-8d35-4c62-a414-07aacf2acc96",
+      "time_local": "2026-12-03T18:10:20.102+08:00"
+    }
+  ],
+  "source_reproduction": {
+    "source": "ds-bot/src/host/groups.js:startRound",
+    "method": "Extracted current source function; mocked active unscoped admin turn and one task-scoped queued result; ran 3 cycles without editing source or daily data",
+    "observed_each_cycle": {
+      "receivedQueue": [],
+      "generatedPosts": [
+        {
+          "text": ""
+        }
+      ],
+      "deferredCount": 1
+    }
+  },
+  "limits": [
+    "Historical exact in-memory busyKeys were not persisted; reproduction identifies the current code path that matches the recorded empty-round pattern.",
+    "inflight.json is the plugin durable unconsumed-delivery ledger; this investigation does not read DSH private session files."
+  ]
+}

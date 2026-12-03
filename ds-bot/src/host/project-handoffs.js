@@ -1,7 +1,7 @@
 import { resolveLifecycleIssue } from './project-lifecycle.js'
 import { formalResultNeedsCoordination } from './project-result-state.js'
 import { createHash, randomUUID } from 'node:crypto'
-import { assistantId, requiresTaskAssistant } from './project-assistant.js'
+import { assistantId, requiresTaskAssistant, projectNotice } from './project-assistant.js'
 import { projectCardSummary, projectSources, projectImages, relatedTaskGuidance } from './project-tasks.js'
 import { taskRoom } from './task-routing.js'
 import { taskMessage } from '../shared/task-message.js'
@@ -233,6 +233,15 @@ export function install(rt) {
         if (row.status === 'uncertain' && pending?.toId === assistantId(room)) {
           if (pending.attempts >= 3) continue
           if (pending.nextAttemptAt > Date.now()) { schedule(pending.nextAttemptAt - Date.now()); continue }
+        }
+        const card = room.projectCards[row.taskId]
+        if (card.managementReception) {
+          try {
+            await projectNotice(rt, room, room.admin, { taskId: card.id },
+              'admin-handoff:' + card.id + ':' + assistantId(room) + ':' + row.status + ':' + (card.managementHandoff?.attempts ?? 0),
+              'Continue this original task in its administrator session. Read it and retry_handoff only if the saved handoff is retryable. Explain a missing assistant or other real blocker. Do not create another card.\n' + JSON.stringify(row))
+          } catch (error) { rt.warn('ds-bot: task admin recovery notice failed: %s', error.message) }
+          continue
         }
         rows.push(row)
       }

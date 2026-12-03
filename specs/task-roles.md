@@ -13,7 +13,7 @@ tags: [roles, tasks, prompt, product]
 
 ## 正式工作会话身份
 
-新协调任命和正式执行使用 task-sessions 的独立 Session；Bot 身份与角色定义不变，资格须同时匹配 task、用途、work 和当前分段。普通群会话不能继续操作已绑定给该 Bot 的协调工作，旧段和 closed 任命不能复活权限；管理员原受理及明确允许的业务澄清保留原入口。重新任命同一 Bot 建立新协调 workId，普通补充沿原任命；执行自己承担的节点仍须独立 execution 会话，不能把协调会话当执行权限。
+新卡正式受理后的管理员接待（reception）、新协调任命（coordination）和正式执行（execution）使用 task-sessions 的独立 Session；Bot 身份与角色定义不变，资格须同时匹配 task、用途、work 和当前分段。日常群入口负责轻量分类和保存受理，随后由专用 reception 会话交给助理、澄清和报告。普通群会话不能继续操作已绑定给该 Bot 的管理工作，旧段和 closed 任命不能复活权限；旧在途卡保留原入口。重新任命同一 Bot 建立新的管理 workId，普通补充沿原任命；执行自己承担的节点仍须独立 execution 会话，不能把管理会话当执行权限。总体完成后仅原待报告通知保留 reception 的读、上下文和报告能力，报告持久送到群后关闭；取消不保留该报告例外。
 
 问答、执行补充、结果和 report_back 讨论回到对应任务当前段。新生命周期仍由宿主自动派工，独立会话不增加第二次 message_bot。候选实现与检查见 [原任务](../.trellis/tasks/12-02-task-scoped-bot-sessions/prd.md)，旧在途工作沿适用协议。
 

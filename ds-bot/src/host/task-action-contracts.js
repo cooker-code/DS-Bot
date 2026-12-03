@@ -48,7 +48,7 @@ export function validateTaskAction(args, card, round) {
     throw taskInputError('Ordinary checkpoint requires completed and remaining. Current usage: ' + JSON.stringify(usage))
 }
 
-export const localTaskErrorCodes = new Set(['TASK_INPUT_INVALID', 'TASK_CONTEXT_CONFLICT', 'TASK_REVISION_CONFLICT', 'TASK_NOT_READY', 'TASK_COMMIT_UNKNOWN', 'TASK_WRITE_UNAVAILABLE', 'GROUP_CONTEXT_REQUIRED', 'GROUP_CONTEXT_MISMATCH', 'NOT_GROUP_MEMBER', 'TASK_ROLE_REQUIRED', 'TASK_ASSISTANT_INVALID', 'TASK_MANAGEMENT_DISABLED', 'bot/invalid', 'bot/stale'])
+export const localTaskErrorCodes = new Set(['TASK_SOURCE_ALREADY_ACCEPTED', 'TASK_INPUT_INVALID', 'TASK_CONTEXT_CONFLICT', 'TASK_REVISION_CONFLICT', 'TASK_NOT_READY', 'TASK_COMMIT_UNKNOWN', 'TASK_WRITE_UNAVAILABLE', 'GROUP_CONTEXT_REQUIRED', 'GROUP_CONTEXT_MISMATCH', 'NOT_GROUP_MEMBER', 'TASK_ROLE_REQUIRED', 'TASK_ASSISTANT_INVALID', 'TASK_MANAGEMENT_DISABLED', 'bot/invalid', 'bot/stale'])
 
 export async function saveTaskMutation(rt, options) {
   let rejected = false, started = false

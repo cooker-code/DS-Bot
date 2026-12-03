@@ -21,7 +21,7 @@ flowchart TB
       P["plugin.js · apply(ctx, config)"] -->|"动态导入"| I["index.js · apply / createRuntime"]
       I --> R["共享 rt<br/>ctx、config、home、statePath、teamTools、defaults"]
       R --> M["MODULES 依序 module.install(rt)"]
-      M --> TS["task-sessions / task-checkpoints<br/>最后安装"]
+      M --> TS["task-sessions / project-reception / task-checkpoints<br/>最后安装"]
       TS --> S["syncScopedTools 与 adoptLiveWork"]
       A["DSH 公开宿主 API"]
       S -->|"会话、工具、LLM、连接服务"| A
@@ -60,6 +60,7 @@ flowchart TB
 | 写入与加载 | [store.js](../ds-bot/src/host/store.js)、[team-storage/split.js](../ds-bot/src/host/team-storage/split.js) | `rt.state` 的加载、串行保存、revision、SQLite 拆库发布 | 业务模块先改内存对象，再经 `rt.save({ mutate })` 持久化；`mutate` 返回撤销函数。 |
 | 团队与对话 | `roster.js`、`groups.js`、`turns.js`、`parts.js`、`ledger.js` | Bot、群、日用会话、回合及消息账本 | 一个 Bot 可有多个普通会话；不能把任务会话混作群的默认会话。 |
 | 任务卡 | `project-tasks.js`、[project-plan.js](../ds-bot/src/host/project-plan.js)、[project-lifecycle.js](../ds-bot/src/host/project-lifecycle.js) | 卡片需求版本、计划节点、轮次、阶段收据和验收事实 | 卡片是持久业务对象；计划节点、round 和 lifecycle 阶段不是同一个状态机。 |
+| 管理员任务交接 | [project-reception.js](../ds-bot/src/host/project-reception.js)、[project-intake.js](../ds-bot/src/host/project-intake.js) | 已受理卡的管理员交接义务、恢复及接收状态投影 | 先保存卡和绑定，再创建与投递；unknown 保留原身份。 |
 | 正式执行 | [project-progress.js](../ds-bot/src/host/project-progress.js)、[task-sessions.js](../ds-bot/src/host/task-sessions.js)、`project-execution.js` | 已保存的投递义务、执行绑定、开工记录和恢复判断 | 派工成功、送达成功、开始执行分别写不同字段。 |
 | 通信与委托 | [delivery.js](../ds-bot/src/host/delivery.js)、[work-protocol.js](../ds-bot/src/host/work-protocol.js)、`task-routing.js` | 消息投递、工作父子关系、提问/回答/返回义务 | 普通 Bot 委托与任务生命周期投递共用送达能力，持久对象不同。 |
 | 能力与上下文 | `models.js`、[memory.js](../ds-bot/src/host/memory.js)、`local-agents/`、`capabilities.js` | 模型路由、记忆资料、CLI 会话映射、MCP/skill/pack 配置 | 本地 Agent 是 DSH LLM 适配路由，不是每个任务卡的独立服务。 |
