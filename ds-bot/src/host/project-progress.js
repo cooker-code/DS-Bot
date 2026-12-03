@@ -1,4 +1,5 @@
 import { stageTaskRoleIssues } from './task-role-issues.js'
+import { randomUUID } from 'node:crypto'
 import { assistantId, stageMissingTaskAssistant } from './project-assistant.js'
 import { advancePlanLifecycle } from './project-plan.js'
 import { checkProjectStart, currentBinding } from './project-recovery.js'
@@ -187,7 +188,11 @@ export function install(rt) {
     const found = locate(roomId, taskId), round = found?.card.rounds?.[roundNumber - 1]
     const delivery = Object.values(found?.card.lifecycle?.deliveries ?? {}).find(item => item.kind === 'execution' && item.round === roundNumber)
     if (!found || !round || !delivery || !activeLifecycleDelivery(found.card, delivery)) throw new Error('The saved lifecycle dispatch is no longer current.')
+    const attemptId = !start ? randomUUID() : undefined
     try {
+      if (attemptId) await updateDelivery(roomId, taskId, delivery.id, current => {
+        current.attempt = { id: attemptId, state: 'preparing', sessionId, dispatchId: round.dispatchId, at: Date.now() }
+      })
       if (round.workspace?.workDir) {
         const service = rt.ctx.workingDirectory ?? rt.ctx.get?.('workingDirectory')
         if (typeof service?.set !== 'function') throw new Error('The host working-directory service is unavailable for this planned execution.')
@@ -195,7 +200,12 @@ export function install(rt) {
         await service.set(agent, round.workspace.workDir, signal)
       }
       await checkProjectStart(rt, found.card, round, sessionId)
-      if (!start) return
+      if (!start) {
+        await updateDelivery(roomId, taskId, delivery.id, current => {
+          if (current.attempt?.id === attemptId) current.attempt.state = 'prepared'
+        })
+        return
+      }
       const scope = codeDelivery(found.card, round)
       const baseline = scope && !round.reviewBase ? await reviewBaseline(rt, found.room, scope.repository, scope.branch) : undefined
       await rt.save({ required: true, mutate() {
@@ -211,7 +221,8 @@ export function install(rt) {
         return () => { for (const key of Object.keys(target)) delete target[key]; Object.assign(target, before) }
       } })
     } catch (error) {
-      await rt.reportTaskIssue?.(roomId, taskId, { kind: 'worktree', round: roundNumber, reason: String(error?.message ?? error), waitingFor: 'Coordinator verification of the assigned execution folder' })
+      await rt.reportTaskIssue?.(roomId, taskId, { kind: 'worktree', round: roundNumber, reason: String(error?.message ?? error),
+        ...(attemptId && { preDispatchFailure: { deliveryId: delivery.id, attemptId } }), waitingFor: 'Coordinator verification of the assigned execution folder' })
       throw error
     }
   }

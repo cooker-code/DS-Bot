@@ -183,7 +183,8 @@ function stageView(lifecycle, stage, nodes, issues) {
   }
   if (states.includes('failed')) return { state: 'failed' }
   if (states.includes('blocked')) return { state: 'blocked' }
-  if (states.some(state => ['assigned', 'running', 'submitted'].includes(state))) return { state: 'running' }
+  if (states.some(state => ['running', 'submitted'].includes(state))) return { state: 'running' }
+  if (states.includes('assigned')) return { state: 'pending', waitingFor: 'execution_start' }
   return { state: 'pending' }
 }
 function derive(card, { nodes = [], receipts, now } = {}) {

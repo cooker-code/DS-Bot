@@ -169,3 +169,12 @@ IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_
 受理/明确交接可提供 `project_task contextSources:[公共群消息seq]`；宿主核实同群原文，保存 `contextRefs:[{roomId,seq,sourceTaskId?,sourceIntakeId?}]`，在明细 `relatedContext` 与交接中返回原文。它不是“读取整个群历史”开关，也不从自由文本标题推断关联。当前正式需求、版本、角色与候选仍沿各自原字段。
 
 总体完成后的最终正式结果留在原卡、结清原 root work/outbox，不重新唤醒 closed 协调会话；未完成/阻塞结果交当前合法协调员一次。Session 分段不改变 taskId、dispatchId 或正式阶段，不能从 Session 创建/CLI 线程创建推导业务已完成。
+
+
+## 2026-12-03 开工前派工恢复与展示
+
+原 project-task-list/detail、state.rooms[].projectCards 与 project_task read/list 返回可选 recovery：state=working/waiting、issueIds、functionStarted、可选 workId/workRef/ownerId/waitingFor。来自原卡未解决问题与关联辅助work，不能代替正式轮次或表示修复已加载。delegate_work 可选 issueId，限同卡未解决问题。
+
+原 inspect_recovery 对尚未开工的生命周期派工返回 kind=undelivered_dispatch、deliveryId、deliveryState=not_sent/received/unconfirmed、checkedSessions、inspection。仅 not_sent 可用原 resume、相同 ownerId 和 inspection，携带显式 issueResolutions 与 questionIds 同事务解决旧派工问题并恢复原轮投递；不得清除未知请求或换名重发。已送达、历史不可读、版本变化、未采用答案或其他未解决阻塞均拒绝恢复。原执行中恢复合同不变。requests_json 保留 retryable 恢复资格与 recoveryHistory，失败沿原必需保存回滚。
+
+安全边界：空收件历史不证明未发送。只有原 delivery 同一 dispatch 的持久 attempt.state=not_sent 证明，且收件/历史无反证时，inspect 才返回 not_sent。新尝试先保存 preparing 并替换旧证明；准备成功后为 prepared。历史 uncertain 缺少该证明时返回 unconfirmed，不自动重置请求。

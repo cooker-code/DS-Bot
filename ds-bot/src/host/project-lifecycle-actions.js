@@ -36,10 +36,17 @@ export function lifecycleStatus(card, view = lifecyclePlanView(card)) {
   return lifecycleTaskStatus(card, view)
 }
 
-export function lifecycleSummary(card) {
+export function lifecycleSummary(card, works = {}) {
   const view = lifecyclePlanView(card)
   if (!view) return {}
-  return { status: lifecycleStatus(card, view), stages: view.stages, todos: view.todos, issues: view.issues,
+  const issueIds = new Set(view.issues.filter(issue => issue.state !== 'resolved').map(issue => issue.id))
+  const helping = Object.entries(works).filter(([id, work]) => work.taskId === card.id && work.protocol && (!work.issueId || issueIds.has(work.issueId)) &&
+    !card.rounds.some(round => round.dispatchId === id) && ['open', 'paused', 'need_input'].includes(work.state)).sort((a, b) => (b[1].at ?? 0) - (a[1].at ?? 0))[0]
+  const recovery = issueIds.size ? { state: helping ? helping[1].state === 'open' ? 'working' : 'waiting' : 'waiting',
+    issueIds: [...issueIds], functionStarted: card.rounds.some(round => Number.isFinite(round.startedAt)),
+    ...(helping && { workId: helping[0], workRef: helping[1].ref, ownerId: helping[1].to }),
+    waitingFor: view.issues.find(issue => issue.state !== 'resolved')?.waitingFor } : undefined
+  return { status: lifecycleStatus(card, view), stages: view.stages, todos: view.todos, issues: view.issues, ...(recovery && { recovery }),
     lifecycleRevision: view.lifecycleRevision, requirementsVersion: lifecycleRequirementsVersion(card) ?? 1,
     formalResults: Object.values(card.lifecycle.formalResults ?? {}).map(({ id, dispatchId, state, coordinationVersion, issueIds, coordinationDeliveries }) => ({ id, dispatchId, state, coordinationVersion, issueIds, coordinationDeliveries })),
     scopeChanges: scopeChangeSources(card), nextAction: view.nextAction, ...(view.terminal && { terminal: view.terminal }),
@@ -65,6 +72,22 @@ const getCard = (rt, roomId, taskId) => rt.roomOf(roomId)?.projectCards?.[taskId
 
 export function recordLifecycleIssue(rt, room, card, args, actor = 'system') {
   const safe = { ...args }
+  if (actor === 'system' && args.preDispatchFailure) {
+    const delivery = card.lifecycle.deliveries?.[args.preDispatchFailure.deliveryId]
+    if (delivery?.attempt?.id === args.preDispatchFailure.attemptId && delivery.attempt.state === 'preparing') {
+      delivery.attempt.state = 'not_sent'
+      delivery.state = 'blocked'
+    }
+  }
+  if (!safe.round && typeof safe.evidence === 'string') {
+    safe.round = Object.values(card.lifecycle?.deliveries ?? {}).find(delivery => delivery.id === safe.evidence)?.round
+  }
+  const round = Number.isSafeInteger(safe.round) && card.rounds?.[safe.round - 1]
+  const node = round && card.plans?.find(plan => plan.version === round.planNode?.version)?.nodes.find(node => node.no === round.planNode.node)
+  if (round?.lifecycleBinding || node) {
+    safe.itemId ??= round.lifecycleBinding?.itemId ?? node?.itemId ?? (node && round.planNode.version + ':' + node.no)
+    safe.stage ??= round.lifecycleBinding?.stage ?? node.stage
+  }
   for (const key of ['reason', 'evidence', 'waitingFor']) if (typeof safe[key] === 'string') safe[key] = rt.redactSecrets?.(safe[key]) ?? safe[key]
   const result = reportTaskIssue(card, safe, actor)
   const issue = card.lifecycle.issues.find(item => item.id === result.issue.id)

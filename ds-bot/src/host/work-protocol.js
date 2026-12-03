@@ -118,6 +118,7 @@ export function install(rt) {
     request_id: { type: 'string', description: 'Stable identity for retries of this same request' },
     taskId: { type: 'string', description: 'Existing project card; inherited in its execution' },
     card_round: { type: 'integer', description: 'Existing formal project handoff. Preserves the local message_bot dispatch contract.' },
+    issueId: { type: 'string', description: 'Original unresolved task issue this auxiliary work helps resolve. Its result does not complete the formal task.' },
   }, async (args, exec) => {
     const self = caller(exec)
     const target = rt.findBot(args.to)
@@ -137,6 +138,9 @@ export function install(rt) {
     const thread = threadOfPart(self, exec.agent.id)?.segments?.[0]?.sessionId ?? room?.segments?.[self.id]?.[0]?.sessionId ?? exec.agent.id
     const request = name ? rt.requestIdentity({ caller: self.id, context: `delegate:${thread}:${key ?? ''}`, name,
       payload: { to: target.id, goal: text(args.goal), taskId: key ?? null, when: args.when ?? 'now', deliver_to: args.deliver_to ?? 'me' } }) : undefined
+    const card = key && room?.projectCards?.[key]
+    const issue = args.issueId && card?.lifecycle?.issues.find(issue => issue.id === args.issueId && issue.state !== 'resolved')
+    if (args.issueId && !issue) invalid('Choose an unresolved issue on the original task.')
     const run = async () => {
       const id = randomUUID()
       const original = room ? await rt.memberSession(room, target.id) : rt.chatOf(target.id)
@@ -144,7 +148,7 @@ export function install(rt) {
       const parent = rt.workOf(info)
       if (receipt(parent)) invalid('The original work has already closed.')
       const above = records()[parent]
-      const work = rt.decorateProtocolWork({ protocol: true, goal: text(args.goal), ...(rt.captureWorkImOrigin?.(exec.agent.id) ? { imOrigin: rt.captureWorkImOrigin(exec.agent.id) } : {}), ...(args.deliver_to === 'user' ? { audience: 'user' } : {}), from: self.id, to: target.id, callerSession: exec.agent.id,
+      const work = rt.decorateProtocolWork({ protocol: true, ...(issue && { issueId: issue.id }), goal: text(args.goal), ...(rt.captureWorkImOrigin?.(exec.agent.id) ? { imOrigin: rt.captureWorkImOrigin(exec.agent.id) } : {}), ...(args.deliver_to === 'user' ? { audience: 'user' } : {}), from: self.id, to: target.id, callerSession: exec.agent.id,
         fromPart: exec.agent.id, toSession, open: [], results: [], at: Date.now(),
         ...(above ? { parent } : {}), ...(room ? { fromRoom: room.id } : {}),
         ...scopeFields(key), ...(key && info?.exchangeId ? { dispatchId: above?.dispatchId ?? info.parentExchangeId ?? info.exchangeId } : {}),

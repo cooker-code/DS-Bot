@@ -4,9 +4,10 @@ export const taskPlanItemId = (card, plan, node) => card.planItemLinks?.[plan.ve
 
 export const allProjectQuestions = card => card.questions?.length ? card.questions : card.clarification ? [{ id: 'legacy', question: card.clarification, nodes: [], options: [] }] : []
 
-export function questionItemIds(card, question) {
+export function questionItemIds(card, question, fallbackVersion) {
   if (question.itemIds) return question.itemIds
-  const plan = card.plans?.find(item => item.version === question.version)
+  const version = question.version ?? fallbackVersion ?? (card.plans?.length === 1 ? card.plans[0].version : undefined)
+  const plan = card.plans?.find(item => item.version === version)
   return (question.nodes ?? []).flatMap(no => {
     const node = plan?.nodes.find(item => item.no === no)
     return node ? [taskPlanItemId(card, plan, node)] : []
@@ -15,7 +16,8 @@ export function questionItemIds(card, question) {
 
 function applies(card, question, candidate) {
   if (!(question.nodes?.length || question.itemIds?.length)) return true
-  return candidate ? questionItemIds(card, question).includes(candidate.itemId) : true
+  const ids = questionItemIds(card, question)
+  return !ids.length || !candidate || ids.includes(candidate.itemId)
 }
 
 export function questionState(card, question, { requirements = card.lifecycle?.requirements, planVersion = card.plans?.at(-1)?.version } = {}) {
@@ -65,8 +67,14 @@ export function assertQuestionAdoption(card, questionIds, { issue } = {}) {
   for (const id of questionIds) {
     const question = allProjectQuestions(card).find(item => item.id === id)
     if (!question?.answer || question.withdrawnAt) throw Object.assign(new Error('Adopt only an answered, current question on this card: ' + id), { code: 'TASK_INPUT_INVALID', phase: 'input', commitState: 'not_saved' })
-    const itemIds = questionItemIds(card, question)
-    if (issue && itemIds.length && !itemIds.includes(issue.itemId))
+    const round = Number.isSafeInteger(issue?.round) ? card.rounds?.[issue.round - 1] : undefined
+    const plan = round && card.plans?.find(plan => plan.version === round.planNode?.version)
+    const node = plan?.nodes?.find(node => node.no === round.planNode.node)
+    const itemIds = questionItemIds(card, question, round?.planNode?.version)
+    if (question.nodes?.length && !itemIds.length)
+      throw Object.assign(new Error('The question work item cannot be uniquely identified.'), { code: 'TASK_INPUT_INVALID', phase: 'input', commitState: 'not_saved' })
+    const issueItemId = issue?.itemId ?? round?.lifecycleBinding?.itemId ?? (node && taskPlanItemId(card, plan, node))
+    if (issue && itemIds.length && !itemIds.includes(issueItemId))
       throw Object.assign(new Error('This question does not apply to the work item of this issue: ' + id), { code: 'TASK_INPUT_INVALID', phase: 'input', commitState: 'not_saved' })
   }
 }

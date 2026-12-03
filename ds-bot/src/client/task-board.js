@@ -6,6 +6,7 @@ import { createElement as h, Fragment, useEffect, useId, useRef, useState } from
 import { createPortal } from 'react-dom'
 import { BotMark } from './mark.js'
 import { clockLabel, elapsedLabel } from './text.js'
+import { recoveryStatusLabel, TaskRecoveryProgress } from './task-recovery.js'
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from './icons.js'
 import { useAnchoredMenu } from './model-menu.js'
 import { t } from './i18n.js'
@@ -118,8 +119,9 @@ function ProjectCard({ card, predecessor, successors, roster, now, onOpen, resto
         h('span', { className: 'bt-task-name', title: card.title }, card.title),
         !owners.length && card.status !== 'done' ? h('span', { className: 'bt-set-hint' }, t('Unassigned')) : null,
         h('span', { className: 'bt-project-statuses' },
-          h('span', { className: 'bt-task-status' }, t(card.validatingMerge ? 'Merged into dev, validating' : TASK_STATUS[card.status] ?? card.status))),
+          h('span', { className: 'bt-task-status' }, recoveryStatusLabel(card) ?? t(card.validatingMerge ? 'Merged into dev, validating' : TASK_STATUS[card.status] ?? card.status))),
         onOpen ? h('span', { className: 'bt-project-arrow' }, h(ChevronRightIcon)) : null),
+      h(TaskRecoveryProgress, { recovery: card.recovery, roster, compact: true }),
       predecessor ? h('span', { className: 'bt-project-meta' }, t('Follows {task}', { task: predecessor.title })) : null,
       successors?.map(task => h('span', { key: task.taskId, className: 'bt-project-meta' }, t('Follow-up: {task}', { task: task.title }))),
       branch || hasStart ? h('span', { className: 'bt-project-meta' },

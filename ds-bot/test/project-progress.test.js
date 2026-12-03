@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { activeLifecycleDelivery, install, lifecycleDeliveryId, missingFormalResult, recordFormalTurnEnd, registerLifecycleDispatch, stageFormalProjectResult } from '../src/host/project-progress.js'
+import { recordLifecycleIssue } from '../src/host/project-lifecycle-actions.js'
 
 function card() {
   const nodes = [1, 2, 3].map(no => ({ no, title: 'Step ' + no, dependsOn: [], stage: 'development', deliveryKind: 'document', ownerId: 'developer' }))
@@ -62,6 +63,7 @@ test('preparing a lifecycle execution does not mark it started; only the awaited
   install(rt)
   await rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'developer-session', start: false })
   assert.equal(value.rounds[0].startedAt, undefined)
+  assert.equal(Object.values(value.lifecycle.deliveries)[0].attempt.state, 'prepared')
   await rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'developer-session', start: true })
   assert.equal(typeof value.rounds[0].startedAt, 'number')
   assert.equal(value.rounds[0].executionSession, 'developer-session')
@@ -76,6 +78,29 @@ test('submit persists one formal-result obligation before the root work is settl
   assert.deepEqual(value.lifecycle.formalResults, { 'formal-result:dispatch-1': {
     id: 'formal-result:dispatch-1', dispatchId: 'dispatch-1', text: 'fixed and checked', state: 'pending', createdAt: 10, coordinationVersion: 1,
   } })
+})
+
+test('a failed directory preparation persists proof for that exact unsent attempt with the original node identity', async () => {
+  const value = card()
+  value.lifecycle.issues = []
+  value.lifecycle.revision = 0
+  value.lifecycle.stages = { requirements: { state: 'pending' } }
+  value.lifecycle.receipts = []
+  value.rounds[0].workspace = { workDir: '/isolated-folder' }
+  const delivery = registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer' })
+  const room = { id: 'room', members: ['admin', 'assistant', 'developer'], admin: 'admin', projectAssistantId: 'assistant', projectCards: { task: value } }
+  const ctx = { on() {}, get workingDirectory() { throw new Error('workingDirectory not injected') } }
+  const rt = { ctx, state: { rooms: { room } }, roomOf: () => room, teamTools: [], save: async ({ mutate }) => mutate(), warn() {} }
+  rt.reportTaskIssue = async (_room, _task, args) => recordLifecycleIssue(rt, room, value, args)
+  install(rt)
+  await assert.rejects(rt.prepareLifecycleExecution({ roomId: 'room', taskId: 'task', round: 1, sessionId: 'executor' }), /not injected/)
+  assert.equal(delivery.attempt.state, 'not_sent')
+  assert.equal(delivery.state, 'blocked', 'the outbox cannot retry while coordination is pending')
+  assert.equal(delivery.attempt.dispatchId, 'dispatch-1')
+  assert.equal(delivery.attempt.sessionId, 'executor')
+  assert.equal(value.lifecycle.issues[0].itemId, '2:3')
+  assert.equal(value.lifecycle.issues[0].stage, 'development')
+  assert.equal(value.rounds[0].startedAt, undefined)
 })
 
 test('a restarted outbox settles a previously saved formal result exactly once', async () => {

@@ -1,5 +1,6 @@
 import { formalResultNeedsCoordination } from './project-result-state.js'
 import { evaluateTaskReadiness, readinessError } from './project-question-state.js'
+import { resumeUndeliveredDispatch } from './project-dispatch-recovery.js'
 import { taskBusinessError, saveTaskMutation, taskCheckpointParameters, taskContractsView, validateTaskAction, taskInputError, localTaskErrorCodes } from './task-action-contracts.js'
 import { setProjectQuestions, publicProjectQuestions, questionBlocksNode, openProjectQuestions } from './project-questions.js'
 import { snapshotResultFiles } from './project-result-files.js'
@@ -146,7 +147,7 @@ export function projectSources(rt, room, intakeIds, taskId, throughSeq = Infinit
   return users.filter(line => ids.has(line.intakeId) || (taskId && line.taskId === taskId))
 }
 
-export const projectCardSummary = (card, taskId = card.id) => {
+export const projectCardSummary = (card, taskId = card.id, works) => {
   const round = card.rounds?.at(-1)
   return {
     taskId, ...(card.followsTaskId && { followsTaskId: card.followsTaskId }), ...(card.parentTaskId ? { parentTaskId: card.parentTaskId } : {}), title: card.title, humanAcceptanceRequired: card.humanAcceptanceRequired ?? Boolean(card.humanReview), classificationReason: card.classificationReason, round: card.rounds?.length ?? 0, ownerId: round?.ownerId,
@@ -163,7 +164,7 @@ export const projectCardSummary = (card, taskId = card.id) => {
       ...(card.managementHandoff.deliveredAt && { deliveredAt: card.managementHandoff.deliveredAt }) } }),
     startedAt: (card.rounds ?? []).reduce((first, run) =>
       Number.isFinite(run.startedAt) && (first === undefined || run.startedAt < first) ? run.startedAt : first, undefined),
-    ...lifecycleSummary(card),
+    ...lifecycleSummary(card, works),
   }
 }
 
@@ -243,7 +244,7 @@ export function projectCardDetail(rt, room, card, taskId = card.id, textOnly = f
   const timing = { receivedAt: times([...(card.intakes ?? []).map(id => room.projectInbox?.find(item => item.id === id)?.receivedAt), ...sources.map(source => source.time)]),
     firstStartedAt: times((card.rounds ?? []).map(round => round.startedAt)) }
   return {
-    timing, ...projectCardSummary(card, taskId), questions: publicProjectQuestions(card), toolContract: taskContractsView(card, boundRound), readiness: evaluateTaskReadiness(card), requirementHistory: requirementHistory(room, card, sources), supportsHumanAcceptance: Boolean(card.plans), ...(checkout && { taskWorkspace: checkout }), ...(card.workspace && { selectedWorkspace: card.workspace }), ...text, ...(card.humanReview ? { humanReview: card.humanReview } : {}), rounds: card.rounds ?? [],
+    timing, ...projectCardSummary(card, taskId, rt.state.works), questions: publicProjectQuestions(card), toolContract: taskContractsView(card, boundRound), readiness: evaluateTaskReadiness(card), requirementHistory: requirementHistory(room, card, sources), supportsHumanAcceptance: Boolean(card.plans), ...(checkout && { taskWorkspace: checkout }), ...(card.workspace && { selectedWorkspace: card.workspace }), ...text, ...(card.humanReview ? { humanReview: card.humanReview } : {}), rounds: card.rounds ?? [],
     ...(card.plans?.length ? { plans: card.plans.map(plan => ({ ...plan, nodes: nodeViews(card, plan) })) } : {}),
     ...(card.previousReviews?.length ? { previousReviews: card.previousReviews } : {}),
     requirements: sources.map(({ seq, text, images, files }) => ({ seq, text, images, files })),
@@ -354,6 +355,11 @@ export function developmentHandoff(rt, session, room, card, owner, number, sourc
       (source?.intakeId && !card.intakes.includes(source.intakeId))) {
     throw taskInputError('Verify the project, manager, assigned owner and current round before dispatch.')
   }
+  if (card.lifecycle) {
+    const node = card.plans?.at(-1)?.nodes.find(node => node.no === round.planNode?.node)
+    const readiness = evaluateTaskReadiness(card, { ...node, itemId: round.lifecycleBinding?.itemId ?? node?.itemId ?? round.planNode?.version + ':' + round.planNode?.node })
+    if (!readiness.ready) throw readinessError(readiness)
+  }
   const lines = projectSources(rt, room, card.intakes, card.id)
   if (!lines.length) throw taskInputError('Original project intake not found.')
   const previous = !round.planNode && card.rounds.at(-2)?.result
@@ -368,7 +374,7 @@ export function install(rt) {
   installLifecycleActions(rt)
   rt.teamTools.push(defineTool({
     name: 'project_task',
-    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Save critical missing user context with clarify before publishing requirements. An unanswered or unapplied answer is normal waiting, not an API issue. Correct a rejected not_saved input once locally; escalate one issue with both diagnostics only if it still cannot proceed. A real business impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
+    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Save critical missing user context with clarify before publishing requirements. An unanswered or unapplied answer is normal waiting, not an API issue. Correct a rejected not_saved input once locally; escalate one issue with both diagnostics only if it still cannot proceed. A real business impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. For a never-started dispatch, inspect_recovery returns kind=undelivered_dispatch and deliveryState. Only not_sent permits resume with the same owner and inspection; adopt questionIds and resolve original issueResolutions in that same resume transaction. Received or unconfirmed inputs must not be sent again. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
     parameters: {
       acceptWork: { type: 'boolean', description: 'With reply, create the formal task card before announcing acceptance of actual work, including read-only investigation.' },
       contextSources: { type: 'array', items: { type: 'integer' }, description: 'With acceptance or management handoff, explicitly select related public messages by their sequence numbers in this group. Preserve their source and attachments; do not copy the whole group history.' },
@@ -435,7 +441,7 @@ export function install(rt) {
       if (source?.taskId && source.taskId !== id && !planningAccess) throw taskInputError('This execution belongs to a different card.', 'TASK_CONTEXT_CONFLICT')
       const members = room.members.map(rt.botOf).filter(Boolean).map(({ id, name, role }) => ({ id, name, role }))
       const cards = Object.values(room.projectCards ?? {})
-      if (args.action === 'list') return JSON.stringify({ roomId: room.id, workspacePolicy: workspacePolicyOf(room), members, inbox: pendingIntakes(room), cards: cards.map(card => projectCardSummary(card)), unassigned: rt.scanProjectHandoffs?.(room) ?? [] })
+      if (args.action === 'list') return JSON.stringify({ roomId: room.id, workspacePolicy: workspacePolicyOf(room), members, inbox: pendingIntakes(room), cards: cards.map(card => projectCardSummary(card, card.id, rt.state.works)), unassigned: rt.scanProjectHandoffs?.(room) ?? [] })
       if (args.action === 'scan') {
         if (!contact && !manager) throw taskError('TASK_ROLE_REQUIRED')
         return JSON.stringify({ roomId: room.id, assistantId: assistantId(room), unassigned: rt.scanProjectHandoffs(room) })
@@ -791,9 +797,11 @@ export function install(rt) {
         }
         if (args.action === 'approve' || args.action === 'plan' || (args.action === 'submit' && JSON.parse(result).status === 'done')) completeRelatedCards(draft.projectCards)
         const undoCatalog = changed?.lifecycle && JSON.parse(result).dispatchRound ? rt.ensureTaskRoleCatalog?.() : undefined
+        const undoRequests = args.action === 'resume' && observation?.facts.kind === 'undelivered_dispatch' ? observation.retryRequests() : undefined
         if (Object.keys(draft.projectCards).length) room.projectCards = draft.projectCards
         if (previousInbox) room.projectInbox = draft.projectInbox
         return () => {
+          undoRequests?.()
           undoCatalog?.()
           if (previousCards) room.projectCards = previousCards
           else delete room.projectCards
@@ -939,6 +947,10 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
     setProjectQuestions(rt, room, card, { ...args, reason }, actor)
   } else if (['wait', 'resume', 'takeover'].includes(args.action)) {
     if (!manager || !card || (source?.intakeId && !card.intakes.includes(source.intakeId))) throw taskInputError('Use the manager chat for this card.')
+    if (observation?.facts.kind === 'undelivered_dispatch') {
+      const number = resumeUndeliveredDispatch(card, args, actor, observation)
+      return JSON.stringify({ ...projectCardSummary(card), recoveredDispatchRound: number })
+    }
     if (card.lifecycle && args.action !== 'wait' && !card.rounds[args.round - 1]?.planNode?.supersededBy) {
       const node = nodeViews(card, card.plans.at(-1)).find(item => item.round === args.round)
       if (!node) throw taskInputError('Read the original current round before recovery.', 'TASK_CONTEXT_CONFLICT')

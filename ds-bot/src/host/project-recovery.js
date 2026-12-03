@@ -9,6 +9,7 @@ import { promisify } from 'node:util'
 import { existingProjectDir, verifiedTree } from './project-branches.js'
 import { field, checkOwner, taskWorkspaceFor, pathsOverlap, nodeViews } from './project-plan.js'
 import { isInputProducer } from './project-producers.js'
+import { inspectUndeliveredDispatch } from './project-dispatch-recovery.js'
 
 const run = promisify(execFile)
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -155,6 +156,8 @@ const requirements = (card, node, round, owner) => {
 }
 
 export async function inspectRecovery(rt, room, card, args, actor) {
+  const undelivered = await inspectUndeliveredDispatch(rt, room, card, args)
+  if (undelivered) return undelivered
   const round = checkTarget(card, args)
   const b = round.planNode
   if (b.supersededBy) throw taskInputError('This round has already been replaced.')

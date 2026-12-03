@@ -52,9 +52,9 @@ const MEMORY_LIMIT_SCOPES = new Set(['group', 'bot', 'team'])
 const MEMORY_LIMIT_MIN = 1_000
 const MEMORY_LIMIT_MAX = 200_000
 
-function roomTaskSummaries(room) {
+function roomTaskSummaries(room, works) {
   return Object.entries(room.projectCards ?? {}).map(([taskId, card]) => ({
-    ...projectCardSummary(card, taskId), workspace: workspaceSummary(card, room), intakes: card.intakes, questions: publicProjectQuestions(card),
+    ...projectCardSummary(card, taskId, works), workspace: workspaceSummary(card, room), intakes: card.intakes, questions: publicProjectQuestions(card),
   }))
 }
 
@@ -123,7 +123,7 @@ export function install(rt) {
       const parts = [...Object.values(sessions ?? {}), ...Object.values(segments ?? {}).flat().map(segment => segment.sessionId), ...(ownParts ?? []).map(segment => segment.sessionId)]
       const last = (log ?? []).findLast(line => line.kind === undefined && !isIntakeReceipt(line))
       const preview = last && taskCaption(taskMessage(last.text, original))
-      const cards = projectCards && roomTaskSummaries(original)
+      const cards = projectCards && roomTaskSummaries(original, state.works)
       const memberSessions = Object.fromEntries(room.members.map(id => [id, [
         ...(segments?.[id] ?? []).map(({ sessionId, startedAt, endedAt }, i) => ({ id: sessionId, number: i + 1, startedAt, at: endedAt })),
         ...(sessions?.[id] ? [{ id: sessions[id], number: (segments?.[id]?.length ?? 0) + 1, current: true }] : []),
@@ -481,7 +481,7 @@ export function install(rt) {
           await rt.load()
           const room = rt.roomOf(body.roomId)
           if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
-          return ok({ roomId: room.id, revision: state.revision, tasks: roomTaskSummaries(room), pendingIntakes: pendingIntakes(room), unassigned: rt.scanProjectHandoffs(room) })
+          return ok({ roomId: room.id, revision: state.revision, tasks: roomTaskSummaries(room, state.works), pendingIntakes: pendingIntakes(room), unassigned: rt.scanProjectHandoffs(room) })
         }
         case 'set-task-node-constraint': {
           await rt.load()

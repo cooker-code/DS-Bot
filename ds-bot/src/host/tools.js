@@ -440,8 +440,10 @@ export function install(rt) {
         // handoff is visible, but do not record start until its own pre-step.
         // A busy recipient gets an independent part above, so this never moves
         // another card's active execution folder.
-        if (handoff && projectRoom.projectCards[key]?.lifecycle?.schemaVersion === 1)
-          await rt.prepareLifecycleExecution?.({ roomId: projectRoom.id, taskId: key, round: args.card_round, sessionId: chat, signal: exec.signal, start: false })
+        if (handoff && projectRoom.projectCards[key]?.lifecycle?.schemaVersion === 1) {
+          try { await rt.prepareLifecycleExecution?.({ roomId: projectRoom.id, taskId: key, round: args.card_round, sessionId: chat, signal: exec.signal, start: false }) }
+          catch (error) { if (request) request.unsent = true; throw error }
+        }
         if (handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
         try {
           if (handoff) developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round, exec.projectContext)
@@ -484,9 +486,8 @@ export function install(rt) {
           name: String(args.card_round), payload: { owner: target.id, message } })
         return receiptWithHandoff(await rt.admitRequest(request, async () => {
           const outcome = await rt.admitRequest(dispatch, async () => {
-            const receipt = await send()
-            if (request.unsent) dispatch.unsent = true
-            return receipt
+            try { return await send() }
+            finally { if (request.unsent) dispatch.unsent = true }
           })
           return answer(outcome)
         }))

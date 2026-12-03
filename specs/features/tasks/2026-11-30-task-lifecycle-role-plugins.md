@@ -815,3 +815,14 @@ flowchart TD
 
 
 - 2026-12-01：按[任务流程稳定性修订](2026-12-01-task-flow-reliability.md)实施具名错误分流、前置原卡问答、就绪检查、正式回传合并及助理承接；实际候选与验收证据由该修订的 T/V 清单跟踪。
+
+
+## 开工前派工恢复与阻塞处理进度（2026-12-03）
+
+正式派工准备失败须关联原 stage/itemId/round；发送前失败与入队后结果不明分别记录。message_bot 的请求身份与 project-dispatch 轮次身份同步传播确定未发送事实。已有 uncertain 不自动改为可重试。
+
+inspect_recovery 对未送达且未开工的当前生命周期轮次检查持久绑定、原收件会话与历史、协议 work、账本和两层请求。只有确认 not_sent，协调者才可使用同一 owner、inspection、questionIds 和显式 issueResolutions 在原 resume 事务恢复投递。保存失败同时回滚问题决定、投递及请求资格；received/unconfirmed 继续等待核实。执行中阻塞仍用既有停止、工作树及后继轮次规则。旧 round-only 问题仅从实际绑定或原计划节点推导唯一身份，跨节点答案仍拒绝。
+
+辅助 delegate_work 可带原 issueId；卡片摘要从原 work 投影 recovery，不保存第二份工作状态。原卡可显示“阻塞 · 正在处理”，辅助结果不替代功能 start/submit 或测试回执。assigned 阶段保持 pending/execution_start，首次实际执行才进入 running。安装文件、运行加载与功能交付分别核实；需要用户重新加载时不能显示为原功能完成。
+
+安全边界：空收件历史不证明未发送。只有原 delivery 同一 dispatch 的持久 attempt.state=not_sent 证明，且收件/历史无反证时，inspect 才返回 not_sent。新尝试先保存 preparing 并替换旧证明；准备成功后为 prepared。历史 uncertain 缺少该证明时返回 unconfirmed，不自动重置请求。

@@ -116,6 +116,51 @@ const freshSends = agent => agent.calls.filter(([, message]) => !message?.conten
 const tempHome = () => mkdtempSync(join(tmpdir(), 'ds-bot-request-'))
 const cleanup = home => rmSync(home, { recursive: true, force: true, maxRetries: 5 })
 
+test('formal directory preparation failure releases both request identities before any handoff is delivered', async t => {
+  const taskId = '11111111-1111-4111-8111-111111111111'
+  const seed = team({ group: true })
+  seed.bots.c = { id: 'c', name: 'Assistant', sessionId: 'c', createdAt: 3 }
+  Object.assign(seed.rooms.r1, { taskManagementEnabled: true, projectAssistantId: 'c', members: ['a', 'b', 'c'], sessions: { a: 'ga', b: 'gb', c: 'gc' },
+    projectCards: { [taskId]: { id: taskId, title: 'Write evidence', goal: 'Keep the same assignment', acceptance: 'Return evidence', intakes: ['intake'],
+      lifecycle: { schemaVersion: 1, revision: 1, stages: { requirements: { state: 'completed' }, overall: { state: 'pending' } }, requirements: { version: 2 }, receipts: [], issues: [], policy: { completionPolicy: { development: { required: true }, testing: { required: false }, integration: { required: false } } } }, plans: [{ version: 1, by: 'c', at: 1, nodes: [{ no: 1, title: 'Inspect', ownerId: 'b', dependsOn: [], stage: 'development', deliveryKind: 'document', instructions: 'Inspect', deliverable: 'Evidence', acceptance: 'Evidence verified', writePaths: [], workspaceMode: 'none' }] }],
+      rounds: [{ ownerId: 'b', dispatchId: 'dispatch', plan: 'Inspect', assignedAt: 1, planNode: { version: 1, node: 1, inputs: [] } }] } } })
+  const cards = seed.rooms.r1.projectCards
+  delete seed.rooms.r1.projectCards
+  const home = tempHome(), host = await boot(home, seed)
+  host.rt.roomOf('r1').projectCards = cards
+  t.after(async () => { await host.stop(); cleanup(home) })
+  host.rt.ledger.append('group-r1', { who: 'User', intakeId: 'intake', taskId, text: 'Inspect the document', seq: 1, time: 1 })
+  await host.rt.ledger.written('group-r1')
+  let originalRequests
+  const deliveryId = 'lifecycle:' + taskId + ':round:1:dispatch'
+  host.rt.prepareLifecycleExecution = async () => { originalRequests = structuredClone(host.rt.state.requests); throw new Error('directory service unavailable before enqueue') }
+  const send = () => host.rt.teamTools.find(tool => tool.name === 'message_bot').execute({ to: 'Writer', taskId, card_round: 1,
+    reply_to: 'user', request_id: deliveryId, when: 'now', message: 'Execute the saved assignment. The host will provide its durable task handoff.' },
+  { agent: { id: 'gc' }, projectContext: { roomId: 'r1', taskId, role: 'request' }, protocolDispatch: true })
+  await assert.rejects(send(), /directory service unavailable/)
+  assert.equal(Object.keys(host.rt.state.requests).filter(key => key.includes(deliveryId) || key.includes('project-dispatch:' + taskId)).length, 0)
+  assert.equal(freshSends(host.agentOf('gb')).length, 0)
+  // Imported old failure: both durable admissions survived as uncertain.
+  for (const [key, value] of Object.entries(originalRequests)) host.rt.state.requests[key] = { ...value, outcome: 'uncertain' }
+  const card = host.rt.roomOf('r1').projectCards[taskId]
+  card.lifecycle.deliveries = { [deliveryId]: { id: deliveryId, kind: 'execution', roomId: 'r1', taskId, version: 1, node: 1, round: 1, ownerId: 'b', dispatchId: 'dispatch', state: 'pending', attempt: { id: 'attempt', state: 'not_sent', dispatchId: 'dispatch', sessionId: 'gb' } } }
+  host.rt.eventsBackwards = async function* () { yield* [] }
+  host.rt.taskCoordinationSession = async () => 'gc'
+  await host.rt.reportTaskIssue('r1', taskId, { kind: 'worktree', round: 1, reason: 'directory service unavailable before enqueue' })
+  const project = args => host.rt.teamTools.find(tool => tool.name === 'project_task').execute({ taskId, ...args },
+    { agent: { id: 'gc' }, projectContext: { roomId: 'r1', taskId, role: 'request' } }).then(JSON.parse)
+  const inspection = await project({ action: 'inspect_recovery', version: 1, node: 1, round: 1, ownerId: 'b' })
+  assert.equal(inspection.deliveryState, 'not_sent')
+  host.rt.prepareLifecycleExecution = async () => {}
+  const restored = await project({ action: 'resume', version: 1, node: 1, round: 1, ownerId: 'b', inspection: inspection.inspection,
+    reason: 'The service is available and the original dispatch has no receiving evidence', issueResolutions: [{ issueId: 'issue-1',
+      decision: 'Confirmed service repair and original input absent', resolutionEvidence: 'Service check passed and receiving histories checked' }] })
+  assert.equal(restored.recoveredDispatchRound, 1)
+  await host.rt.flushLifecycleOutbox('r1', taskId)
+  await send()
+  assert.equal(freshSends(host.agentOf('gb')).length, 1)
+})
+
 test('a request with an id is delivered once, and a repeat gives the first receipt back', async (t) => {
   const home = tempHome()
   const { agents, tool, stop } = await boot(home, team())
