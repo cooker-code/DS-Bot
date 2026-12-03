@@ -1,0 +1,7 @@
+{
+  "id": "lifecycle-status-upgrade-20261203",
+  "name": "旧生命周期状态索引兼容加载",
+  "status": "in_progress",
+  "branch": "codex/fix-ae437c35-status-recovery",
+  "base": "360c06668"
+}
