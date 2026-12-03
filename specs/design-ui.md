@@ -1,9 +1,9 @@
 ---
 id: dsbot-ui-design
-type: module-design
+type: "policy"
 status: draft
 title: UI 设计规范
-parent: dsbot-architecture
+parent: "dsbot-docs-standards"
 references: [dsbot-development]
 tags: [ui, design]
 ---
@@ -507,7 +507,7 @@ Bot 设置的「能力」列表在名称下显示共享能力的 `description`�
 - 气泡：圆角 18，内边距 7 × 12；Bot 气泡 `--bt-bubble`，用户气泡 `--bt-user`。
 - 输入框卡片：最小高 44，圆角 22（写成多行或带附件时 18），内边距 7.5，第 1 档阴影的输入框变体；左边「+」，右边麦克风和发送键。
 - 动作行（「X 正在…」）：高 36，28px 头像 + 流光文字。入场是缩放 .9 → 1 加淡入（`SPRING_TAP`），退场 .14s 缩到 .92 加淡出和模糊。
-- 阅读胶囊 `.bt-reading`（[读长回复](../docs/plans/2026-11-13-long-reply-reading.md)）：高 28，玻璃底，`.5px` 发丝边；按钮 24 高、字号 12、`--bt-ink-2`；入场 `bt-pop-drop`，退场 `bt-pop-out` .12s；目录菜单用 `.bt-menu`。
+- 阅读胶囊 `.bt-reading`（[读长回复](features/interface/2026-11-13-long-reply-reading.md)）：高 28，玻璃底，`.5px` 发丝边；按钮 24 高、字号 12、`--bt-ink-2`；入场 `bt-pop-drop`，退场 `bt-pop-out` .12s；目录菜单用 `.bt-menu`。
 
 ## 11. 文案
 

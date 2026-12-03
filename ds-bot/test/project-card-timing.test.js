@@ -297,7 +297,7 @@ test('task detail shows results below the criteria and switches to a read-only r
   assert.equal(rows[2].outputs[0], rows[3].incoming)
   assert.equal(rows[2].reason, 'Service timed out')
   assert.deepEqual(Array.from(flows.children.at(-1), row => row.props.entry.label),
-    ['1. User → manager', '2. manager → a', '3. manager → a · Retry', '4. a → b'])
+    ['1. User → manager · User request', '2. manager → a · Type not recorded', '3. manager → a · Type not recorded · Retry', '4. a → b · Type not recorded'])
   assert.deepEqual(Array.from(flows.children.find(child => child?.props?.className === 'bt-handoff-bar').children[0], segment => segment.props['data-retry']), [false, false, true, false])
   const bar = flows.children.find(child => child?.props?.className === 'bt-handoff-bar')
   assert.equal(bar.props['aria-hidden'], undefined)

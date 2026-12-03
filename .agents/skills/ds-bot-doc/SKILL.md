@@ -1,6 +1,12 @@
 ---
 name: ds-bot-doc
 description: 配置 DS Bot 或修改其 API 前查找业务动作、请求与响应、服务函数和存储位置。通过已认证的宿主接口管理设置，用 SQLite 核实或离线维护，并同步更新接口文档。
+id: dsbot-skill-programmatic-settings
+type: skill
+title: DS Bot 程序化设置入口
+status: "active"
+references: [dsbot-database, dsbot-database-design]
+parent: "dsbot-docs-index"
 ---
 
 # DS Bot 程序化设置
@@ -9,7 +15,7 @@ description: 配置 DS Bot 或修改其 API 前查找业务动作、请求与响
 
 | 要做的事 | 读哪份契约 |
 | --- | --- |
-| 使用或扩展“后门”（Backdoor），让本机 Codex 查询团队、项目卡，修改简介、群公告和已有文本技能 | [后门设计与代码定位](../../../docs/plans/2026-11-26-backdoor.md)、[本机受限访问](references/operator.md#本机受限访问codex) |
+| 使用或扩展“后门”（Backdoor），让本机 Codex 查询团队、项目卡，修改简介、群公告和已有文本技能 | [后门设计与代码定位](../../../specs/features/engineering/2026-11-26-backdoor.md)、[本机受限访问](references/operator.md#本机受限访问codex) |
 | 接入已登录的宿主，查名册，批量改简介、导入或启用技能 | [认证、命令与可执行示例](references/operator.md) |
 | 配置 Bot、群成员、目录、分组、模型、全局偏好、共享能力和定时任务 | [团队设置接口](references/team-api.md) |
 | 配置连接器、邮件、即时通信、密钥、浏览器、电脑权限及记忆 | [集成与权限接口](references/integration-api.md) |

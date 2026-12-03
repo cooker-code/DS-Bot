@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-ds-bot-doc-references-team-api"
+type: "guide"
+title: "团队设置接口"
+status: "draft"
+parent: "dsbot-skill-programmatic-settings"
+---
 # 团队设置接口
 
 外层请求和失败协议见[认证与调用](operator.md)。下表每行是一个或多个 `endpoint`。参数均属于 `payload`。`id`、`botId`、`roomId`、`sessionId` 均为对应实体的字符串标识，不能把显示名称当 ID。`?` 表示可省略。`state` 返回的名册、模型、权限列表给出当前可选值。`true` 作为返回值表示该动作得到确认，运行结果按各自入口回读。

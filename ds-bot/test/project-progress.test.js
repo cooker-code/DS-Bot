@@ -74,7 +74,7 @@ test('submit persists one formal-result obligation before the root work is settl
   stageFormalProjectResult(value, round, round.result, 10)
   assert.throws(() => stageFormalProjectResult(value, round, 'different text', 20), /different saved outcome/)
   assert.deepEqual(value.lifecycle.formalResults, { 'formal-result:dispatch-1': {
-    id: 'formal-result:dispatch-1', dispatchId: 'dispatch-1', text: 'fixed and checked', state: 'pending', createdAt: 10,
+    id: 'formal-result:dispatch-1', dispatchId: 'dispatch-1', text: 'fixed and checked', state: 'pending', createdAt: 10, coordinationVersion: 1,
   } })
 })
 

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-frontend-state-management"
+type: "trellis-spec"
+title: "状态管理"
+status: "draft"
+parent: "trellis-spec-frontend"
+---
 # 状态管理
 
 > 本项目如何管理 state。

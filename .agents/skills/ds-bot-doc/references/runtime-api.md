@@ -3,12 +3,13 @@ id: dsbot-runtime-api
 type: api-contract
 title: 项目工作、角色与运行接口
 status: draft
-references: [dsbot-database, dsbot-task-roles]
+references: ["dsbot-database","dsbot-task-roles","dsbot-skill-programmatic-settings"]
+parent: "dsbot-module-tasks"
 ---
 
 # 项目工作、会话与运行操作
 
-这些操作和设置共用同一通道，有些会启动工作、发消息或终止执行。查看一个项目的进度用 `project-task-list`，从列表取 `taskId` 再读明细。主卡完成后，同群关联子卡（含多级）同步为 done；删除主卡会解除直接子卡关联，保留其完成状态与历史。全队视图在 `state.rooms[].projectCards` 使用同一套摘要。Bot 会话中的 `project_task` 使用该 Bot 的身份和派工资格。正式派工交给负责成员在任务所属群的当前会话，新派工可在 `project-task-detail` 返回的 `rounds[].executionSession` 查看实际收件会话 ID，开工核对该轮工作树。阻塞恢复核对原执行会话和候选负责人的本群会话。[通道处理器](../../../../ds-bot/src/host/channel.js)
+这些操作和设置共用同一通道，有些会启动工作、发消息或终止执行。查看一个项目的进度用 `project-task-list`，从列表取 `taskId` 再读明细。主卡完成后，同群关联子卡（含多级）同步为 done；删除主卡会解除直接子卡关联，保留其完成状态与历史。全队视图在 `state.rooms[].projectCards` 使用同一套摘要。Bot 会话中的 `project_task` 使用该 Bot 的身份和派工资格。新正式派工交给按 task/Bot/purpose/work 绑定的专用会话，旧在途工作保持原群会话，新派工可在 `project-task-detail` 返回的 `rounds[].executionSession` 查看实际收件会话 ID，开工核对该轮工作树。阻塞恢复核对原执行会话和候选负责人的本群会话。[通道处理器](../../../../ds-bot/src/host/channel.js)
 
 ## 群、task 与工作树
 
@@ -52,17 +53,17 @@ references: [dsbot-database, dsbot-task-roles]
 | action（均属于 `project_task`） | 实际参数与成功语义 |
 | --- | --- |
 | roles | 无生命周期写入。返回当前角色 catalog、群绑定和调用 Bot 可用的知识技能。用于协调者在分析前确认人和可用 skill。 |
-| submit_requirements | 协调者从 `read` 的 `lifecycleRevision` 提交 `taskId,expectedRevision,requirementsVersion?`、`plan`（分析后的需求 v2）、`acceptance`、非空 `analysisSources`、完整 `nodes`（可传 roleId 指定目录中的自定义角色）和 `completionPolicy`。政策必须含 development/testing/integration 的 `{required,reason?}`，可含 `independent`、Git 的 `repository,targetKind,targetRef,authorizationId` 及 `humanAcceptanceRequired`。宿主保存 v2、验收标准、执行链和角色快照，再发布 requirements completed；需要但尚无匹配用户 Git 授权时记录 integration issue，不能因 Prompt 或角色跳过。`analysisSources` 可以记录实际启用的 skill、文档和源码证据；当前实现不连接或查询 Neo4j。 |
+| submit_requirements | 协调者从 `read` 的 `lifecycleRevision` 提交 `taskId,expectedRevision,requirementsVersion?`、`plan`（分析后的需求 v2）、`acceptance`、非空 `analysisSources`、完整 `nodes`（可传 roleId 指定目录中的自定义角色）和 `completionPolicy`。政策必须含 development/testing/integration 的 `{required,reason?}`，可含 `independent`、Git 的 `repository,targetKind,targetRef,authorizationId` 及 `humanAcceptanceRequired`。可传 questionIds 明确采用本版所依赖的已答题；关键题未答或未采用时正常等待、不派工。可传 issueResolutions:[{issueId,decision,resolutionEvidence}]，与替代合同同事务解决指定旧阻塞，避免先解锁旧计划。宿主保存 v2、验收标准、执行链和角色快照，再发布 requirements completed；需要但尚无匹配用户 Git 授权时记录 integration issue，不能因 Prompt 或角色跳过。`analysisSources` 可以记录实际启用的 skill、文档和源码证据；当前实现不连接或查询 Neo4j。 |
 | dispatch | 对 v2 已发布卡，协调者使用现有 `taskId,version,node` 派发就绪工作。宿主原子创建/复用正式轮次、快照输入并投递到负责人会话；调用者不再额外调用 `message_bot`。相同派发回原回执，投递不明由宿主保留并协调，不能用消息文字或重复 `message_bot` 伪造交卷。 |
-| start / submit / checkpoint / block | 已派发负责人的执行会话使用绑定的 `round`（宿主可从正式投递关联补入）。`submit` 交固定产物、结果和证据；testing 必须带通过结论和 cleanup evidence，integration 不能用文本 `submit` 完成。`block` 记录实际 reason、evidence、waitingFor，并持久化 issue 后通知协调者。最终聊天文本、仅提及 commit 或自测都不是正式完成。 |
-| resolve_issue | 协调者以 `taskId,expectedRevision,issueId,decision` 记录决定；可传 `issueState:open|decided|waiting|resolved`、`waitingFor`、`evidence`。只有 `resolved:true` 或 `issueState:"resolved"` 且含 `resolutionEvidence` 才真正解决。若补入 Git 授权，还需 `authorizationId` 对应同目标、由用户保存的授权；该 ID 本身不授予新权限。 |
+| start / submit / checkpoint / block | 已派发负责人的执行会话使用绑定的 `round`（宿主可从正式投递关联补入）。`submit` 交固定产物、结果和证据；testing 必须带通过结论和 cleanup evidence，integration 不能用文本 `submit` 完成。普通 checkpoint 用 completed/remaining；独立代码验收的 validation 在派工前按冻结输入初始化，checkpoint 用 checking、passedCheck+evidence、checksComplete，可保存真实 cleanupEvidence。普通轮不得混入验收字段。`block` 记录 reason、evidence、waitingFor，可附 resultFiles；附件检查失败整次不保存，成功仍阻塞。block、issue 与正式结果同次关联保存，经原持久队列只形成一次必要协调输入。最终聊天文本、仅提及 commit 或自测都不是正式完成。 |
+| resolve_issue | 协调者以 `taskId,expectedRevision,issueId,decision` 记录决定；可传 `issueState:open|decided|waiting|resolved`、`waitingFor`、`evidence`。可传 questionIds，题目须已回答、未撤回且作用于该 issue；采用不代表真实权限解除。只有 `resolved:true` 或 `issueState:"resolved"` 且含 `resolutionEvidence` 才真正解决。若补入 Git 授权，还需 `authorizationId` 对应同目标、由用户保存的授权；该 ID 本身不授予新权限。 |
 | integrate | 已派发的 integration 负责人在其绑定轮次传 `taskId,round,expectedTargetCommit`。宿主核对 development completed、testing completed 或合法 not_applicable、唯一候选、角色快照和保存的用户授权，再执行本地 merge 或支持的 GitHub 远端集成；未知/冲突/目标变化都建 issue 并交助理协调。 |
 | stop | 协调者传 `taskId,expectedRevision,reason`，停止生命周期、取消未投递工作并验证活动执行会话；停止不等于自动认可或删除已有证据。 |
 | reconcile_stage | 仅历史卡受控迁移使用。协调者传 `taskId,expectedRevision,adoptedRounds`，每个 round 必须已有实际 submitted、accepted、未失效的交付证据；不能传任意 done。 |
 
 生命周期 summary 的五个状态组为 requirements、development、testing、integration、overall。整体完成只有所有必需阶段 completed 或有明确 not_applicable 且（要求时）人工终验 receipt 已记录后才成立；`decided` 或 `waiting` issue 仍不是 resolved。开发完成、测试完成、Git 合并完成和整体完成必须分别读各 stage，不能把其中任何一个代替另一个。
 
-`project-task-list` 的 lifecycle 卡摘要及 `project-task-detail` 默认明细都投影同一组 `stages,todos,issues,lifecycleRevision,requirementsVersion,nextAction,scopeChanges,stopVerification?`；TODO 至少含 itemId、title、stage、deliveryKind、ownerId、status、planVersion、round、issueIds、updatedAt。`todos[]` 返回当前有效版本的 receiptIds、evidence 和适用 workspace；客户端只展示这些正式证据，不能从 completed 自行编造。
+`project-task-list` 的 lifecycle 卡摘要及 `project-task-detail` 默认明细都投影同一组 `stages,todos,issues,lifecycleRevision,requirementsVersion,nextAction,scopeChanges,stopVerification?,formalResults`；TODO 至少含 itemId、title、stage、deliveryKind、ownerId、status、planVersion、round、issueIds、updatedAt。read/context 的 toolContract 在执行会话绑定原 round，管理者读取各轮合同；不能默认使用最后一轮。明细 timing 分别返回 receivedAt 和 firstStartedAt，有记录才显示耗时。`todos[]` 返回当前有效版本的 receiptIds、evidence 和适用 workspace；客户端只展示这些正式证据，不能从 completed 自行编造。
 
 ### Prompt P00–P09 与宿主边界
 
@@ -155,6 +156,16 @@ references: [dsbot-database, dsbot-task-roles]
 
 `project_task plan.nodes[].itemId` 取 `read` 当前节点的稳定身份，改版重排时保留，新工作省略。已认可且工作契约、输入一致的产物自动填 `reuseRound`，其状态为 verified；未改变的在途轮次继续引用原 round。身份与轮次引用分别存于任务 `extra_json.planItemLinks/planCarriedRounds`，无需改表。原始计划、派工版本与轮次保留。不能以新完成标准复用旧核验。
 
-`project_task clarify.questions` 每项含 `question`、可选 `detail`、`options:[{label,description?}]` 和 `nodes:[当前节点号]`。节点省略表示全卡业务决定；有节点时保存对应 itemIds，改版不因重排挡错节点。仅管理员可将已阻塞执行中的业务需求/外部权限标记为人工问题，技术阻塞仍走原协调。无 questions 的旧 reason 保存为一题。群库 `tasks.extra_json.questions` 保存问题历史；`project-task-detail.questions` 与 state 各项目卡的 questions 返回去除 IM 路由的公开记录。旧卡 clarification 可在界面逐题答复，首次答复时保存结构化记录。普通任务补充不会自动关闭未答的结构化问题。
+`project_task clarify.questions` 每项含 `question`、可选 `detail`、`options:[{label,description?}]` 和 `nodes:[当前节点号]`。节点省略表示全卡业务决定；有节点时保存对应 itemIds，改版不因重排挡错节点。新 lifecycle 卡由合法助理或管理员直接登记需用户回答的题；执行者报告阻塞，由协调方决定是否提问。需求阶段即可提问，不能统一推迟到执行中。无 lifecycle 的旧阻塞卡仍保留原人工问题权限边界。questionOperation 省略为 append；revise/withdraw 必须指定 questionId 和 reason，只操作该题。questionRequestId 优先绑定原生 callId，否则显式提供，每个新请求唯一，重试不变；缺可靠身份不写入。同请求内容冲突拒绝，修订旧题的迟到答案拒绝，其他待答题保留。无 questions 的 reason 保存为一题。群库 `tasks.extra_json.questions` 保存问题历史；`project-task-detail.questions` 与 state 各项目卡的 questions 返回去除 IM 路由的公开记录。旧卡 clarification 可在界面逐题答复，首次答复时保存结构化记录。普通任务补充不会自动关闭未答的结构化问题。
 
-IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_json.projectIntakeOrigins`，不出现在公共 state。项目问题通过队首卡回到原来源；默认只有原提出人能用按钮、数字或 `/answer 正文` 回答。普通群 ask_user/show_view 的 IM 来源同样隐藏，答复回发问 Bot；复杂表单和普通群自由输入仍保留原限制。无 IM 来源的项目问题在 Desktop/Web 输入框上方回答。
+IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_json.projectIntakeOrigins`，不出现在公共 state。项目问题通过队首卡回到原来源；默认只有原提出人能用按钮、数字或 `/answer 正文` 回答。普通群 ask_user/show_view 的 IM 来源同样隐藏，答复回发问 Bot；复杂表单和普通群自由输入仍保留原限制。无 IM 来源的项目问题在 Desktop/Web 输入框上方回答。答案先持久化，主要唤醒当前合法助理；已被当前合同／原 issue 决定采用则不再额外唤醒。当前 issue 是业务等待的权威来源，题目不另建 waiting/resolved 状态。
+
+业务层 project_task 拒绝按 code 区分输入、上下文、版本、正常等待和真实故障；具名拒绝提供 phase/commitState。明确 not_saved 才可纠正一次；unknown 先回读；saved 且通知失败只恢复原投递，不重做 block/submit。DSH 的参数结构检查在插件 execute 前发生，保留 INVALID_ARGS，不冒充插件保存结果。
+
+## 任务专用 Session 与来源字段
+
+`project-task-detail` 默认明细及 Bot 的 `project_task read/context` 投影包含 `taskSessions:[{bindingId,purpose,workId,botId,phase,sessionId,parts,error?,contextFailure?}]`，仅供读取归属和安全错误；不允许客户端设置 binding/current Session。相同工作的补充、澄清答复和结果续接精确绑定，新工作由宿主预留/创建。新式绑定缺失、用途错误或创建结果不明不回退日用群会话，`allocation_unknown` / `task_context` 在 lifecycle issues 中提供具体等待条件。
+
+受理/明确交接可提供 `project_task contextSources:[公共群消息seq]`；宿主核实同群原文，保存 `contextRefs:[{roomId,seq,sourceTaskId?,sourceIntakeId?}]`，在明细 `relatedContext` 与交接中返回原文。它不是“读取整个群历史”开关，也不从自由文本标题推断关联。当前正式需求、版本、角色与候选仍沿各自原字段。
+
+总体完成后的最终正式结果留在原卡、结清原 root work/outbox，不重新唤醒 closed 协调会话；未完成/阻塞结果交当前合法协调员一次。Session 分段不改变 taskId、dispatchId 或正式阶段，不能从 Session 创建/CLI 线程创建推导业务已完成。

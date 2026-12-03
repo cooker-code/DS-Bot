@@ -448,6 +448,7 @@ export const TASK_CSS = `
 .bt-result-gallery .bt-task-image-open img{width:100%;max-height:140px;object-fit:contain}
 .bt-result-document{cursor:pointer;color:var(--bt-accent);text-decoration:underline;margin-top:8px}
 .bt-task-execution-status{font-size:13px;line-height:1.5;margin:12px 0 20px}
+.bt-task-execution-status>small{display:block;margin-top:4px;color:var(--bt-ink-2)}
 .bt-task-execution-status[data-status=blocked]>strong,.bt-task-execution-status[data-status=failed]>strong{color:var(--bt-danger)}
 .bt-task-execution-status p{margin:6px 0;white-space:pre-wrap}
 .bt-task-blocker{margin-top:8px;padding-inline-start:12px;border-inline-start:2px solid var(--bt-danger)}

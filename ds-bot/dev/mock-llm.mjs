@@ -54,6 +54,7 @@
 // in the model input. MOCK_LOG_TOOLS=1 records each request's tool names as toolNames.
 // Non-streaming requests with web_search_* tools are treated as native search, and
 // POST /api/web_search is an Ollama-shaped search API for the searchApis config.
+import { taskSessionScript } from './task-session-script.mjs'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync } from 'node:fs'
@@ -155,6 +156,8 @@ function decide(body) {
   if (/You keep the long-term memory of one (Bot|group chat)/.test(system)) return [text(JSON.stringify(memoryReview(textOf(last?.content))))]
 
   const kind = isSummary(body)
+  const taskSessionOutput = taskSessionScript({ body, kind, me, text, tool })
+  if (taskSessionOutput) return taskSessionOutput
   if (kind === 'checkpoint') {
     const said = messages.filter(m => m.role === 'user').flatMap(m => textBlocks(m.content))
       .filter(value => !summaryKind(value)).map(value => value.split('\n')[0].slice(0, 60))
@@ -199,31 +202,43 @@ function decide(body) {
     // particular, it never follows a lifecycle dispatch with message_bot: the host
     // has already saved and delivered the work item.  The driver exercises this
     // twice, once with an independent test and once with testing marked N/A.
-    const lifecycleSmoke = messages.some(m => textOf(m.content).includes('native-task-lifecycle-smoke'))
+    // Include tool-result payloads: textOf intentionally omits those, and after
+    // a session rollover the freshly read card is the stable scenario identity.
+    const lifecycleSmoke = JSON.stringify(messages).includes('native-task-lifecycle-smoke') || resultText.includes('native-task-lifecycle-smoke')
     if (lifecycleSmoke && used?.name === 'project_task') {
       if (result.is_error) return [text('Lifecycle smoke project_task failed: ' + resultText)]
-      const taskId = /^\[([0-9a-f-]{36})\]/m.exec(messages.map(m => textOf(m.content)).join('\n'))?.[1]
+      const taskId = used.input.taskId ?? /^\[([0-9a-f-]{36})\]/m.exec(messages.map(m => textOf(m.content)).join('\n'))?.[1]
       const card = (() => { try { return JSON.parse(resultText) } catch { return {} } })()
       if (used.input.action === 'roles') {
         return [tool('project_task', { action: 'read', taskId })]
       }
       if (used.input.action === 'read' && me === 'Assistant') {
+        const clarifyFirst = card.title?.includes('native-task-lifecycle-smoke clarify') || messages.some(m => textOf(m.content).includes('native-task-lifecycle-smoke clarify'))
+        if (clarifyFirst && !card.questions?.length) return [tool('project_task', { action: 'clarify', taskId, questionRequestId: 'reliability-environment-' + taskId,
+          questionPhase: 'requirements', questions: [{ question: 'Which environment should be investigated?', detail: 'The requirement must identify the source before execution.', options: [] }] })]
+        if (clarifyFirst && card.questions.some(question => !question.answer && !question.withdrawnAt)) return [text('The original task is waiting for the required environment answer.')]
+        if (card.requirementsVersion > 1) return [text('The existing lifecycle contract and saved outcome remain authoritative.')]
         const owners = JSON.parse(messages.map(m => textOf(m.content)).join('\n').match(/^Eligible node owners[^\n]*: (.+)$/m)?.[1] ?? '[]')
-        const coder = owners.find(member => member.name === 'Coder')?.id
-        const tester = owners.find(member => member.name === 'Tester')?.id
+        const bindings = messages.flatMap(message => Array.isArray(message.content) ? message.content : []).filter(block => block.type === 'tool_result').map(block => { try { return JSON.parse(typeof block.content === 'string' ? block.content : textOf(block.content)) } catch { return {} } }).findLast(value => value.bindings)?.bindings
+        const coder = owners.find(member => member.name === 'Coder')?.id ?? bindings?.roles?.development?.members?.[0]
+        const tester = owners.find(member => member.name === 'Tester')?.id ?? bindings?.roles?.testing?.members?.[0]
+        if (!coder) return [tool('project_task', { action: 'roles', taskId })]
         const withTesting = messages.some(m => textOf(m.content).includes('native-task-lifecycle-smoke test'))
         if (!taskId || !coder || (withTesting && !tester)) return [text('Lifecycle smoke lacks the saved card or configured owners.')]
+        const blocking = card.title?.includes('native-task-lifecycle-smoke block')
         const nodes = [{ title: 'Write lifecycle evidence', ownerId: coder, stage: 'development', deliveryKind: 'document', workspaceMode: 'none',
-          instructions: 'Write the requested lifecycle evidence. native-task-lifecycle-smoke', deliverable: 'Lifecycle evidence', acceptance: 'The evidence names the v2 requirement and observed result.', dependsOn: [] }]
+          instructions: 'Write the requested lifecycle evidence. native-task-lifecycle-smoke' + (blocking ? ' block' : ''), deliverable: 'Lifecycle evidence', acceptance: 'The evidence names the v2 requirement and observed result.', dependsOn: [] }]
         if (withTesting) nodes.push({ title: 'Independently verify lifecycle evidence', ownerId: tester, stage: 'testing', deliveryKind: 'other', workspaceMode: 'none', independentReview: true,
           instructions: 'Independently check the submitted lifecycle evidence. native-task-lifecycle-smoke', deliverable: 'Independent test receipt', acceptance: 'A passing verdict and cleanup evidence are saved.', dependsOn: [1] })
         return [tool('project_task', { action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycleRevision,
-          requirementsVersion: 2, plan: 'Produce lifecycle evidence from the saved raw request and record each formal delivery.',
+          requirementsVersion: 2, ...(card.questions?.length ? { questionIds: card.questions.filter(question => question.answer && !question.withdrawnAt).map(question => question.id) } : {}), plan: 'Produce lifecycle evidence from the saved raw request and record each formal delivery.',
           acceptance: '1. The evidence records the analyzed requirement.\n2. Each applicable stage has a formal receipt.',
           analysisSources: ['task-slicing skill: lifecycle smoke analysis', 'group intake raw requirement v1'],
           completionPolicy: { development: { required: true }, testing: withTesting ? { required: true, independent: true } : { required: false, reason: 'The N/A fixture has no independent test requirement.' }, integration: { required: false, reason: 'No Git integration was requested for this document fixture.' }, humanAcceptanceRequired: false }, nodes })]
       }
       if (used.input.action === 'start') {
+        if (me === 'Coder' && messages.some(message => textOf(message.content).includes('native-task-lifecycle-smoke block'))) return [tool('project_task', {
+          action: 'block', taskId: used.input.taskId, round: used.input.round, reason: 'Source logs require an authorized export', evidence: 'Controlled source returned HTTP403', waitingFor: 'A read-only export' })]
         if (me === 'Tester') return [tool('project_task', { action: 'submit', taskId: used.input.taskId, round: used.input.round,
           testVerdict: 'passed', result: 'Independent review found the saved lifecycle evidence matches the requirement.', cleanupEvidence: 'No test resources were created by this read-only review.' })]
         return [tool('project_task', { action: 'submit', taskId: used.input.taskId, round: used.input.round,
@@ -345,8 +360,9 @@ function decide(body) {
         case 'reply': {
           if (messages.some(m => textOf(m.content).includes('The assistant owns planning')))
             return [tool('project_task', { action: 'delegate', plan: 'Verify the original attachment reaches Coder. native-project-image-smoke', acceptance: 'Coder receives the original image.' })]
-          const roster = messages.flatMap(m => textBlocks(m.content)).join('\n').match(/^Eligible node owners \(id, name, role\): (.+)$/m)
-          const owner = JSON.parse(roster[1]).find(member => member.name === 'Coder')
+          const roster = messages.flatMap(m => textBlocks(m.content)).join('\n').match(/^Eligible node owners[^\n]*: (.+)$/m)
+          const owner = JSON.parse(roster?.[1] ?? '[]').find(member => member.name === 'Coder')
+          if (!owner) return [text('Image smoke fixture could not find Coder in the offered owner roster.')]
           return [tool('project_task', { action: 'plan', version: 1, title: 'Check the project attachment', acceptance: 'Coder receives the original image.', nodes: [{ ownerId: owner.id, title: 'Check image', instructions: 'Inspect the original image.', deliverable: 'Image receipt', acceptance: 'Image is visible.' }] })]
         }
         case 'plan': return [tool('project_task', { action: 'dispatch', taskId: card.taskId, version: 1, node: 1 })]
@@ -1045,7 +1061,7 @@ const server = createServer((req, res) => {
     // Hashes of the system prompt and tools show whether two Sessions share a cacheable prefix.
     const digest = value => createHash('sha256').update(JSON.stringify(value ?? null)).digest('hex').slice(0, 12)
     const watch = WATCH ? { watchHit: JSON.stringify([body.system, body.tools, body.messages]).includes(WATCH) } : {}
-    appendFileSync(LOG, JSON.stringify({ t: new Date().toISOString(), id, tokens, images, model: body.model, session: req.headers['x-deepseek-harness-session-id'] ?? null, ...watch, ...LOG_TOOLS ? { toolNames: (body.tools ?? []).map(entry => entry.name ?? entry.type) } : {}, ...search ? { nativeSearch: { model: body.model, tools: body.tools, auth: [req.headers['x-api-key'] ? 'x-api-key' : '', req.headers.authorization ? 'bearer' : ''].filter(Boolean) } } : {}, system: digest(body.system), tools: digest(body.tools), messages: body.messages?.length ?? 0, first: textOf(body.messages?.[0]?.content).slice(0, 60), last: textOf(body.messages?.at(-1)?.content).slice(0, LOG_CHARS), out: out.map(block => (block.type === 'text' && block.text.length > 200 ? { ...block, text: `${block.text.slice(0, 200)}…(${block.text.length})` } : block)) }) + '\n')
+    appendFileSync(LOG, JSON.stringify({ t: new Date().toISOString(), id, tokens, images, model: body.model, session: req.headers['x-deepseek-harness-session-id'] ?? null, ...(process.env.MOCK_CAPTURE_INPUTS === '1' ? { requestKind: systemText(body.system).includes('You are the context steward') ? 'steward' : isSummary(body) ?? 'normal', input: { system: body.system, tools: body.tools, messages: body.messages } } : {}), ...watch, ...LOG_TOOLS ? { toolNames: (body.tools ?? []).map(entry => entry.name ?? entry.type), taskContract: (body.tools ?? []).find(entry => entry.name === 'project_task')?.input_schema } : {}, ...search ? { nativeSearch: { model: body.model, tools: body.tools, auth: [req.headers['x-api-key'] ? 'x-api-key' : '', req.headers.authorization ? 'bearer' : ''].filter(Boolean) } } : {}, system: digest(body.system), tools: digest(body.tools), messages: body.messages?.length ?? 0, first: textOf(body.messages?.[0]?.content).slice(0, 60), last: textOf(body.messages?.at(-1)?.content).slice(0, LOG_CHARS), out: out.map(block => (block.type === 'text' && block.text.length > 200 ? { ...block, text: `${block.text.slice(0, 200)}…(${block.text.length})` } : block)) }) + '\n')
     if (search) {
       setTimeout(() => {
         res.writeHead(200, { 'content-type': 'application/json' })

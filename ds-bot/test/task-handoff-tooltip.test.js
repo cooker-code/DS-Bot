@@ -29,7 +29,7 @@ test('hover creates a real tooltip with the complete dispatch context and preser
   const edge = { key: 'dispatch', from: 'lead', to: 'dev', kind: 'Dispatch', requirementVersion: 1,
     planVersion: 2, node: 1, round: 2, text: 'Original handoff' }
   const tree = module.exports.TaskHandoffs({ detail: { plans: [{ version: 2, nodes: [{ no: 1, title: 'Develop fields' }] }] }, history: { messages: [edge] } })
-  const info = find(tree, node => node.type?.name === 'HandoffContext')
+  const info = find(tree, node => node.type?.name === 'HandoffContext' && !node.props.help)
   const props = { ...info.props, onPlan: version => { selected = version } }
   const render = () => info.type(props)
   assert.equal(find(render(), node => node.props?.role === 'tooltip'), undefined)
@@ -65,4 +65,24 @@ test('an unsent-plan info button opens its own plan without requiring a dispatch
   assert.ok(!button.props['aria-label'].includes('View plan'))
   button.props.onClick({ preventDefault() {}, stopPropagation() {} })
   assert.equal(selected, 2)
+})
+
+test('the circle help toggles on touch, lists every recorded type and explains timestamps', () => {
+  let place = null
+  const react = { createElement: (type, props, ...children) => ({ type, props, children }), createPortal: node => node,
+    useEffect() {}, useId: () => 'help', useState: initial => [place ?? initial, value => { place = value }],
+    useRef: () => ({ current: { getBoundingClientRect: () => ({ left: 20, right: 44, top: 100, bottom: 124 }) } }) }
+  const module = { exports: {} }
+  runInNewContext(outputFiles[0].text, { module, exports: module.exports, require: () => react,
+    window: { innerWidth: 360, innerHeight: 800 }, document: { body: {} }, clearTimeout() {}, setTimeout() {} })
+  const tree = module.exports.TaskHandoffs({ detail: {}, history: { messages: [] } })
+  const help = find(tree, node => node.props?.help === true)
+  const render = () => help.type(help.props)
+  const button = find(render(), node => node.type === 'button')
+  button.props.onFocus({ currentTarget: { matches: () => false } })
+  assert.equal(place, null)
+  button.props.onClick({ preventDefault() {}, stopPropagation() {} })
+  const tooltip = find(render(), node => node.props?.role === 'tooltip')
+  assert.ok(tooltip)
+  for (const label of ['Execution supplement', 'Silent note', 'User question', 'User answer', 'Missing timestamps']) assert.ok(tooltip.children[0].includes(label))
 })

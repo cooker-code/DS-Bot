@@ -1,3 +1,12 @@
+---
+id: dsbot-idea-bot-capability-group-routing
+type: idea
+title: 按 Bot 能力承接群内功能，并建议补充缺少的角色
+status: draft
+parent: dsbot-ideas
+references: [dsbot-module-team, dsbot-module-collaboration, dsbot-module-capabilities]
+---
+
 # 按 Bot 能力承接群内功能，并建议补充缺少的角色
 
 提出日期：2026-11-28

@@ -8,8 +8,10 @@ export function TaskExecutionStatus({ detail, onAnswer }) {
     key: node.no, title: node.title, block: detail.rounds?.[node.round - 1]?.planNode?.block,
     contextGap: node.contextGap,
   }))
+  const elapsed = detail.timing?.firstStartedAt - detail.timing?.receivedAt
   return h('div', { className: 'bt-task-execution-status', 'data-status': detail.status, role: 'status' },
     TASK_STATUS[detail.status] && h('strong', null, t(TASK_STATUS[detail.status])),
+    detail.timing && h('small', null, Number.isFinite(elapsed) && elapsed >= 0 ? t('First start after intake: {minutes}m {seconds}s', { minutes: Math.floor(elapsed / 60000), seconds: Math.floor(elapsed / 1000) % 60 }) : t('First start time not recorded')),
     detail.clarification && h('button', { type: 'button', className: 'bt-mini', onClick: onAnswer }, t('{count} questions need your answer', { count: detail.questions?.filter(question => !question.answer && !question.withdrawnAt).length || 1 })),
     blocked.map(({ key, title, block, contextGap }) => h('div', { key, className: 'bt-task-blocker' },
       h('strong', null, title),
