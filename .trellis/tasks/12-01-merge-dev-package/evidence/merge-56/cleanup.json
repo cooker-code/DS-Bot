@@ -1,0 +1,24 @@
+{
+  "removedWorktrees": [
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-think-full-content",
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fmerge-all-package-1203",
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-historical-review-1203",
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-review-1203"
+  ],
+  "preservedDetachedWorktrees": [
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-ae437c35-status-recovery",
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-table-sorting",
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/feat%2Fae437c35-admin-task-cards",
+    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/fix%2Fae437c35-working-directory"
+  ],
+  "reason": "4179服务以及此前安装包和隔离测试资料保留；其分支引用已删除",
+  "testPidsExited": [
+    53953,
+    53957,
+    54050
+  ],
+  "portsReleased": [
+    3193,
+    8893
+  ]
+}

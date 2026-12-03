@@ -1,0 +1,84 @@
+{
+  "mode": "scripted model, fixed route, 600ms request delay; elapsed includes setup callbacks and a 2500ms drain, excludes manual think time",
+  "measurements": [
+    {
+      "mode": "na",
+      "elapsedMs": 8882,
+      "userAnswerSaveMs": 0,
+      "timing": {
+        "receivedAt": 1796291411840,
+        "firstStartedAt": 1796291417218
+      },
+      "roundCount": 1,
+      "issueCount": 0,
+      "requirementsPublications": 1,
+      "managementReads": 2,
+      "modelRequests": 16,
+      "interactionTypes": {
+        "User request": 1,
+        "Dispatch": 1
+      },
+      "formalResults": [
+        {
+          "state": "settled",
+          "deliveries": 0
+        }
+      ],
+      "supplementalConsumption": "unknown; no historical consumption evidence"
+    },
+    {
+      "mode": "clarify",
+      "elapsedMs": 12033,
+      "userAnswerSaveMs": 20,
+      "timing": {
+        "receivedAt": 1796291420745,
+        "firstStartedAt": 1796291429288
+      },
+      "roundCount": 1,
+      "beforeAnswerRounds": 0,
+      "issueCount": 0,
+      "requirementsPublications": 1,
+      "managementReads": 4,
+      "modelRequests": 16,
+      "interactionTypes": {
+        "User request": 1,
+        "User question": 1,
+        "User answer": 1,
+        "Dispatch": 1
+      },
+      "formalResults": [
+        {
+          "state": "settled",
+          "deliveries": 0
+        }
+      ],
+      "supplementalConsumption": "unknown; no historical consumption evidence"
+    },
+    {
+      "mode": "block",
+      "elapsedMs": 10743,
+      "userAnswerSaveMs": 0,
+      "timing": {
+        "receivedAt": 1796291433137,
+        "firstStartedAt": 1796291439394
+      },
+      "roundCount": 1,
+      "issueCount": 1,
+      "requirementsPublications": 1,
+      "managementReads": 2,
+      "modelRequests": 16,
+      "interactionTypes": {
+        "User request": 1,
+        "Dispatch": 1,
+        "Result return": 1
+      },
+      "formalResults": [
+        {
+          "state": "settled",
+          "deliveries": 1
+        }
+      ],
+      "supplementalConsumption": "unknown; no historical consumption evidence"
+    }
+  ]
+}
