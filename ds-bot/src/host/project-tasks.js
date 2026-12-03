@@ -66,6 +66,7 @@ async function acceptWork(rt, room, intakeId, reason, title, delegatedSeq, docum
     if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
     const existing = cardForIntake(room, intakeId)
     if (existing) {
+      if (existing.cancellation || existing.lifecycle?.terminal) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
       const newerSource = delegatedSeq && delegatedSeq > (existing.delegatedSeq ?? 0)
       const unplanned = !existing.plans?.length && !existing.rounds?.length
       const updateDocument = document && (unplanned || newerSource)
@@ -159,6 +160,7 @@ export const projectCardSummary = (card, taskId = card.id) => {
     startedAt: (card.rounds ?? []).reduce((first, run) =>
       Number.isFinite(run.startedAt) && (first === undefined || run.startedAt < first) ? run.startedAt : first, undefined),
     ...lifecycleSummary(card),
+    ...(card.cancellation && { status: 'cancelled', terminal: card.cancellation, stoppedAt: card.cancellation.at, stopVerification: card.stopVerification }),
   }
 }
 
@@ -253,6 +255,7 @@ export async function updateProjectTaskStatus(rt, { roomId, taskId, previous, st
     if (typeof taskId !== 'string' || !Object.hasOwn(room.projectCards ?? {}, taskId))
       throw Object.assign(new Error('No such task'), { code: 'bot/not-found' })
     const card = room.projectCards[taskId]
+    if (card.cancellation) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
     const current = projectCardSummary(card).status
     if (card.lifecycle) throw new Error('Lifecycle status is derived from formal results. Resolve its issue, resume, or stop the original task instead of overriding its status.')
     if (current !== previous) throw new Error('The task status changed. Reopen it to edit the latest status.')
@@ -288,6 +291,7 @@ export async function updateProjectTaskText(rt, { roomId, taskId, field: key, pr
   await rt.save({ required: true, mutate() {
     const room = targetRoom()
     const card = room.projectCards[taskId]
+    if (card.cancellation || card.lifecycle?.terminal) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
     const beforeImages = card.fieldImages?.[key] ?? []
     const images = uniqueImages([...beforeImages.filter(image => !removeImages.includes(image.attachmentId)), ...added])
     const sources = key === 'requirement' ? projectSources(rt, room, card.intakes ?? [], taskId) : []
@@ -408,7 +412,7 @@ export function install(rt) {
       if (args.roomId && args.roomId !== room.id) throw taskError('GROUP_CONTEXT_MISMATCH')
       if (!['list', 'read', 'context', 'scan'].includes(args.action)) {
         if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
-        if (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) throw taskError('TASK_ASSISTANT_INVALID')
+        if (args.action !== 'stop' && (room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room)))) throw taskError('TASK_ASSISTANT_INVALID')
       }
       const manager = runsProject(rt, room, actor, room.projectCards?.[id]) && room.sessions?.[actor] === session
       const original = Number.isSafeInteger(source?.intakeSeq) && rt.ledger.record('group-' + room.id, source.intakeSeq)
@@ -431,6 +435,7 @@ export function install(rt) {
         throw new Error('This mention asks for a group answer. Use project_task reply.')
       if (['branches', 'describe_branch', 'prepare_worktree'].includes(args.action)) return JSON.stringify(await manageBranches(rt, room, args, actor, exec))
       const card = cards.find(item => item.id === id)
+      if (card?.cancellation && !['read', 'context', 'stop'].includes(args.action)) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
       const assistant = assistantId(room)
       if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action) && !manager) {
         const work = rt.state.works?.[rt.workOf?.(source)]
@@ -467,6 +472,7 @@ export function install(rt) {
           await rt.save({ required: true, mutate() {
             const current = room.projectCards?.[card.id]
             const issue = current?.lifecycle?.issues.find(item => item.id === missingAssistant.id && item.kind === 'assistant_missing' && item.state !== 'resolved')
+            if (current?.cancellation || current?.lifecycle?.terminal) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
             if (!current || !assistantId(room) || !issue) return
             const previous = structuredClone(current)
             resolveLifecycleIssue(current, {
@@ -602,7 +608,7 @@ export function install(rt) {
         try { await checkProjectStart(rt, card, target, session) } catch (error) {
           await rt.save({ required: true, mutate() {
             const current = rt.roomOf(room.id)?.projectCards?.[id], run = current?.rounds[args.round - 1]
-            if (!currentBinding(current, run) || run.dispatchId !== target.dispatchId || run.planNode.block || run.startedAt) return
+            if (current?.cancellation || current?.lifecycle?.terminal || !currentBinding(current, run) || run.dispatchId !== target.dispatchId || run.planNode.block || run.startedAt) return
             blockRound(run, { by: 'system', cause: 'worktree', reason: rt.redactSecrets(error.message), waitingFor: 'Manager verification of the working tree' })
             return () => { delete run.planNode.block }
           } })
@@ -862,7 +868,7 @@ async function notifyProjectChange(rt, room, args, actor, source, result) {
 function changeProject(rt, room, args, actor, source, id, manager, observation, session, executionSession) {
   if (room.deletedTaskIntakes?.includes(source?.intakeId)) throw new Error('This intake was deleted from the task list.')
   let card = id && Object.hasOwn(room.projectCards, id) ? room.projectCards[id] : undefined
-  if (card?.lifecycle?.terminal && !['read', 'context', 'list'].includes(args.action)) throw new Error('This task is stopped; the old execution cannot advance it.')
+  if ((card?.lifecycle?.terminal || card?.cancellation) && !['read', 'context', 'list'].includes(args.action)) throw new Error('This task is stopped; the old execution cannot advance it.')
   const receipt = room.projectInbox?.find(item => item.id === source?.intakeId)
   const linked = source?.intakeId && cardForIntake(room, source.intakeId)
   let dispatchRound
@@ -1124,7 +1130,7 @@ export async function decideAcceptance(rt, room, args) {
     if (!room || rt.roomOf(room.id) !== room || !review || review.id !== args.reviewId ||
         review.version !== original.plans.at(-1).version) throw new Error('This acceptance request is no longer current.')
     if (review.status === status && review.feedback === feedback) return
-    if (original.lifecycle?.terminal) throw new Error('A stopped task cannot accept a new final review.')
+    if (original.lifecycle?.terminal || original.cancellation) throw new Error('A stopped task cannot accept a new final review.')
     if (original.completedWithTaskId) throw new Error('This task was completed with its primary task.')
     if (review.status !== 'pending' || original.clarification) throw new Error('This task is not awaiting that decision.')
     const card = structuredClone(original)

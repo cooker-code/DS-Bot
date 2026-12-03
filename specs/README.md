@@ -4,7 +4,7 @@ type: module-design
 status: draft
 title: 项目规范导航
 parent: dsbot-architecture
-references: [dsbot-project, dsbot-tools, dsbot-task-roles, dsbot-thinkrail]
+references: [dsbot-project, dsbot-tools, dsbot-task-roles, dsbot-thinkrail, dsbot-admin-task-cards]
 tags: [specs, index]
 ---
 
@@ -26,6 +26,7 @@ tags: [specs, index]
 | Git、GitHub、分支与集成 | [git.md](git.md) |
 | Thinkrail 格式、规格维护方式与更新责任 | [thinkrail.md](thinkrail.md) |
 | 架构与工程决策记录 | [adr/](adr/) |
+| 管理员任务卡取消与名称（草稿） | [admin-task-cards.md](features/admin-task-cards.md) |
 
 具体功能设计的行为、原因与历史保留在 docs/plans，使用和讲解材料见 [docs 导航](../docs/README.md)。项目级规范不能只在本目录放一个指向目录外正文的空入口。
 

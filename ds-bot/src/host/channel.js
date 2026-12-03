@@ -14,7 +14,6 @@ import { branchReport, selectTaskWorkspace, taskWorkspaceChoices, setProjectWork
 import { finishSubmittedPlan, completeRelatedCards, advancePlanLifecycle } from './project-plan.js'
 import { setPredecessor, decideAcceptance, pendingIntakes, projectCardDetail, projectCardSummary, readProjectImage, updateProjectTaskText, updateProjectTaskStatus } from './project-tasks.js'
 import { readTaskReference } from './task-reference.js'
-import { deleteBoardTasks } from './tasks.js'
 import { fileDownload } from './file-download.js'
 import { randomUUID } from 'node:crypto'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -873,7 +872,7 @@ export function install(rt) {
         }
         case 'task-delete': {
           await rt.load()
-          await rt.save({ required: true, mutate: () => deleteBoardTasks(rt.roomOf(body.roomId), body.items) })
+          await rt.cancelBoardTasks(String(body.roomId ?? ''), body.items)
           return ok(true)
         }
         // A note the user adds is kept on the task
@@ -896,7 +895,7 @@ export function install(rt) {
         }
         case 'task-cancel': {
           await rt.load()
-          const result = rt.taskCancel(String(body.roomId ?? ''), String(body.id ?? ''))
+          const result = await rt.taskCancel(String(body.roomId ?? ''), String(body.id ?? ''))
           if (result.error !== undefined) return fail(result.error, 'bot/refused')
           await rt.save()
           return ok(view())
