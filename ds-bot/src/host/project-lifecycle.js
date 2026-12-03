@@ -194,7 +194,7 @@ function derive(card, { nodes = [], receipts, now } = {}) {
   const stages = Object.fromEntries(['requirements', 'development', 'testing', 'integration'].map(stage => [stage, stageView(lifecycle, stage, nodes, issues)]))
   if (stopped) for (const stage of Object.keys(stages)) if (!['completed', 'not_applicable'].includes(stages[stage].state)) stages[stage] = { state: 'stale', terminal: stopped.kind }
   const open = issues.find(issue => issue.state !== 'resolved' && issue.blocksCompletion !== false)
-  const questionReadiness = evaluateTaskReadiness({ ...card, lifecycle: { ...lifecycle, issues: [] } })
+  const questionReadiness = evaluateTaskReadiness({ ...card, lifecycle }, undefined, 'dispatch', { checkIssues: false })
   const allRequired = ['requirements', 'development', 'testing', 'integration'].every(stage => ['completed', 'not_applicable'].includes(stages[stage].state))
   const accepted = !lifecycle.policy?.humanAcceptanceRequired || Boolean(latestReceipt(lifecycle, 'acceptance', version, lifecycle.requirements?.version))
   stages.overall = stopped ? { state: 'stale', terminal: stopped.kind } : open ? { state: 'blocked', waitingFor: 'assistant_resolution', issueId: open.id } :

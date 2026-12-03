@@ -1,0 +1,7 @@
+{
+  "id": "completion-answer-evidence-20261203",
+  "name": "已采用答复阻断结单修复",
+  "status": "in_progress",
+  "branch": "codex/fix-ae437c35-status-recovery",
+  "base": "39a9b0c1a98f590e3ad8864ce104f688a6b32324"
+}

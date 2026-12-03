@@ -51,7 +51,8 @@ export function evaluateTaskReadiness(card, candidate, operation = 'dispatch', o
     questionIds.push(question.id)
     reasons.push(state === 'awaiting_input' ? 'AWAITING_INPUT' : 'ANSWER_NOT_APPLIED')
   }
-  for (const issue of card.lifecycle?.issues ?? []) {
+  const blockingIssues = options.checkIssues === false ? [] : card.lifecycle?.issues ?? []
+  for (const issue of blockingIssues) {
     if (issue.state === 'resolved' || issue.blocksCompletion === false) continue
     if (operation !== 'publish' && candidate && ((issue.itemId && issue.itemId !== candidate.itemId) || (issue.stage && issue.stage !== candidate.stage))) continue
     issueIds.push(issue.id); reasons.push('BLOCKED_BY_ISSUE')
