@@ -16,7 +16,7 @@ parent: dsbot-ae437c35-status-recovery-prd
 - 固定代码候选：`558c3387577f69157acf69e7cd2464cd3645ff0e`；独立只读终审通过。后续提交仅追加本交付证据。
 - 安装包：`/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.49.tgz`。
 - 日用desktop与web均通过DSH公开CLI安装成功，各204个普通包文件与交付包逐字节一致，见[安装核对](installed.json)。
-- 当前结论：已安装，待用户从Dock重新加载并核验运行生效。安装回执不能替代加载回执。
+- 安装时结论：已安装，待用户从Dock重新加载并核验运行生效。2026-12-03用户重启后的加载结果见下文；安装回执本身不能替代加载回执。
 - 主工作区只应用本次补丁及已部署的workingDirectory声明、版本记录；其他已有改动保留，无远端推送或主分支历史改写。
 
 ## 用户可见结果与证据
@@ -35,3 +35,15 @@ parent: dsbot-ae437c35-status-recovery-prd
 隔离模拟模型与Web进程组已退出，3176/8876端口已释放，Playwright脚本和本次headless浏览器进程已退出，测试目录已清理；没有操作日常Chrome。见[资源清理](resource-cleanup.json)。
 
 本包包含.48的workingDirectory注入修复，不包含“管理员取消任务卡与名称统一”功能本身。旧卡的未知投递必须继续沿原记录核实；本次未伪造未发送证明、原功能start/submit、问题解决或验收完成。
+
+## 用户重启后的运行核验（2026-12-03）
+
+日用Desktop持锁后端PID9530于10:47:05（Asia/Taipei）启动，晚于.49安装。安装目录204个包文件与交付包仍逐字节一致；在线任务详情返回新版recovery投影，原卡任务助理实际调用inspect_recovery也返回新版kind=undelivered_dispatch。结合这些运行证据，确认.49已加载，已不再等待安装或用户重启。
+
+经本机受限continue-project-task入口将本次用户指令和实测事实交回原群原卡，稳定请求编号为ae437c35-restart49-verify-and-resume-20261203。小圈及原任务助理已承接，助理沿原issue更新当前等待条件；未新建正式轮次、未直接派工、未强改卡状态。
+
+原派工核查结果为unconfirmed，检查涉及3个收件会话。只读持久核查显示两个原请求仍为uncertain，原delivery没有attempt未发送证明，round1没有sentAt、startedAt或executionSession。旧记录不能靠空历史补成not_sent，当前恢复入口因此不允许resume。10:56:57回读时原卡revision51、status=blocked，仍仅原round1，原功能尚未开工。后续只能依据可信原派工证据恢复；不得将本次受理、已加载或辅助工作显示为working当作恢复成功。
+
+W25仍未正式收尾；任务助理cancel_work返回This delegated work belongs to another dispatch round，故未声称取消成功。原卡已注明其为旧上下文收尾问题，不再以安装或重启作为等待条件。最新核查及本次操作范围见[重启后运行证据](runtime-recovery-20261203.json)。
+
+10:59:50再次回读为revision58。issue1—4已沿原问题更新加载事实与旧投递核实缺口；issue5仍保留旧等待文本，已交原卡任务助理同步处理，尚无保存回执。两个实际未完成项是旧uncertain派工的可信对账/恢复依据，以及W25原委托上下文的正式收尾；本次没有宣称恢复开发成功。

@@ -3,7 +3,8 @@ id: task-role-definitions-ui-1201
 type: task-spec
 title: 角色定义页精简与共享职责
 status: draft
-references: [dsbot-task-roles, dsbot-tools, dsbot-ui-design]
+references: ["dsbot-task-roles","dsbot-tools","dsbot-ui-design","dsbot-module-tasks","dsbot-module-interface"]
+parent: "dsbot-tasks-trellis"
 ---
 
 # 角色定义页信息层级与中文说明

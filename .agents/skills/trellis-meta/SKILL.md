@@ -1,6 +1,9 @@
 ---
 name: trellis-meta
 description: "了解并自定义用户项目内的本地 Trellis 架构。在修改 .trellis 及平台 hooks、设置、agents、skills、commands、prompts，或由 trellis init 生成的 workflows 时使用。"
+id: "dsbot-source-agents-skills-trellis-meta-skill"
+type: "skill"
+status: "active"
 ---
 
 # Trellis Meta

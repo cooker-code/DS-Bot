@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-security-model"
+type: "policy"
+title: "DS Bot security model"
+status: "draft"
+parent: "dsbot-docs-standards"
+---
 # DS Bot security model
 
 The threat model that security reviews and scans of this repository start from.

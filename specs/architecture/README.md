@@ -5,18 +5,19 @@ title: "architecture"
 status: "draft"
 parent: "dsbot-specs-index"
 order: 10
-references: ["dsbot-project","dsbot-features","dsbot-architecture","dsbot-runtime-flows","dsbot-code-structure"]
+references: ["dsbot-project","dsbot-project-understanding","dsbot-node-state-interactions","dsbot-features","dsbot-architecture","dsbot-runtime-flows","dsbot-code-structure"]
 ---
 
 # architecture
 
-这里回答系统和模块如何组成、如何协作。先读[系统目标与边界](../goal-and-requirements.md)，再从[模块与功能设计](../features/README.md)进入七组模块。模块正文和历史设计都需结合[设计与代码对照](../implementation-comparison.md)理解适用范围。
+这里回答系统和模块如何组成、如何协作。首次学习先读[项目主链路](../project-understanding.md)，再读运行流程和代码实现；系统目标与七组模块用于按需展开。模块正文和历史设计需结合[设计与代码对照](../implementation-comparison.md)理解适用范围。
 
 | 阅读目的 | 正文 |
 | --- | --- |
-| 了解项目现状与方向 | [项目主线](../project-understanding.md) |
+| 走完需求到交付的主链路 | [项目主链路](../project-understanding.md) |
 | 理解模块、职责与功能设计 | [模块与功能设计](../features/README.md) |
 | 跟踪跨模块输入、执行与回传 | [运行流程](../runtime-flows.md) |
+| 查每个节点的状态与交接条件 | [节点状态与交互](../docs/node-state-interactions.md) |
 | 找到代码装配和修改入口 | [代码结构](../code-structure.md) |
 | 确定目录与文件归属 | [目录规范](../architecture.md) |
 | 查当前数据模型与字段 | [数据库设计](../database-design.md)、[字段字典](../database-tables.md) |

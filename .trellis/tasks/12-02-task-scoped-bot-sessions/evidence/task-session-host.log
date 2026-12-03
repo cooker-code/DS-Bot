@@ -1,0 +1,6 @@
+Task A: dedicated Session and actual read result captured.
+Task B: dedicated Session and actual read result captured.
+Task A: checkpoint 1, F1/source/next preserved in actual model request.
+Task A: checkpoint 2, F1/source/next preserved in actual model request.
+Native CLI task C: actual DSH Session-to-thread mapping captured.
+Native CLI task D: actual DSH Session-to-thread mapping captured.

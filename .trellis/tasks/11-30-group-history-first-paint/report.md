@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-report"
+type: "verification-report"
+title: "群历史首屏优化与本地交付"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+---
 # 群历史首屏优化与本地交付
 
 产品版本：**0.3.10.39**（npm `0.3.10-local.39`）。产品候选：`c8d6218f66e2f2047e4b618754c8a5e069c8b053`。负责人：Codex主会话；独立复核：history_regression_review。日期：2026-11-30。

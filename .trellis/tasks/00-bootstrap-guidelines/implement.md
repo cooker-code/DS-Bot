@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-00-bootstrap-guidelines-implement"
+type: "guide"
+title: "Bootstrap Task: Fill Project Development Guidelines"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-00-bootstrap-guidelines-prd"
+---
 # Bootstrap Task: Fill Project Development Guidelines
 
 **You (the AI) are running this task. The developer does not read this file.**

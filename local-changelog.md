@@ -4,6 +4,7 @@ type: release-log
 title: 本地二次开发发布记录
 status: draft
 references: [dsbot-release]
+parent: "dsbot-docs-index"
 ---
 
 # 本地二次开发发布记录

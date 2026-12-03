@@ -1,0 +1,156 @@
+{
+  "renderer": "mmdc with cached Chrome for Testing",
+  "sources_requested": [
+    "specs/project-understanding.md",
+    "specs/runtime-flows.md",
+    "specs/docs/node-state-interactions.md",
+    "specs/code-structure.md",
+    "specs/database-design.md",
+    "docs/README.md",
+    "docs/bot-task-workflow.zh.md",
+    "docs/group-task-routing.zh.md"
+  ],
+  "dark_requested": true,
+  "results": [
+    {
+      "source": "specs/project-understanding.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__project-understanding-default-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__project-understanding-default-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__project-understanding-default-3.png"
+      ],
+      "image_count": 3,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "specs/project-understanding.md",
+      "theme": "dark",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__project-understanding-dark-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__project-understanding-dark-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__project-understanding-dark-3.png"
+      ],
+      "image_count": 3,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "specs/runtime-flows.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-3.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-4.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-5.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-6.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-7.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__runtime-flows-default-8.png"
+      ],
+      "image_count": 8,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "specs/docs/node-state-interactions.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-10.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-11.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-12.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-13.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-14.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-15.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-16.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-17.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-3.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-4.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-5.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-6.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-7.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-8.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__docs__node-state-interactions-default-9.png"
+      ],
+      "image_count": 17,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "specs/code-structure.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__code-structure-default-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__code-structure-default-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__code-structure-default-3.png"
+      ],
+      "image_count": 3,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "specs/code-structure.md",
+      "theme": "dark",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__code-structure-dark-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__code-structure-dark-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__code-structure-dark-3.png"
+      ],
+      "image_count": 3,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "specs/database-design.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__database-design-default-1.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__database-design-default-2.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__database-design-default-3.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__database-design-default-4.png",
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/specs__database-design-default-5.png"
+      ],
+      "image_count": 5,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "docs/README.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/docs__README-default-1.png"
+      ],
+      "image_count": 1,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "docs/bot-task-workflow.zh.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/docs__bot-task-workflow.zh-default-1.png"
+      ],
+      "image_count": 1,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    },
+    {
+      "source": "docs/group-task-routing.zh.md",
+      "theme": "default",
+      "images": [
+        ".trellis/tasks/12-03-whole-flow-docs/evidence/diagrams/docs__group-task-routing.zh-default-1.png"
+      ],
+      "image_count": 1,
+      "all_images_nonempty": true,
+      "artifact_inventory_only": true
+    }
+  ],
+  "owned_processes_remaining": [],
+  "profile_removed": true,
+  "scratch_removed": true,
+  "used_system_chrome": false,
+  "application_or_team_started": false
+}

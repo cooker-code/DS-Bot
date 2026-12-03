@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd"
+type: "task-spec"
+title: "修复群成员退出时的目录约束错误"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 修复群成员退出时的目录约束错误
 
 用户在数据开发群的群设置遇到 `room_member_settings` 的目录规则 CHECK 约束错误。诊断记录显示该错误也阻断后续群消息保存。日用库只读完整性核查正常。

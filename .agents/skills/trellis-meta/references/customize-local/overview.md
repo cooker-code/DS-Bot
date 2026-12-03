@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-overview"
+type: "guide"
+title: "本地定制概述"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地定制概述
 
 此目录适用于在用户项目中工作的本地 AI，其中 Trellis 是通过 npm 安装的，并且 `trellis init` 已经运行。 AI 应修改项目内生成的 `.trellis/` 和平台目录，而不是 Trellis CLI 上游源代码。

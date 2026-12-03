@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-report"
+type: "verification-report"
+title: "规划实现核验与日用群实测记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+---
 # 规划实现核验与日用群实测记录
 
 日期：2026-11-30。观察负责人：Codex主会话。源版本：已安装39版对应产品候选c8d6218f6，证据提交fbf8eb6f9。目标群：DS-Bot群。规划：[完整Plan](../../../docs/plans/2026-11-30-task-lifecycle-role-plugins.md)。本次原始需求及截图见[PRD](prd.md)。

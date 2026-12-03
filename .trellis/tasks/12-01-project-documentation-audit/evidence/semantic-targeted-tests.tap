@@ -1,0 +1,85 @@
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ a Bot display post leaves message_bot available for an explicit delegation (228.1045ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ late Bot results with @ remain display text and do not call members (122.636166ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a display post during a running round is logged at once without calling its mentions (#663) (92.149708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a late reply during a running round is logged as display and does not call its @ text (166.446541ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a Main Bot outside the group display-posts into its running round without waking its admin (86.6775ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ a long Bot display post keeps a mention past the preview without calling it (63.319125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a long Bot display post keeps an opening mention visible without calling it (54.799917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ an ordinary member's long display post keeps the member it names past the preview (51.02525ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a long post does not call a name that sits in code past the preview (57.235916ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a long Bot @all past the preview remains display text without calling members (57.864ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a plain Bot post between the preview and the file limit does not call members in turn (67.556125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a Bot display post with no round running keeps its mention visible without calling it (47.315208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a member display post that names a member does not call it (49.809167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member's reply to the user that asks for a confirmation does not call the admin (#872) (55.50075ms)
+✔ a model that needs a key is never a default or a fallback, though a Bot keeps its own (1.507875ms)
+✔ test/steward.test.js (48.657209ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1381.295459

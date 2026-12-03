@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-independent-review"
+type: "verification-report"
+title: "群任务生命周期与群内多角色体系：独立复核回执"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 群任务生命周期与群内多角色体系：独立复核回执
 
 - 复核日期：2026-11-30。

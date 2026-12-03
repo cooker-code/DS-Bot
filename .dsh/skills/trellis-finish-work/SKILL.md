@@ -1,6 +1,9 @@
 ---
 name: trellis-finish-work
 description: "结束当前会话：确认质量门禁已通过，提醒用户提交，归档状态为 completed 的 Task，并将会话进度记录到开发者日志。适用于编码完成并准备结束会话时。"
+id: "dsbot-source-dsh-skills-trellis-finish-work-skill"
+type: "skill"
+status: "active"
 ---
 
 # 结束工作

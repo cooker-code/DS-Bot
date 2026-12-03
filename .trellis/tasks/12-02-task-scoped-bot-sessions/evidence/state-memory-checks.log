@@ -1,0 +1,1002 @@
+
+> ds-bot@0.3.10-local.46 test
+> node scripts/test-files.mjs test/task-session-checkpoint.test.js test/task-sessions.test.js test/memory.test.js
+
+✔ entries carry their metadata at the end of the line, as Agent Memory Repo writes it (3.727208ms)
+✔ the Index holds topic links; entries above it, and hand-written lines, stay put (0.431875ms)
+✔ a request names one entry by its text, or by a part only it has (0.181375ms)
+✔ keys are refused, while paths, names, and links are kept (3.5875ms)
+✔ the memory review writes entries in the language of the user's lines (0.293416ms)
+✔ the memory panel reads JSON from the model, in a fence or not (0.30525ms)
+✔ the panel shows a summary as headings over paragraphs (0.18925ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ remember saves one entry with its source, and forget removes it, both in the journal (159.682375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ topics hold details, linked from MEMORY.md, and go when their last entry does (121.285333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a journal line restores its change: remove, replace, and add undone (110.561625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore refuses drift and rows that are not restorable (47.901916ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ restoring a remove that took a topic with it makes the topic again (49.939333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore does not put back a value that is a saved secret now (52.313375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ the row a restore wrote passes the same guards when it is restored (52.386792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore does not duplicate a fact remembered again (47.303083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore rebuilds a topic even when the memory holds its most topics (135.722375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore of a replace does not duplicate a fact remembered again (51.464666ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore of a replace whose after reads like its before is no duplicate (53.161084ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore refuses a change-log row whose file is not a flat name (45.06875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore finds a change by row id, blank and foreign lines aside (48.34125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ memory-history lists a Bot's own and team changes, newest first (45.951833ms)
+[ds-bot] ds-bot: state write failed: ds-bot: the Bot team file changed under this host's lock
+at ensureLock (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:488:25)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:493:7
+[ds-bot] ds-bot: saving the migrated Bot team failed: ds-bot: the Bot team file changed under this host's lock
+at ensureLock (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:488:25)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:493:7
+[ds-bot] ds-bot: /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-UkPJPv/state/catalog.sqlite changed while no host held the team; it is adopted and this host's state is kept as /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-UkPJPv/state.replaced-1796206206780
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ memory-history reads a private Bot's own log beside the shared one (66.775792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ memory-history lists a group's changes and marks rows already undone (48.377834ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore refuses a row outside the owner's scopes (39.944583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ memory-history pages oldest rows behind before (42.56825ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore refuses a row whose before is not one entry line (50.720417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore follows a hand-named topic file (42.562ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore checks the whole line for a saved secret, its metadata too (48.594584ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore refuses a file name with a control character instead of wedging (42.594792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore dedupes a row whose before line is an indented bullet (45.543667ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore puts a removed topic back into its case-folded file, never over it (45.92125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore refuses a removed topic whose name is a saved secret now (47.966875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore rebuilds a removed topic whose file name is near the name limit (55.328583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a restore does not journal a line that is a saved secret now (58.755333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ recall finds a continuous Chinese phrase, and keeps space-separated and Latin matching (46.573958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ recall caps the user's words, not their pairs, and a whole phrase outranks pair matches (87.380708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a repeated word in a recall query is counted once, so a later word still reaches the cut (47.639916ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a mixed word keeps its Latin part in recall (43.046166ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ Main Bots and group admins write the team memory; only Main Bots touch another Bot's (46.334209ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ keys and long entries are refused with what to do instead, and a full file makes room (50.307792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a write that changed nothing fails the call with a code, and a saved one keeps its answer (47.784375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a memory snapshot checks every entry in a file against the same day (50.371541ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:358:5)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/ds-bot/index.js:96:76)
+at start (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:176:8)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:358:5)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/ds-bot/index.js:96:76)
+at start (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:176:8)
+✔ a Session keeps the memory it began with, across restarts, until its snapshot goes (68.057375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: unreadable memory file /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-bh6j3s/memory/bots/b2/MEMORY.md: EISDIR: illegal operation on a directory, read
+at readFileSync (node:fs:483:20)
+at readText (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:143:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:163:23
+at Array.map (<anonymous>)
+at loadScope (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:161:46)
+at addEntryNow (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:561:19)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:555:14
+[ds-bot] ds-bot: unreadable memory file /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-bh6j3s/memory/bots/b2/MEMORY.md: EISDIR: illegal operation on a directory, read
+at readFileSync (node:fs:483:20)
+at sectionRead (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:754:22)
+at memorySection (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:771:18)
+at sectionFor (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:865:23)
+at Object.text (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:895:22)
+at section (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:182:63)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1001:16)
+at async Test.run (node:internal/test_runner/test:1409:7)
+✔ a memory file that cannot be read is left alone, and the section says so (46.097583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a change of role freezes the section again, so its team rule matches the tools (60.36375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ deleting a Bot moves its memory to the archive (51.444958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: provider down
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1073:16)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ the memory panel shows every entry and a summary the Bot's model writes once per change (104.865708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a summary cut off at the output limit is written once more with a bigger budget, never kept half (71.725333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: The model's answer was cut off at 16384 and 32768 output tokens; no complete answer was written
+at oneShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1329:11)
+at async botShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1348:14)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1402:20
+✔ a summary cut off at both budgets keeps the old one and says the reasoning used the budget (96.736125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a gateway that turns an empty reply into a 502 is retried with a bigger budget (76.033541ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ an empty reply without an error is retried with a bigger budget too (72.260625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: aborted
+at oneShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1313:44)
+at async botShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1348:14)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1402:20
+✔ an aborted summary call is not retried (70.16925ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ an auth failure is not retried: only the profile fallback is tried (70.19475ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ an adapter output default leaves room for a larger retry (74.337ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: The provider returned an error (EMPTY_RESPONSE 502): an empty reply
+at providerFailure (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:75:10)
+at oneShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1320:49)
+at async botShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1348:14)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1402:20
+✔ a provider failure on both tries says the provider failed, not that the model thought too long (68.327708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ the panel call asks for the model's lowest thinking level when it has no "off" (140.53625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a summary the Bot's model refuses is written by the profile default model (74.546125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a summary cut off at both budgets on the Bot's model is written by the default model (65.656333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a local agent Bot's memory summary is written by its own CLI and model (72.499792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: local-codex-cli/gpt-5 wrote nothing; no answer was written
+at botShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1344:31)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1402:20
+✔ an empty answer from a local agent Bot's CLI is no summary (45.797917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: Codex CLI is not signed in
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1299:25)
+at Test.runInAsyncScope (node:async_hooks:227:14)
+at Test.run (node:internal/test_runner/test:1402:25)
+at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+at Test.postRun (node:internal/test_runner/test:1542:19)
+at Test.run (node:internal/test_runner/test:1467:12)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a local agent Bot whose CLI fails keeps the failure, and no API model stands in (49.712209ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: memory summary for Writer failed: deepseek/v4: 401: Unauthorized; deepseek/flash: The provider returned an error (SERVER 503): Service Unavailable
+at botShot (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1356:15)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:1402:20
+✔ a summary that failed on both models is tried again once the Bot has another model (99.259458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ "ask or update" falls back to the default model when the Bot's model fails (47.359167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-aPYNUP is open in another dsh (Web or Desktop, pid 67147 on blankdeMacBook-Pro.local). This window shows the team but cannot change it; close the other one and reload.
+✔ "ask or update" answers from the entries and changes them through the same rules (54.551541ms)
+✔ a host that only reads the team shows memory but changes none of it (12.632042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1420:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: the entry looks like a key, token, password, or ID number, which memory never keeps
+[ds-bot] ds-bot: usage could not list the Sessions: TypeError: ctx.sessionController.list is not a function
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/usage.js:427:46
+at async Object.usageView (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/usage.js:513:5)
+at async handle (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:431:21)
+at async Object.fetch (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:1300:22)
+at async call (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:178:22)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1449:18)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: usage could not read 6 Sessions: m1, b2, b3, b4, r1, g3 (first error: TypeError: ctx.sessionController.projections is not a function)
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1456:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1459:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1466:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ when a turn ends, the memory review keeps what the user said, through the same rules (128.641959ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1483:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a group's review keeps what is said there in the group memory, read once for all its members (69.699458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1505:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of group "Launch" got no list of changes from the model: Let me think about that out loud.
+[ds-bot] ds-bot: context check for g2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1512:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1513:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a group review that gets no list of changes is not re-armed by every member's idle (87.619125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1526:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a first group review reads back to the user's line past a round of replies (66.297542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1538:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer got no list of changes from the model: Nothing worth keeping here.
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1545:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ an answer that is no list of changes is said and passed over, never read again (89.821542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1562:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: it names entry 7, which is not listed
+[ds-bot] ds-bot: memory review of Writer left out a change: it names entry 9, which is not listed
+[ds-bot] ds-bot: memory review of Writer left out a change: the entry "The user tells a long story a long story a long story a long story a long story a long story a long story a long story a long story a long story a long story a  …(cut)": An entry holds at most 300 characters; this one has 404. Keep one fact per entry, or save the details as several entries in a topic.
+[ds-bot] ds-bot: memory review of Writer left out a change: it names the topic "C++", which cannot be a topic name
+[ds-bot] ds-bot: memory review of Writer left out a change: the entry looks like a key, token, password, or ID number, which memory never keeps
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1578:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a review keeps what it can, sets aside what memory cannot keep, and says each (93.980042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1589:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: it looks like a key, token, password, or ID number, which memory never keeps
+✔ a malformed change whose secret sits before the words that give it away is not written to the log (70.557708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1601:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: it is not a well-formed change: {"op":"add"}
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1609:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a review saves the well-formed changes of a partly-malformed answer, and says the rest (91.764208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1623:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a backlog past the text limit is reviewed in passes, oldest first (69.514209ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1640:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ an answer past the change limit is kept whole, and the same lines are read once more (63.638792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1658:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ an answer that reaches the change limit exactly is followed by another pass (62.204958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1677:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: the entry "The user tells a long story a long story a long story a long story a long story a long story a long story a long story a long story a long story a long story a  …(cut)": An entry holds at most 300 characters; this one has 404. Keep one fact per entry, or save the details as several entries in a topic.
+✔ a change set aside inside a full answer does not take the ones after it with it (63.909125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1707:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: it is not a well-formed change: {"op":"add"}
+✔ a change set aside is no part of the change limit, so the same lines are not read again for it (63.79675ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1724:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a full MEMORY.md takes a new entry and moves its oldest to a topic (61.789084ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a size counts entry text only and follows the user's setting (76.452459ms)
+✔ a prompt shows what the model window has room for, the newest first, and says the rest (0.335042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1785:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Writer left out a change: it changes an entry the user pinned
+[ds-bot] ds-bot: memory review of Writer left out a change: it changes an entry the user pinned
+✔ an entry has an id, can end on a day, and a pin keeps it from being moved or changed (86.13975ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a running conversation learns of memory changes as a message, and its prompt stays the same (111.159791ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: unreadable memory file /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-ff032P/memory/journal.jsonl: EISDIR: illegal operation on a directory, read
+at readFileSync (node:fs:483:20)
+at readJournal (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:216:14)
+at readTail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:322:24)
+at memoryUpdate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:987:90)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/memory.js:915:20
+at async updateOf (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1804:20)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1837:16)
+at async Test.run (node:internal/test_runner/test:1409:7)
+[ds-bot] ds-bot: memory update for Writer not read: Memory file /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-ff032P/memory/journal.jsonl could not be read (EISDIR). DS Bot leaves it as it is; fix or move the file.
+✔ a running conversation retries an unreadable memory journal on the next step (55.58675ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a topic entry and another group stay out of the memory update (65.192417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a resident update keeps edits to legacy entries that share a short id (53.697916ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a running conversation receives a team entry promoted to and removed from its prompt (68.99275ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ team entries never fall back to the resident layer without always (51.300209ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a topic never shows its expired first entry as a navigation note (41.931333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ topic navigation shares the resident prompt budget (84.433292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for m1 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:1942:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: memory review of Chief left out a change: it changes what every Bot always reads, which only the user does
+[ds-bot] ds-bot: memory review of Chief left out a change: the keeper is in no group named "Launch"
+[ds-bot] ds-bot: memory review of Chief left out a change: there is no Bot named "Nobody"
+✔ the team memory every Bot always reads takes what the user says, and the rest waits in a topic (93.381375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ the panel moves an entry to another memory, whole, and the first memory no longer has it (52.371208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a move keeps the source when the destination already has different metadata (44.821416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ two moves of one entry only write one destination (55.990792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a move can finish when its exact destination copy is already saved (48.542041ms)
+[ds-bot] ds-bot: state write failed: ds-bot: the Bot team file changed under this host's lock
+at ensureLock (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:488:25)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:493:7
+[ds-bot] ds-bot: saving the migrated Bot team failed: ds-bot: the Bot team file changed under this host's lock
+at ensureLock (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:488:25)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:493:7
+[ds-bot] ds-bot: /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-1srujb/state/catalog.sqlite changed while no host held the team; it is adopted and this host's state is kept as /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-1srujb/state.replaced-1796206211513
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ an entry moved out of a private Bot is the only thing of it the shared log sees (83.788292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a turn brings up matching topic entries once, as data, and only from what its Bot may read (171.490125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ auto recall checks every entry against the same day (56.063208ms)
+✔ recall puts the entry that matches best first (0.219083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2128:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a group line that left the room log is still reviewed, opened by its seq, and found (76.466791ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: state write failed: ds-bot: the Bot team file changed under this host's lock
+at ensureLock (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:488:25)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:493:7
+[ds-bot] ds-bot: /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-vTL50s/state/catalog.sqlite changed while no host held the team; it is adopted and this host's state is kept as /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-vTL50s/state.replaced-1796206211915
+[ds-bot] ds-bot: model for Chief not applied: ds-bot: the Bot team file changed under this host's lock
+at ensureLock (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:488:25)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:493:7
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ group search after an upgrade reads the saved full text of a legacy line (104.268791ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2164:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a group review writes only to the group whose conversation it read (80.368459ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a tidy does not retire an entry that changed after the model read it (52.856667ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ the tidy merges and archives within a fifth of the entries, leaves a pin, and a batch undoes whole (79.280167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a tidy keeps its records in the memory folder it tidied (55.116083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a team tidy never offers what every Bot always reads (50.120375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a new entry on a full MEMORY.md moves the oldest in the same change, and the log says so (46.94275ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a full topic continues in a numbered one, and past the last topic the entry goes to MEMORY.md (54.015583ms)
+✔ topic entries that share words with the user's new lines come first (0.2365ms)
+✔ the pill opens the memory that changed last on the host, when one poll brings two (0.07875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2331:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2332:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ the members of a group read its memory in their Sessions there, and no Bot reads it anywhere else (77.070458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ in a group, remember and forget write the group memory unless told otherwise, for any member (66.443958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a group Session gets its group's memory as a message once, and again after a checkpoint condensed it (51.641041ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a group Session frozen with its group's memory in its prompt keeps it there, with no message (45.520875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ deleting a group moves its memory to the archive, with its members' snapshots gone (63.703ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a group's memory panel shows only the group memory, and what the user changes there stays there (75.320083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2472:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2475:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a queued review keeps the group lines that leave the log while it waits (96.90825ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2489:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ what is said after a member leaves is still reviewed, for the group (262.957416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2506:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a group deleted while its review writes keeps no more of it, and its folder stays gone (118.488292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a turn that ends after its member left the group is still reviewed, for the group (75.08075ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g3 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2541:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: context check for g2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2551:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a keeper out of the group during the review keeps the place, and the next keeper reads the lines again (116.371875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2564:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a Bot deleted while its review writes keeps no more of it, and its folder stays gone (80.214875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2578:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a long user message keeps both ends for the review (64.222166ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for g2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2591:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a group deleted before its review keeps nothing more, in no memory (265.240416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2605:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ a first chat review pages back to the user's latest line (88.856292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2621:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-memory-4EPXIf is open in another dsh (Web or Desktop, pid 67147 on blankdeMacBook-Pro.local). This window shows the team but cannot change it; close the other one and reload.
+✔ a chat review reads back to its cursor through every page (71.574458ms)
+✔ a review shows both MEMORY.md files whole, then the newest topic entries that fit (0.230875ms)
+[ds-bot] ds-bot: the other dsh has closed; this one now saves the Bot team
+✔ a turn whose Session moves to a fresh part before its review is still reviewed (240.274417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: context check for b2 failed: TypeError: Cannot read properties of undefined (reading 'seq')
+at lastTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1906:34)
+at checkContext (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1831:9)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1991:12
+at Object.emit (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/fake-ctx.js:76:34)
+at TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/memory.test.js:2666:7)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ config.memoryReview false leaves memory to the Bots' own remember calls (84.617458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ config.memory false leaves the tools, the section, and the panel out (66.881541ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a memory summary names the Bot chat on both of its tries (68.444667ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a memory panel question names the Bot chat (59.165458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a memory review of a Bot chat names that chat and saves its changes (69.8475ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a memory review of a group names the group chat (63.888375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+✔ a memory call names the current part of the Bot chat (37.262709ms)
+✔ the next actual scoped request keeps F1, its source and next action after two compactions (1.771334ms)
+✔ summary generation refuses foreign task history instead of sending it to the summarizer (0.226583ms)
+✔ a late summary cannot overwrite facts after requirements change or the binding closes (0.466584ms)
+✔ missing, failed or unrelated compaction records cannot create a trusted checkpoint (0.232542ms)
+✔ recovery can commit a saved draft after restart only with its matching successful log (0.177292ms)
+✔ an empty or unowned replacement fails explicitly and cannot silently restart the original requirement (0.204375ms)
+✔ unverifiable summaries recover the original read result and retain pending input without foreign records (0.250459ms)
+✔ direct user supplements in an already bound task session get that task scope (0.059959ms)
+✔ raw recovery recognizes a forwarded pending input by originalInputId (0.194125ms)
+✔ checkpoint no-start cannot replace the last verified facts (0.234375ms)
+✔ checkpoint no-range cannot replace the last verified facts (0.167416ms)
+✔ checkpoint no-seqs cannot replace the last verified facts (0.122958ms)
+✔ checkpoint bad-seq cannot replace the last verified facts (0.103583ms)
+✔ checkpoint wrong-endpoints cannot replace the last verified facts (0.101958ms)
+✔ checkpoint wrong-order cannot replace the last verified facts (0.100458ms)
+✔ surface coverage permits higher-seq summaries at older positions (0.071417ms)
+✔ raw recovery deduplicates user, assistant and tool tail plus forwarded history (0.145708ms)
+✔ a complete trustworthy tail can continue without a redundant recovery anchor (0.081417ms)
+✔ new formal tasks never inherit the group member session, even when idle (1.26425ms)
+✔ concurrent deliveries and later supplements reuse one durable work binding (0.181375ms)
+✔ an uncertain creation cannot start another physical session or execution (0.337584ms)
+✔ closed coordination work stays closed and a new appointment has a new identity (0.209084ms)
+✔ invalid membership and stopped tasks are rejected before creating sessions (0.13075ms)
+✔ reloading a ready binding continues it without allocating again (0.154875ms)
+✔ task supplements addressed through the group coordinator resolve to the exact task (0.248792ms)
+✔ related context keeps explicit public source references without importing group history (0.492083ms)
+✔ a switch keeps one work identity and publishes its successor only after preparation (0.595208ms)
+✔ an interrupted switch cannot silently allocate a second successor (0.153042ms)
+✔ task bindings, checkpoint drafts and prepared successors survive the real split storage (34.852542ms)
+✔ a scoped coordination appointment denies its former group manager (0.121667ms)
+✔ concurrent first notices to a replacement coordinator reserve one new appointment (0.458125ms)
+✔ saved missing execution and coordination bindings never allocate replacements (0.143125ms)
+✔ queued allocation attaches the binding to the current round object (0.114584ms)
+✔ creation cannot publish ready after its round loses the reserved binding reference (0.136875ms)
+✔ handoff wrong-purpose cannot resolve through another coordination binding (0.105667ms)
+✔ handoff wrong-bot cannot resolve through another coordination binding (0.07875ms)
+✔ handoff closed cannot resolve through another coordination binding (0.050292ms)
+✔ handoff wrong-appointment cannot resolve through another coordination binding (0.047ms)
+✔ legacy binding omission and explicit null survive split storage exactly (25.677959ms)
+ℹ tests 174
+ℹ suites 0
+ℹ pass 174
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9356.962042

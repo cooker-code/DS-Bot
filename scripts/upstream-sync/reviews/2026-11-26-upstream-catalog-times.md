@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-catalog-times"
+type: "verification-report"
+title: "上游台账时间列与技能入口回执"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游台账时间列与技能入口回执
 
 记录时间：2026-11-26 13:33 +0800（Asia/Taipei）。本次在`chore/upstream-catalog-times`独立工作树，基线951b169e，固定工具候选3370e63c。主目录dev仍只读，不合回；未移植新上游PR、未推进bb1b1592终点。来源仍Fei-Craft/DS-Bot（原Fei2411/DS-Bot，同仓库ID1409013846）。

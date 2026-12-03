@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-review"
+type: "verification-report"
+title: "系统架构总览重组与四条批注处理"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+---
 # 系统架构总览重组与四条批注处理
 
 - 日期：2026-11-27（Asia/Taipei）。

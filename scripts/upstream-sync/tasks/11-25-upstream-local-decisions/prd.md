@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-prd"
+type: "task-spec"
+title: "上游协作、设置与二开缺陷报告适配"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游协作、设置与二开缺陷报告适配
 
 ## 目标与边界

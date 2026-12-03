@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-report"
+type: "verification-report"
+title: "六张原卡恢复记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd"
+---
 # 六张原卡恢复记录
 
 ## 接口与验证

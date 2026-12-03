@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-29-upstream-capture"
+type: "verification-report"
+title: "2026-11-29 上游采集流程与状态修正"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 2026-11-29 上游采集流程与状态修正
 
 ## 用户可见结果

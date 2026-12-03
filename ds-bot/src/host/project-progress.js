@@ -70,6 +70,17 @@ export function recordFormalTurnEnd(card, round, now = Date.now()) {
   return { action: 'none' }
 }
 
+// A recovered execution resumes in the original execution Session, but it must
+// not reuse the already-settled root-work return as evidence for its next
+// conclusion.  The recovery records a durable continuation delivery id; make
+// that id part of the formal-result identity so each resumed conclusion has an
+// independently auditable coordinator delivery.
+export function currentFormalProjectResultId(round) {
+  if (!round?.dispatchId) return
+  const continuation = round.planNode?.continuations?.at(-1)
+  return continuation?.id ? `formal-result:${round.dispatchId}:continuation:${continuation.id}` : `formal-result:${round.dispatchId}`
+}
+
 export function stageFormalProjectResult(card, round, text, now = Date.now()) {
   const lifecycle = card?.lifecycle
   if (lifecycle?.schemaVersion !== 1 || !round?.dispatchId) return

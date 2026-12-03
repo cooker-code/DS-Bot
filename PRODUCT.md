@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-product"
+type: "guide"
+title: "DS Bot Product Context"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # DS Bot Product Context
 
 ## Register

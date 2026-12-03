@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-plan-questions-design"
+type: "guide"
+title: "实现设计"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+---
 # 实现设计
 
 计划使用原卡 extra_json 的 planItemLinks 和 planCarriedRounds 保存跨版本身份及在途引用，原 task_plans/task_round_plans 不改写。完成依据仍为轮次 acceptedAt/artifact，依赖按已认可 round 对照。固定负责人和独立核验约束随身份保留。

@@ -1,0 +1,10 @@
+{
+  "result": "passed",
+  "elapsedOnSeparateLine": true,
+  "themeAndMobile": true,
+  "cleanup": {
+    "browserPid": 71131,
+    "browserExited": true,
+    "leftoverProfiles": []
+  }
+}

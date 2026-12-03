@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-acceptance"
+type: "verification-report"
+title: "独立只读验收回执"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-prd"
+---
 # 独立只读验收回执
 
 日期：2026-11-25。测试者：本会话独立 acceptance agent。固定源码候选：44b3e7997772657e5a0ca1b8910b82c5f0ec83c8。结论：通过，可进入本次日用测试安装；用户验收仍由用户判断。

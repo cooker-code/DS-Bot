@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+type: "task-spec"
+title: "群聊输入区切换为任务补充模式"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 群聊输入区切换为任务补充模式
 
 用户确认聊天内预览的「就地补充」布局：群聊底部只保留一个可见输入框，取消后恢复普通消息输入。

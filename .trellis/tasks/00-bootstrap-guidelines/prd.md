@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-00-bootstrap-guidelines-prd"
+type: "task-spec"
+title: "项目开发指南初始化"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 项目开发指南初始化
 
 ## 目标

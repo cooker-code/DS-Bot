@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-channel-references-command-reference"
+type: "guide"
+title: "命令参考"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-channel-skill"
+---
 # 命令参考
 
 这是 `trellis channel` 子命令的权威当前参考，已根据 `packages/cli/src/commands/channel/` 中的源码验证（`index.ts` 的 Commander 接线和每个子命令处理器）。

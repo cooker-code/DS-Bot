@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-role-definitions-settings-report"
+type: "verification-report"
+title: "成员角色与角色定义：交付记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd"
+---
 # 成员角色与角色定义：交付记录
 
 - 日期：2026-11-30。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-requirement-status-prd"
+type: "task-spec"
+title: "Goal"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # Goal
 
 1. 用户能够区分原始需求、管理员整理后的需求及后续修改，按实际需求版本查阅历史。

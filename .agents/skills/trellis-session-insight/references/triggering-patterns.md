@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-session-insight-references-triggering-patterns"
+type: "guide"
+title: "触发模式"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-session-insight-skill"
+---
 # 触发模式
 
 以下用户原话应让 AI 考虑使用 `trellis mem`。请据此校准直觉：若用户消息符合其中一种模式而你没有使用 `mem`，很可能遗漏了一段显而易见的回忆。模式按表述背后的**意图**而非表面用词分组；相同意图会以不同语言和语气出现。

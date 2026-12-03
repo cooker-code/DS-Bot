@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-design"
+type: "guide"
+title: "技术设计"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd"
+---
 # 技术设计
 
 产品行为与契约以[已定设计](../../plans/2026-11-26-upstream-catalog.md)为准。SQLite使用公共Git目录，来源、分析、用户选择、事件、批次和内部元数据六表；回环有限HTTP不接DSH团队库，不允许任意SQL或自动合并。下面字段与当前契约一致。

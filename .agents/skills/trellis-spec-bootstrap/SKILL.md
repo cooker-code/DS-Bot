@@ -1,6 +1,9 @@
 ---
 name: trellis-spec-bootstrap
 description: "使用平台中立的单 agent workflow 引导项目特定的 Trellis 编码 specs。在创建或刷新 .trellis/spec 指南、通过 GitNexus、ABCoder 或源码检查分析代码库、分解包/层 spec 工作，并编写真正由代码库支撑且没有占位文本的 spec 文档时使用。"
+id: "dsbot-source-agents-skills-trellis-spec-bootstrap-skill"
+type: "skill"
+status: "active"
 ---
 
 # Trellis Spec Bootstarp

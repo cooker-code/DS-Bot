@@ -4,25 +4,26 @@ type: "guide"
 title: DS Bot 项目阅读目录
 status: draft
 parent: "dsbot-project"
-references: [dsbot-specs-index, dsbot-project, dsbot-runtime-flows, dsbot-code-structure, dsbot-features, dsbot-module-team, dsbot-module-collaboration, dsbot-module-tasks, dsbot-module-context, dsbot-module-capabilities, dsbot-module-interface, dsbot-module-engineering, dsbot-adr, dsbot-docs-index, dsbot-document-extraction-report]
+references: [dsbot-specs-index, dsbot-project, dsbot-project-understanding, dsbot-node-state-interactions, dsbot-runtime-flows, dsbot-code-structure, dsbot-features, dsbot-module-team, dsbot-module-collaboration, dsbot-module-tasks, dsbot-module-context, dsbot-module-capabilities, dsbot-module-interface, dsbot-module-engineering, dsbot-adr, dsbot-docs-index, dsbot-document-extraction-report]
 ---
 
 # DS Bot 项目阅读目录
 
-第一次阅读按“项目总览 → 系统架构 → 核心模块 → 相关决策与资料”展开。本页只安排阅读顺序；现有[项目文档导航](README.md)继续承担 architecture、standards、adr、docs、ideas、tasks、skills 七类入口，并在七类之前直属显示普通文件 AGENTS.md，正文与稳定身份沿用原文件。
+第一次阅读按“主链路 → 运行交互 → 节点状态 → 数据保存 → 代码实现”展开，先走完一个具体需求。完整五篇阅读顺序见[文档导航](README.md#深入理解当前实现)，[docs](../docs/README.md)也指向同一组正文。下面的模块、规范与历史资料供第二遍按问题查阅；七类目录与现有文档身份继续保留。
 
 ## 1. 项目总览
 
 | 文档 | 解决的问题 |
 | --- | --- |
 | [系统总览、目标与边界](goal-and-requirements.md) | DS Bot 为谁提供什么能力，插件与 DSH 宿主各负责什么，哪些约束必须遵守？ |
-| [从源码理解项目现状](project-understanding.md) | Bot、群、任务卡和会话分别是什么，已有机制与尚未决定的方向建议如何区分？ |
+| [项目主链路：从需求到交付](project-understanding.md) | Bot、群、任务卡和会话分别是什么，一项需求怎样推进到有证据的交付？ |
 
 ## 2. 系统架构
 
 | 文档 | 解决的问题 |
 | --- | --- |
 | [运行边界、任务流程与交互时序](runtime-flows.md) | 实际组件运行在哪里，界面请求、模型执行、自动派工、结果回传与数据保存怎样衔接？ |
+| [主链路节点状态与交互](docs/node-state-interactions.md) | 问题、计划节点、轮次、投递、会话、提交、复核、集成、终验和恢复各自怎样变化？ |
 | [代码结构与装配关系](code-structure.md) | DSH 怎样加载插件，宿主模块与客户端如何装配，修改行为应从哪个入口追踪？ |
 | [当前数据库设计](database-design.md) → [表与字段字典](database-tables.md) | 团队、Bot、群和任务怎样持久化，哪些关系是物理外键，字段归属是什么？ |
 | [项目目录与文件归属](architecture.md) | 源码、生成物、设计、任务证据和本地运行数据分别保存在哪里？ |

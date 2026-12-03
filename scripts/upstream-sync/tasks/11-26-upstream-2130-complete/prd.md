@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-prd"
+type: "task-spec"
+title: "完整适配 PR2130 协作流程"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 完整适配 PR2130 协作流程
 
 ## 目标

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-platform-files-overview"
+type: "guide"
+title: "平台文件概述"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 平台文件概述
 
 Trellis 将相同的本地架构连接到不同的 AI 工具。 `.trellis/` 存储共享的 runtime；平台目录存储定义每个 AI 工具如何进入 Trellis 的适配器文件。

@@ -1,0 +1,32 @@
+
+> ds-bot@0.3.10-local.46 test
+> node scripts/test-files.mjs test/task-session-checkpoint.test.js
+
+✔ the next actual scoped request keeps F1, its source and next action after two compactions (2.194584ms)
+✔ summary generation refuses foreign task history instead of sending it to the summarizer (0.302042ms)
+✔ a late summary cannot overwrite facts after requirements change or the binding closes (0.842584ms)
+✔ missing, failed or unrelated compaction records cannot create a trusted checkpoint (0.169083ms)
+✔ recovery can commit a saved draft after restart only with its matching successful log (0.172584ms)
+✔ an empty or unowned replacement fails explicitly and cannot silently restart the original requirement (0.224833ms)
+✔ unverifiable summaries recover the original read result and retain pending input without foreign records (0.268292ms)
+✔ direct user supplements in an already bound task session get that task scope (0.05625ms)
+✔ raw recovery recognizes a forwarded pending input by originalInputId (0.190667ms)
+✔ checkpoint no-start cannot replace the last verified facts (0.259166ms)
+✔ checkpoint no-range cannot replace the last verified facts (0.143583ms)
+✔ checkpoint no-seqs cannot replace the last verified facts (0.124917ms)
+✔ checkpoint bad-seq cannot replace the last verified facts (0.105042ms)
+✔ checkpoint wrong-endpoints cannot replace the last verified facts (0.100708ms)
+✔ checkpoint wrong-order cannot replace the last verified facts (0.081167ms)
+✔ surface coverage permits higher-seq summaries at older positions (0.074708ms)
+✔ raw recovery deduplicates user, assistant and tool tail plus forwarded history (0.180875ms)
+✔ a complete trustworthy tail can continue without a redundant recovery anchor (0.088542ms)
+✔ unscoped automatic memory cannot reintroduce another task history (0.039416ms)
+✔ invalid checkpoint recovery also excludes unscoped automatic memory (0.060167ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.727625

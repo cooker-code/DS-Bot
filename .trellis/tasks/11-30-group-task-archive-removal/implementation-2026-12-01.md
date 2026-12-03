@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-implementation-2026-12-01"
+type: "guide"
+title: "2026-12-01 直接移除讨论归档"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+---
 # 2026-12-01 直接移除讨论归档
 
 ## 本轮要求与边界

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-design"
+type: "guide"
+title: "实施合同"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 实施合同
 
 ## 基线和边界

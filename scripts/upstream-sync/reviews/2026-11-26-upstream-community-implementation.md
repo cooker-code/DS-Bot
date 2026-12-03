@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-community-implementation"
+type: "verification-report"
+title: "社区新功能与设计：采用判断视图实施回执"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 社区新功能与设计：采用判断视图实施回执
 
 记录时间：**2026-11-26 14:33 +0800（Asia/Taipei）**。目标是让用户知道upstream新增或改变了什么能力，理解用途、场景、限制和本地差异，进而决定是否加入自己的代码。用户已明确批准两个展示入口、SQLite增量和技能更新；以下记录实际实现、自动检查和独立复核，最终用户验收另行判断。

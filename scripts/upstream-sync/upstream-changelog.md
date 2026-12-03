@@ -4,6 +4,7 @@ type: audit-log
 title: 上游更新与本地采用记录
 status: draft
 references: [dsbot-upstream]
+parent: "dsbot-docs-index"
 ---
 
 # 上游更新记录

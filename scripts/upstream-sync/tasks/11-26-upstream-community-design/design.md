@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-design"
+type: "guide"
+title: "技术设计"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd"
+---
 # 技术设计
 
 ## 决策路径

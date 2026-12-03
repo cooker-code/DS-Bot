@@ -23,7 +23,8 @@ ThinkRail 在当前集成中提供供人浏览、搜索和编辑的规格面板�
 | `AGENTS.md` | 简短的关键边界和必读入口；专题规则写在所链正文。 |
 | `specs/goal-and-requirements.md` | 系统定位、核心模块、架构边界、通信与任务协作、现行设计导航及维护要求。排期、待办和某次执行进度随任务记录。 |
 | `specs/architecture.md` | 模块与目录职责、文件归属和项目运行边界。 |
-| `specs/project-understanding.md`、`code-structure.md`、`runtime-flows.md` | 分别负责项目现状与方向建议、代码装配与修改入口、跨模块机制与交互时序。 |
+| `specs/project-understanding.md`、`code-structure.md`、`runtime-flows.md` | 分别负责当前需求到交付的主链路、代码装配与重要方法、跨模块机制与交互时序；主链路指南归 docs 阅读分类，架构与实现保留原父链。 |
+| `specs/docs/node-state-interactions.md` | 主链路业务节点的状态、状态拥有者与交接条件，归既有 docs 分类；不另建第二个 docs 导航身份。 |
 | `specs/features/` | 功能边界与源码核验入口、按功能分组的详细设计正文与变更历史。每份设计保持稳定 ID。 |
 | `specs/database-design.md`、`database-tables.md` | 当前数据模型、实际 ER 关系、物理表与字段；数据库操作约束继续由 database.md 负责。 |
 | `specs/git.md`、`design-ui.md`、`database.md`、`development.md`、`release.md`、`upstream.md`、`adr/` | Git、UI、API 与存储、开发验收、发布安装、上游检索及架构决策的规范正文；文件不能只写目录外规范的链接或留待以后补齐。 |

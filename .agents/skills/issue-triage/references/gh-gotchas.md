@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-issue-triage-references-gh-gotchas"
+type: "guide"
+title: "gh 和 GitHub 的坑"
+status: "draft"
+parent: "dsbot-source-agents-skills-issue-triage-skill"
+---
 # gh 和 GitHub 的坑
 
 分诊时踩过的，动手前读一遍。

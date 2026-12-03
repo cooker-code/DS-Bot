@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-dsh-dsh"
+type: "guide"
+title: "DeepSeek Harness（dsh）中的 Trellis"
+status: "draft"
+parent: "dsbot-docs-standards"
+---
 # DeepSeek Harness（dsh）中的 Trellis
 
 dsh 是一个 **class-2 拉取式** Trellis 宿主。它从项目中发现 Trellis 技能，使用原生、可继续的子 Agent 承担隔离的实现和评审角色，并向每个受管理的 shell 暴露稳定的 `DSH_SESSION_ID`。

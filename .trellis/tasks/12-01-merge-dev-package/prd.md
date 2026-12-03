@@ -1,3 +1,12 @@
+---
+id: dsbot-task-merge-dev-package-20261201
+type: task-spec
+title: 全部分支集成与本地打包
+status: draft
+parent: "dsbot-tasks-trellis"
+references: [dsbot-module-engineering, dsbot-release, dsbot-git-workflow]
+---
+
 # 全部分支集成与本地打包
 
 日期：2026-12-01。用户要求将所有开发分支合入 dev 后打包，并明确将各工作树尚未提交的开发代码、文档和任务材料一并提交合入。

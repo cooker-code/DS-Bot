@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-task-handoffs-prd"
+type: "task-spec"
+title: "作业详情中的交接情况"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 作业详情中的交接情况
 
 1. 在需求上方按执行顺序展示交接，每次派工或重试对应一段，使用负责 Bot 当前配置的颜色。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-modules-review"
+type: "verification-report"
+title: "协作模块展开与 A 给 B 派工示例"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+---
 # 协作模块展开与 A 给 B 派工示例
 
 日期：2026-11-28。对应需求：R9.1、R9.2。

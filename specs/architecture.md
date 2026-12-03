@@ -47,7 +47,9 @@ DS-Bot/
 │   ├── README.md                规范导航及维护责任
 │   ├── index.md                 项目总览 → 系统架构 → 模块 → 资料的阅读顺序
 │   ├── project-document-extraction.md 本次抽取的来源清单、核对范围与差异
-│   ├── project-understanding.md 项目现状、对象边界与方向建议
+│   ├── project-understanding.md 当前需求到交付的主链路与对象边界
+│   ├── docs/                   学习资料正文，归既有 docs 阅读入口
+│   │   └── node-state-interactions.md 主链路节点的状态与交互
 │   ├── code-structure.md        代码装配、职责与修改入口
 │   ├── runtime-flows.md         组件关系、任务流程与交互时序
 │   ├── database-design.md       当前数据库模型与 ER 图

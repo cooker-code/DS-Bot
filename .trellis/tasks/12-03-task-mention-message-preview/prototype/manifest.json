@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entry": "prototype/README.md",
+  "preview": "prototype/dark.jpg",
+  "assets": [
+    "prototype/light.jpg",
+    "prototype/before-rc5.jpg"
+  ],
+  "status": "pending_user_approval",
+  "artifact_digest": "sha256:a31e56840b7a9eb8a48f6d66b030f159ed5c0304a012c8dec640ed73a59a1771"
+}

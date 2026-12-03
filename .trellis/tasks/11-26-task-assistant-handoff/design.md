@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-design"
+type: "guide"
+title: "管理员扫描与原卡交接恢复"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-prd"
+---
 # 管理员扫描与原卡交接恢复
 
 接单先保存规范化标题、需求、验收，再尝试交接。卡片不依赖投递成功才保存，也不因失败退出待处理收件列表后失去管理入口。

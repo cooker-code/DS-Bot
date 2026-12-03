@@ -1,0 +1,1443 @@
+
+> ds-bot@0.3.10-local.46 test
+> node scripts/test-files.mjs test/task-sessions.test.js test/task-session-checkpoint.test.js test/project-stop.test.js test/project-handoffs.test.js test/project-execution.test.js test/project-progress.test.js test/task-lifecycle-flow.test.js test/task-lifecycle-git-flow.test.js test/task-flow-reliability.test.js test/work-protocol.test.js test/local-agent-context.test.js test/parallel-parts.test.js test/archived-parts.test.js test/store.test.js test/team-storage.test.js test/split-team-storage.test.js
+
+[ds-bot] ds-bot: group g1, Bot w1, Session gw: workspace association left as recorded: The target working folder is unknown
+✔ opening an earlier part takes it out of the archive and leaves the previous session open (165.974208ms)
+[ds-bot] ds-bot: group g1, Bot w1, Session gw: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: current Session w2 was archived in DSH; taken back out
+[ds-bot] ds-bot: current Session gw was archived in DSH; taken back out
+[ds-bot] ds-bot: current Session g1 was archived in DSH; taken back out
+✔ current team Sessions held archived in DSH are taken back out; earlier parts stay (127.163ms)
+[ds-bot] ds-bot: group g1, Bot w1, Session gw: workspace association left as recorded: The target working folder is unknown
+✔ a current Session archived in DSH while the team runs is taken back out (86.498334ms)
+[ds-bot] ds-bot: group g1, Bot w1, Session gw: workspace association left as recorded: The target working folder is unknown
+✔ opening another session keeps scheduled tasks attached to their session (77.014416ms)
+✔ Devin CLI 3000.12.43, as recorded: context, prompt usage, commands, and its compaction (1.432292ms)
+✔ Codex 0.166, as recorded: the last request is the context, its usage counts apart, compaction is an item (0.577333ms)
+✔ an ACP agent: the context it reports, its compaction on request, and nothing of it in the next answer (196.582291ms)
+✔ an ACP agent that lists no compact command condenses only on its own (37.809ms)
+✔ cancelling an ACP compaction after its prompt ended still cancels the native work (86.41575ms)
+✔ Codex compaction cancellation uses the compaction item turn, including cancellation before it starts (0.354333ms)
+✔ a refused Codex compaction releases a cancellation waiting for its turn id (0.105834ms)
+✔ an accepted Codex compaction releases pending cancellation on exit (33.893166ms)
+✔ an accepted Codex compaction releases pending cancellation on close (33.717834ms)
+✔ an accepted Codex compaction releases pending cancellation on forget (32.655875ms)
+✔ the handoff note is one more prompt in the CLI session; the next turn sends only what is new (34.083875ms)
+✔ a one-off request runs in a session of its own and closes it (33.243125ms)
+✔ a one-off request the CLI refuses ends at once (0.55775ms)
+✔ Codex one-off requests exit their own processes while the conversation keeps its process (138.943375ms)
+✔ disposing the adapter cancels an in-flight Codex one-off and waits for its process to exit (33.378875ms)
+✔ a one-off session that opens after disposal is closed without starting its prompt (0.42925ms)
+✔ overlapping ACP one-off requests retain their shared process until both finish (34.072416ms)
+✔ Codex condenses in a turn of its own and reports what is left (31.38475ms)
+✔ a CLI that says its context is past its window fails the turn as an overflow (0.266334ms)
+✔ past the check line, the steward on the CLI says switch: the CLI writes the note and the part moves on (22.462667ms)
+✔ work still under way: the CLI condenses and the part stays (101.531ms)
+✔ a CLI that condensed without saying how full it is now: still past the line at the next turn, the part moves on (110.479083ms)
+✔ below the check line, a compaction the CLI ran on its own still gets the steward (63.681334ms)
+✔ a CLI that reports nothing about its context is not checked (52.207208ms)
+✔ a note the CLI could not write: the part still moves on, with the package (11.081375ms)
+✔ a busy DSH maintenance owner defers local compaction without scheduling a switch (170.85875ms)
+✔ cancelling local compaction does not trigger a background switch (2.632584ms)
+✔ Antigravity 1.5.9, as recorded: models with per-model thinking levels, context window, commands, permissions, and separate cached usage (1.598334ms)
+✔ dispose() unblocks when a non-isolated ACP ask() is stuck waiting in engine.open() (45.391208ms)
+✔ ask() finishing on a shared ACP engine does not close it underneath an in-flight probeModels() (66.22125ms)
+✔ the window a CLI reports is the one its model card shows (34.240584ms)
+✔ a usage-only report does not hand the previous model's window to the new one (32.027291ms)
+✔ the state lists the live open part and reads its run state, while chatOf stays the current part (133.627ms)
+✔ an earlier part of a background thread reads that thread's history (41.20975ms)
+✔ opening a live part swaps the threads and archives nothing (50.740834ms)
+✔ a new part made while the Bot works starts at once and leaves the running part live (47.667792ms)
+✔ a new part takes a model picked while the part was being made (42.321792ms)
+✔ opening a saved session keeps both running threads and targets Stop by session (63.066125ms)
+[ds-bot] ds-bot: w3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: w3 needs the team tools but its Agent cannot register them yet
+✔ send, answer-question, and view-reply on an earlier segment of an openPart route to that openPart (47.107459ms)
+✔ an idle Bot opens a blank session in its work folder and leaves the old thread readable (41.636417ms)
+✔ batch deletion rejects a foreign or running session before removing any selection (40.665792ms)
+[ds-bot] ds-bot: current Session w1 was archived in DSH; taken back out
+[ds-bot] ds-bot: current Session w4 was archived in DSH; taken back out
+✔ deleting a current and a background session preserves their unselected histories across retries (93.876625ms)
+✔ deleting every session creates one empty replacement and a repeat keeps it (79.339209ms)
+✔ selecting an archived session in a background thread keeps the unrelated foreground history intact (64.608917ms)
+[ds-bot] ds-bot: state write failed: write interrupted
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/parallel-parts.test.js:370:40)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:501:23
+✔ a failed switch restores the archive and leaves the running foreground available for retry (80.896542ms)
+[ds-bot] ds-bot: state write failed: write interrupted
+at rt.teamStorage.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/parallel-parts.test.js:389:40)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:501:23
+✔ a failed deletion write leaves every session available and never archives the selection (53.858125ms)
+✔ the restart pass finishes an interrupted archive without restoring the deleted session (68.612292ms)
+✔ a direct answer in a reused session is included only in the model input for the task that asked (0.887791ms)
+✔ a compacted dispatch restores the screenshot and edited paths and retains only its later steps (0.617375ms)
+✔ reopening the same failed dispatch clears only in-progress todos and corrects its card once (0.354708ms)
+✔ a text-only copy of the same annotation recovers its original image without borrowing another card (0.210875ms)
+✔ reconciliation keeps the live dispatch across a plugin reload and blocks only unconfirmed work (0.48475ms)
+✔ a replacement for an independent reviewer cannot have produced the approved input (0.374542ms)
+✔ scan explains why accepted work is unassigned and the admin retries the original card (5.490458ms)
+✔ a failed delivery preserves normalized content and can be safely retried (1.822625ms)
+✔ restart reconciles an interrupted receipt with durable delivery instead of sending twice (1.861708ms)
+✔ repeated and concurrent retries deliver once (1.290083ms)
+✔ appointment after acceptance wakes the admin on the original card and preserves active work (1.171209ms)
+✔ a busy admin is not interrupted, and receives the recovery after becoming idle (0.586208ms)
+✔ changing the appointed assistant delivers to the new target without creating execution rounds (0.9835ms)
+✔ waiting for user input and finished cards do not get retry notifications (0.5125ms)
+✔ a worker and a different card execution cannot use admin recovery (0.790041ms)
+✔ saved requirements can be handed off when the original history is unavailable (0.857333ms)
+✔ replacing the admin wakes the new admin even if the old notification was delivered (0.587375ms)
+✔ one scan notification covers several unassigned cards without queuing duplicate admin turns (0.543459ms)
+✔ an in-flight delivery does not produce a false unsent notification (0.502083ms)
+✔ missing original sources notify the admin with a non-retryable reason instead of being silently skipped (0.760417ms)
+✔ an invalid assistant binding remains diagnosable but cannot receive a retry (0.489834ms)
+✔ revised card content gets a new delivery while an identical retry reuses its receipt (0.612208ms)
+✔ normalizing and revising the original card preserves requirement versions through retries (0.875125ms)
+✔ new source images preserve their previous version with changed text: false (0.979458ms)
+✔ new source images preserve their previous version with changed text: true (0.666958ms)
+✔ an exhausted old delivery does not suppress recovery of revised requirements (0.77375ms)
+✔ cleanup waits for a paused scan and prevents further recovery writes (0.516125ms)
+✔ formal dispatch persists one delivery obligation for the round and never creates a second one on recovery (0.678166ms)
+✔ a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery (0.12225ms)
+✔ a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending (0.107958ms)
+✔ a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both (0.085542ms)
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (0.374209ms)
+✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.484125ms)
+✔ a restarted outbox settles a previously saved formal result exactly once (0.303ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A27 user stop cancels only its real work, records queued delivery cancellation, and re-verifies an active execution without an assistant (1352.058958ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A27 rejects deleted cards and a different terminal decision instead of reviving them (1325.12475ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A27 user HTTP stop works while the appointed assistant is unavailable and returns the canonical task detail (1328.859042ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A27 stops bound sessions even after their work closed or round was superseded, without cancelling a shared room session (1329.479292ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A27 cancels a shared group session only when its live source proves this stopped task and formal round (1322.1255ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (1320.990375ms)
+✔ the published split schema ships with the plugin (0.918084ms)
+✔ an old submitted code round loads and the next write requires main-branch evidence for review (47.380125ms)
+✔ Finder metadata does not change the team stamp or block opening and saving rooms (44.526125ms)
+✔ bulk import, stable task keys and settings survive publication and recovery (847.54875ms)
+✔ a v1 room upgrades transactionally and keeps plan inputs and old keys across a directory rebuild (141.33225ms)
+✔ a populated v2 room upgrades atomically with its original input, retired round and recovery decision intact (110.54825ms)
+✔ a v4 room keeps its card and branch inventory through rollback, upgrade and rebuild (112.874541ms)
+✔ refresh waits for subscribed consumers and keeps the existing sync callback (27.760375ms)
+✔ after migration the database is authoritative and the legacy snapshot is never refreshed (24.795333ms)
+✔ historical member failures are distinct from interrupted work after loading and saving (41.977125ms)
+✔ metadata-only changes to a room file do not interrupt a required save (41.756458ms)
+✔ a poll cannot consume the next revision before the task change has been saved (19.314708ms)
+✔ a failed transaction rejects and leaves every saved row unchanged (25.558459ms)
+✔ a failed save of host defaults warns, then the next save can retry (18.87725ms)
+✔ malformed state is backed up before a later save (16.501334ms)
+✔ malformed state stays read-only when its backup cannot be copied (1.460125ms)
+✔ a state from a newer version remains untouched (1.178584ms)
+✔ a read error keeps the existing state read-only (0.851959ms)
+✔ refresh adopts a fixed state file and clears read-only mode (18.158583ms)
+✔ a state file changed while the lock was gone is adopted, this host's state kept aside (46.876209ms)
+✔ a changed file is still adopted when keeping this host's state aside fails (22.34175ms)
+✔ a save that takes the lock back adopts a changed file first (32.320875ms)
+✔ a save cannot slip between a reclaim and the adopt it waits on (28.77875ms)
+✔ a save writes the unsaved change when the lock went away but the file did not (19.3205ms)
+✔ a save writes nothing after adopting a file from a newer DS Bot (27.986416ms)
+✔ a save queued before the lock was lost does not write over an outside edit (32.756ms)
+✔ a save paused while another host held the team does not overwrite its final state (22.195ms)
+✔ a changed file is adopted when another host left its lock behind (29.5015ms)
+✔ a reading host takes over the team once the dsh that held it is gone (16.455166ms)
+✔ an unusable state lock warns and keeps the team saving (15.605875ms)
+✔ a queued save rejects after another host takes the lock (17.919125ms)
+✔ a read-only host resolves awaited saves without writing (20.521625ms)
+✔ dispose waits for a pending save and prevents later writes (40.352375ms)
+✔ findBot unquotes a Bot ref before matching the name (20.86725ms)
+✔ indexSessions normalizes missing ids, empty sessionId, switched segments, openParts, and group sessions (34.283459ms)
+✔ waiting input and unapplied answers never appear in readyNodes; adoption is atomic with publication (2.722292ms)
+✔ a waiting decision is history; the original issue controls recovery and wrong-node adoption is rejected (1.416333ms)
+✔ ordinary progress and submit cannot silently consume independent validation fields (2.015917ms)
+✔ save errors distinguish before-mutation, rejected mutation and uncertain storage write (0.309375ms)
+✔ formal coordination follows current unresolved facts and preserves the first auto-accepted result (0.299333ms)
+✔ pre-upgrade settled formal results do not acquire a new delivery obligation (0.085625ms)
+✔ only a persisted completed contract preserves historical answers without inventing adoption (0.608125ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ v1 reception delegates analysis; A08 publishes v2 and durable execution policy without pretending acceptance exists (1192.160792ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ a rejected execution input stays local without creating a coordinator issue (1131.455583ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ independent testing is a separate submitted TODO and only its own receipt completes testing (1148.247791ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ when testing is not applicable, development releases Git work but an unmerged task is not overall complete (1179.671417ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ a saved submit is recovered after restart before its formal root work can be settled (1141.266208ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ a coordinator who also develops receives lifecycle execution in an independent session even while its management session is idle (1150.189708ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ stop cancels the formal execution work and records verified terminal lifecycle state (1148.327959ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A21 requires and records the user final-acceptance decision after execution receipts (1142.416041ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ A21 approval adds the acceptance receipt and completes the lifecycle (1153.77575ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+Switched to a new branch 'feature/report'
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (1699.651083ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Task is waiting: AWAITING_INPUT. Read the saved questions and issues; do not dispatch or create another issue.
+at readinessError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-question-state.js:75:24)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-lifecycle-actions.js:284:35)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✔ critical questions gate publication, native ask_user saves the original card, and adoption resumes once without a second user turn (285.737333ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:453:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ one formal block combines its issue and result; a replacement assistant receives unresolved facts once (248.9275ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: r needs the team tools but its Agent cannot register them yet
+✖ supplements target the original execution without opening another work or result obligation (236.235459ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: saved task action has pending delivery: Simulated notification transport outage
+at f.rt.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:493:51)
+at execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:40)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:494:18)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ a saved block with notification failure remains saved and only its delivery is recovered (219.975416ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✔ parallel execution reads are bound to their own round contract rather than the last round (154.499292ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:521:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: state write failed: Task is waiting: BLOCKED_BY_ISSUE. Read the saved questions and issues; do not dispatch or create another issue.
+at readinessError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-question-state.js:75:24)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-lifecycle-actions.js:284:35)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Task is waiting: BLOCKED_BY_ISSUE. Read the saved questions and issues; do not dispatch or create another issue.
+at readinessError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-question-state.js:75:24)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-lifecycle-actions.js:284:35)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ replacement contract and old issue resolution are committed together without dispatching the old plan (218.930667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:546:17)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ queued blockers are discarded after resolution and cannot replay after a later outbox recovery (247.178375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:573:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:576:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:577:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✖ a result already in the inbox is not delivered twice when saving its coordination receipt fails (253.642625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✔ the actual CLI tools/list retains both checkpoint contracts and clarification identities (181.878792ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ an executor can save a real block while the assistant is unavailable and the later appointee receives it once (276.845458ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:621:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ a persisted result outbox survives restart and follows the new legal assistant once (215.2695ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: r needs the team tools but its Agent cannot register them yet
+✖ a supplement cannot arrive after its original execution closes during attachment preparation (186.683792ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✔ known context and configuration refusals are not_saved without creating internal-fault issues (158.3065ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:671:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: state write failed: Task is waiting: BLOCKED_BY_ISSUE. Read the saved questions and issues; do not dispatch or create another issue.
+at readinessError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-question-state.js:75:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:952:35)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ same recovery request replays its existing successor and changed recovery content is rejected (285.903875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:695:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ a new assistant inherits a resolved blocker whose original round still needs recovery (282.418ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: saved task action has pending delivery: Simulate shutdown after business save
+at f.rt.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:729:51)
+at execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:40)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:730:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session bg: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:279:7
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+✖ a pre-upgrade pending formal result keeps its original caller return after restart (1243.476916ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ block snapshots readable evidence and rejects missing attachments before saving any blocker (224.938959ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:814:9)
+at async Object.tool (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:47:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:776:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: formal project result remains pending: The formal work still has an unresolved question, wait or return obligation.
+at flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:93:81)
+at async advanceTask (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:182:5)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:229:33)
+✖ a completed historical answer survives storage and a new assistant scan without adoption or a new wake (236.052833ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (2578.850708ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The new Session already belongs to another task.
+at fail (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:79:47)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (2547.145625ms)
+✔ the next actual scoped request keeps F1, its source and next action after two compactions (1.444292ms)
+✔ summary generation refuses foreign task history instead of sending it to the summarizer (0.224458ms)
+✔ a late summary cannot overwrite facts after requirements change or the binding closes (0.462084ms)
+✔ missing, failed or unrelated compaction records cannot create a trusted checkpoint (0.254375ms)
+✔ recovery can commit a saved draft after restart only with its matching successful log (0.16825ms)
+✔ an empty or unowned replacement fails explicitly and cannot silently restart the original requirement (0.176208ms)
+✔ unverifiable summaries recover the original read result and retain pending input without foreign records (0.216625ms)
+✔ direct user supplements in an already bound task session get that task scope (0.061166ms)
+✔ new formal tasks never inherit the group member session, even when idle (1.012709ms)
+✔ concurrent deliveries and later supplements reuse one durable work binding (0.156ms)
+✔ an uncertain creation cannot start another physical session or execution (0.321666ms)
+✔ closed coordination work stays closed and a new appointment has a new identity (0.176084ms)
+✔ invalid membership and stopped tasks are rejected before creating sessions (0.125875ms)
+✔ reloading a ready binding continues it without allocating again (0.129541ms)
+✔ task supplements addressed through the group coordinator resolve to the exact task (0.24575ms)
+✔ related context keeps explicit public source references without importing group history (0.461875ms)
+✔ a switch keeps one work identity and publishes its successor only after preparation (0.339625ms)
+✔ an interrupted switch cannot silently allocate a second successor (0.145958ms)
+✔ task bindings, checkpoint drafts and prepared successors survive the real split storage (45.886083ms)
+✖ the installed schema and the proposed split schema both cover the legacy records (42.465334ms)
+✔ all ten tables preserve historical types, map keys, order, empty containers and unknown fields (8.820167ms)
+✔ an incompatible field or lost ownership never publishes a partial import (8.92925ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ delegate, ask and answer keep one work open and return its final reply once (156.516209ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a named delegation replays its receipt without another delivery (40.937875ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a silent note injects a durable message without a work or a new turn (39.193042ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: d needs the team tools but its Agent cannot register them yet
+✔ cancelling one child releases only that wait and suppresses its late result (79.541459ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ questions survive a reload and answers return to the worker original thread (67.505541ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ work controls reject another project scope and never change card acceptance (72.092958ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: d needs the team tools but its Agent cannot register them yet
+✔ project delegation questions and answers carry their original dispatch round (71.116875ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ definitive delivery failures roll back delegation, question and answer so each can retry (97.654875ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ uncertain flush after enqueue keeps one delegation and replays its receipt (44.893917ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ cancel closes unavailable worker sessions and never reopens on a late result (57.143625ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ answer, cancel and completion serialize to one terminal work (62.447042ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ named delegation keeps its identity after the caller thread advances (50.618042ms)
+✔ read-only hosts cannot use any work control or silent note (26.675208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ leaving a group does not prevent its original caller from closing the delegated wait (66.944042ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ closed receipts stay bounded while pruned cancellations still suppress late replies (66.830583ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ legacy child handoffs inherit protocol cancellation without changing standalone handoffs (72.804292ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: d needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ restart resumes active protocol work once in its original background thread and leaves waiting/paused work parked (3388.750458ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: delegated result remains queued: The Bot team cannot be saved after this host stopped.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:459:51)
+at send (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/work-protocol.js:91:126)
+at async drainOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/work-lifecycle.js:105:9)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/work-lifecycle.js:135:7
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ a failed final return survives SQLite restart and is delivered without running the worker again (111.039291ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ useful two-step text work continues; repeated zero-work returns pause and real CLI work resets the pair (153.983833ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ crash after a flushed final result but before clearing outbox reuses its stable delivery identity (76.835417ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ an immediate answer cannot close the worker old question turn before the answer is taken (94.992625ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ a silent child result still releases its parent wait without an ACK loop (78.941916ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ restart while the caller is answering preserves its question identity and unblocks the original work (3428.47225ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ restart with an answer queued resumes only that answer and never duplicates the old worker question turn (3431.871333ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ restart while reading a completed return retains its return identity and never reruns the worker (3396.424709ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ an implicit answer shares the UUID lock with cancellation (211.014333ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ an short answer shares the UUID lock with cancellation (187.943834ms)
+ℹ tests 212
+ℹ suites 0
+ℹ pass 179
+ℹ fail 33
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52623.462417
+
+✖ failing tests:
+
+test at test/project-stop.test.js:65:1
+✖ A27 user stop cancels only its real work, records queued delivery cancellation, and re-verifies an active execution without an assistant (1352.058958ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:25:10)
+      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:61:3)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:67:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/project-stop.test.js:91:1
+✖ A27 rejects deleted cards and a different terminal decision instead of reviving them (1325.12475ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:25:10)
+      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:61:3)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:93:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/project-stop.test.js:101:1
+✖ A27 user HTTP stop works while the appointed assistant is unavailable and returns the canonical task detail (1328.859042ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:25:10)
+      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:61:3)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:103:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/project-stop.test.js:112:1
+✖ A27 stops bound sessions even after their work closed or round was superseded, without cancelling a shared room session (1329.479292ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:25:10)
+      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:61:3)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:114:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/project-stop.test.js:145:1
+✖ A27 cancels a shared group session only when its live source proves this stopped task and formal round (1322.1255ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:25:10)
+      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:61:3)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:147:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/project-stop.test.js:162:1
+✖ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (1320.990375ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:25:10)
+      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:61:3)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:164:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:71:1
+✖ v1 reception delegates analysis; A08 publishes v2 and durable execution policy without pretending acceptance exists (1192.160792ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:92:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:107:1
+✖ a rejected execution input stays local without creating a coordinator issue (1131.455583ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:120:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:130:1
+✖ independent testing is a separate submitted TODO and only its own receipt completes testing (1148.247791ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:146:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:164:1
+✖ when testing is not applicable, development releases Git work but an unmerged task is not overall complete (1179.671417ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:180:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:192:1
+✖ a saved submit is recovered after restart before its formal root work can be settled (1141.266208ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:206:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:220:1
+✖ a coordinator who also develops receives lifecycle execution in an independent session even while its management session is idle (1150.189708ms)
+  Error: same-Bot lifecycle dispatch did not reach an independent session: {"deliveries":{"lifecycle:5e5cd2ac-a132-410e-88c6-98b8ada0116e:round:1:e72ef36f-53cf-4bcf-947a-0af3f6bf3048":{"id":"lifecycle:5e5cd2ac-a132-410e-88c6-98b8ada0116e:round:1:e72ef36f-53cf-4bcf-947a-0af3f6bf3048","kind":"execution","roomId":"r","taskId":"5e5cd2ac-a132-410e-88c6-98b8ada0116e","version":1,"node":1,"round":1,"dispatchId":"e72ef36f-53cf-4bcf-947a-0af3f6bf3048","ownerId":"m","managerSession":"gm","state":"pending","createdAt":1796202585770}},"issues":[{"id":"issue-1","fingerprint":"|||delivery|The new Session already belongs to another task.","state":"open","reason":"The new Session already belongs to another task.","kind":"delivery","evidence":"lifecycle:5e5cd2ac-a132-410e-88c6-98b8ada0116e:round:1:e72ef36f-53cf-4bcf-947a-0af3f6bf3048","openedAt":1796202585809,"openedBy":"system","lastReportedAt":1796202585809,"reportCount":1,"coordinatorId":"m","notification":{"id":"task-issue:5e5cd2ac-a132-410e-88c6-98b8ada0116e:issue-1","state":"delivered","toId":"m","at":1796202585822,"deliveries":{"m":{"at":1796202585822}}}},{"id":"issue-2","fingerprint":"|||delivery|Not sent again: the outcome of request_id \"lifecycle:5e5cd2ac-a132-410e-88c6-98b8ada0116e:round:1:e72ef36f-53cf-4bcf-947a-0af3f6bf3048\" is not known (the delivery failed, or DS Bot restarted while it was in flight), so it was not sent again. Check whether Assistant got it before sending it under a new name.","state":"open","reason":"Not sent again: the outcome of request_id \"lifecycle:5e5cd2ac-a132-410e-88c6-98b8ada0116e:round:1:e72ef36f-53cf-4bcf-947a-0af3f6bf3048\" is not known (the delivery failed, or DS Bot restarted while it was in flight), so it was not sent again. Check whether Assistant got it before sending it under a new name.","kind":"delivery","evidence":"lifecycle:5e5cd2ac-a132-410e-88c6-98b8ada0116e:round:1:e72ef36f-53cf-4bcf-947a-0af3f6bf3048","openedAt":1796202585828,"openedBy":"system","lastReportedAt":1796202585853,"reportCount":2,"coordinatorId":"m","notification":{"id":"task-issue:5e5cd2ac-a132-410e-88c6-98b8ada0116e:issue-2","state":"delivered","toId":"m","at":1796202585841,"deliveries":{"m":{"at":1796202585841}}}}],"round":{"ownerId":"m","plan":"Write the report.","assignedAt":1796202585769,"dispatchId":"e72ef36f-53cf-4bcf-947a-0af3f6bf3048","sessionRouting":"task_binding","planNode":{"version":1,"node":1,"inputs":[]},"lifecycleBinding":{"requirementsVersion":2,"planVersion":1,"stage":"development","itemId":"1:1"},"roleSnapshots":[{"id":"96fa3f20-4fe8-4839-af38-fa11cbd87384","at":1796202585769,"adoptedAt":1796202585769,"botId":"m","roleId":"development","roleVersion":1,"promptId":"builtin:development:1","promptVersion":1,"promptBody":"## 专业执行\n- 只在已准备好的任务上下文中执行。按需记录进展，通过正式提交动作交付固定产物、自检证据和仍存在的限制。\n- 聊天中的完成声明、没有回执的提交说明或自测结果，都不能替代测试、合并或整项任务的完成条件。","description":"按已确认的要求完成开发、文档或调研，提交可核验的产物、自检证据和限制。","protocol":"development","apiActions":["start","checkpoint","submit","block"],"apiStages":["development"],"tools":null,"apiBindingVersion":1,"taskId":"5e5cd2ac-a132-410e-88c6-98b8ada0116e","requirementsVersion":2,"stage":"development","itemId":"1:1","round":1}]}}
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:238:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    [cause]: AssertionError [ERR_ASSERTION]: condition not reached
+        at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+        at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:236:5)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: false,
+      expected: true,
+      operator: '==',
+      diff: 'simple'
+    }
+  }
+
+test at test/task-lifecycle-flow.test.js:255:1
+✖ stop cancels the formal execution work and records verified terminal lifecycle state (1148.327959ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:268:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:276:1
+✖ A21 requires and records the user final-acceptance decision after execution receipts (1142.416041ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:289:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:301:1
+✖ A21 approval adds the acceptance receipt and completes the lifecycle (1153.77575ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:314:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:326:1
+✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (1699.651083ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:352:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:449:1
+✖ one formal block combines its issue and result; a replacement assistant receives unresolved facts once (248.9275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:457:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:474:1
+✖ supplements target the original execution without opening another work or result obligation (236.235459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:482:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:489:1
+✖ a saved block with notification failure remains saved and only its delivery is recovered (219.975416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:498:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:518:1
+✖ replacement contract and old issue resolution are committed together without dispatching the old plan (218.930667ms)
+  Error: Task is waiting: BLOCKED_BY_ISSUE. Read the saved questions and issues; do not dispatch or create another issue.
+      at readinessError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-question-state.js:75:24)
+      at Object.mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-lifecycle-actions.js:284:35)
+      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+      at file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28 {
+    code: 'TASK_NOT_READY',
+    phase: 'input',
+    commitState: 'not_saved',
+    readiness: { ready: false, reasons: [ 'BLOCKED_BY_ISSUE' ], questionIds: [], issueIds: [ 'issue-2', 'issue-3', 'issue-4' ], requirementsVersion: 3, planVersion: 1 },
+    action: 'submit_requirements',
+    taskId: 'de0700aa-0482-4561-8339-bc8278b6b9bc',
+    round: undefined
+  }
+
+test at test/task-lifecycle-flow.test.js:541:1
+✖ queued blockers are discarded after resolution and cannot replay after a later outbox recovery (247.178375ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Object.values(f.rt.state.workOutbox).some(item => item.formalCoordination))
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:550:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:561:1
+✖ a result already in the inbox is not delivered twice when saving its coordination receipt fails (253.642625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:578:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:599:1
+✖ an executor can save a real block while the assistant is unavailable and the later appointee receives it once (276.845458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:612:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:616:1
+✖ a persisted result outbox survives restart and follows the new legal assistant once (215.2695ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Object.values(readSplitTeam(join(f.home, 'state')).workOutbox).some(item => item.formalCoordination))
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:623:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:636:1
+✖ a supplement cannot arrive after its original execution closes during attachment preparation (186.683792ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:650:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /destination|changed|valid/i,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:664:1
+✖ same recovery request replays its existing successor and changed recovery content is rejected (285.903875ms)
+  Error: Task is waiting: BLOCKED_BY_ISSUE. Read the saved questions and issues; do not dispatch or create another issue.
+      at readinessError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-question-state.js:75:24)
+      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:952:35)
+      at Object.mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+      at file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28 {
+    code: 'TASK_NOT_READY',
+    phase: 'input',
+    commitState: 'not_saved',
+    readiness: { ready: false, reasons: [ 'BLOCKED_BY_ISSUE' ], questionIds: [], issueIds: [ 'issue-2', 'issue-3', 'issue-4' ], requirementsVersion: 2, planVersion: 1 },
+    action: 'resume',
+    taskId: '0bce292a-7ef0-4ef6-8edf-bac02b926cec',
+    round: 1
+  }
+
+test at test/task-lifecycle-flow.test.js:688:1
+✖ a new assistant inherits a resolved blocker whose original round still needs recovery (282.418ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:706:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:725:1
+✖ a pre-upgrade pending formal result keeps its original caller return after restart (1243.476916ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:68:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:738:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:749:1
+✖ block snapshots readable evidence and rejects missing attachments before saving any blocker (224.938959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:758:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-flow.test.js:768:1
+✖ a completed historical answer survives storage and a new assistant scan without adoption or a new wake (236.052833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'blocked'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:784:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'blocked',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-git-flow.test.js:49:48
+✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (2578.850708ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:25:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:93:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-git-flow.test.js:49:48
+✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (2547.145625ms)
+  AssertionError [ERR_ASSERTION]: condition not reached
+      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:25:10)
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:93:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/team-storage.test.js:15:1
+✖ the installed schema and the proposed split schema both cover the legacy records (42.465334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'group_member_roles',
+      'project_branches',
+      'project_inbox',
+      'role_config_events',
+  ...
+      'task_rounds',
+  +   'task_session_bindings',
+      'tasks'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/team-storage.test.js:32:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'group_member_roles',     'project_branches',
+      'project_inbox',          'role_config_events',
+      'room_member_settings',   'room_members',
+      'room_todos',             'rooms',
+      'task_blocks',            'task_intakes',
+      'task_node_blocks',       'task_notes',
+      'task_plan_dependencies', 'task_plan_nodes',
+      'task_plans',             'task_recovery_decisions',
+      'task_role_snapshots',    'task_round_inputs',
+      'task_round_plans',       'task_rounds',
+      'task_session_bindings',  'tasks'
+    ],
+    expected: [
+      'group_member_roles',     'project_branches',
+      'project_inbox',          'role_config_events',
+      'room_member_settings',   'room_members',
+      'room_todos',             'rooms',
+      'task_blocks',            'task_intakes',
+      'task_node_blocks',       'task_notes',
+      'task_plan_dependencies', 'task_plan_nodes',
+      'task_plans',             'task_recovery_decisions',
+      'task_role_snapshots',    'task_round_inputs',
+      'task_round_plans',       'task_rounds',
+      'tasks'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,59 @@
+{
+  "checked": [
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/prd.md",
+      "id": "dsbot-task-scoped-bot-sessions-20261202",
+      "links": 6,
+      "sha256": "0faee7ff4cecaf9d495f0245144c727aeb35bc95a91f269e672c7a5f45e86cf9"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/design.md",
+      "id": "dsbot-task-scoped-bot-sessions-design-20261202",
+      "links": 5,
+      "sha256": "fc55cba4ffa8783ea7972a9bdf5aa09e0e9b05efec4cab3a944873393de5fb60"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/implement.md",
+      "id": "dsbot-task-scoped-bot-sessions-implementation-20261202",
+      "links": 2,
+      "sha256": "256f75c80f950724e70c476332e00024f624143e13a09b1324042121c7a31412"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/research/findings.md",
+      "id": "dsbot-task-scoped-bot-sessions-research-20261202",
+      "links": 4,
+      "sha256": "6ab1b862ea3143e887d6cae6226f8807c6474b16e6ada4c8a0e2ec14520ca66b"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/research/architecture-review.md",
+      "id": "dsbot-task-scoped-bot-sessions-architecture-review-20261202",
+      "links": 0,
+      "sha256": "a0c7c3aff02be3dbf7edd0993d6f525be6fd2608aec7f4945c81e46903dc4b67"
+    },
+    {
+      "file": "specs/tasks/README.md",
+      "id": "dsbot-docs-tasks",
+      "links": 17,
+      "sha256": "afd015fe3380938b3007a656f9f70d8784888ffa6cb62cc50b97ca67744a5df5"
+    }
+  ],
+  "errors": [],
+  "graphChecks": [
+    {
+      "graph": 1,
+      "nodes": 11,
+      "edges": 12,
+      "decisionDiamonds": 4,
+      "structuralChecks": true
+    },
+    {
+      "graph": 2,
+      "nodes": 14,
+      "edges": 18,
+      "decisionDiamonds": 6,
+      "structuralChecks": true
+    }
+  ],
+  "scope": "真实YAML解析；修改文档ID在工作树Markdown中唯一、关系目标/父链、正文链接/标题锚点、编号及图结构。图文语义另行作者自读；未执行渲染器或产品测试。",
+  "checkerCorrection": "编号检查展开A1–A5等范围；图箭头检查计入带内联节点定义的起点。真实YAML/身份/链接等结果按未变化SHA256复用。"
+}

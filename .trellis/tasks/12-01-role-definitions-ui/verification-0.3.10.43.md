@@ -1,9 +1,10 @@
 ---
 id: delivery-role-settings-0-3-10-43
-type: task-spec
+type: "verification-report"
 title: 共享角色精简与删除的验证和交付记录
 status: draft
 references: [task-role-definitions-ui-1201, dsbot-task-roles, dsbot-tools, dsbot-release]
+parent: "task-role-definitions-ui-1201"
 ---
 
 # 共享角色精简与删除的验证和交付记录

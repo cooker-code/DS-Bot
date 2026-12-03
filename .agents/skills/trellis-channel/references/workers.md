@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-channel-references-workers"
+type: "guide"
+title: "Worker 与 Agent 卡片"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-channel-skill"
+---
 # Worker 与 Agent 卡片
 
 当需要由同级 Agent 独立执行工作，并通过 channel 事件日志回报时，使用 worker。Worker 是挂接到 channel 的已注册子进程（`claude` 或 `codex`）；supervisor 将收件箱消息转发给它，再把其输出转换回 channel 事件。

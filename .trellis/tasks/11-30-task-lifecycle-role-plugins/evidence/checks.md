@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-checks"
+type: "verification-report"
+title: "最终检查摘要"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 最终检查摘要
 
 日期：2026-11-30。固定产品源码：`b326e05ea095a015f9ab61afa62f4a78f41326c9`。协调与集成：Codex 主会话。所有检查在本任务隔离工作树进行，DSH 使用公开 `0.2.2-rc.5` npm 包。

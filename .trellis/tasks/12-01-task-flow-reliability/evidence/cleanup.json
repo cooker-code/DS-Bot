@@ -1,0 +1,76 @@
+{
+  "result": "passed",
+  "benches": [
+    {
+      "name": "flow-reliability-1201",
+      "processGroups": [
+        38654,
+        38651
+      ],
+      "ownedProcesses": [
+        {
+          "pid": 38651,
+          "pgid": 38651,
+          "command": "node"
+        },
+        {
+          "pid": 38654,
+          "pgid": 38654,
+          "command": "node"
+        }
+      ],
+      "remainingProcesses": [],
+      "portsClosed": {
+        "50790": true,
+        "50791": true
+      }
+    },
+    {
+      "name": "flow-baseline-1201",
+      "processGroups": [
+        7322,
+        7319
+      ],
+      "ownedProcesses": [
+        {
+          "pid": 7319,
+          "pgid": 7319,
+          "command": "node"
+        },
+        {
+          "pid": 7322,
+          "pgid": 7322,
+          "command": "node"
+        }
+      ],
+      "remainingProcesses": [],
+      "portsClosed": {
+        "60862": true,
+        "60863": true
+      }
+    }
+  ],
+  "browsers": [
+    {
+      "source": "ui-result.json",
+      "pid": 38222,
+      "exited": true
+    },
+    {
+      "source": "ui-extra-result.json",
+      "pid": 40177,
+      "exited": true
+    },
+    {
+      "source": "ui-visual-result.json",
+      "pid": 71131,
+      "exited": true
+    }
+  ],
+  "newTemporaryProfiles": [],
+  "preexistingProfilesPreserved": 2,
+  "candidateBenchDirectoryRemoved": true,
+  "baselineDirectoryRemoved": true,
+  "ownedVerificationProcessesRemaining": [],
+  "verificationProcessesExited": true
+}

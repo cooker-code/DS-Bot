@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-research-verification"
+type: "verification-report"
+title: "验证记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd"
+---
 # 验证记录
 
 - 首轮相关测试 170/170 通过，覆盖 memory、client-channel 和任务往来组件。

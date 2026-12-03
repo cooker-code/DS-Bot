@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-20-group-members-collapse-evidence-self-test"
+type: "verification-report"
+title: "开发自测"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-20-group-members-collapse-prd"
+---
 # 开发自测
 
 2026-11-20，节点 1 / 轮次 1。基线 e0d0a43ba40721395efd50e644c38ffb76f59dd9。

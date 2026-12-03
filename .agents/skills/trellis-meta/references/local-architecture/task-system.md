@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-task-system"
+type: "guide"
+title: "本地任务系统"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地任务系统
 
 Trellis task 系统完全存储在用户项目中的 `.trellis/tasks/` 下。每个 task 都是一个包含需求、上下文、研究、状态和关系信息的目录。

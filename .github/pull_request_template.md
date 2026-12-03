@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-github-pull-request-template"
+type: "policy"
+title: "pull_request_template"
+status: "draft"
+parent: "dsbot-docs-standards"
+---
 <!--
 Base branch: dev. Hotfixes and releases only: main.
 目标分支选 dev。只有热修和发版才选 main。

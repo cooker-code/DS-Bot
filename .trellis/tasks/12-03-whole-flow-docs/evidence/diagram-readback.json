@@ -1,0 +1,92 @@
+{
+  "review_method": "逐张查看最终 PNG，不以 Mermaid 源码或渲染退出码替代阅读；每项复述图中的起点、交接与结果。",
+  "default_theme": {
+    "reviewed_count": 39,
+    "sources": [
+      {
+        "source": "docs/README.md",
+        "diagrams": [{"number": 1, "purpose": "全套阅读入口和五个主题的先后关系", "readable": true, "finding": "纵向阅读顺序、箭头标签和中文主题均清晰。"}]
+      },
+      {
+        "source": "docs/bot-task-workflow.zh.md",
+        "diagrams": [{"number": 1, "purpose": "需求到用户验收的六段主链摘要", "readable": true, "finding": "横向六段链路、投递义务与完成终点清晰。"}]
+      },
+      {
+        "source": "docs/group-task-routing.zh.md",
+        "diagrams": [{"number": 1, "purpose": "群消息、项目卡、计划节点、轮次和任务会话的路由", "readable": true, "finding": "来源、保存后投递及提交回卡的闭环清晰。"}]
+      },
+      {
+        "source": "specs/project-understanding.md",
+        "diagrams": [
+          {"number": 1, "purpose": "完整主链及异常回原卡", "readable": true, "finding": "主线自上而下，验收决策和红色问题回流可辨。"},
+          {"number": 2, "purpose": "开发、测试、集成与失败回流", "readable": true, "finding": "候选输入、集成条件和返工箭头均可读。"},
+          {"number": 3, "purpose": "现有实现的客户端、宿主、存储和 DSH 边界", "readable": true, "finding": "进程/存储分区与主要调用边均可辨，宽图标签仍完整。"}
+        ]
+      },
+      {
+        "source": "specs/runtime-flows.md",
+        "diagrams": [
+          {"number": 1, "purpose": "客户端、宿主、DSH、模型和存储边界", "readable": true, "finding": "组件边界与写入位置清晰。"},
+          {"number": 2, "purpose": "本地 CLI 外部进程路径", "readable": true, "finding": "CLI 独立进程及适配器回路可读。"},
+          {"number": 3, "purpose": "用户输入与界面主动回读", "readable": true, "finding": "时序参与者、队列请求和 state 轮询清晰。"},
+          {"number": 4, "purpose": "新生命周期卡与历史卡的分界", "readable": true, "finding": "schemaVersion 决策和两条路径清晰。"},
+          {"number": 5, "purpose": "自动派工持久化、投递与开工并行时序", "readable": true, "finding": "保存 round/delivery、flush、sentAt、startedAt 的顺序均可读。"},
+          {"number": 6, "purpose": "完成策略、用户验收和返工", "readable": true, "finding": "各阶段是否必需的分支和问题回原卡清晰。"},
+          {"number": 7, "purpose": "业务保存队列与界面回读", "readable": true, "finding": "save、undo、splitTeamStorage 的边界可读。"},
+          {"number": 8, "purpose": "任务会话 compact、switch 与失败保留", "readable": true, "finding": "checkpoint、transition 和失败分支均清晰。"}
+        ]
+      },
+      {
+        "source": "specs/docs/node-state-interactions.md",
+        "diagrams": [
+          {"number": 1, "purpose": "projectInbox receipt 状态", "readable": true, "finding": "pending/planning/accepted/chat/attached 与图示起止清晰。"},
+          {"number": 2, "purpose": "requirements 阶段状态", "readable": true, "finding": "pending 到 completed 的保存动作清晰。"},
+          {"number": 3, "purpose": "问题派生状态", "readable": true, "finding": "回答、采纳和撤回路径清晰。"},
+          {"number": 4, "purpose": "群管理员受理、委派、澄清和发布时序", "readable": true, "finding": "用户→群管理员→原卡 v1→任务助理的拥有者交接已清晰呈现。"},
+          {"number": 5, "purpose": "计划节点视图与轮次/阻塞关系", "readable": true, "finding": "上下文缺口、ready、轮次状态和红色阻塞节点可辨。"},
+          {"number": 6, "purpose": "projectStatus 投影视图", "readable": true, "finding": "assigned/delivered/active/review 与 blocked/failed/superseded 的区别清晰。"},
+          {"number": 7, "purpose": "delivery 持久状态及有证据恢复", "readable": true, "finding": "pending、红色 blocked/uncertain、核对节点、禁止重投 HOLD 和恢复至 pending 的箭头均可见；先前的边标签重叠已消除。"},
+          {"number": 8, "purpose": "自动投递与执行会话并行时序", "readable": true, "finding": "flush 成功/不确定与 start 写 startedAt 的并行关系清晰。"},
+          {"number": 9, "purpose": "任务会话 binding phase", "readable": true, "finding": "allocating/ready/unknown/closed 及风险色 unknown 清晰。"},
+          {"number": 10, "purpose": "compact 只写 checkpoint", "readable": true, "finding": "不创建 successor、不写 transition 的边界醒目。"},
+          {"number": 11, "purpose": "任务会话 switch 时序", "readable": true, "finding": "handoff、commit、finish 与无法核实的保留分支清晰。"},
+          {"number": 12, "purpose": "测试/开发 result 到认可或替代轮次", "readable": true, "finding": "提交、block、recover 和 approved 分支清晰。"},
+          {"number": 13, "purpose": "开发、独立测试和集成协作", "readable": true, "finding": "固定候选、测试通过/失败、集成回执时序清晰。"},
+          {"number": 14, "purpose": "lifecycle stages 汇总状态", "readable": true, "finding": "pending/running/not_applicable/completed 与红色 blocked/failed、stale 终止投影均可读。"},
+          {"number": 15, "purpose": "用户终验状态", "readable": true, "finding": "approve、return 和修订后新请求回 pending 清晰。"},
+          {"number": 16, "purpose": "lifecycle issue 状态", "readable": true, "finding": "open/decided/waiting/resolved 与 resolutionEvidence 条件清晰。"},
+          {"number": 17, "purpose": "stopProjectTask 停止验证时序", "readable": true, "finding": "取消 pending deliveries、检查活动会话及 verified/uncertain 结果清晰。"}
+        ]
+      },
+      {
+        "source": "specs/code-structure.md",
+        "diagrams": [
+          {"number": 1, "purpose": "宿主内插件装配顺序", "readable": true, "finding": "plugin.apply、createRuntime、模块安装、同步工具范围和 DSH API 的纵向关系清晰。"},
+          {"number": 2, "purpose": "客户端/office 构建与界面加载", "readable": true, "finding": "两类源文件、构建产物及 DSH UI 的关系清晰。"},
+          {"number": 3, "purpose": "一次界面动作到执行会话的调用时序", "readable": true, "finding": "HTTP、业务保存、生命周期推进、投递、回读的参与者和箭头完整。"}
+        ]
+      },
+      {
+        "source": "specs/database-design.md",
+        "diagrams": [
+          {"number": 1, "purpose": "catalog、room、bots 三库的业务定位关系", "readable": true, "finding": "实线 FK 与虚线跨库引用均可辨。"},
+          {"number": 2, "purpose": "room 核心任务/计划 ER", "readable": true, "finding": "任务、计划、节点和依赖的连接标签完整。"},
+          {"number": 3, "purpose": "轮次、输入、block 与恢复 ER", "readable": true, "finding": "round 与 plan/node/block/recovery 的关联清晰。"},
+          {"number": 4, "purpose": "角色定义、群成员角色和任务快照 ER", "readable": true, "finding": "catalog 与 room 的分区、字段和关系可读。"},
+          {"number": 5, "purpose": "保存与账本/DSH 的确认边界", "readable": true, "finding": "队列 mutate、SQLite、ledger、session 的各自确认路径清晰。"}
+        ]
+      }
+    ]
+  },
+  "dark_theme": {
+    "reviewed_count": 6,
+    "sources": [
+      {"source": "specs/project-understanding.md", "numbers": [1, 2, 3], "readable": true, "finding": "深色背景下主链、实现架构及其中文标签、红黄蓝状态色均保持可读。"},
+      {"source": "specs/code-structure.md", "numbers": [1, 2, 3], "readable": true, "finding": "深色背景下装配、构建加载、调用时序的文字与箭头均保持可读。"}
+    ]
+  },
+  "material_findings_and_resolution": [
+    {"finding": "mmdc 11.12.0 未将 stateDiagram-v2 的 classDef/class 呈现为预期颜色，且旧 delivery 图恢复标签重叠。", "resolution": "11 张状态图已改为使用可呈现 classDef 的 flowchart；delivery 图通过核对节点汇合恢复条件，最终 PNG 已逐张复验。"}
+  ],
+  "result": "39 张默认图与 6 张深色关键图均已实际查看；未发现截断、空图、标签不可读或关键箭头遮挡。"
+}

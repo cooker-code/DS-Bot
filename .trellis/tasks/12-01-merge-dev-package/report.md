@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-12-01-merge-dev-package-report"
+type: "verification-report"
+title: "全部分支集成与本地打包回执"
+status: "draft"
+parent: "dsbot-task-merge-dev-package-20261201"
+---
 # 全部分支集成与本地打包回执
 
 日期：2026-12-01。显示版本 **0.3.10.40**；npm 包版本 `0.3.10-local.40`。

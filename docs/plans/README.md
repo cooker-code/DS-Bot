@@ -1,7 +1,14 @@
-# docs/plans：详细设计正文
+---
+id: dsbot-legacy-designs-index
+type: navigation
+title: 功能设计旧路径导航
+status: draft
+references: [dsbot-features, dsbot-thinkrail]
+parent: "dsbot-docs-index"
+---
 
-本目录继续保存已定功能与行为的详细设计：为什么这样做、具体规则、不做什么、已知限制及变更历史。设计文档使用中文。
+# 功能设计已归入 specs
 
-项目目标、设计维护要求、格式和完整索引统一见 [specs/goal-and-requirements.md 的“设计与规划”](../../specs/goal-and-requirements.md#设计与规划)，查找具体主题可直接进入[现行设计索引](../../specs/goal-and-requirements.md#现行设计索引)。新增或修订设计时更新该索引；此文件保留目录入口。
+41 份设计正文已按功能迁至 [specs/features/](../../specs/features/README.md)，原始日期、正文和变更记录在新位置继续维护。本目录只保留旧链接导航，供历史任务和旧引用使用，不再新增设计正文或第二份索引。
 
-`specs/` 与 `docs/` 的分工、Thinkrail 规格关系和架构变化后的更新责任见 [Thinkrail 与规格维护规范](../../specs/thinkrail.md)。上游同步专用材料继续遵循[其目录约定](../../scripts/upstream-sync/README.md)。
+当前功能与源码的对照、设计分组及阅读顺序见[功能入口](../../specs/features/README.md)和[项目阅读入口](../../specs/README.md)。新文件归属见[目录规范](../../specs/architecture.md#5-文档任务材料与证据)，元数据及关系见[ThinkRail 规范](../../specs/thinkrail.md)。上游专项材料继续归 `scripts/upstream-sync/`。

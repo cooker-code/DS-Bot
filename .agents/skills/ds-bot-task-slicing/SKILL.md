@@ -1,3 +1,8 @@
+---
+id: "dsbot-source-agents-skills-ds-bot-task-slicing-skill"
+type: "skill"
+status: "active"
+---
 # 项目任务拆分与交接
 
 ## 受理与归属
@@ -11,6 +16,9 @@
 - 新生命周期卡由任务助理在本群管理会话用 `project_task submit_requirements` 保存需求 v2、验收标准、完整执行链、负责人、显式依赖、Git 策略和 `analysisSources`。先读取 `lifecycleRevision`，只选择已配置且仍在群内的角色成员；分析来源可以是实际启用的 skill、文档或源码，不把 skill 加载写成 Neo4j 查询。旧卡仍按原 `project_task plan` 保存节点，不能未经受控迁移混用两种合同。
 - 新生命周期卡由 `dispatch` 对就绪 item 创建/复用正式轮次并由宿主投递，调用者不得再对同一工作调用 `message_bot`。重复派发返回原回执；投递不明、失败或阻塞先读原回执和 issue，由助理协调。旧卡保留 `dispatch` 后由本群管理会话 `message_bot` 的既有投递步骤，仍须 `taskId,card_round,reply_to=user,request_id`。
 - 执行者在收到派工的会话核对实际工作树、分支、基线和绑定，成功 `start` 才算开工。若 DSH 会话的实际工作目录仍不匹配，先在该派工会话用宿主 `working_directory` 的 `cd` 参数切换到授权工作树的绝对路径，再 `start`；shell 中的 `cd` 只改变子进程，不能修正会话绑定。优先使用项目内已有工作树，保留 Bot 默认目录和其他任务的工作区，仍遵守原目录权限校验。不为显示可见性改从私聊重新派工，也不切换别的任务的工作树。
+
+- 正式协调与执行由宿主分配本任务专用 Session；在实际派工会话继续，不改从 Bot 日用群会话操作。同一工作补充/结果续接原绑定；新任务、重新任命或新正式执行使用新工作绑定，创建结果不明先读 taskSessions 的错误/issue，不重派绕过。
+- 相关前文在受理时用 contextSources 引用原公共群消息序号，保留原决定和来源，不把整个群摘要当成新任务初始输入。压缩后先沿本任务已保存结论与下一步继续，缺证据才补读；重复读取本身不是完成或失败依据。
 
 ## 阻塞、变更与恢复
 

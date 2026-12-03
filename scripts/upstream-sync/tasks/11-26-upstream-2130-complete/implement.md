@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-implement"
+type: "guide"
+title: "实施与验证"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-prd"
+---
 # 实施与验证
 
 1. 完成身份、正式派工、独立后台、工具参数和生命周期。

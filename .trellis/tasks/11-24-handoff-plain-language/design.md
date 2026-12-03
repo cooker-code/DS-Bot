@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-design"
+type: "guide"
+title: "已确认设计"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd"
+---
 # 已确认设计
 
 用户选择：按需解释，点「人话」时生成，保留结果供下次查看。

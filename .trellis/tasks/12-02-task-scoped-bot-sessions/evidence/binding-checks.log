@@ -1,0 +1,34 @@
+
+> ds-bot@0.3.10-local.46 test
+> node scripts/test-files.mjs test/task-sessions.test.js test/task-session-checkpoint.test.js test/team-storage.test.js
+
+✔ the next actual scoped request keeps F1, its source and next action after two compactions (1.672542ms)
+✔ summary generation refuses foreign task history instead of sending it to the summarizer (0.248833ms)
+✔ a late summary cannot overwrite facts after requirements change or the binding closes (0.496125ms)
+✔ missing, failed or unrelated compaction records cannot create a trusted checkpoint (0.253417ms)
+✔ recovery can commit a saved draft after restart only with its matching successful log (0.171375ms)
+✔ an empty or unowned replacement fails explicitly and cannot silently restart the original requirement (0.196625ms)
+✔ unverifiable summaries recover the original read result and retain pending input without foreign records (0.233083ms)
+✔ direct user supplements in an already bound task session get that task scope (0.070208ms)
+✔ new formal tasks never inherit the group member session, even when idle (1.199958ms)
+✔ concurrent deliveries and later supplements reuse one durable work binding (0.167667ms)
+✔ an uncertain creation cannot start another physical session or execution (0.36675ms)
+✔ closed coordination work stays closed and a new appointment has a new identity (0.197625ms)
+✔ invalid membership and stopped tasks are rejected before creating sessions (0.130292ms)
+✔ reloading a ready binding continues it without allocating again (0.142167ms)
+✔ task supplements addressed through the group coordinator resolve to the exact task (0.257375ms)
+✔ related context keeps explicit public source references without importing group history (0.516625ms)
+✔ a switch keeps one work identity and publishes its successor only after preparation (0.352041ms)
+✔ an interrupted switch cannot silently allocate a second successor (0.161458ms)
+✔ task bindings, checkpoint drafts and prepared successors survive the real split storage (48.055375ms)
+✔ the installed schema and the proposed split schema both cover the legacy records (95.984209ms)
+✔ all ten tables preserve historical types, map keys, order, empty containers and unknown fields (11.871583ms)
+✔ an incompatible field or lost ownership never publishes a partial import (12.312333ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 390.772333

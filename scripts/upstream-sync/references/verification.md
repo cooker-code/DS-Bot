@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-references-verification"
+type: "verification-report"
+title: "新包是否正确接入"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # 新包是否正确接入
 
 每批从专用同步分支的 local-changelog.md 和交付包取得四段版本与 npm 版本，使用本批版本作为预期值。验收表分别记录安装内容、运行加载和功能行为，关联同一个包和已验收提交，并登记分支及工作树。候选通过检查或安装到日用 profile 不代表已合回 `dev`，也不授权执行该合并。

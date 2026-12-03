@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-hooks"
+type: "guide"
+title: "更改本地挂钩"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 更改本地挂钩
 
 挂钩是将平台连接到 Trellis 的自动化层。当用户想要更改“何时注入上下文”、“shell commands 如何继承会话”或“在 agent 启动之前读取哪些文件”时，hooks 通常是编辑点。

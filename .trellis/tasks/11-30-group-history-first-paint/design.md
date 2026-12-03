@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-design"
+type: "guide"
+title: "变更边界"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+---
 # 变更边界
 
 当前不足：群讨论回复以单轮请求读取，范围解析多次扫描全账本；EarlierParts挂载立即拉取前一段，partPage先resolveAgent再分页。不能仅凭这些旧路径解释新包现象，先做受控首屏测量和包内容比较。

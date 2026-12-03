@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-contributing"
+type: "policy"
+title: "Contributing to DS Bot"
+status: "draft"
+parent: "dsbot-docs-standards"
+---
 # Contributing to DS Bot
 
 English | [中文](CONTRIBUTING.zh.md)

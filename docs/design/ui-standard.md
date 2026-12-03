@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-docs-design-ui-standard"
+type: "guide"
+title: "UI 设计规范阅读入口"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # UI 设计规范阅读入口
 
 UI 设计规范正文已统一迁至 [specs/design-ui.md](../../specs/design-ui.md)，包括主题、颜色、字体、布局尺寸、圆角、动效、组件、设置文案和可访问性。本页保留旧章节的导航，规则只在 specs 正文维护。

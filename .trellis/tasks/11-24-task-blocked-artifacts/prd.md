@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-prd"
+type: "task-spec"
+title: "普通任务详情中的阻塞与已有文档"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 普通任务详情中的阻塞与已有文档
 
 来源：数据开发群任务 `51847c2b-fba6-460b-80a1-8c9d208a7f70`，用户于 2026-11-24 提供任务详情截图。

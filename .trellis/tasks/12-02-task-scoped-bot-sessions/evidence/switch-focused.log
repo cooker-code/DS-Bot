@@ -1,0 +1,50 @@
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session task-old: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: task-old needs the team tools but its Agent cannot register them yet
+✔ restart task switch from marker-only forwards claimed and queued input once to its own successor (171.8105ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session task-old: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: task-old needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-new needs the team tools but its Agent cannot register them yet
+✔ restart task switch from prepared forwards claimed and queued input once to its own successor (68.309709ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session task-old: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: task-new needs the team tools but its Agent cannot register them yet
+✔ restart task switch from committed forwards claimed and queued input once to its own successor (63.711875ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session task-old: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: task-new needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: input kept in part task-old was not handed on: Simulated finish write rejection
+at rt.finishTaskSessionSwitch (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4770:84)
+at handOnHeld (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1208:32)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4771:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+✔ restart task switch from finish-failure forwards claimed and queued input once to its own successor (78.780167ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session task-closed: workspace association left as recorded: The target working folder is unknown
+✔ a closed task Session stays closed after reindex and retains a claimed pre-step input without waking (74.672666ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session task-old: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: task-new needs the team tools but its Agent cannot register them yet
+✔ input claimed from an old task Session during finish reaches its current target once (63.6165ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 712.320875

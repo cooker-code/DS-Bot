@@ -559,7 +559,7 @@ tags: [database, schema, fields]
 
 ### room task_session_bindings
 
-群库 @room-upgrade 11，主键 binding_id，task_pk 外键连接本库 tasks。UNIQUE(task_pk,bot_id,purpose,work_id) 确保同次正式工作只占一份绑定；session_id 非空时本表唯一。跨群、历史 parts 和待目标的全局冲突由 store.indexSessions 核实，不是跨 SQLite 库外键。
+群库 @room-upgrade 11，主键 binding_id，task_pk 外键连接本库 tasks。UNIQUE(task_pk,bot_id,purpose,work_id) 确保同次正式工作只占一份绑定；session_id 非空时本表唯一。跨群、历史 parts 和待目标的全局冲突由 store.indexSessions 核实，不是跨 SQLite 库外键。此表只保存工作与 Session 的绑定及可核实摘要，不复制 DSH Session 的完整事件；`phase` 也只表示绑定可否用于投递，不能作为项目卡完成状态。
 
 | 字段 | 类型 | 用途与约束 |
 | --- | --- | --- |
@@ -627,4 +627,6 @@ current Session 是绑定真值，round.executionSession、planNode.session、ha
 
 ## 与团队库分开的数据库
 
-`chat-index.sqlite` 的 `messages/lines/marks` 用于聊天索引，其中 `lines` 是 FTS5 虚表；`usage.sqlite` 的 `calls/marks/owners/kinds` 用于模型调用用量。它们各自有存储和迁移策略，不属于上面的团队拆库版本，也不与群库声明跨文件外键。见 [chat-index.js](../ds-bot/src/host/chat-index.js)、[usage.js](../ds-bot/src/host/usage.js)。
+`chat-index.sqlite` 的 `messages/lines/marks` 用于聊天索引，其中 `lines` 是 FTS5 虚表；`usage.sqlite` 的 `calls/marks/owners/kinds` 用于模型调用用量。它们各自有存储和迁移策略，不属于上面的团队拆库版本，也不与群库声明跨文件外键。
+
+此外，`ledger/<book>.jsonl` 是 DS Bot 自己维护的追加账本：群消息和适用的 Bot 往来原文先按 book 写入，送达后另追加事件标记。DSH Session 事件则由宿主保存；`task_session_bindings.session_id` 只引用该会话，任务检查点需要通过 `eventsBackwards` 重新核实。三者的提交边界不同，不能仅因一项已写入就判断任务已执行或已完成。见 [chat-index.js](../ds-bot/src/host/chat-index.js)、[usage.js](../ds-bot/src/host/usage.js)、[ledger.js](../ds-bot/src/host/ledger.js)、[task-checkpoints.js](../ds-bot/src/host/task-checkpoints.js)。

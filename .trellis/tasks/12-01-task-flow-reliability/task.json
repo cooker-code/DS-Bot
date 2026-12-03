@@ -1,0 +1,41 @@
+{
+  "id": "task-flow-reliability",
+  "name": "task-flow-reliability",
+  "title": "任务流程稳定性改进",
+  "description": "按既有设计实现前置问答、统一工具合同与就绪判断、一次回传、协调人承接和交接说明",
+  "status": "completed",
+  "dev_type": "fullstack",
+  "scope": "task-flow-reliability",
+  "package": null,
+  "priority": "P2",
+  "creator": "wangliangbj01",
+  "assignee": "wangliangbj01",
+  "createdAt": "2026-12-01",
+  "completedAt": "2026-12-01",
+  "branch": "dev",
+  "base_branch": "dev",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "specs/features/tasks/2026-12-01-task-flow-reliability.md",
+    ".trellis/tasks/12-01-task-flow-reliability/verification.md",
+    ".trellis/tasks/12-01-task-flow-reliability/delivery-46.md"
+  ],
+  "notes": "按设计完成本地实现与验证，candidate-4 42文件指纹固定；相关回归568/568，lint/build/真实UI/独立复核通过，隔离资源已清理。通用冒烟49通过8个与基线相同的失败单列；未执行日用安装、发布或用户验收。 后续打包验证已授权并完成0.3.10.46本地交付，desktop/web各200文件一致，日用实际加载待下次启动或重启核实。",
+  "meta": {
+    "planning_contract_version": "2",
+    "ui": "true",
+    "interaction_change": "true",
+    "data_model_change": "true",
+    "public_contract_change": "true",
+    "cross_layer_change": "true",
+    "state_lifecycle_change": "true",
+    "security_compatibility_rollout_change": "true",
+    "technical_tradeoff": "true",
+    "planning_tier": "full"
+  }
+}

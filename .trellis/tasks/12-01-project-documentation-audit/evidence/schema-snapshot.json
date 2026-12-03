@@ -1,0 +1,3735 @@
+[
+  {
+    "database": "catalog",
+    "version": 2,
+    "table": "role_api_bindings",
+    "sql": "CREATE TABLE role_api_bindings (\n    role_id TEXT NOT NULL REFERENCES role_definitions(role_id),\n    protocol_version INTEGER NOT NULL,\n    actions_json TEXT NOT NULL CHECK (json_valid(actions_json)),\n    stages_json TEXT NOT NULL CHECK (json_valid(stages_json)),\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),\n    PRIMARY KEY (role_id, protocol_version)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "role_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "protocol_version",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "actions_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "stages_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "role_definitions",
+        "from": "role_id",
+        "to": "role_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_role_api_bindings_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "catalog",
+    "version": 2,
+    "table": "role_config_events",
+    "sql": "CREATE TABLE role_config_events (\n    event_id TEXT PRIMARY KEY NOT NULL,\n    room_id TEXT,\n    entity_type TEXT,\n    entity_id TEXT,\n    version INTEGER,\n    actor TEXT,\n    at INTEGER,\n    before_json TEXT CHECK (before_json IS NULL OR json_valid(before_json)),\n    after_json TEXT CHECK (after_json IS NULL OR json_valid(after_json)),\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "event_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "entity_type",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "entity_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "actor",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "before_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "after_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_role_config_events_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "catalog",
+    "version": 2,
+    "table": "role_definitions",
+    "sql": "CREATE TABLE role_definitions (\n    role_id TEXT PRIMARY KEY NOT NULL,\n    name TEXT,\n    description TEXT,\n    role_version INTEGER,\n    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),\n    source TEXT,\n    protected INTEGER CHECK (protected IN (0, 1)),\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "role_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "name",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "description",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "role_version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "enabled",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "source",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "protected",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_role_definitions_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "catalog",
+    "version": 2,
+    "table": "role_prompt_versions",
+    "sql": "CREATE TABLE role_prompt_versions (\n    role_id TEXT NOT NULL REFERENCES role_definitions(role_id),\n    prompt_id TEXT NOT NULL,\n    version INTEGER NOT NULL,\n    purpose TEXT,\n    body TEXT,\n    source TEXT,\n    created_by TEXT,\n    created_at INTEGER,\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),\n    PRIMARY KEY (role_id, prompt_id, version)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "role_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "prompt_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "version",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 3
+      },
+      {
+        "cid": 3,
+        "name": "purpose",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "body",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "source",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "created_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "created_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "role_definitions",
+        "from": "role_id",
+        "to": "role_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_role_prompt_versions_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "catalog",
+    "version": 2,
+    "table": "room_catalog",
+    "sql": "CREATE TABLE room_catalog (\n    room_id TEXT PRIMARY KEY NOT NULL, -- rooms 的原映射键，也是跨库定位值。\n    team_id INTEGER NOT NULL DEFAULT 1 REFERENCES team_state(singleton), -- 根记录。\n    position INTEGER NOT NULL UNIQUE CHECK (position >= 0), -- 原 rooms 映射中的位置。\n    storage_key TEXT NOT NULL UNIQUE CHECK (length(storage_key) BETWEEN 1 AND 80\n        AND storage_key NOT GLOB '*[^a-z0-9_-]*') -- 由 room_id 编码，定位 rooms/<storage_key>/room.sqlite。\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "team_id",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": "1",
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "storage_key",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "team_state",
+        "from": "team_id",
+        "to": "singleton",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_room_catalog_3",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_room_catalog_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 2,
+        "name": "sqlite_autoindex_room_catalog_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "catalog",
+    "version": 2,
+    "table": "team_state",
+    "sql": "CREATE TABLE team_state (\n    singleton INTEGER PRIMARY KEY CHECK (singleton = 1), -- 本库唯一团队，固定为 1。\n    version INTEGER, -- version · 团队状态格式版本。\n    revision INTEGER, -- revision · 团队状态修订号，随保存推进。\n    workspace_id TEXT, -- workspaceId · DSH 工作区 ID。\n    main_bot_ids_json TEXT CHECK (main_bot_ids_json IS NULL OR json_valid(main_bot_ids_json)), -- mainBotIds · 有序主 Bot 编号列表。\n    private_archives_json TEXT CHECK (private_archives_json IS NULL OR json_valid(private_archives_json)), -- privateArchives · 私有 Bot 的归档及历史会话。\n    agents_json TEXT CHECK (agents_json IS NULL OR json_valid(agents_json)), -- agents · 独立智能体名册。\n    sections_json TEXT CHECK (sections_json IS NULL OR json_valid(sections_json)), -- sections · 侧边栏分组及原排列。\n    capabilities_json TEXT CHECK (capabilities_json IS NULL OR json_valid(capabilities_json)), -- capabilities · 团队能力和条目配置。\n    exchanges_json TEXT CHECK (exchanges_json IS NULL OR json_valid(exchanges_json)), -- exchanges · 旧 Bot 往来记录及缓存。\n    exchange_turns_json TEXT CHECK (exchange_turns_json IS NULL OR json_valid(exchange_turns_json)), -- exchangeTurns · 会话与往来轮次的索引。\n    works_json TEXT CHECK (works_json IS NULL OR json_valid(works_json)), -- works · 已登记的工作交接。\n    abandoned_works_json TEXT CHECK (abandoned_works_json IS NULL OR json_valid(abandoned_works_json)), -- abandonedWorks · 已放弃的工作交接。\n    requests_json TEXT CHECK (requests_json IS NULL OR json_valid(requests_json)), -- requests · 请求去重记录和回执。\n    room_batches_json TEXT CHECK (room_batches_json IS NULL OR json_valid(room_batches_json)), -- roomBatches · 群内批次及恢复信息。\n    questions_json TEXT CHECK (questions_json IS NULL OR json_valid(questions_json)), -- questions · 各会话的提问记录。\n    views_json TEXT CHECK (views_json IS NULL OR json_valid(views_json)), -- views · 各会话展示的视图。\n    closed_cards_json TEXT CHECK (closed_cards_json IS NULL OR json_valid(closed_cards_json)), -- closedCards · 已关闭的界面卡片。\n    prefs_json TEXT CHECK (prefs_json IS NULL OR json_valid(prefs_json)), -- prefs · 团队偏好设置。\n    switching_json TEXT CHECK (switching_json IS NULL OR json_valid(switching_json)), -- switching · 会话分段切换中的状态。\n    computer_json TEXT CHECK (computer_json IS NULL OR json_valid(computer_json)), -- computer · 团队电脑操作配置。\n    connectors_json TEXT CHECK (connectors_json IS NULL OR json_valid(connectors_json)), -- connectors · 连接器设置。\n    connector_requests_json TEXT CHECK (connector_requests_json IS NULL OR json_valid(connector_requests_json)), -- connectorRequests · 连接器授权请求。\n    mail_requests_json TEXT CHECK (mail_requests_json IS NULL OR json_valid(mail_requests_json)), -- mailRequests · 邮件操作请求。\n    secret_requests_json TEXT CHECK (secret_requests_json IS NULL OR json_valid(secret_requests_json)), -- secretRequests · 凭证使用请求记录。\n    im_json TEXT CHECK (im_json IS NULL OR json_valid(im_json)), -- im · 即时通信连接设置。\n    local_agents_json TEXT CHECK (local_agents_json IS NULL OR json_valid(local_agents_json)), -- localAgents · 本地智能体及其会话路由。\n    whale_stored INTEGER CHECK (whale_stored IN (0, 1)), -- whaleStored · 初始角色形象是否已经保存。\n    legacy_main_bot_id TEXT, -- mainBotId · 旧版单主 Bot 编号。\n    legacy_closed_views_json TEXT CHECK (legacy_closed_views_json IS NULL OR json_valid(legacy_closed_views_json)), -- closedViews · 旧版已关闭视图。\n    legacy_btw_cards_json TEXT CHECK (legacy_btw_cards_json IS NULL OR json_valid(legacy_btw_cards_json)), -- btwCards · 旧版旁支对话卡片。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object') -- 仅本层未知扩展属性。\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "singleton",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "revision",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "workspace_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "main_bot_ids_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "private_archives_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "agents_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "sections_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "capabilities_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "exchanges_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "exchange_turns_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "works_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "abandoned_works_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "requests_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "room_batches_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "questions_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "views_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 17,
+        "name": "closed_cards_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 18,
+        "name": "prefs_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 19,
+        "name": "switching_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 20,
+        "name": "computer_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 21,
+        "name": "connectors_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 22,
+        "name": "connector_requests_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 23,
+        "name": "mail_requests_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 24,
+        "name": "secret_requests_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 25,
+        "name": "im_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 26,
+        "name": "local_agents_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 27,
+        "name": "whale_stored",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 28,
+        "name": "legacy_main_bot_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 29,
+        "name": "legacy_closed_views_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 30,
+        "name": "legacy_btw_cards_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 31,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 32,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": []
+  },
+  {
+    "database": "bots",
+    "version": 1,
+    "table": "bots",
+    "sql": "CREATE TABLE bots (\n    bot_id TEXT PRIMARY KEY NOT NULL, -- 原 bots 映射键，继续用于成员及历史引用。\n    position INTEGER NOT NULL UNIQUE CHECK (position >= 0), -- 名册中的原枚举位置。\n    source_id TEXT, -- id · Bot 对象内原有的 ID，独立保留它与映射键的差异。\n    name TEXT, -- name · 显示名称。\n    role TEXT, -- role · 角色标签。\n    instructions TEXT, -- instructions · 角色指令。\n    color TEXT, -- color · 角色颜色。\n    avatar_json TEXT CHECK (avatar_json IS NULL OR json_valid(avatar_json)), -- avatar · 角色形象属性。\n    model TEXT, -- model · Bot 的默认模型，群内覆盖值另存。\n    effort TEXT, -- effort · 推理强度设置。\n    applied_model TEXT, -- appliedModel · 会话上实际应用的模型。\n    applied_effort TEXT, -- appliedEffort · 会话上实际应用的推理强度。\n    section_id TEXT, -- sectionId · 侧边栏分组。\n    work_dir TEXT, -- workDir · Bot 的默认工作目录。\n    created_by TEXT, -- createdBy · 创建者 Bot ID。\n    created_at INTEGER, -- createdAt · 创建时间。\n    capabilities_json TEXT CHECK (capabilities_json IS NULL OR json_valid(capabilities_json)), -- capabilities · Bot 使用的能力列表。\n    permission TEXT, -- permission · 权限预设。\n    pinned INTEGER CHECK (pinned IN (0, 1)), -- pinned · 侧边栏置顶标记。\n    is_private INTEGER CHECK (is_private IN (0, 1)), -- private · 私有 Bot 标记。\n    hidden INTEGER CHECK (hidden IN (0, 1)), -- hidden · 隐藏标记。\n    computer_json TEXT CHECK (computer_json IS NULL OR json_valid(computer_json)), -- computer · 电脑操作权限和应用授权。\n    browser_grants_json TEXT CHECK (browser_grants_json IS NULL OR json_valid(browser_grants_json)), -- browserGrants · 浏览器授权。\n    session_id TEXT, -- sessionId · 当前私聊会话段 ID。\n    segments_json TEXT CHECK (segments_json IS NULL OR json_valid(segments_json)), -- segments · 已归档的会话分段。\n    open_parts_json TEXT CHECK (open_parts_json IS NULL OR json_valid(open_parts_json)), -- openParts · 其他已打开的会话分段。\n    kickoff_json TEXT CHECK (kickoff_json IS NULL OR json_valid(kickoff_json)), -- kickoff · 待投递的首次或变更指令。\n    blocked_json TEXT CHECK (blocked_json IS NULL OR json_valid(blocked_json)), -- blocked · 模型调用阻塞信息。\n    failures_json TEXT CHECK (failures_json IS NULL OR json_valid(failures_json)), -- failures · 记录的会话失败。\n    legacy_lab_json TEXT CHECK (legacy_lab_json IS NULL OR json_valid(legacy_lab_json)), -- lab · 旧版实验室设置。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object') -- 仅本层未知扩展属性。\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "bot_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "source_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "name",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "role",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "instructions",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "color",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "avatar_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "model",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "effort",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "applied_model",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "applied_effort",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "section_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "work_dir",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "created_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "created_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "capabilities_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 17,
+        "name": "permission",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 18,
+        "name": "pinned",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 19,
+        "name": "is_private",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 20,
+        "name": "hidden",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 21,
+        "name": "computer_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 22,
+        "name": "browser_grants_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 23,
+        "name": "session_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 24,
+        "name": "segments_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 25,
+        "name": "open_parts_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 26,
+        "name": "kickoff_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 27,
+        "name": "blocked_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 28,
+        "name": "failures_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 29,
+        "name": "legacy_lab_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 30,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 31,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_bots_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_bots_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "group_member_roles",
+    "sql": "CREATE TABLE group_member_roles (\n    room_id TEXT NOT NULL REFERENCES rooms(room_id), bot_id TEXT NOT NULL, role_id TEXT NOT NULL,\n    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)), assigned_by TEXT, assigned_at INTEGER, config_version INTEGER,\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),\n    PRIMARY KEY (room_id, bot_id, role_id)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "bot_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "role_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 3
+      },
+      {
+        "cid": 3,
+        "name": "enabled",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "assigned_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "assigned_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "config_version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "rooms",
+        "from": "room_id",
+        "to": "room_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_group_member_roles_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "project_branches",
+    "sql": "CREATE TABLE project_branches (\n    repository TEXT NOT NULL, branch TEXT NOT NULL, tip TEXT NOT NULL, commit_at INTEGER NOT NULL, ref_at INTEGER,\n    target TEXT NOT NULL, target_commit TEXT NOT NULL, relation TEXT NOT NULL,\n    work_dir TEXT, missing INTEGER, removed INTEGER, purpose TEXT, prepared_at INTEGER,\n    observed_at INTEGER NOT NULL,\n    PRIMARY KEY (repository, branch)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "repository",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "branch",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "tip",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "commit_at",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "ref_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "target",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "target_commit",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "relation",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "work_dir",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "missing",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "removed",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "purpose",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "prepared_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "observed_at",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_project_branches_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "project_inbox",
+    "sql": "CREATE TABLE project_inbox (\n    intake_id TEXT PRIMARY KEY,\n    through_seq INTEGER NOT NULL,\n    title TEXT NOT NULL,\n    received_at INTEGER NOT NULL,\n    disposition TEXT NOT NULL CHECK (disposition IN ('pending','planning','clarify','chat','accepted','attached')),\n    reason TEXT\n, planning_at INTEGER) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "intake_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "through_seq",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "title",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "received_at",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "disposition",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "reason",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "planning_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_project_inbox_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "role_config_events",
+    "sql": "CREATE TABLE role_config_events (\n    event_id TEXT PRIMARY KEY NOT NULL, room_id TEXT NOT NULL REFERENCES rooms(room_id), entity_type TEXT, entity_id TEXT,\n    version INTEGER, actor TEXT, at INTEGER, before_json TEXT CHECK (before_json IS NULL OR json_valid(before_json)),\n    after_json TEXT CHECK (after_json IS NULL OR json_valid(after_json)),\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "event_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "entity_type",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "entity_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "actor",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "before_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "after_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "rooms",
+        "from": "room_id",
+        "to": "room_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_role_config_events_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "room_member_settings",
+    "sql": "CREATE TABLE room_member_settings (\n    room_id TEXT NOT NULL REFERENCES rooms(room_id), -- 群设置的作用域。\n    bot_id TEXT NOT NULL, -- 原 memberDirs 的映射键，跨库引用 Bot 基础资料。\n    work_dir_rule TEXT NOT NULL DEFAULT 'inherit'\n        CHECK (work_dir_rule IN ('inherit','legacy','override')), -- 继承、旧目录规则或显式群内覆盖。\n    work_dir TEXT, -- 非继承时，路径为自选目录，NULL 表示显式使用团队工作区。\n    dir_position INTEGER CHECK (dir_position >= 0), -- memberDirs 的键序；继承时没有该键。\n    model_override TEXT CHECK (model_override IS NULL OR length(trim(model_override)) > 0), -- 本 Bot 在此群选用的模型引用，NULL 继承 Bot 默认模型。\n    PRIMARY KEY (room_id, bot_id),\n    UNIQUE (room_id, dir_position),\n    CHECK ((work_dir_rule = 'inherit' AND work_dir IS NULL AND dir_position IS NULL)\n        OR (work_dir_rule IN ('legacy','override') AND dir_position IS NOT NULL))\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "bot_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "work_dir_rule",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'inherit'",
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "work_dir",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "dir_position",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "model_override",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "rooms",
+        "from": "room_id",
+        "to": "room_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_room_member_settings_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_room_member_settings_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "room_members",
+    "sql": "CREATE TABLE room_members (\n    room_id TEXT NOT NULL REFERENCES rooms(room_id), -- 成员所属群。\n    position INTEGER NOT NULL CHECK (position >= 0), -- members 原数组下标。\n    bot_id TEXT NOT NULL, -- 原成员 ID，跨库按 bots.bot_id 查基础资料。\n    PRIMARY KEY (room_id, position)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "bot_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "rooms",
+        "from": "room_id",
+        "to": "room_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_room_members_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "room_todos",
+    "sql": "CREATE TABLE room_todos (\n    room_id TEXT NOT NULL REFERENCES rooms(room_id), -- 待办所属群。\n    position INTEGER NOT NULL CHECK (position >= 0), -- 原待办数组下标。\n    todo_id TEXT, -- id · 清单上的原编号。\n    text TEXT, -- text · 一行待办内容。\n    done INTEGER CHECK (done IN (0, 1)), -- done · 完成标记，1 为已勾选，0 为未完成。\n    created_by TEXT, -- createdBy · 创建者标识。\n    created_at INTEGER, -- createdAt · 创建时间。\n    done_by TEXT, -- doneBy · 最后勾选的成员或用户标识。\n    done_at INTEGER, -- doneAt · 勾选时间。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 仅本层未知扩展属性。\n    PRIMARY KEY (room_id, position)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "todo_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "text",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "done",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "created_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "created_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "done_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "done_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "rooms",
+        "from": "room_id",
+        "to": "room_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_room_todos_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "rooms",
+    "sql": "CREATE TABLE rooms (\n    room_id TEXT PRIMARY KEY NOT NULL, -- 原 rooms 映射键，群换段后仍使用。\n    singleton INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (singleton = 1), -- 限制此文件最多保存一个群。\n    source_id TEXT, -- id · 群对象内原有的 ID。\n    name TEXT, -- name · 当前群名。\n    pinned INTEGER CHECK (pinned IN (0, 1)), -- pinned · 侧边栏置顶标记。\n    hidden INTEGER CHECK (hidden IN (0, 1)), -- hidden · 侧边栏隐藏标记。\n    named INTEGER CHECK (named IN (0, 1)), -- named · 是否自定义群名，未指定时按成员自动命名。\n    notice TEXT, -- notice · 群公告全文，保留原有路由标记。\n    admin_bot_id TEXT, -- admin · 群管理员 Bot ID，可为空。\n    mode TEXT, -- mode · 普通消息的回复方式，admin 为管理员优先，everyone 为成员轮流回复。\n    section_id TEXT, -- sectionId · 侧边栏分组 ID。\n    work_dir TEXT, -- workDir · 群共用工作目录。\n    permission TEXT, -- permission · 群会话权限预设。\n    created_by TEXT, -- createdBy · 建群 Bot ID；用户建群时可为 null。\n    created_at INTEGER, -- createdAt · 建群时间。\n    session_id TEXT, -- sessionId · 群当前会话段 ID，宿主在缺键时用群 ID。\n    last_seq INTEGER, -- seq · 群状态已记录的最新消息序号。\n    goal_json TEXT CHECK (goal_json IS NULL OR json_valid(goal_json)), -- goal · 当前群目标及阶段、分工和条件。\n    past_goals_json TEXT CHECK (past_goals_json IS NULL OR json_valid(past_goals_json)), -- pastGoals · 历史群目标，保留顺序。\n    parts_json TEXT CHECK (parts_json IS NULL OR json_valid(parts_json)), -- parts · 群自身的历史会话分段。\n    sessions_json TEXT CHECK (sessions_json IS NULL OR json_valid(sessions_json)), -- sessions · 成员 Bot ID 到当前群会话的映射。\n    segments_json TEXT CHECK (segments_json IS NULL OR json_valid(segments_json)), -- segments · 各成员的历史群会话分段。\n    seen_json TEXT CHECK (seen_json IS NULL OR json_valid(seen_json)), -- seen · 各成员已读的群消息序号。\n    log_json TEXT CHECK (log_json IS NULL OR json_valid(log_json)), -- log · 近期群消息缓存，原文仍可查账本。\n    task_queue_json TEXT CHECK (task_queue_json IS NULL OR json_valid(task_queue_json)), -- taskQueue · 本群等待处理的任务消息。\n    paused_json TEXT CHECK (paused_json IS NULL OR json_valid(paused_json)), -- paused · 暂挂的群调用。\n    idle_paused_json TEXT CHECK (idle_paused_json IS NULL OR json_valid(idle_paused_json)), -- idlePaused · 空闲自动暂停信息。\n    idle_relays INTEGER, -- idleRelays · 空闲期间的转发次数。\n    folder_notice TEXT, -- folderNotice · 已通知过成员的工作目录。\n    legacy_bot_rounds_json TEXT CHECK (legacy_bot_rounds_json IS NULL OR json_valid(legacy_bot_rounds_json)), -- botRounds · 旧版 Bot 回合记录。\n    legacy_late_rounds_json TEXT CHECK (legacy_late_rounds_json IS NULL OR json_valid(legacy_late_rounds_json)), -- lateRounds · 旧版延迟回合记录。\n    legacy_quiet_noticed_json TEXT CHECK (legacy_quiet_noticed_json IS NULL OR json_valid(legacy_quiet_noticed_json)), -- quietNoticed · 旧版安静状态通知标记。\n    legacy_quiet_shown_json TEXT CHECK (legacy_quiet_shown_json IS NULL OR json_valid(legacy_quiet_shown_json)), -- quietShown · 旧版安静状态展示标记。\n    legacy_relays_json TEXT CHECK (legacy_relays_json IS NULL OR json_valid(legacy_relays_json)), -- relays · 旧版转发记录。\n    legacy_relay_limit_json TEXT CHECK (legacy_relay_limit_json IS NULL OR json_valid(legacy_relay_limit_json)), -- relayLimit · 旧版转发上限。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object') -- 仅本层未知扩展属性。\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "singleton",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": "1",
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "source_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "name",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "pinned",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "hidden",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "named",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "notice",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "admin_bot_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "mode",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "section_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "work_dir",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "permission",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "created_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "created_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "session_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "last_seq",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 17,
+        "name": "goal_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 18,
+        "name": "past_goals_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 19,
+        "name": "parts_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 20,
+        "name": "sessions_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 21,
+        "name": "segments_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 22,
+        "name": "seen_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 23,
+        "name": "log_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 24,
+        "name": "task_queue_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 25,
+        "name": "paused_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 26,
+        "name": "idle_paused_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 27,
+        "name": "idle_relays",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 28,
+        "name": "folder_notice",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 29,
+        "name": "legacy_bot_rounds_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 30,
+        "name": "legacy_late_rounds_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 31,
+        "name": "legacy_quiet_noticed_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 32,
+        "name": "legacy_quiet_shown_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 33,
+        "name": "legacy_relays_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 34,
+        "name": "legacy_relay_limit_json",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 35,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 36,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_rooms_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_rooms_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_blocks",
+    "sql": "CREATE TABLE task_blocks (\n    task_pk INTEGER PRIMARY KEY REFERENCES tasks(task_pk), -- 一个任务至多有一份当前阻塞记录。\n    reported_by TEXT, -- by · 阻塞记录来源，如 system。\n    cause TEXT, -- cause · 停止、重启或调用失败等原因。\n    previous_status TEXT, -- from · 阻塞前的任务状态。\n    blocked_at INTEGER, -- at · 发生阻塞的时间。\n    error_code TEXT, -- code · 错误代码。\n    error_status ANY CHECK (typeof(error_status) IN ('null', 'integer', 'text')), -- status · 调用失败返回的原始状态码，保留原类型。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object') -- 仅本层未知扩展属性。\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "reported_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "cause",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "previous_status",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "blocked_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "error_code",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "error_status",
+        "type": "ANY",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "tasks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": []
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_intakes",
+    "sql": "CREATE TABLE task_intakes (\n    task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), -- 收件归属的任务。\n    position INTEGER NOT NULL CHECK (position >= 0), -- intakes 原数组下标。\n    intake_id TEXT NOT NULL, -- 联结 tasks 取 room_id 后，在该群账本定位原消息。\n    PRIMARY KEY (task_pk, position)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "intake_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "tasks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_intakes_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_node_blocks",
+    "sql": "CREATE TABLE task_node_blocks (\n    task_pk INTEGER NOT NULL, round_no INTEGER NOT NULL,\n    blocked_at INTEGER NOT NULL, cause TEXT NOT NULL, reason TEXT NOT NULL,\n    reported_by TEXT NOT NULL, waiting_for TEXT, evidence TEXT, resolved_at INTEGER,\n    PRIMARY KEY (task_pk,round_no),\n    FOREIGN KEY (task_pk,round_no) REFERENCES task_round_plans(task_pk,round_no)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "round_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "blocked_at",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "cause",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "reason",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "reported_by",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "waiting_for",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "evidence",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "resolved_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "task_round_plans",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 1,
+        "table": "task_round_plans",
+        "from": "round_no",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_node_blocks_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_notes",
+    "sql": "CREATE TABLE task_notes (\n    task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), -- 留言所属任务。\n    position INTEGER NOT NULL CHECK (position >= 0), -- 原 notes 数组下标。\n    noted_at INTEGER, -- at · 留言时间。\n    author_id TEXT, -- by · 留言作者标识。\n    text TEXT, -- text · 留言正文。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 仅本层未知扩展属性。\n    PRIMARY KEY (task_pk, position)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "noted_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "author_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "text",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "tasks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_notes_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_plan_dependencies",
+    "sql": "CREATE TABLE task_plan_dependencies (\n    task_pk        INTEGER NOT NULL,\n    plan_version   INTEGER NOT NULL,\n    predecessor_no INTEGER NOT NULL,\n    successor_no   INTEGER NOT NULL,\n    PRIMARY KEY (task_pk, plan_version, predecessor_no, successor_no),\n    FOREIGN KEY (task_pk, plan_version, predecessor_no)\n        REFERENCES task_plan_nodes(task_pk, plan_version, node_no),\n    FOREIGN KEY (task_pk, plan_version, successor_no)\n        REFERENCES task_plan_nodes(task_pk, plan_version, node_no),\n    CHECK (predecessor_no < successor_no)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "plan_version",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "predecessor_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 3
+      },
+      {
+        "cid": 3,
+        "name": "successor_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 4
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "task_plan_nodes",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 1,
+        "table": "task_plan_nodes",
+        "from": "plan_version",
+        "to": "plan_version",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 2,
+        "table": "task_plan_nodes",
+        "from": "successor_no",
+        "to": "node_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 0,
+        "table": "task_plan_nodes",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 1,
+        "table": "task_plan_nodes",
+        "from": "plan_version",
+        "to": "plan_version",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 2,
+        "table": "task_plan_nodes",
+        "from": "predecessor_no",
+        "to": "node_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_plan_dependencies_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_plan_nodes",
+    "sql": "CREATE TABLE task_plan_nodes (\n    task_pk       INTEGER NOT NULL,\n    plan_version  INTEGER NOT NULL,\n    node_no       INTEGER NOT NULL CHECK (typeof(node_no) = 'integer' AND node_no > 0),\n    title         TEXT NOT NULL CHECK (length(trim(title)) > 0),\n    owner_bot_id  TEXT NOT NULL,\n    instructions  TEXT NOT NULL CHECK (length(trim(instructions)) > 0),\n    deliverable   TEXT NOT NULL CHECK (length(trim(deliverable)) > 0),\n    acceptance    TEXT NOT NULL CHECK (length(trim(acceptance)) > 0),\n    repository    TEXT,   -- 工程节点的仓库、基线、工作分支／检出版本、工作目录和环境\n    base_ref      TEXT,\n    work_ref      TEXT,\n    work_dir      TEXT,\n    environment   TEXT,\n    context_gap   TEXT,   -- 管理员已知尚须确认的条件，挂起此节点\n    reuse_round INTEGER, fixed_owner INTEGER CHECK (fixed_owner = 1), independent_review INTEGER CHECK (independent_review = 1), workspace_mode TEXT CHECK (workspace_mode IN ('current','worktree','none')), write_paths TEXT CHECK (write_paths IS NULL OR json_type(write_paths) = 'array'), workspace_reason TEXT, merge_to_dev INTEGER CHECK (merge_to_dev = 1), candidate_commit TEXT, extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),\n    FOREIGN KEY (task_pk,reuse_round) REFERENCES task_rounds(task_pk,round_no),\n    PRIMARY KEY (task_pk, plan_version, node_no),\n    UNIQUE (task_pk, plan_version, node_no, owner_bot_id),\n    FOREIGN KEY (task_pk, plan_version) REFERENCES task_plans(task_pk, plan_version)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "plan_version",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "node_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 3
+      },
+      {
+        "cid": 3,
+        "name": "title",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "owner_bot_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "instructions",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "deliverable",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "acceptance",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "repository",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "base_ref",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "work_ref",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "work_dir",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "environment",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "context_gap",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "reuse_round",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "fixed_owner",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "independent_review",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 17,
+        "name": "workspace_mode",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 18,
+        "name": "write_paths",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 19,
+        "name": "workspace_reason",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 20,
+        "name": "merge_to_dev",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 21,
+        "name": "candidate_commit",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 22,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "task_plans",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 1,
+        "table": "task_plans",
+        "from": "plan_version",
+        "to": "plan_version",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 0,
+        "table": "task_rounds",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 1,
+        "table": "task_rounds",
+        "from": "reuse_round",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_plan_nodes_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_task_plan_nodes_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_plans",
+    "sql": "CREATE TABLE task_plans (\n    task_pk       INTEGER NOT NULL REFERENCES tasks(task_pk),\n    plan_version  INTEGER NOT NULL CHECK (plan_version >= 1),\n    planned_by    TEXT NOT NULL,\n    planned_at    INTEGER NOT NULL,\n    change_reason TEXT, workspace_policy TEXT CHECK (workspace_policy IN ('auto','current','worktree')),\n    PRIMARY KEY (task_pk, plan_version),\n    CHECK (plan_version = 1 OR nullif(trim(change_reason), '') IS NOT NULL)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "plan_version",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "planned_by",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "planned_at",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "change_reason",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "workspace_policy",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "tasks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_plans_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_recovery_decisions",
+    "sql": "CREATE TABLE task_recovery_decisions (\n    task_pk INTEGER NOT NULL, round_no INTEGER NOT NULL, decision_no INTEGER NOT NULL,\n    action TEXT NOT NULL CHECK (action IN ('wait','resume','takeover','replan')),\n    decided_at INTEGER NOT NULL, decided_by TEXT NOT NULL, reason TEXT NOT NULL,\n    next_round INTEGER, owner_id TEXT, artifact TEXT, remaining_checks TEXT,\n    inspection TEXT, eligibility TEXT, worktree_review TEXT, recovery_condition TEXT,\n    source_tree TEXT CHECK (source_tree IS NULL OR json_valid(source_tree)),\n    target_tree TEXT CHECK (target_tree IS NULL OR json_valid(target_tree)),\n    PRIMARY KEY (task_pk,round_no,decision_no),\n    FOREIGN KEY (task_pk,round_no) REFERENCES task_node_blocks(task_pk,round_no),\n    FOREIGN KEY (task_pk,next_round) REFERENCES task_round_plans(task_pk,round_no),\n    CHECK ((action IN ('resume','takeover')) = (next_round IS NOT NULL)),\n    CHECK (next_round IS NULL OR next_round > round_no)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "round_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "decision_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 3
+      },
+      {
+        "cid": 3,
+        "name": "action",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "decided_at",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "decided_by",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "reason",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "next_round",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "owner_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "artifact",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "remaining_checks",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "inspection",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "eligibility",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "worktree_review",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "recovery_condition",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "source_tree",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "target_tree",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "task_round_plans",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 1,
+        "table": "task_round_plans",
+        "from": "next_round",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 0,
+        "table": "task_node_blocks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 1,
+        "table": "task_node_blocks",
+        "from": "round_no",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_recovery_decisions_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_role_snapshots",
+    "sql": "CREATE TABLE task_role_snapshots (\n    snapshot_id TEXT PRIMARY KEY NOT NULL, task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), round_no INTEGER,\n    role_id TEXT, role_version INTEGER, prompt_id TEXT, prompt_version INTEGER, prompt_body TEXT, bot_id TEXT,\n    stage TEXT, item_id TEXT, adopted_at INTEGER,\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "snapshot_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "round_no",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "role_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "role_version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "prompt_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "prompt_version",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "prompt_body",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "bot_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "stage",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "item_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "adopted_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "tasks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_role_snapshots_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_round_inputs",
+    "sql": "CREATE TABLE task_round_inputs (\n    task_pk INTEGER NOT NULL,\n    round_no INTEGER NOT NULL,\n    predecessor_no INTEGER NOT NULL,\n    source_round INTEGER NOT NULL CHECK (source_round < round_no),\n    PRIMARY KEY (task_pk,round_no,predecessor_no),\n    FOREIGN KEY (task_pk,round_no) REFERENCES task_round_plans(task_pk,round_no),\n    FOREIGN KEY (task_pk,source_round) REFERENCES task_round_plans(task_pk,round_no)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "round_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "predecessor_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 3
+      },
+      {
+        "cid": 3,
+        "name": "source_round",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "task_round_plans",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 1,
+        "table": "task_round_plans",
+        "from": "source_round",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 0,
+        "table": "task_round_plans",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 1,
+        "table": "task_round_plans",
+        "from": "round_no",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_round_inputs_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_round_plans",
+    "sql": "CREATE TABLE task_round_plans (\n    task_pk INTEGER NOT NULL,\n    round_no INTEGER NOT NULL,\n    plan_version INTEGER NOT NULL,\n    node_no INTEGER NOT NULL,\n    superseded_by INTEGER,\n    writer_session TEXT,\n    writer_dir TEXT,\n    previous_round INTEGER,\n    completed_checks TEXT,\n    remaining_checks TEXT,\n    checkpoint_artifact TEXT,\n    checkpoint_at INTEGER,\n    late_result TEXT,\n    late_at INTEGER,\n    accepted_at INTEGER,\n    accepted_by TEXT,\n    artifact_ref TEXT, test_feedback TEXT, extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),\n    PRIMARY KEY (task_pk,round_no),\n    FOREIGN KEY (task_pk,previous_round) REFERENCES task_rounds(task_pk,round_no),\n    CHECK (previous_round IS NULL OR previous_round < round_no),\n    FOREIGN KEY (task_pk,superseded_by) REFERENCES task_rounds(task_pk,round_no),\n    CHECK (superseded_by IS NULL OR superseded_by > round_no),\n    FOREIGN KEY (task_pk,round_no) REFERENCES task_rounds(task_pk,round_no),\n    FOREIGN KEY (task_pk,plan_version,node_no) REFERENCES task_plan_nodes(task_pk,plan_version,node_no),\n    CHECK ((accepted_at IS NULL) = (artifact_ref IS NULL) AND (accepted_at IS NULL) = (accepted_by IS NULL))\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "round_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "plan_version",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "node_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "superseded_by",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "writer_session",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "writer_dir",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "previous_round",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "completed_checks",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "remaining_checks",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "checkpoint_artifact",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "checkpoint_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "late_result",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "late_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "accepted_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "accepted_by",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "artifact_ref",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 17,
+        "name": "test_feedback",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 18,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "task_plan_nodes",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 1,
+        "table": "task_plan_nodes",
+        "from": "plan_version",
+        "to": "plan_version",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 0,
+        "seq": 2,
+        "table": "task_plan_nodes",
+        "from": "node_no",
+        "to": "node_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 0,
+        "table": "task_rounds",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 1,
+        "table": "task_rounds",
+        "from": "round_no",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 2,
+        "seq": 0,
+        "table": "task_rounds",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 2,
+        "seq": 1,
+        "table": "task_rounds",
+        "from": "superseded_by",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 3,
+        "seq": 0,
+        "table": "task_rounds",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 3,
+        "seq": 1,
+        "table": "task_rounds",
+        "from": "previous_round",
+        "to": "round_no",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "current_node_round",
+        "unique": 1,
+        "origin": "c",
+        "partial": 1
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_task_round_plans_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "task_rounds",
+    "sql": "CREATE TABLE task_rounds (\n    task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), -- 派工轮次所属任务。\n    round_no INTEGER NOT NULL CHECK (round_no >= 1), -- 从 1 开始，对应原数组下标加一。\n    owner_bot_id TEXT, -- ownerId · 本轮实际执行 Bot 的编号。\n    plan TEXT, -- plan · 本轮方案和交接要求，原值为文字。\n    dispatch_id TEXT, -- dispatchId · 派工编号，关联往来记录的 exchangeId。\n    assigned_at INTEGER, -- assignedAt · 管理员指派的时间。\n    sent_at INTEGER, -- sentAt · 系统记录派工送达的时间。\n    started_at INTEGER, -- startedAt · 执行 Bot 明确确认开工的时间。\n    submitted_at INTEGER, -- submittedAt · 执行 Bot 提交本轮结果的时间。\n    result TEXT, -- result · 本轮产物说明与核验结果。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 仅本层未知扩展属性。\n    PRIMARY KEY (task_pk, round_no)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "round_no",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 2
+      },
+      {
+        "cid": 2,
+        "name": "owner_bot_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "plan",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "dispatch_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "assigned_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "sent_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "started_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "submitted_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "result",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "tasks",
+        "from": "task_pk",
+        "to": "task_pk",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_task_rounds_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ]
+  },
+  {
+    "database": "room",
+    "version": 10,
+    "table": "tasks",
+    "sql": "CREATE TABLE tasks (\n    task_pk INTEGER PRIMARY KEY, -- 库内任务连接键。\n    room_id TEXT NOT NULL REFERENCES rooms(room_id), -- 任务所属群。\n    source_kind TEXT NOT NULL CHECK (source_kind IN ('member', 'project')), -- member 由成员登记，project 由管理员指派。\n    task_id TEXT NOT NULL, -- 原任务映射键，消息和工具继续用它定位。\n    position INTEGER NOT NULL CHECK (position >= 0), -- 在本群同来源映射中的原位置。\n    source_id TEXT, -- id · 任务对象中的原 ID。\n    goal TEXT, -- goal · 成员登记的工作目标或用户编辑后的项目需求。\n    title TEXT, -- title · 项目任务标题。\n    bot_id TEXT, -- botId · 成员任务的登记者及执行者；项目执行者记录在实际轮次。\n    status TEXT, -- status · 当前状态；成员按原值，项目的迁移取值和持久化语义见存储计划。\n    progress TEXT, -- progress · 最近进展文字。\n    started_at INTEGER, -- startedAt · 成员任务开始时间。\n    updated_at INTEGER, -- updatedAt · 成员任务最近更新时间或项目正文最近编辑时间。\n    result TEXT, -- result · 成员任务完成结果。\n    reason TEXT, -- reason · 取消原因。\n    acceptance TEXT, -- acceptance · 项目任务的验收条件。\n    shape_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(shape_json) AND json_type(shape_json) = 'object'), -- 旧属性形态，使用原 JSON 键名。\n    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 仅本层未知扩展属性。\n    UNIQUE (room_id, source_kind, task_id),\n    UNIQUE (room_id, source_kind, position)\n) STRICT",
+    "columns": [
+      {
+        "cid": 0,
+        "name": "task_pk",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "room_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "source_kind",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "task_id",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "position",
+        "type": "INTEGER",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "source_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "goal",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "title",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "bot_id",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "status",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "progress",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "started_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "updated_at",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "result",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "reason",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 15,
+        "name": "acceptance",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 16,
+        "name": "shape_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      },
+      {
+        "cid": 17,
+        "name": "extra_json",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": "'{}'",
+        "pk": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "rooms",
+        "from": "room_id",
+        "to": "room_id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ],
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_tasks_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_tasks_1",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      }
+    ]
+  }
+]

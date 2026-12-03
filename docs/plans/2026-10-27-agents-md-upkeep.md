@@ -1,32 +1,21 @@
-# 从项目工作中提出 AGENTS.md 更新
+---
+id: dsbot-design-pointer-agents-md-upkeep
+type: navigation
+title: "从项目工作中提出 AGENTS.md 更新（旧址导航）"
+status: draft
+references: [dsbot-design-agents-md-upkeep]
+parent: "dsbot-legacy-designs-index"
+---
 
-- 日期：2026-10-27 定行为
-- 代码：`ds-bot/src/host/learning.js`、`src/client/learning-card.js`
+# 设计正文已归位
 
-## 为什么
+本页仅保留旧链接入口。正文已迁至 [从项目工作中提出 AGENTS.md 更新](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md)，后续只维护新位置。当前实现与源码核验范围见 [功能导航](../../specs/features/README.md)。
 
-用户对项目的长期要求、反复纠正和检查步骤适合保存在项目的 `AGENTS.md`，让之后在该文件夹工作的 Bot 都能读取。文件应保持简短、准确；Bot 只能提出有工作证据支持的修改，不能自行写入。
+## 原章节入口
 
-## 已定的行为
-
-- 复用现有学习调度和待审工作记录。一个文件夹每轮最多审阅一次，并汇总其中所有 Bot 的工作。
-- 只审阅 `workFolder` 检查通过，且包含 `.git` 或 `AGENTS.md` 的文件夹。不存在的 `AGENTS.md` 只可在含 `.git` 的文件夹中新建。
-- 默认不修改。候选规则必须适用于大多数后续任务、有证据支持、不显而易见、长期有效，且不能与文件中已有规则重复。
-- 提案只包含 1–3 项精确的整行添加、替换或删除。检查密钥、日期、版本和任务编号；过大的文件、无效或没有实际变化的结果不提出。
-- 提案显示在相关 Bot 的对话卡片中，包含文件夹、逐项差异和理由。只有用户批准后才写入。
-- 批准前重新检查文件是否仍与提案时相同；匹配时在同一文件夹写临时文件并原子替换。文件变化时保留提案，用户可以拒绝。
-- 拒绝的修改按文件夹记录，供之后的审阅参考。`agentsMd: false` 只关闭项目文件审阅，不关闭技能学习。
-
-## 不做什么
-
-- 不自动写入或替换项目文件。
-- 不为普通任务创建定时器，不审阅没有项目标记的文件夹，不将单次任务进展写入 `AGENTS.md`。
-
-## 已知限制
-
-- Bot 是否提出更新取决于模型能否从有限的工作记录中识别出持久、可复用的规则；不确定时应不提出。
-- 只处理符合大小限制且能读取的 `AGENTS.md`。
-
-## 变更
-
-- 2026-10-27：定下项目文件静默审阅、用户审批后原子写入的行为。
+- <a id="从项目工作中提出-agentsmd-更新"></a>[从项目工作中提出 AGENTS.md 更新](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md#从项目工作中提出-agentsmd-更新)
+- <a id="为什么"></a>[为什么](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md#为什么)
+- <a id="已定的行为"></a>[已定的行为](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md#已定的行为)
+- <a id="不做什么"></a>[不做什么](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md#不做什么)
+- <a id="已知限制"></a>[已知限制](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md#已知限制)
+- <a id="变更"></a>[变更](../../specs/features/engineering/2026-10-27-agents-md-upkeep.md#变更)

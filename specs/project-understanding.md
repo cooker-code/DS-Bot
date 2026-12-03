@@ -1,93 +1,156 @@
 ---
 id: dsbot-project-understanding
-type: architecture-design
-title: 从源码理解项目现状与发展主线
+type: guide
+title: 项目主链路：从需求到交付
 status: draft
-parent: dsbot-project
-references: [dsbot-features, dsbot-runtime-flows, dsbot-code-structure, dsbot-database-design, dsbot-architecture, dsbot-implementation-comparison, dsbot-document-extraction-report]
-tags: [onboarding, direction, source-audit]
+parent: dsbot-docs-index
+references: [dsbot-project, dsbot-features, dsbot-runtime-flows, dsbot-node-state-interactions, dsbot-code-structure, dsbot-database-design, dsbot-architecture, dsbot-implementation-comparison, dsbot-document-extraction-report]
+tags: [onboarding, source-audit, workflow]
 ---
 
-# 从源码理解项目现状与发展主线
+# 项目主链路：从需求到交付
 
-DS Bot 的中心是：**让一支持久的 Bot 团队，在 DSH 会话中完成用户需求，并把负责人、执行、产物和验收依据留在原任务里。** 聊天是入口，项目任务是交付主记录，会话负责执行，记忆帮助连续工作。理解这四种对象，再看附加能力，就不容易把项目理解成几十个没有关系的功能。
+**项目的主链路是：用户提出需求，管理员受理并保存原任务，任务助理分析需求和执行计划，宿主按依赖把工作交给 Bot 的独立任务会话；Bot 提交正式产物，系统根据复核、集成及适用的用户终验记录判断整体结果，再回到原群通知用户。**
 
-本文首轮源码核验依据为 2026-12-01 工作树，起始提交 `fe5b74468a2459ec69fe09a6fa93fe4fcc27f02f`、包版本 `0.3.10-local.45`；第 5 节保留该轮整理记录。2026-12-01 本次文档抽取时包清单为 `0.3.10-local.46`，针对关键入口的补充核对、资料版本差异和覆盖范围见[抽取记录](project-document-extraction.md)，不将首轮全部核验项自动延伸到后续候选。
+DeepSeek Harness（DSH）是运行插件的宿主，提供会话、模型调用和工具执行。DS Bot 在其上管理团队、路由、任务及证据。Bot 是持久身份；Session（会话）是承载工作上下文的宿主对象；两者都不能直接当作一个操作系统进程。
 
-这些都是源码结构核对，没有读取日用团队、启动宿主或验证某个已安装版本。下文的“存在”表示找到对应实现，不表示全部使用场景已经运行通过。
+本文按当前工作树解释代码，主线以启用任务管理、已任命有效任务助理的新任务为例。没有助理时会记录缺失并等待处理；没有生命周期记录的历史卡沿原合同执行，见[新旧任务分界](runtime-flows.md#3-新任务与历史任务的分界)。源码核对不代表某个日用实例、远端模型或集成目标已经运行验收。
 
-## 1. 先把四个对象分开
-
-| 对象 | 实际所指 | 生命周期与证据 |
-| --- | --- | --- |
-| Bot | 有 ID、角色说明、模型和权限的持久成员 | Bot 不等于一个操作系统进程；身份跨私聊、群聊和会话换段保留。见 `roster.js`、`store.js`。 |
-| 群 | 一组成员、管理员、任务助理、目录和协作上下文 | 每个成员在本群有自己的 DSH Session（会话）；不是所有成员共享一份模型上下文。见 `groups.js`。 |
-| 项目任务卡 | 一项需求及其计划、执行轮次、阶段事实和验收 | 业务对象是 `room.projectCards`；同卡可以返工多轮。普通发言、委托回传不能直接代替正式提交。见 `project-tasks.js`。 |
-| DSH 会话 | 某个成员实际执行模型和工具的上下文 | 可以排队、并行或换段；旧会话仍是历史。见 `turns.js`、`parts.js`、`threads.js`。 |
-
-源码入口统一见[代码结构](code-structure.md)，正式流程见[运行与交互流程](runtime-flows.md)。
-
-## 2. 功能怎样围绕主线组织
+## 1. 先走完一条需求
 
 ```mermaid
 flowchart TD
-    U["用户：需求与验收意图"] -->|"群聊受理，保存原话 v1"| C["原任务卡"]
-    C -->|"助理分析并提交 v2、计划与政策"| P["计划与正式执行轮次"]
-    P -->|"持久派工，校验开工"| S["Bot 的 DSH 会话"]
-    S -->|"正式提交产物、测试或集成回执"| C
-    C -->|"按必需阶段及用户终验派生"| O["整体结果与证据"]
-    M["上下文接续与长期记忆"] -.->|"支持持续执行"| S
-    A["模型、CLI、技能及外部能力"] -.->|"按授权提供执行手段"| S
-    V["团队界面与查询"] -->|"读取原卡、活动和历史"| C
+    U["用户在群里提出独立交付需求"] -->|"群任务入口转交管理员"| A["1 受理：reply + acceptWork<br/>原卡保存用户原话 v1"]
+    A -->|"delegate，同一张卡"| B["2 分析：任务助理独立协调会话<br/>核对资料、问题、目录与执行边界"]
+    B -->|"submit_requirements"| C["3 发布：需求 v2、验收、计划节点<br/>阶段政策和角色快照"]
+    C -->|"依赖就绪，保存 round + delivery"| D["4 派工：持久投递记录<br/>精确任务会话与稳定请求 ID"]
+    D -->|"message_bot → DSH 输入队列"| E["5 执行：pre-step / start 校验<br/>在绑定的工作目录运行模型和工具"]
+    E -->|"开发／测试 submit；集成 integrate"| F["6 核验：正式结果与阶段回执<br/>放行后续就绪节点"]
+    F -->|"尚有依赖后的工作"| D
+    F -->|"必需节点与阶段均满足"| G{"政策是否要求用户终验？"}
+    G -->|"要求，等待用户决定"| H["7 用户终验：pending → approved / returned"]
+    H -->|"通过，条件仍有效"| I["8 整体完成：派生 overall 状态<br/>保存通知义务并回到管理员／原群"]
+    G -->|"不要求"| I
+    E -->|"执行受阻"| X["原卡问题：保存原因、证据、等待项"]
+    F -->|"复核失败或候选不匹配"| X
+    H -->|"退回"| X
+    X -->|"助理核对，解决条件后恢复／接管／修订"| B
     classDef focus fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    class C,P,S,O focus;
+    classDef pending fill:#fef3c7,stroke:#d97706,color:#78350f;
+    classDef risk fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class A,B,C,D,E,F,I focus;
+    class G,H pending;
+    class X risk;
 ```
 
-图要回答：一项需求的结果应去哪里核对？答案是原卡及其正式记录。记忆和能力为会话提供支持，不能替原卡判断完成；界面也不从一句“完成了”推导验收。主线依据 `project-tasks.js`、`project-progress.js`、`project-plan.js`、`project-lifecycle.js`，其中实际成员执行使用 DSH 公开接口。
+图中 1～8 是阅读步骤，不是数据库里的一组状态枚举。第 6 步可以经历多轮开发、测试和集成；每个计划节点标明自己的阶段和依赖。开发／测试节点通过 `submit` 正式提交；集成节点必须调用 `integrate`，由集成实现写入结果和回执，不能用普通 `submit` 代替。`completionPolicy` 决定哪些阶段必需，非代码任务也使用同一张卡保存调查或文档结果，不必人为增加 Git 集成。跳过一个原本必需的阶段需要对应的用户变更依据，不能靠模型自行改政策。
 
-## 3. 当前代码已经出现的三类边界
+这条链的连接点在源码中分别是：[project-intake.js](../ds-bot/src/host/project-intake.js) 的 `forwardProjectIntake`、[project-tasks.js](../ds-bot/src/host/project-tasks.js) 的 `acceptWork` 和工具分派、[project-handoffs.js](../ds-bot/src/host/project-handoffs.js) 的协调交接、[project-lifecycle-actions.js](../ds-bot/src/host/project-lifecycle-actions.js) 的 `executeLifecycleAction`、[project-progress.js](../ds-bot/src/host/project-progress.js) 的投递与开工检查、[project-lifecycle.js](../ds-bot/src/host/project-lifecycle.js) 的状态派生。
 
-| 范围 | 源码现状 | 发展时应守住的边界 |
+## 2. 用一个例子连接这些步骤
+
+假设用户提出“在任务详情显示开始时间”，验收是“页面显示实际开工时刻，未开工时不显示为已开工”。这是一项可以独立验证的交付，管理员先保存原话 v1，再交给助理。助理核对界面所读字段和开工记录，发布 v2，明确修改位置、可观察结果及计划。
+
+```mermaid
+flowchart LR
+    R["原卡：开始时间需求 v2<br/>验收与阶段政策"] -->|"开发节点就绪"| D["开发节点，负责人 A<br/>执行轮次 1，提交固定产物"]
+    D -->|"开发回执有效"| T["测试节点，负责人 B<br/>按政策复核同一份候选"]
+    T -->|"若要求集成，且有目标授权"| M["集成节点<br/>核对候选与目标，保存实际回执"]
+    T -->|"集成不适用且理由已保存"| P["核对所有必需阶段<br/>与用户终验政策"]
+    M -->|"有效回执"| P
+    P -->|"条件满足"| O["原卡派生整体结果<br/>向用户说明证据"]
+    T -->|"开始时间仍错误"| X["原卡记录失败<br/>同卡返工，新轮次保留旧证据"]
+    X -->|"修订并重新派工"| D
+    classDef focus fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
+    classDef risk fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class R,D,T,M,P,O focus;
+    class X risk;
+```
+
+图里的 A、B 是本例的成员，是否强制独立复核由保存的政策和节点约束决定。开发提交后，系统仍要核对测试是否对应这份候选；测试通过后，是否集成取决于任务政策和已有授权。用户退回时继续在原卡返工，保留需求版本、旧轮次和旧回执，不能把旧候选的通过记录套给新产物。
+
+“开始时间”这一字段也体现主线的三个交接点：`assignedAt` 表示轮次已登记，`sentAt` 表示输入送达，`startedAt` 表示执行上下文校验后确认开工。第三个才是本例需要显示的时间。代码入口见 [project-progress.js](../ds-bot/src/host/project-progress.js) 的 `prepareLifecycleExecution` 与[代码阅读路线](code-structure.md)。
+
+## 3. 每一层拥有哪个对象
+
+| 对象 | 当前实现中的位置 | 回答的问题 |
 | --- | --- | --- |
-| 核心协作 | Bot、群、消息投递、项目卡、计划依赖、轮次、问题、正式结果和恢复均有实现 | 新能力应关联原群、原卡和实际执行会话；不要再引入另一份可随意改“已完成”的任务状态。 |
-| 连续执行 | 会话并行／换段、记忆、work 委托协议、本地 CLI 适配均存在 | 分清身份、执行上下文和委托等待；保留本地已明确保留的会话入口。 |
-| 扩展能力 | 浏览器、电脑操控、连接器、IM、Office、定时、用量与诊断 | 使用统一身份、能力和权限边界；接入某平台不自动扩大任务或用户授权。 |
+| Bot 与群 | `state.bots`、`state.rooms`；`roster.js`、`groups.js` | 谁在团队中，谁是本群管理员／任务助理，采用哪些模型、目录和权限？ |
+| 待受理输入 | `room.projectInbox`；`project-intake.js` | 用户输入尚待分类、需要澄清，还是已关联某张卡？普通问答不必变成新任务。 |
+| 项目任务卡 | `room.projectCards`；`project-tasks.js` | 用户原话、需求版本、验收、问题、产物和整体结果在哪里核对？ |
+| 计划与节点 | `card.plans`、稳定的 `itemId`；`project-plan.js` | 工作如何拆分，谁负责，直接依赖什么，属于哪个阶段？ |
+| 执行轮次 | `card.rounds`、`dispatchId`；`project-execution.js`、`project-progress.js` | 同一项工作这次交给谁、在哪执行、何时开工、提交了什么？ |
+| 投递记录 | `card.lifecycle.deliveries`；`project-progress.js` | 输入待发送、已发送、受阻还是结果不确定？重启后应核对哪次原操作？ |
+| 任务会话绑定 | `card.taskSessions`；`task-sessions.js` | 协调／执行工作属于哪个精确 Session，换段后接到哪里？ |
+| 阶段事实与终验 | `card.lifecycle`、`card.humanReview`；`project-lifecycle.js` | 当前需求与候选具备哪些有效回执，用户终验是否必需，为什么能或不能整体完成？ |
+| 委托 work | `state.works`；`work-protocol.js`、`work-lifecycle.js` | 某次委托在等谁、是否追问或回传？work 结束不能替代原卡的正式结果与终验。 |
 
-产品已定方向与约束仍以[项目目标](goal-and-requirements.md)为准。以上是对当前代码的组织解释，不新增产品路线或发布承诺。
+这些对象相互引用，但生命周期不同。同一 Bot 可以同时拥有私聊、群日用会话和多个任务执行会话；一个节点可以因返工产生多个轮次；同一工作换段沿原绑定接续，不因此变成新需求。各节点的真实状态、转换条件和交互在[节点状态与交互](docs/node-state-interactions.md)逐项展开。
 
-## 4. 最容易误读的并存机制
+## 4. 现在如何实现主链路
 
-| 名称 | 当前用途 | 能否作为项目终验依据 |
+```mermaid
+flowchart TB
+    subgraph UI["DSH 界面端：DS Bot 客户端模块"]
+      C["src/client<br/>群聊、任务详情、设置"]
+    end
+    subgraph HOST["DSH 宿主执行侧：同一插件运行时 rt 内的模块"]
+      API["channel.js<br/>业务请求入口"]
+      TASK["groups + project-*<br/>路由、原卡、计划与阶段规则"]
+      SEND["delivery + task-sessions<br/>精确会话投递与绑定"]
+      EXEC["DSH 公开 Session / Agent API<br/>模型与工具循环"]
+      ADAPT["models / providers / local-agents<br/>模型路由与适配模块"]
+      STORE["store + team-storage<br/>团队保存队列与写锁"]
+      CTX["parts + memory<br/>上下文接续和长期记忆"]
+    end
+    subgraph DISK["宿主可访问的数据目录：保存职责分开"]
+      SQL[("团队 SQLite<br/>配置、卡片、轮次、绑定")]
+      LOG[("插件 JSONL 账本及记忆文件")]
+      HIST[("DSH 会话历史与附件")]
+    end
+    subgraph ENGINE["执行后端：位置按配置，CLI 是本地子进程"]
+      MODEL["模型服务接口 / 本地 CLI 引擎进程"]
+    end
+    C -->|"POST api/bot，endpoint + payload"| API
+    API -->|"业务动作"| TASK
+    TASK -->|"save：持久业务记录"| STORE
+    SEND -->|"save：会话绑定、换段记录、轮次与投递状态"| STORE
+    STORE -->|"write"| SQL
+    TASK -->|"已保存的派工与回传义务"| SEND
+    SEND -->|"followup / 合法 steer，flush"| EXEC
+    EXEC -->|"project_task 等工具调用"| TASK
+    EXEC -->|"请求适用适配器"| ADAPT
+    ADAPT -->|"模型请求或 CLI 引擎协议"| MODEL
+    CTX -->|"为当前任务加载上下文"| EXEC
+    SEND -->|"消息原文与 delivered 账本事件，适用时"| LOG
+    CTX -->|"记忆读写"| LOG
+    CTX -->|"save：检查点元数据"| STORE
+    EXEC -->|"由宿主保存"| HIST
+    API -->|"state / 详情回读"| C
+    style UI fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    style HOST fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95
+    style DISK fill:#f8fafc,stroke:#64748b,color:#0f172a
+    style ENGINE fill:#fff7ed,stroke:#c2410c,color:#7c2d12
+```
+
+图中区域表示代码和保存职责，不承诺界面、宿主与模型在同一台机器；DSH Web 部署和模型位置由实际配置决定。`groups`、`project-*`、`delivery` 等是插件内模块，跨模块常通过共享 `rt` 函数调用；本项目没有因此另起一个任务调度服务。普通模型和本地命令行工具（CLI）适配器都接在 DSH 的模型路由下。
+
+一次业务保存不覆盖图中全部箭头：团队 SQLite、JSONL、DSH 输入队列、模型请求和 Git 操作各自有提交边界。系统因此保存投递身份、正式回执和不确定状态，恢复时核对原操作。界面通过状态／详情查询看到业务事实，聊天历史还依赖 DSH 会话服务。详细顺序见[运行流程](runtime-flows.md)，物理关系见[数据库设计](database-design.md)。
+
+源码依据：[plugin.js](../ds-bot/plugin.js) 和 [index.js](../ds-bot/index.js) 装配；[channel.js](../ds-bot/src/host/channel.js) 接业务请求；[delivery.js](../ds-bot/src/host/delivery.js) 投递；[store.js](../ds-bot/src/host/store.js)、[ledger.js](../ds-bot/src/host/ledger.js)、[memory.js](../ds-bot/src/host/memory.js) 分别拥有保存边界。
+
+## 5. 其他能力怎样接在主线周围
+
+| 能力 | 在主线中起的作用 | 接着读哪里 |
 | --- | --- | --- |
-| `group_todo`／`room.todos` | 群共享清单，可以勾选 | 勾选只代表清单操作。 |
-| `group_task`／`room.tasks` | 成员显式登记自己正在做的工作 | 成员工作状态不能替代项目任务卡的验收。 |
-| `project_task`／`room.projectCards` | 原需求、计划、执行轮次、正式结果、问题与终验 | 这是项目交付状态的业务入口。 |
-| `delegate_work`／`state.works` | 一次委托的等待、追问、答复及回传 | 可以绑定项目轮次；work 回传完成仍要核对原卡。 |
-| 群 Goal／`room.goal` | 群目标与协作引导 | 目标说明不等于某张卡的完成事实。 |
+| 私聊、普通群聊与任务群输入 | 用户入口和团队沟通；任务管理开启时仍先区分问答、补充与新交付。 | [运行流程](runtime-flows.md)、[群聊与委托](features/collaboration/README.md) |
+| 成员、角色、目录与权限 | 确定谁处理工作以及允许的执行边界；角色名称本身不授予权限。 | [成员与权限](features/team/README.md)、[角色加载](task-roles.md) |
+| 上下文、检查点和记忆 | 会话变长时压缩或换段，沿任务身份恢复必要上下文；长期记忆支持跨会话知识。 | [上下文模块](features/context/README.md)、[节点会话状态](docs/node-state-interactions.md) |
+| 模型、本地 CLI、浏览器、电脑、连接器、IM 和 Office | 为执行节点提供完成工作的手段，沿用工具与授权边界。 | [执行能力](features/capabilities/README.md)、[工具来源](tools.md) |
+| 团队界面、搜索、诊断、用量与定时 | 帮助观察和管理；共享清单 `group_todo`、成员工作 `group_task` 与正式 `project_task` 各有用途。 | [界面模块](features/interface/README.md)、[工程模块](features/engineering/README.md)、[功能核验](features/README.md) |
 
-这些对象有源码和数据模型依据，不应在整理目录时直接删成一套。具体取证见[功能核验表](features/README.md)。
+## 6. 下一页怎么读
 
-新卡保存 `lifecycle.schemaVersion=1`，`submit_requirements` 后由宿主创建并投递就绪执行；无 lifecycle 的历史卡保留 `plan → dispatch → message_bot/delegate_work`。`ensureLifecycle` 不在普通读取时迁移旧卡。两条协议必须分别阅读，见[新卡与历史卡](runtime-flows.md#3-新任务与历史任务的分界)。
+按[运行流程](runtime-flows.md) → [节点状态与交互](docs/node-state-interactions.md) → [数据库设计](database-design.md) → [代码层级与关键方法](code-structure.md)读。第一遍跟随本页“开始时间”例子走完，第二遍从状态图找到“卡在何处、由谁推进、需要什么证据”，第三遍沿函数入口读实现。
 
-## 5. 本轮发现并处理的文档问题
-
-| 问题与证据 | 本轮处理 |
-| --- | --- |
-| 规范在 specs，详细设计正文在 docs/plans；同一功能需要跨目录寻找 | 设计正文按功能归入 `specs/features/`，旧址只留导航；保留原始设计日期、已有元数据和变更记录。 |
-| 原数据库设计早于 catalog v2／room v10 角色表，不能作为最新完整表模型 | 新增[当前数据库设计](database-design.md)及[字段字典](database-tables.md)，旧设计作为方案沿革保留。 |
-| 旧架构讲解 `docs/jiagou.md` 从第 3 节开始，且不是规格入口 | 用完整的[代码结构](code-structure.md)接替该讲解，旧址指向新文档。 |
-| `index.js` 文件头仍写“一份 JSON”和“每 Bot 一个 root Session”，与当前拆库及并行会话不符 | 当前说明明确采用 `createRuntime`、`store.js` 和真实调用链；本轮未改业务代码，注释偏差作为后续小范围清理项。 |
-| Trellis backend 索引包含“待填写”的模板 | 项目现状以 specs 正文为准；模板不作为真实规范或已完成工作。 |
-
-## 6. 接下来如何把握方向
-
-下面是基于源码的**建议顺序，尚未形成新的维护者决定或排期**。
-
-追加的[设计与代码对照](implementation-comparison.md)发现了群 @ 因发送路径而不同、旧任务合同混入新流程、缺 key 首选模型回退例外，以及独立异步集成方案未完整对应。下面的“稳定交付”应先收敛这些会改变结果的协议；不能把旧设计的目标直接算作现有能力。
-
-1. **先稳定一项需求的完整交付。** 选一个真实小需求，从受理到助理分析、正式开工、产物、独立复核、适用集成与通知走完；失败要能回到原卡解释。用这个闭环衡量成熟度，避免用功能数量衡量。
-2. **再统一可见的事实。** 群里答复、任务详情和跨任务统计应指向同一版需求、候选及回执。优先处理“看见完成却找不到依据”的问题。
-3. **按真实维护压力拆模块。** `groups.js`、`parts.js`、`tools.js`、`channel.js` 是较大的职责交汇处，先按[代码归属](code-structure.md)找拥有者；出现明确修改需求时再拆分，不为整齐一次搬动全部源码。
-4. **扩展能力以主线收益决定优先级。** 每增加一个连接器或工具，都说明它帮助哪类需求交付、需要哪些授权和失败怎样反馈。单纯多接一个入口不构成主线改进。
-
-用户目前最需要确认的是上述产品主线是否符合预期；本文先提供可核对的现状，不把建议写成“已经决定要做”。
+日期命名的历史设计、抽取记录和旧手册不作为主线必读；需要解释沿革或查具体功能时，从[设计与代码对照](implementation-comparison.md)和[资料入口](../docs/README.md)进入。当前流程只维护上述正文，各入口引用同一份内容。

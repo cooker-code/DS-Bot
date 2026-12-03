@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-12-01-merge-dev-package-delivery-41"
+type: "guide"
+title: "默认 dev 开发、分支清理与 .41 交付"
+status: "draft"
+parent: "dsbot-task-merge-dev-package-20261201"
+---
 # 默认 dev 开发、分支清理与 .41 交付
 
 日期：2026-12-01。用户明确要求默认在 dev 开发，合并并删除现有功能分支，再基于 dev 打包。本次授权为本地集成、清理与日用安装，不含远端写入或宿主重启。

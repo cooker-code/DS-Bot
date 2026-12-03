@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-docs-known-issues-zh"
+type: "guide"
+title: "已知问题"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # 已知问题
 
 [English](known-issues.md) | 中文

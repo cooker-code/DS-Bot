@@ -4,7 +4,7 @@ type: "navigation"
 status: draft
 title: "DS Bot 文档导航"
 tags: [specs, index]
-references: ["dsbot-admin-task-cards","dsbot-project","dsbot-project-understanding","dsbot-features","dsbot-implementation-comparison","dsbot-runtime-flows","dsbot-code-structure","dsbot-database-design","dsbot-database-tables","dsbot-tools","dsbot-task-roles","dsbot-thinkrail","dsbot-docs-architecture","dsbot-docs-tasks","dsbot-docs-standards","dsbot-adr","dsbot-ideas","dsbot-docs-index"]
+references: ["dsbot-admin-task-cards","dsbot-project","dsbot-project-understanding","dsbot-node-state-interactions","dsbot-features","dsbot-implementation-comparison","dsbot-runtime-flows","dsbot-code-structure","dsbot-database-design","dsbot-database-tables","dsbot-tools","dsbot-task-roles","dsbot-thinkrail","dsbot-docs-architecture","dsbot-docs-tasks","dsbot-docs-standards","dsbot-adr","dsbot-ideas","dsbot-docs-index"]
 ---
 
 # DS Bot 文档导航
@@ -31,20 +31,19 @@ architecture（架构）、standards（规范）、adr（Architecture Decision R
 
 ## 首次阅读
 
-按[项目目标](goal-and-requirements.md) → [项目架构与文件放置约束](architecture.md) → [模块总览](features/README.md) → 各模块的目标与说明阅读；ThinkRail 的 architecture 分类也按此顺序展示。项目是运行于 DSH 的团队协作插件，具体适用范围与未核实项由这些原文维护。
+想理解整个流程，从[项目主链路：从需求到交付](project-understanding.md)开始，再按下面五篇正文阅读。每篇回答一个问题，图后紧接说明和代码依据。产品目标、文件放置约束和历史设计留作按需查阅；ThinkRail 的 docs 分类优先显示主链路与节点状态，architecture 分类继续组织系统与模块设计。
 
 ## 深入理解当前实现
 
 | 阅读顺序 | 读完应能回答的问题 |
 | --- | --- |
-| 1. [项目现状与发展主线](project-understanding.md) | 项目围绕什么交付主线发展？哪些对象容易混淆？下一步有哪些建议而尚未拍板？ |
-| 2. [功能边界与源码核验](features/README.md) | 每类功能解决什么问题，入口、状态、存储和测试在哪里？ |
-| 3. [运行流程与交互时序](runtime-flows.md) | 一条消息或任务经过谁？何时才算送达、开工、提交和完成？ |
-| 4. [数据库设计与 ER 图](database-design.md) → [表与字段字典](database-tables.md) | 数据怎样分库，哪些是实际外键，哪些是业务引用？当前字段是什么？ |
-| 5. [代码结构与修改入口](code-structure.md) | 插件怎样装配，改某个功能应沿哪些代码读下去？ |
-| 6. [目录与文件归属](architecture.md) | 新源码、设计、截图、脚本、任务材料和生成物分别应该放哪里？ |
+| 1. [项目主链路：从需求到交付](project-understanding.md) | 主链路是什么？用“任务详情显示开始时间”这一例子，怎样从原话走到有证据的交付？ |
+| 2. [运行流程与交互时序](runtime-flows.md) | 输入经过谁？需求、派工、执行、回传、刷新和换段按什么顺序交接？ |
+| 3. [主链路节点状态与交互](docs/node-state-interactions.md) | 每个节点由谁推进？卡、问题、计划、轮次、投递、会话、复核、集成和终验各是什么状态？ |
+| 4. [数据库设计与 ER 图](database-design.md) → [表与字段字典](database-tables.md) | 事实保存在哪里？SQLite、JSONL 与 DSH 会话历史有哪些独立提交边界？ |
+| 5. [代码结构与关键方法](code-structure.md) | 插件怎样装配，重要类、工厂和函数怎样连接，有问题时从哪里追踪？ |
 
-上述源码核验基线为 2026-12-01 工作树，起始提交 `fe5b74468a2459ec69fe09a6fa93fe4fcc27f02f`。静态实现、隔离 DDL 检查、日用安装和用户验收分别判断，不从文档状态推断产品状态。
+上述学习正文按当前工作树核对，主线以新生命周期任务为例，历史卡单独说明；各文档内链接到实际函数和表结构。静态实现、隔离 DDL 检查、日用安装和用户验收分别判断，不从文档状态推断产品状态。具体模块从[功能核验](features/README.md)展开，文件归属查[目录规范](architecture.md)。
 
 **详细设计不能整体当作当前实现。** [设计与代码对照](implementation-comparison.md)逐份记录 41 份设计的主路径核对、明确差异及未验证边界。先看其中的群 @ 发送路径、新旧任务合同、上下文阈值和异步集成方案差异，再使用历史设计指导开发。
 

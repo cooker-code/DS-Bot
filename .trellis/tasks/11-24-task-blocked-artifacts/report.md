@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-report"
+type: "verification-report"
+title: "阻塞状态、已有文档与企微发送验收记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-prd"
+---
 # 阻塞状态、已有文档与企微发送验收记录
 
 2026-11-24，代码候选 `ebb2031cd5fa3438dd8b99a5fcf1d6606a5938f5`。来源原卡 `51847c2b-fba6-460b-80a1-8c9d208a7f70`。独立测试者只读复核通过；用户验收及真实企微接收仍由用户判断。

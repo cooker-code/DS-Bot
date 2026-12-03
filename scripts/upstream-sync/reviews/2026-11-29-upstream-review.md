@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-29-upstream-review"
+type: "verification-report"
+title: "2026-11-29 上游更新查看记录"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 2026-11-29 上游更新查看记录
 
 记录时区：Asia/Taipei。远端核对时间：2026-11-29 08:42:33 +08:00。

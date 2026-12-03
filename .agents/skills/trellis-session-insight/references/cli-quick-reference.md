@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-session-insight-references-cli-quick-reference"
+type: "guide"
+title: "`trellis mem` CLI 参考"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-session-insight-skill"
+---
 # `trellis mem` CLI 参考
 
 五个子命令的完整参数参考。将本文件作为权威说明：运行时的 `trellis mem help` 会输出同样内容，因此二者有差异即是缺陷。

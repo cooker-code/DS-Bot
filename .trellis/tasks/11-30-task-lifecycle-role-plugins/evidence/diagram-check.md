@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-diagram-check"
+type: "verification-report"
+title: "流程图与文档核查"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 流程图与文档核查
 
 2026-11-30。完整 Plan 内 5 个 Mermaid 图均已提取并用 mmdc 渲染。更新 Git 适用性与授权顺序后，图一与图四重新渲染并逐图自读。

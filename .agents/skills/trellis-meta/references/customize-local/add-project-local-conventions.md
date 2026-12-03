@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-add-project-local-conventions"
+type: "guide"
+title: "添加项目本地约定"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 添加项目本地约定
 
 通常，用户不需要更改 Trellis 机制；他们需要本地 AI 来了解其团队的惯例。在这种情况下，首选 `.trellis/spec/` 或项目本地 skill 而不是编辑 `trellis-meta`。

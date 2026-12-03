@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-diagram-review"
+type: "verification-report"
+title: "整体架构图补充与自检"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+---
 # 整体架构图补充与自检
 
 日期：2026-11-28。对应需求：R8.1、R8.2。

@@ -4,6 +4,11 @@ description: |
   Trellis Channel 运行时的代码质量审查员。根据 Task 产物和 Spec 审查未提交差异，修复可机械处理的问题，并报告验证结果。
 provider: claude
 labels: [trellis, check]
+id: "dsbot-source-trellis-agents-check"
+type: "guide"
+title: "Check Agent（Channel 运行时）"
+status: "draft"
+parent: "dsbot-docs-standards"
 ---
 
 # Check Agent（Channel 运行时）

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-implement"
+type: "guide"
+title: "实现与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-prd"
+---
 # 实现与验证
 
 1. 新增 model-fast 服务与 HTTP 转发，接入 providers / channel。

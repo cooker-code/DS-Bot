@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-codex-local-access-design"
+type: "guide"
+title: "后门（Backdoor）· 设计"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-codex-local-access-prd"
+---
 # 后门（Backdoor）· 设计
 
 产品行为与后续扩展入口见 [后门设计](../../../docs/plans/2026-11-26-backdoor.md)。

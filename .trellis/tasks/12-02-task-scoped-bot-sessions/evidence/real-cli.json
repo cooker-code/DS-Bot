@@ -1,0 +1,70 @@
+{
+  "mode": "Real signed-in Codex CLI through LocalAgentAdapter/CodexEngine; no DSH web in this probe",
+  "passed": true,
+  "findings": [
+    {
+      "path": "G13-new-task",
+      "passed": true,
+      "sessionA": "task-a-cdb6192d-a52f-4c3f-b04c-2813b6bf00c4",
+      "threadA": "01a23613-72ca-71b2-88f9-5940e1d83ef6",
+      "sessionB": "task-b-4533e0a4-6b9b-4813-a439-04ccd8008ff0",
+      "threadB": "01a23613-99d4-7bd0-a936-d5d5689f57e1",
+      "actualContextA": {
+        "used": 27728,
+        "size": 475000,
+        "compactions": 0
+      },
+      "actualContextB": {
+        "used": 27681,
+        "size": 475000,
+        "compactions": 0
+      }
+    },
+    {
+      "path": "G13-native-compaction",
+      "passed": true,
+      "compactions": 1,
+      "context": {
+        "used": 28833,
+        "size": 475000,
+        "compactions": 1
+      },
+      "factPreserved": true
+    },
+    {
+      "path": "G13-same-task-successor",
+      "passed": true,
+      "thread": "01a23613-e69d-7212-a4c5-95b865b87d84",
+      "factPreserved": true
+    },
+    {
+      "path": "G16-real-steward",
+      "sample": "unfinished",
+      "expected": "compact",
+      "actual": {
+        "action": "compact",
+        "reason": "Publishing the requirements remains unfinished, so the current task is still under way."
+      },
+      "passed": true
+    },
+    {
+      "path": "G16-real-steward",
+      "sample": "answered",
+      "expected": "switch",
+      "actual": {
+        "action": "switch",
+        "reason": "The requested entry point was reported, and no work or unanswered question remains."
+      },
+      "passed": true
+    }
+  ],
+  "cleanup": {
+    "childPids": [
+      98697,
+      4710,
+      15424
+    ],
+    "processesExited": true,
+    "workspaceRemoved": true
+  }
+}

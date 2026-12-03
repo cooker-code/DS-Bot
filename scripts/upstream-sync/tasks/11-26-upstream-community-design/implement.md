@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-implement"
+type: "guide"
+title: "已完成实施"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd"
+---
 # 已完成实施
 
 1. 已批准文字范围归档并完成规划；在chore/upstream-community-design从bd78b42d独立继续。

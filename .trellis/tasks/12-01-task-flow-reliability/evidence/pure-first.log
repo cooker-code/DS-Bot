@@ -1,0 +1,17 @@
+
+> ds-bot@0.3.10-local.45 test
+> node scripts/test-files.mjs test/task-flow-reliability.test.js
+
+✔ waiting input and unapplied answers never appear in readyNodes; adoption is atomic with publication (1.736666ms)
+✔ a waiting decision is history; the original issue controls recovery and wrong-node adoption is rejected (0.404042ms)
+✔ ordinary progress and submit cannot silently consume independent validation fields (0.436167ms)
+✔ save errors distinguish before-mutation, rejected mutation and uncertain storage write (0.258417ms)
+✔ formal coordination follows current unresolved facts and preserves the first auto-accepted result (0.202834ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.765708

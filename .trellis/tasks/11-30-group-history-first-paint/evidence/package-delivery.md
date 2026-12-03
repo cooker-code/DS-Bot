@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-evidence-package-delivery"
+type: "verification-report"
+title: "本地包交付回执"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+---
 # 本地包交付回执
 
 - 日期：2026-11-30。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-report"
+type: "verification-report"
+title: "DS Bot 程序化设置与岗位验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd"
+---
 # DS Bot 程序化设置与岗位验证
 
 2026-11-20。操作者现可按岗位修改资料、登记技能、独立查询某个群的 task。入口在仓库根目录的 AGENTS.md 和 `.agents/skills/ds-bot-doc/SKILL.md`。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-prd"
+type: "task-spec"
+title: "统一 Bot 简介、派工技能与群公告"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 统一 Bot 简介、派工技能与群公告
 
 用户要求按已审阅的14份建议简介更新日用团队，清理 `ds-bot-task-slicing` 中旧派工流程，并统一3个群公告，减少无实质进展的往返交接。用户进一步明确使用已约定的本机后门，不再索取登录材料。

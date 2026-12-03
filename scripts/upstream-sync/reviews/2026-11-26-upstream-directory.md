@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-directory"
+type: "verification-report"
+title: "上游同步目录迁移回执"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游同步目录迁移回执
 
 记录时间：2026-11-26，Asia/Taipei。本批分支`chore/upstream-sync-directory`，工作树位于项目主目录`.worktree/chore%2Fupstream-sync-directory/`，基线`a2b1873dce3a2d136c842022cd0f7c1ac8c569ac`。固定候选`1f10d12b253a9032b19f7d37ac6cfba26d1a6490`已由独立测试者只读复核。本地dev保持`7b9a4fa8fa7ba9ee3236e6c516ac5679b4ee141d`；其原有已跟踪差异与执行前逐字一致，未合回或推送。

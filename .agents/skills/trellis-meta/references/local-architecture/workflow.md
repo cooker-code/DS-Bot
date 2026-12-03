@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-workflow"
+type: "policy"
+title: "本地工作流程系统"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地工作流程系统
 
 `.trellis/workflow.md` 是用户项目内的 Trellis workflow 事实来源。 AI 不需要 Trellis 源代码来了解当前项目应如何推动 tasks 前进；这个文件就足够了。

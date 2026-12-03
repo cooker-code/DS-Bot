@@ -5,7 +5,7 @@ title: "ideas"
 status: "draft"
 parent: "dsbot-specs-index"
 order: 50
-references: ["dsbot-idea-bot-capability-group-routing", "dsbot-idea-multi-project-bot-collaboration"]
+references: ["dsbot-idea-bot-capability-group-routing", "dsbot-idea-multi-project-bot-collaboration", "dsbot-idea-test-scope-and-observability"]
 ---
 
 # ideas
@@ -18,5 +18,6 @@ references: ["dsbot-idea-bot-capability-group-routing", "dsbot-idea-multi-projec
 
 ## 当前想法
 
-- [按 Bot 能力承接群内功能，并建议补充缺少的角色](2026-11-28-bot-capability-group-routing.md)：原记录仍为想法，尚未进入设计或实施。
-- [多个开发 Bot 使用不同项目工作区，在同一群内协作开发与联调](2026-12-01-multi-project-bot-collaboration.md)：一项需求涉及多个项目时，各开发 Bot 在各自的工作目录中开发，通过同一群协作并配合联调；尚未进入设计或实施。
+- [按 Bot 能力承接群内功能，并建议补充缺少的角色](2026-11-28-bot-capability-group-routing.md)：先看 C1–C4 前后行为、选人流程及补人状态图，能看清改什么、何时等待、如何继续原任务；下文保留产品与架构依据，尚未实施。
+- [多个开发 Bot 使用不同项目工作区，在同一群内协作开发与联调](2026-12-01-multi-project-bot-collaboration.md)：先看 M1–M4 改动与组合状态；接口维护已按用户委托选择提供方单份契约、消费方固定引用与版本变更流程，附 Mermaid，尚未实施。
+- [区分功能测试与回归测试，减少重复执行并统一观察失败影响](2026-12-03-test-scope-and-observability.md)：新增想法，说明何时测、代码放哪、何时写用例，以及明确计划、复用结果、统一总览和失败影响的实现方案，尚未实施。

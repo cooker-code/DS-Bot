@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-acceptance"
+type: "verification-report"
+title: "完整协作流程验收回执"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-prd"
+---
 # 完整协作流程验收回执
 
 记录：2026-11-26 11:23 +0800（Asia/Taipei）。本文件由主执行者根据独立测试者回执及最终实际安装核对归档。

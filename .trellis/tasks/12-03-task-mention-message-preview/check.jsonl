@@ -1,0 +1,2 @@
+{"file": ".trellis/tasks/12-03-task-mention-message-preview/research/browser-check.json", "reason": "真实宿主渲染溢出复现、修复和交互证据"}
+{"file": "specs/design-ui.md", "reason": "沿用既有主题与可访问性规则"}

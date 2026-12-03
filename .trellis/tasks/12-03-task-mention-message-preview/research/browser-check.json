@@ -1,0 +1,77 @@
+{
+  "host": "isolated DSH Web on 127.0.0.1:3196, mock model on 8796",
+  "fixture": "@Chief + task-quotation format with 32 acceptance entries + one question; 1355 UTF-16 code units",
+  "before": {
+    "foldWidth": 3343.7890625,
+    "foldX": -2085.0390625,
+    "foldHeight": 36,
+    "parentWidth": 768
+  },
+  "after": {
+    "foldWidth": 768,
+    "foldX": 490.75,
+    "bubbleWidth": 768,
+    "bubbleHeight": 36
+  },
+  "checks": {
+    "darkPreviewReadable": true,
+    "lightPreviewReadable": true,
+    "unfoldContainsLastEntry": true,
+    "unfoldContainsQuestion": true,
+    "copyExactlyMatchesOriginal": true,
+    "foldRestored": true,
+    "shortMentionVisible": true,
+    "narrowViewport": {
+      "width": 720,
+      "documentWidth": 720,
+      "bubbleLeft": 421.6015625,
+      "bubbleRight": 702
+    }
+  },
+  "limits": [
+    "synthetic task quote in Bot chat; original production group not modified",
+    "native task quotations remain compact previews, as before; no redesign of host quote interaction"
+  ],
+  "screenshots": [
+    "prototype/dark.jpg",
+    "prototype/light.jpg"
+  ],
+  "rc5": {
+    "version": "0.2.2-rc.5",
+    "before": {
+      "height": 36,
+      "width": 3343.7890625,
+      "x": -2085.0390625
+    },
+    "after": [
+      {
+        "bubbleWidth": 768,
+        "frameWidth": 768,
+        "left": 490.75,
+        "previewWidth": 768,
+        "right": 1258.75,
+        "textLength": 258
+      }
+    ],
+    "checks": {
+      "darkPreviewReadable": true,
+      "lightPreviewReadable": true,
+      "expandHasLastEntry": true,
+      "expandHasQuestion": true,
+      "copyExactlyMatchesOriginal": true,
+      "foldRestored": true,
+      "narrowViewport": {
+        "left": 414.59375,
+        "pageWidth": 720,
+        "right": 702,
+        "viewport": 720
+      },
+      "fileAndCaptionVisible": true
+    },
+    "regression": {
+      "script": "research/check-layout.js",
+      "oldStyleResult": "failed as expected: preview overflow",
+      "fixedStyleResult": "passed"
+    }
+  }
+}

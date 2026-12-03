@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-workflow"
+type: "guide"
+title: "改变本地工作流程"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 改变本地工作流程
 
 当用户想要更改 Trellis 阶段、下一步操作提示、是否创建 tasks、是否使用子 agents 或何时检查/总结时，请先编辑 `.trellis/workflow.md`。

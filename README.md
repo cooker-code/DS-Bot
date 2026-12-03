@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-readme"
+type: "guide"
+title: "DS Bot"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img src="docs/images/logo.svg" alt="DS Bot" width="260"></picture></p>
 
 This fork supports macOS only.

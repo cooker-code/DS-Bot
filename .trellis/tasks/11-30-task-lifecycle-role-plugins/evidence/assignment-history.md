@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-assignment-history"
+type: "verification-report"
+title: "实施分工与回标历史"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 实施分工与回标历史
 
 以下保存清理当前 TODO 之前的历史记录。当前负责人、状态与有效证据以 Plan 第12.1节为准。

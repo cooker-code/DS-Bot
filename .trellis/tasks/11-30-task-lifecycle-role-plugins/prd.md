@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+type: "task-spec"
+title: "群任务执行与群内多角色体系"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 群任务执行与群内多角色体系
 
 用户已授权按 [Plan](../../../docs/plans/2026-11-30-task-lifecycle-role-plugins.md) 的 I1–I8 持续实施。该文档的 TD-01–TD-24 是唯一实施清单，分配和结果必须回标原条目。

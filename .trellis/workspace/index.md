@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-workspace-index"
+type: "guide"
+title: "Workspace Index"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # Workspace Index
 
 > Records of all AI Agent work records across all developers

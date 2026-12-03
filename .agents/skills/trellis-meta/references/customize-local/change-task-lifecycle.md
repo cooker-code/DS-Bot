@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-task-lifecycle"
+type: "guide"
+title: "更改本地任务生命周期"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 更改本地任务生命周期
 
 任务生命周期包括创建、启动、上下文配置、完成、存档、父/子 tasks 和生命周期 hooks。默认自定义目标为 `.trellis/tasks/`、`.trellis/config.yaml` 和 `.trellis/scripts/`。

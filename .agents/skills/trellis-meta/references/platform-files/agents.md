@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-platform-files-agents"
+type: "guide"
+title: "代理商"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 代理商
 
 Trellis agent 文件定义专门的角色。用户项目中常见的 Trellis agents 有：

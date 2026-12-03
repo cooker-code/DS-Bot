@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-evidence-review"
+type: "verification-report"
+title: "独立只读复核"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+---
 # 独立只读复核
 
 复核者：history_regression_review（deep_reviewer）。以下结论由主会话转存其只读回执。

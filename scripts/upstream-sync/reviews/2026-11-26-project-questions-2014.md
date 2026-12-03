@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-project-questions-2014"
+type: "verification-report"
+title: "PR 2014：来源 IM 群问题卡与本地项目澄清适配"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # PR #2014：来源 IM 群问题卡与本地项目澄清适配
 
 - 来源：[Fei-Craft/DS-Bot PR #2014](https://github.com/Fei-Craft/DS-Bot/pull/2014)，固定合入 SHA `4654410575232af9e9461e982a61063d732c9fb3`。

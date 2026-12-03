@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-resource-cleanup"
+type: "verification-report"
+title: "资源清理核查"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 资源清理核查
 
 2026-11-30，最终源码 b326e05ea095a015f9ab61afa62f4a78f41326c9。

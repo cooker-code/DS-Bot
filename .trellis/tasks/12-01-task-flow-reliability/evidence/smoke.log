@@ -1,0 +1,67 @@
+ok   bootstrap: Chief waits for a model (3.0 s, 0 model calls)
+ok   user picks a model; Chief greets and asks in its reply (3.4 s, 1 model calls)
+ok   Chief creates Writer, who replies (7.4 s, 8 model calls)
+ok   a Bot is not offered dsh's blocking question tool (5.3 s, 2 model calls)
+ok   Writer shows an options view (5.7 s, 2 model calls)
+ok   the view answer reaches Writer and clears the card (5.3 s, 2 model calls)
+ok   Writer shows a view just under the byte limit (5.7 s, 3 model calls)
+ok   the big view survives a re-read of the part (2.9 s, 0 model calls)
+ok   user creates Coder, who keeps the default model (3.4 s, 1 model calls)
+ok   Chief creates a group (6.1 s, 3 model calls)
+ok   switch to ordinary group discussions (2.9 s, 0 model calls)
+ok   user talks in the group (5.8 s, 2 model calls)
+ok   admin calls everyone (5.7 s, 4 model calls)
+ok   Chief posts to the group (5.7 s, 3 model calls)
+ok   Chief sets the group notice (5.7 s, 3 model calls)
+ok   Chief reads the group (5.7 s, 3 model calls)
+ok   the group keeps what the user asks it to remember, in the group memory only (6.1 s, 3 model calls)
+ok   the group memory panel shows it (2.9 s, 0 model calls)
+ok   members recall it in the group (6.1 s, 3 model calls)
+ok   a member's own chat does not read it (5.7 s, 3 model calls)
+ok   a Bot outside the group does not read it (9.0 s, 4 model calls)
+ok   delete Outsider (3.1 s, 0 model calls)
+ok   Writer writes long reply 1 (5.5 s, 4 model calls)
+ok   Writer writes long reply 2 (5.5 s, 4 model calls)
+ok   Writer writes long reply 3 (5.5 s, 4 model calls)
+ok   Writer searches its own chat across parts (6.1 s, 3 model calls)
+ok   earlier part pages load (2.9 s, 0 model calls)
+ok   the big view survives the switch to an earlier part (2.9 s, 0 model calls)
+ok   Writer keeps working 1 (5.4 s, 5 model calls)
+ok   Writer keeps working 2 (5.4 s, 5 model calls)
+ok   Writer keeps working 3 (5.4 s, 5 model calls)
+FAIL Writer condensed in place, not switched: Writer switched (3 -> 6 earlier parts)
+ok   Writer finds a condensed message (5.7 s, 3 model calls)
+ok   Writer wraps up 1 (5.5 s, 4 model calls)
+ok   Writer wraps up 2 (5.5 s, 4 model calls)
+ok   Writer wraps up 3 (5.6 s, 4 model calls)
+ok   Writer wraps up 4 (5.2 s, 4 model calls)
+ok   exchange log between Chief and Writer (2.5 s, 0 model calls)
+ok   Writer waits for the work it handed on, then answers with it (7.5 s, 8 model calls)
+ok   update Writer (3.3 s, 1 model calls)
+ok   Coder works in a folder of its own (3.0 s, 0 model calls)
+ok   Coder answers from its folder (5.1 s, 2 model calls)
+ok   Coder goes back to the team workspace (3.0 s, 0 model calls)
+ok   pin Coder (2.6 s, 0 model calls)
+ok   make Coder a Main Bot and back (2.6 s, 0 model calls)
+ok   duplicate Coder (3.2 s, 1 model calls)
+ok   set prefs (2.6 s, 0 model calls)
+FAIL DS Bot dispatches a project card with the original image: expected one project card
+ok   a bare admin mention answers the previous group question without another intake or card (11.9 s, 6 model calls)
+FAIL admin hands an image requirement to the assistant and reports its verified result: the assistant did not dispatch the worker or final submission did not complete the task
+FAIL a marked task quote with 推进任务 stays on the selected card: Cannot convert undefined or null to object
+ok   delete the group (2.9 s, 0 model calls)
+ok   delete the copy (2.6 s, 0 model calls)
+FAIL Chief sees its attached MCP and skill: Chief reported undefined
+FAIL Chief first group turn sees its attached MCP and skill: Chief reported undefined in the group
+FAIL Coder does not inherit Chief capabilities: Coder reported undefined
+FAIL detached capabilities disappear from Chief: Chief reported undefined
+
+smoke: 8 failed
+Writer condensed in place, not switched: Writer switched (3 -> 6 earlier parts)
+DS Bot dispatches a project card with the original image: expected one project card
+admin hands an image requirement to the assistant and reports its verified result: the assistant did not dispatch the worker or final submission did not complete the task
+a marked task quote with 推进任务 stays on the selected card: Cannot convert undefined or null to object
+Chief sees its attached MCP and skill: Chief reported undefined
+Chief first group turn sees its attached MCP and skill: Chief reported undefined in the group
+Coder does not inherit Chief capabilities: Coder reported undefined
+detached capabilities disappear from Chief: Chief reported undefined

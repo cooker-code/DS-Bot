@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-generated-files"
+type: "guide"
+title: "Init后生成的本地文件"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # Init后生成的本地文件
 
 `trellis init` 将 Trellis runtime 写入用户项目。随后，`trellis update` 尝试更新 Trellis 管理的模板文件，但它使用 `.trellis/.template-hashes.json` 来确定哪些文件已被用户修改。

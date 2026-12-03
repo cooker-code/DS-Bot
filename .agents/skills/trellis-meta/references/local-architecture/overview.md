@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-overview"
+type: "guide"
+title: "本地 Trellis 架构概述"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地 Trellis 架构概述
 
 `trellis-meta` 适用于已运行 `trellis init` 的用户项目。用户的机器通常只有 npm 安装的 `trellis` command 加上项目内部生成的 Trellis 文件；它可能没有 Trellis CLI 源代码。

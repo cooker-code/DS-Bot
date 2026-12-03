@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-implement"
+type: "guide"
+title: "实施结果"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd"
+---
 # 实施结果
 
 1. 在专用分支续接已批准方案，保留dev原提交和tracked diff；未收拢其他工作树。

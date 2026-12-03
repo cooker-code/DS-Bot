@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-api-review"
+type: "verification-report"
+title: "架构 API 索引与派工调用链补充"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+---
 # 架构 API 索引与派工调用链补充
 
 日期：2026-11-28。对应需求：R10.1、R10.2。

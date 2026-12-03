@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-report"
+type: "verification-report"
+title: "项目规范正文归位与引用检查"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+---
 # 项目规范正文归位与引用检查
 
 本报告记录规范正文归位阶段；后续系统架构总览重组与四条批注处理见 [architecture-review.md](architecture-review.md)。

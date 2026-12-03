@@ -1,6 +1,9 @@
 ---
 name: issue-triage
 description: 给 DS Bot 仓库的 Issue 和 PR 分诊：打类型、优先级、领域标签，判断该关闭、追问、转讨论还是留着做，并把结论写回 GitHub。触发词：分诊、整理 Issue、打标签、打优先级、这个该不该关、追问报告人、needs-info 到期。
+id: "dsbot-source-agents-skills-issue-triage-skill"
+type: "skill"
+status: "active"
 ---
 
 # Issue 分诊

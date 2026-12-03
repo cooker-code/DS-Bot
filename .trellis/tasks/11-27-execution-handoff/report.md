@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-execution-handoff-report"
+type: "verification-report"
+title: "执行交接修复与原卡恢复记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-execution-handoff-prd"
+---
 # 执行交接修复与原卡恢复记录
 
 日期：2026-11-27（Asia/Taipei）。关联数据开发群原卡 `192d54c8-8f7e-4a22-8b3a-6375dffed36b`，V2 节点3、第4轮。

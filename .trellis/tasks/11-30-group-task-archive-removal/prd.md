@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+type: "task-spec"
+title: "DS Bot 群任务实测：删除聊天记录归档菜单"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # DS Bot 群任务实测：删除聊天记录归档菜单
 
 ## 用户目标
