@@ -1,0 +1,51 @@
+{
+  "core": {
+    "log": "core-final.log",
+    "passed": 103,
+    "failed": 0
+  },
+  "lastChange": {
+    "scope": "real session/event to SQLite round.modelFailure and dueAt, same-round delivery and submit; includes classifier tests",
+    "log": "flow-final.log",
+    "passed": 35,
+    "failed": 0
+  },
+  "lint": {
+    "passed": true,
+    "newWarnings": false,
+    "log": "lint-final.log"
+  },
+  "generatedFilesCheck": {
+    "passed": true,
+    "clientAndOfficeUnchanged": true
+  },
+  "contractCheck": {
+    "passed": true,
+    "endpoints": 199
+  },
+  "knownUnrelatedCheck": {
+    "file": "test/project-roles-storage.test.js:110",
+    "error": "table task_session_bindings already exists",
+    "reason": "fixture downgrades user_version to9 while retaining the v11 task_session_bindings table; storage module and fixture unchanged from88645754",
+    "changedByThisTask": false
+  },
+  "liveDevelopmentInstructions": {
+    "botId": "session-0dbbe924-c06b-4f23-84a3-7f722facb799",
+    "savedAndFullTextVerified": true,
+    "appliesWhen": "development role",
+    "previousContentPreserved": true
+  },
+  "validationScope": "code-level fixtures, real plugin runtime with SQLite and mock DSH public services; no browser or daily-team acceptance",
+  "candidate": "272598996ff58022de29855455bbfab13fb63a14",
+  "diagnostics": {
+    "log": "diagnostics-final.log",
+    "passed": 32,
+    "failed": 0,
+    "includesAutomaticCases": true
+  },
+  "independentReview": {
+    "candidate": "272598996ff58022de29855455bbfab13fb63a14",
+    "result": "passed",
+    "scope": "read-only code and generated evidence review; no independent end-user acceptance"
+  }
+}

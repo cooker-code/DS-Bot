@@ -1,0 +1,21 @@
+
+> ds-bot@0.3.10-local.53 test
+> node scripts/test-files.mjs test/project-model-retry.test.js
+
+✔ only transient model failures are classified for automatic recovery (1.285708ms)
+✔ three durable same-round recoveries wait exactly 1, 2 and 5 minutes, then notify once (4.838833ms)
+✔ restart retains the persisted deadline and automatic attempt count (0.684292ms)
+✔ stopped or superseded work and non-transient failures never wake (0.650833ms)
+✔ busy, queued or child execution cannot consume an automatic attempt (0.594417ms)
+✔ a failed recovery save rolls back issues, delivery and retry budget (0.695291ms)
+✔ an unreadable original execution pauses recovery and notifies without spending an attempt (0.249417ms)
+✔ provider retry-after can extend but never shorten the user recovery delays, and disposal clears timers (0.403917ms)
+✔ failure metadata from an older block cannot authorize the current automatic recovery (0.084041ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.7475

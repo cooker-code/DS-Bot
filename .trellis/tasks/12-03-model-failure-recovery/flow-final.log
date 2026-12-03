@@ -1,0 +1,77 @@
+
+> ds-bot@0.3.10-local.53 test
+> node scripts/test-files.mjs test/project-dispatch-recovery-flow.test.js test/project-model-retry.test.js test/diagnostics.test.js
+
+✔ temporary local model errors do not credential-block the Bot and retain a structured retry-after (1.737916ms)
+✔ cleanText hides keys, tokens and the home folder (0.133667ms)
+✔ cleanText hides standalone credentials it was never given (0.067916ms)
+✔ warnings are kept, cleaned, written to the log, and read back after a restart (6.630666ms)
+✔ warnings send only cleaned text to the logger and stderr (0.637667ms)
+✔ diagnostics append fallback redacts an error message (1.312ms)
+✔ a stop waits for the log writes queued before it, and nothing is written after it (1.2165ms)
+✔ reportMarkdown says when nothing went wrong (0.070542ms)
+✔ errorCode tells refusals from DS Bot faults (0.14475ms)
+✔ turnFailure drops AUTH messages and keeps the facts (0.111541ms)
+✔ a 403 content audit is not an AUTH failure, and keeps its body and request id (0.517292ms)
+✔ a failed reply to message_bot tells the sender instead of leaving it waiting (1.990083ms)
+✔ a failed group turn fails its waiter; a stopped one counts as no answer (0.18675ms)
+✔ the failures that block a Bot are the ones only the user can fix (0.039959ms)
+✔ a local-agent error is reported and blocks the Bot (0.145417ms)
+✔ a failure only the user can fix blocks its Bot with the facts, never the message, until a turn completes (0.23675ms)
+✔ a greeting a key, a sign-in or a balance stopped is held again; one that failed otherwise is not (0.129875ms)
+✔ a completed turn the user opened, or a Retry, answers the message a greeting was held for (0.137834ms)
+✔ a key lifts the key failures of the providers that read it, a sign-in the account ones, nothing a balance (0.281417ms)
+✔ Retry adds no turn while a greeting is on its way or a turn runs in the Bot's chat (0.178542ms)
+✔ a turn refused for not being a model endpoint refuses that route (0.134ms)
+✔ issueUrl fills the issue form, keeps the versions when the errors are too long, and falls back to the clipboard (20.825083ms)
+✔ a browser error is noted once, repeats are counted, and clear empties the list (0.20725ms)
+✔ local feedback and confirmed reports point to the same fork (0.182542ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: delegated result remains queued: The project recipient changed before enqueue. Scan the original card again.
+at deliver (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/delivery.js:223:62)
+at async rt.deliver (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/resume.js:193:14)
+at async drainOutbox (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/work-lifecycle.js:90:11)
+at async Object.enqueueFormalCoordination (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/work-lifecycle.js:237:7)
+at async Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-progress.js:129:11)
+at async interruptProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-execution.js:66:5)
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-7 needs the team tools but its Agent cannot register them yet
+✔ a real formal model failure records its issue and resumes the same SQLite-backed execution exactly once (468.12175ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-5 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: d needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-7 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: task-9 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ an uncertain legacy execution is replaced once, reaches the developer once, then submits and passes independent verification (448.443333ms)
+✔ only transient model failures are classified for automatic recovery (1.351584ms)
+✔ three durable same-round recoveries wait exactly 1, 2 and 5 minutes, then notify once (4.48775ms)
+✔ restart retains the persisted deadline and automatic attempt count (0.641208ms)
+✔ stopped or superseded work and non-transient failures never wake (0.607166ms)
+✔ busy, queued or child execution cannot consume an automatic attempt (0.531084ms)
+✔ a failed recovery save rolls back issues, delivery and retry budget (0.655209ms)
+✔ an unreadable original execution pauses recovery and notifies without spending an attempt (0.232458ms)
+✔ provider retry-after can extend but never shorten the user recovery delays, and disposal clears timers (0.427542ms)
+✔ failure metadata from an older block cannot authorize the current automatic recovery (0.115958ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1285.671875
