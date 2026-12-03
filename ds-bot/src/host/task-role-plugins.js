@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
-import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_DEVELOPMENT_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
+import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
@@ -27,7 +27,7 @@ const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
   return saved && !has(saved, 'description') || needsPromptUpgrade(id, prompt)
 })
 const needsPromptUpgrade = (id, prompt) => prompt.source === 'builtin' &&
-  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'development' && prompt.content === PREVIOUS_DEVELOPMENT_PROMPT)
+  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'development' && [PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT].includes(prompt.content))
 const protocolFor = (state, id) => definitions(state)[id]?.protocol ?? id
 const ordinaryIds = state => Object.keys(definitions(state)).filter(id => !['reception', 'coordination'].includes(id))
 const checkRoleName = (state, name, except) => {
