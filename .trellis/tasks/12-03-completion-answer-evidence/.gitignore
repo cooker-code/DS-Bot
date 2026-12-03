@@ -1,2 +1,2 @@
 # Raw local runner output; validation.json records the verified result.
-checks.log
+*.log
