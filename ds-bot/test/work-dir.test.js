@@ -8,7 +8,7 @@ import { Session } from '@deepseek-ai/dsh-session'
 import { savedTeam } from './team-state.js'
 import { createRuntime } from '../index.js'
 import { SOURCE_KIND, TEXT_KEPT } from '../src/host/constants.js'
-import { dshHomeOf } from '../src/host/folders.js'
+import { dshHomeOf, install as installFolders } from '../src/host/folders.js'
 import { escapeRegExp } from '../src/host/text.js'
 import { fakeApproval, fakeContext } from './fake-ctx.js'
 import { memberSettings } from '../src/host/team-storage/member-settings.js'
@@ -203,6 +203,26 @@ test('a working folder is a full path to a folder outside the DeepSeek Harness d
   assert.equal(state().bots.b.workDir, project)
   // Changed again while it moved, the chat still ends up in the last folder.
   await workingIn('b', project)
+})
+
+test('a task execution Session stays in its assigned worktree when its group uses another folder', () => {
+  const project = '/project/task-worktree'
+  const room = {
+    id: 'r1', workDir: '/project/group-folder', projectCards: {
+      task: {
+        id: 'task',
+        rounds: [{ ownerId: 'b', dispatchId: 'dispatch', workspace: { workDir: project } }],
+        taskSessions: {
+          execution: { id: 'execution', botId: 'b', purpose: 'execution', workId: 'dispatch', phase: 'ready', sessionId: 'task-session', parts: [] },
+        },
+      },
+    },
+  }
+  const rt = { config: {}, home: '/home', ctx: { workspaceRegistry: { get() {} } }, state: { workspaceId: 'workspace' }, roomOf: id => id === 'r1' ? room : undefined,
+    botOf: id => id === 'b' ? {} : undefined }
+  installFolders(rt)
+  assert.equal(rt.workDirOf({ botId: 'b', roomId: 'r1', taskId: 'task', bindingId: 'execution' }), project)
+  assert.equal(rt.workDirOf({ botId: 'b', roomId: 'r1' }), '/project/group-folder')
 })
 
 test('a new Bot with a folder starts its Session there; others start in the team workspace', async (t) => {

@@ -52,6 +52,17 @@ test('a formal turn gets exactly one P08 reminder then a single assistant issue,
   assert.equal(recordFormalTurnEnd(value, round, 40).action, 'none')
 })
 
+test('each current continuation owns its P08 reminder identity', () => {
+  const value = card(), round = value.rounds[0]
+  round.planNode.continuations = [{ id: 'continue-1' }]
+  assert.equal(recordFormalTurnEnd(value, round, 10).action, 'prompt')
+  assert.deepEqual(round.planNode.p08, { promptedAt: 10, continuationId: 'continue-1' })
+  assert.equal(recordFormalTurnEnd(value, round, 20).action, 'issue')
+  round.planNode.continuations.push({ id: 'continue-2' })
+  assert.equal(recordFormalTurnEnd(value, round, 30).action, 'prompt')
+  assert.deepEqual(round.planNode.p08, { promptedAt: 30, continuationId: 'continue-2' })
+})
+
 test('preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that', async () => {
   const value = { id: 'task', lifecycle: { schemaVersion: 1 }, plans: [{ version: 1, nodes: [{ no: 1, dependsOn: [], title: 'Write', stage: 'development', deliveryKind: 'document', ownerId: 'developer' }] }],
     rounds: [{ dispatchId: 'dispatch', ownerId: 'developer', planNode: { version: 1, node: 1, inputs: [] } }] }
@@ -181,6 +192,62 @@ test('a saved execution binding keeps a pre-start round for its bound session an
   value.rounds[0].planNode.session = 'successor'
   const switched = await events['agent/pre-step']({ agent: { id: 'successor' }, signal: AbortSignal.timeout(1000) }, executionStep('dispatch-1'))
   assert.equal(switched.kind, 'accept')
+})
+
+test('only the latest continuation can enter an already-started blocked recovery round, without a second start', async () => {
+  const value = card()
+  const delivery = registerLifecycleDispatch(value, { roomId: 'room', taskId: 'task', version: 2, node: 3, round: 1, ownerId: 'developer', managerSession: 'manager' })
+  value.rounds[0].startedAt = 1
+  value.rounds[0].executionSession = 'original-session'
+  value.rounds[0].planNode.session = 'original-session'
+  value.rounds[0].sessionBindingId = 'binding'
+  value.taskSessions = { binding: { id: 'binding', botId: 'developer', purpose: 'execution', workId: 'dispatch-1', phase: 'ready', sessionId: 'original-session' } }
+  value.rounds[0].planNode.continuations = [{ id: 'continuation-1' }]
+  value.lifecycle.deliveries['continuation-1'] = { id: 'continuation-1', kind: 'continuation', state: 'pending',
+    taskId: 'task', round: 1, dispatchId: 'dispatch-1', ownerId: 'developer', sessionId: 'original-session' }
+  value.lifecycle.deliveries['dispatch-1:p08:continuation-1'] = { id: 'dispatch-1:p08:continuation-1', kind: 'p08', state: 'pending',
+    taskId: 'task', round: 1, dispatchId: 'dispatch-1', ownerId: 'developer', sessionId: 'original-session', continuationId: 'continuation-1' }
+  const { events } = executionRuntime(value)
+  const continuation = () => ({ kind: 'accept', messages: [{ role: 'user', source: {
+    kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1', protocolDeliveryId: 'continuation-1',
+  } }] })
+  const accepted = await events['agent/pre-step']({ agent: { id: 'original-session' }, signal: AbortSignal.timeout(1000) }, continuation)
+  assert.equal(accepted.kind, 'accept')
+  assert.equal(value.rounds[0].startedAt, 1)
+  const reminder = () => ({ kind: 'accept', messages: [{ role: 'user', source: {
+    kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1', protocolDeliveryId: 'dispatch-1:p08:continuation-1',
+  } }] })
+  assert.equal((await events['agent/pre-step']({ agent: { id: 'original-session' }, signal: AbortSignal.timeout(1000) }, reminder)).kind, 'accept')
+  const oldContinuation = () => ({ kind: 'accept', messages: [{ role: 'user', source: {
+    kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1', protocolDeliveryId: 'continuation-old',
+  } }] })
+  assert.deepEqual(await events['agent/pre-step']({ agent: { id: 'original-session' }, signal: AbortSignal.timeout(1000) }, oldContinuation), { kind: 'reject' })
+  const oldReminder = () => ({ kind: 'accept', messages: [{ role: 'user', source: {
+    kind: 'bot', roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1', protocolDeliveryId: 'dispatch-1:p08:old',
+  } }] })
+  assert.deepEqual(await events['agent/pre-step']({ agent: { id: 'original-session' }, signal: AbortSignal.timeout(1000) }, oldReminder), { kind: 'reject' })
+  const stale = await events['agent/pre-step']({ agent: { id: 'original-session' }, signal: AbortSignal.timeout(1000) }, executionStep())
+  assert.deepEqual(stale, { kind: 'reject' })
+  assert.equal(delivery.state, 'pending')
+})
+
+test('only the reminder recorded for the current continuation has closed-work replay authority', () => {
+  const value = card()
+  value.rounds[0].startedAt = 1
+  value.rounds[0].executionSession = 'original-session'
+  value.rounds[0].planNode.session = 'original-session'
+  value.rounds[0].sessionBindingId = 'binding'
+  value.taskSessions = { binding: { id: 'binding', botId: 'developer', purpose: 'execution', workId: 'dispatch-1', phase: 'ready', sessionId: 'original-session' } }
+  value.rounds[0].planNode.continuations = [{ id: 'continuation-1' }]
+  value.lifecycle.deliveries = {
+    'continuation-1': { id: 'continuation-1', kind: 'continuation', state: 'sent', taskId: 'task', round: 1, dispatchId: 'dispatch-1', ownerId: 'developer', sessionId: 'original-session' },
+    'dispatch-1:p08:continuation-1': { id: 'dispatch-1:p08:continuation-1', kind: 'p08', state: 'pending', taskId: 'task', round: 1, dispatchId: 'dispatch-1', ownerId: 'developer', sessionId: 'original-session', continuationId: 'continuation-1' },
+  }
+  const { rt } = executionRuntime(value)
+  const args = { roomId: 'room', taskId: 'task', exchangeId: 'dispatch-1', toId: 'developer', sessionId: 'original-session', protocolDeliveryId: 'dispatch-1:p08:continuation-1' }
+  assert.equal(rt.isTaskContinuationDelivery(args), true)
+  assert.equal(rt.isTaskContinuationDelivery({ ...args, sessionId: 'other' }), false)
+  assert.equal(rt.isTaskContinuationDelivery({ ...args, protocolDeliveryId: 'old-p08' }), false)
 })
 
 test('submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart', () => {

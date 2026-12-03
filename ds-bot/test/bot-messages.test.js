@@ -1514,6 +1514,35 @@ for (const id of ['b', 'gb']) {
     assert.equal(made, 2)
   })
 
+  test(`a task-bound execution in its assigned worktree does not trigger a folder switch (${id})`, async (t) => {
+    const taskId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    const state = team({ group: true })
+    const root = mkdtempSync(join(tmpdir(), 'ds-bot-task-part-'))
+    const worktree = join(root, 'feature')
+    const groupFolder = join(root, 'group')
+    mkdirSync(worktree)
+    mkdirSync(groupFolder)
+    state.rooms.r1.workDir = groupFolder
+    state.rooms.r1.projectCards = {
+      [taskId]: {
+        id: taskId,
+        rounds: [{ dispatchId: 'dispatch-1', ownerId: 'b', workspace: { workDir: worktree } }],
+        taskSessions: {
+          execution: { id: 'execution', botId: 'b', purpose: 'execution', workId: 'dispatch-1', sessionId: 'execution-1', phase: 'ready', parts: [], createdAt: 1 },
+        },
+      },
+    }
+    const { ctx, rt, agentOf, stop } = await start(state)
+    t.after(async () => { await stop(); rmSync(root, { recursive: true, force: true }) })
+    const original = agentOf('execution-1')
+    original.session.header = { cwd: worktree }
+    const binding = rt.taskSessionOf('execution-1').binding
+    assert.equal(rt.workDirOf({ botId: 'b', roomId: 'r1', taskId, bindingId: binding.id }), worktree)
+    const preStep = ctx.listeners.get('agent/pre-step').at(-1)
+    assert.equal(await preStep({ agent: original, messages: [], step: 1, signal: AbortSignal.timeout(60_000) }, async () => 'next'), 'next')
+    assert.equal([...rt.switchJobs()].length, 0, 'the group folder must not move an execution Session out of its task worktree')
+  })
+
   for (const pending of [false, true]) {
     test(`a long ${pending ? 'pending' : 'admitted'} request after a handoff can recover without a model reply (${id})`, async (t) => {
       const seed = team({ group: true })
