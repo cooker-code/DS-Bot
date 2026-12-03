@@ -1,0 +1,361 @@
+
+> ds-bot@0.3.10-local.45 test
+> node scripts/test-files.mjs test/project-stop.test.js test/tasks.test.js test/task-role-plugins.test.js test/task-plans.test.js test/task-lifecycle-flow.test.js test/task-mentions.test.js
+
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 user stop cancels only its real work, records queued delivery cancellation, and re-verifies an active execution without an assistant (285.473208ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: A deleted task cannot be stopped or revived.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-stop.js:65:87)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This task has already ended with a different terminal decision.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-stop.js:79:78)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+✔ A27 rejects deleted cards and a different terminal decision instead of reviving them (163.645708ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 user HTTP stop works while the appointed assistant is unavailable and returns the canonical task detail (191.189042ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 stops bound sessions even after their work closed or round was superseded, without cancelling a shared room session (157.836333ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 cancels a shared group session only when its live source proves this stopped task and formal round (151.069125ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:499:23
+✔ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (3247.0505ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ administrator stop uses the current group session, preserves saved bindings and does not grant planning (207.507917ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ legacy formal stop retains evidence, stops exact execution, blocks dispatch/resume/takeover/handoff and leaves another card usable (68.699375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ board lifecycle cancellation uses real shutdown, keeps other cards and reports unknown agent status honestly (160.943625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ v1 reception delegates analysis; A08 publishes v2 and durable execution policy without pretending acceptance exists (351.240875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Confirm the start before submitting the result.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:1103:20)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:730:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+✔ an execution API validation failure is persisted and delivered to the task assistant (215.753708ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ independent testing is a separate submitted TODO and only its own receipt completes testing (310.124458ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+✔ when testing is not applicable, development releases Git work but an unmerged task is not overall complete (325.237833ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: formal project result remains pending: simulated interruption before formal work settlement
+at rt.completeFormalProjectWork (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/task-lifecycle-flow.test.js:205:54)
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-progress.js:89:20)
+at execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:788:40)
+at async tool (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/task-lifecycle-flow.test.js:44:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/task-lifecycle-flow.test.js:206:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+✔ a saved submit is recovered after restart before its formal root work can be settled (272.545875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+✔ a coordinator who also develops receives lifecycle execution in an independent session even while its management session is idle (198.840542ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ stop cancels the formal execution work and records verified terminal lifecycle state (175.331875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ A21 requires and records the user final-acceptance decision after execution receipts (271.1065ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ A21 approval adds the acceptance receipt and completes the lifecycle (271.568084ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+Switched to a new branch 'feature/report'
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a failed independent Git review blocks its candidate before assistant recovery can create a new round (2454.162625ms)
+✔ task suggestions search the current room or the private Bot’s groups, including completed work (1.269167ms)
+✔ same-name selections resolve by kind and ID at send time without routing the quoted text (2.2455ms)
+✔ an intake reference follows its own card when accepted, and a deleted reference cannot send (0.30775ms)
+✔ identical menu labels are distinguishable and an old task can still be found by ID (0.176125ms)
+✔ a project quote attributes parallel progress, blockers and results to the right steps (0.457791ms)
+✔ complete plans retain every stored field and resolve Bot identities (11.978375ms)
+✔ differences include full before and after values, added and removed nodes (0.253875ms)
+✔ reordered object fields and metadata timestamps do not create content changes (0.10625ms)
+✔ unsent plan notes anchor after the last real handoff with a concise failure explanation (0.3165ms)
+✔ delivered plans never become unsent notes when handoff history is unavailable (0.062292ms)
+✔ unknown failure stays explicit and plans before the first handoff have no invented anchor (0.289917ms)
+✔ the known old testing snapshot retains its legacy merge receipt without widening arbitrary interfaces (0.758166ms)
+✔ default bindings put intake and coordination in their configured management roles (0.530041ms)
+✔ an explicit empty professional-role relation does not grant a new group default execution roles (0.1125ms)
+✔ snapshot validates stage owner, freezes required testing and rejects its producer (0.650209ms)
+✔ snapshot freezes a referenced user integration authorization but lets independent development start while authorization is pending (0.455625ms)
+✔ an invalid appointed assistant does not silently become an administrator coordinator (0.070417ms)
+✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (2.194792ms)
+✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.3415ms)
+✔ execution role prompt is resolved from its own card when two cards reuse a plan version (0.371791ms)
+✔ ordinary roles and default prompts are versioned independently from dispatched round snapshots (7.545917ms)
+✔ role tool lists validate, preserve mandatory workflow tools and adopt per dispatched round (1.152709ms)
+✔ legacy binding versions retain coordinator compatibility until an explicit role save (0.265917ms)
+✔ custom test roles satisfy independent testing, reject mismatched stages, and version their protocol (1.564959ms)
+✔ group_task opens a task and moves it through active, review, blocked and done (2.807334ms)
+✔ a member code task needs its delivery commit on local master, not a remote-tracking ref (396.065916ms)
+✔ a task belongs to the Bot that opened it; only the admin or a Main Bot may cancel another one (0.635083ms)
+✔ update and complete pick the caller's own newest open task when no id is given (0.287ms)
+✔ group_task refuses a chat that is not a group chat and a session that is not a Bot (0.169625ms)
+✔ the panel adds a note and cancels through the same task, refusing a finished one (0.33825ms)
+✔ member cancellation stops only its live card and keeps unknown or unrelated execution unconfirmed (0.46625ms)
+✔ member cancellation rolls back a failed first save without interrupting the session (0.283584ms)
+✔ tasks live on the room: a reload keeps them, and deleting the group drops them (0.309292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a panel note reaches the task owner as a user message, and both panel actions save the board (147.991334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ bulk cancellation keeps typed cards, references, evidence and other rooms through retry and reload (114.873209ms)
+✔ invalid bulk selection is rejected before any card is stopped (0.1335ms)
+✔ a finished task is immutable through every Bot action (0.427625ms)
+✔ finished tasks stay in the board history beyond two hundred deliveries (15.569584ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member's failed turn marks its open tasks failed in the group with the reason; a completed turn lifts it (115.710125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ the user stopping a member blocks its open tasks; a block the Bot set itself stays (93.605292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a turn picked up after a restart that leaves a task untouched blocks it; one that updates it keeps it running (83.858958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: state write failed: This field has changed. Reopen it to edit the latest text.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:299:58)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+✔ project detail edits persist Markdown per field and keep the original intake and later supplements (62.552916ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a legacy user edit recovers the original intake before the next version is saved (60.496334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: state write failed: Choose a different task status.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:263:35)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: The task status changed. Reopen it to edit the latest status.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:261:37)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: restoring failed task status: TypeError: ctx.sessionController.page is not a function
+at Object.eventsBackwards (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/chat-index.js:104:44)
+at eventsBackwards.next (<anonymous>)
+at inspectedTurn (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-execution.js:189:22)
+at runNextTicks (node:internal/process/task_queues:65:5)
+at listOnTimeout (node:internal/timers:644:9)
+at process.processTimers (node:internal/timers:618:7)
+at async restoreSession (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-execution.js:257:18)
+at async restoreFailedProjects (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-execution.js:249:39)
+[ds-bot] ds-bot: state write failed: Only blocked or failed tasks can be changed manually.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:262:57)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:357:5)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/index.js:94:40)
+at start (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/tasks.test.js:81:14)
+[ds-bot] ds-bot: state write failed: Only blocked or failed tasks can be changed manually.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:262:57)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Only blocked or failed tasks can be changed manually.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:262:57)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Only blocked or failed tasks can be changed manually.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:262:57)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Only blocked or failed tasks can be changed manually.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:262:57)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+✔ only blocked and failed project cards accept a reasoned manual status correction without changing rounds (3273.519917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:357:5)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/index.js:94:40)
+at start (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/tasks.test.js:81:14)
+[ds-bot] ds-bot: state write failed: TASK_MANAGEMENT_DISABLED: Task management is off. Open group settings to enable it.
+at taskError (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/shared/task-settings.js:21:24)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-tasks.js:254:32)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:495:28
+✔ a blocked project card saves the reason and resumes automatic status when its blocker changes (90.797125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: restoring failed task status: TypeError: ctx.sessionController.page is not a function
+at Object.eventsBackwards (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/chat-index.js:104:44)
+at eventsBackwards.next (<anonymous>)
+at inspectedTurn (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-execution.js:189:22)
+at runNextTicks (node:internal/process/task_queues:65:5)
+at listOnTimeout (node:internal/timers:644:9)
+at process.processTimers (node:internal/timers:618:7)
+at async restoreSession (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-execution.js:257:18)
+at async restoreFailedProjects (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/project-execution.js:249:39)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:357:5)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/index.js:94:40)
+at start (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/tasks.test.js:81:14)
+✔ manually completing a historical primary card preserves each descendant completion contract (3372.9115ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:357:5)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/index.js:94:40)
+at start (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/test/tasks.test.js:81:14)
+✔ manually cancelling a planned blocked primary card preserves its descendants (86.516292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/feat%252Fae437c35-admin-task-cards/ds-bot/src/host/store.js:353:79
+✔ task fields show original annotation images and save separate pictures for acceptance and requirements (70.017625ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18227.716166

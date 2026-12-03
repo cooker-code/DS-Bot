@@ -18,7 +18,7 @@ const BUILTINS = Object.freeze({
   'git-integration': { id: 'git-integration', name: 'Git integration', version: 1, protected: false, enabled: true, stages: ['integration'], promptIds: ['P00', 'P05'] },
 })
 const ACTIONS = Object.freeze({
-  reception: ['reply', 'delegate', 'retry_handoff', 'report'], coordination: ['read', 'roles', 'submit_requirements', 'resolve_issue', 'inspect_recovery', 'resume', 'takeover', 'clarify'],
+  reception: ['reply', 'delegate', 'retry_handoff', 'report', 'stop'], coordination: ['read', 'roles', 'submit_requirements', 'resolve_issue', 'inspect_recovery', 'resume', 'takeover', 'clarify'],
   development: ['start', 'checkpoint', 'submit', 'block'], testing: ['start', 'checkpoint', 'submit', 'return_for_changes', 'record_merge', 'block'], 'git-integration': ['start', 'integrate', 'block'],
 })
 const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
@@ -75,7 +75,11 @@ function activePrompt(state, role) {
 }
 function activeApiBinding(state, role) {
   const saved = catalog(state).bindings.filter(item => item?.roleId === role && item.active !== false).sort((a, b) => a.version - b.version).at(-1)
-  return saved ? clone(saved) : { roleId: role, version: 1, protocol: protocolFor(state, role), tool: 'project_task', actions: ACTIONS[protocolFor(state, role)] ?? [], stages: BUILTINS[protocolFor(state, role)]?.stages ?? [], source: 'builtin', active: true }
+  const binding = saved ? clone(saved) : { roleId: role, version: 1, protocol: protocolFor(state, role), tool: 'project_task', actions: ACTIONS[protocolFor(state, role)] ?? [], stages: BUILTINS[protocolFor(state, role)]?.stages ?? [], source: 'builtin', active: true }
+  // Cancellation is part of the protected administrator interface, including
+  // catalogs saved before it was introduced. Historical snapshots stay intact.
+  if (role === 'reception' && !binding.actions.includes('stop')) binding.actions = [...binding.actions, 'stop']
+  return binding
 }
 function needsTestingReceipt(binding, state) {
   const previous = ['start', 'checkpoint', 'submit', 'return_for_changes', 'block']
