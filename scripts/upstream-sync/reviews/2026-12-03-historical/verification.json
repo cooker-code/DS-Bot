@@ -1,0 +1,161 @@
+{
+  "batch": "historical-2026-12-03",
+  "evaluatedPRs": 215,
+  "preservedHistoricalAdopted": 57,
+  "recommendations": {
+    "保留已采用": 57,
+    "需产品决定": 11,
+    "建议优先适配": 34,
+    "建议成组适配": 89,
+    "建议跳过": 24
+  },
+  "batchStatuses": {
+    "采用": 57,
+    "需讨论": 11,
+    "暂缓": 123,
+    "跳过": 24
+  },
+  "totalPRs": 626,
+  "historicalPendingAfter": 0,
+  "newlyAdopted": 0,
+  "globalAdoptedPreserved": 96,
+  "preferencesBefore": [
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2028,
+      "wanted": 1,
+      "reason": "用户2026-11-26明确批准完整适配PR2028",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    },
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2039,
+      "wanted": 0,
+      "reason": "用户已确认保留同一Bot并行会话，跳过上游删除方案",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    },
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2042,
+      "wanted": 0,
+      "reason": "用户已确认保留手动新建和切换会话，跳过上游删除方案",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    }
+  ],
+  "preferencesAfter": [
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2028,
+      "wanted": 1,
+      "reason": "用户2026-11-26明确批准完整适配PR2028",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    },
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2039,
+      "wanted": 0,
+      "reason": "用户已确认保留同一Bot并行会话，跳过上游删除方案",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    },
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2042,
+      "wanted": 0,
+      "reason": "用户已确认保留手动新建和切换会话，跳过上游删除方案",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    }
+  ],
+  "preferencesPreserved": true,
+  "notWantedPreserved": 2,
+  "pendingExport": 0,
+  "sourceFetched": false,
+  "sourceTipUnchanged": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+  "pluginCodeChanged": false,
+  "pluginTests": "未运行：本次只评估，不移植代码或安装",
+  "uiVerification": {
+    "result": "通过",
+    "checkedAt": "2026-12-03T14:02:26+08:00",
+    "checks": [
+      "刷新后顶部显示待完成本地评估0个PR/0直接提交/0设计及审计无待导出",
+      "历史重评筛选215项，按状态→权重排序",
+      "历史重评+建议优先适配筛选34项",
+      "2023详情显示具体source差异、权重、原因和完整解法",
+      "1302显示需讨论/权重9及自动批准边界和人工回退方案",
+      "2028显示保留已采用、权重8，用户选择仍为需要且原理由和保存时间不变",
+      "社区入口54设计主题完成加载，关联PR使用最新说明",
+      "已保留完整215项清单供用户查看"
+    ],
+    "preferenceWrites": false,
+    "resources": "复用内置浏览器，没有创建外部浏览器或临时Chrome克隆。自建管理服务保留供用户评审。"
+  },
+  "independentReview": {
+    "workflow": [
+      1433,
+      1651,
+      1652,
+      1655,
+      1841,
+      2000,
+      2130,
+      2264,
+      2271
+    ],
+    "client": [
+      1710,
+      1742,
+      1749,
+      1781,
+      1829,
+      1839,
+      1874,
+      1878,
+      1906,
+      2028,
+      2072,
+      2168
+    ],
+    "capabilities": [
+      1298,
+      1302,
+      1780,
+      1846,
+      1924,
+      1934,
+      1953,
+      2016,
+      2071,
+      2141,
+      2304
+    ],
+    "result": "三个只读复核均未发现最终稿抽检项的实质错误；初稿未用于入库。"
+  },
+  "service": {
+    "pid": 99414,
+    "url": "http://127.0.0.1:4179/",
+    "repo": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-historical-review-1203",
+    "previousOwnedPID": 50094,
+    "retainedForUser": true
+  },
+  "checkedAt": "2026-12-03T13:58:53+08:00",
+  "sourceTimestampsPreserved": true,
+  "ledgerUniquePRs": 626,
+  "reportUniquePRs": 215,
+  "apiFilterCountsVerified": true,
+  "mainSourceHashesUnchanged": true,
+  "mainHeadAfter": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
+  "mainWorkDiffPreserved": true,
+  "mainIndexPreserved": true,
+  "globalStatuses": {
+    "采用": 96,
+    "需讨论": 33,
+    "暂缓": 368,
+    "跳过": 129
+  },
+  "previousOwnedServiceExited": true
+}
