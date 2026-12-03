@@ -42,6 +42,43 @@ test('replay is idempotent but a changed reason is rejected', async () => {
   assert.throws(() => resumeStartedContinuation(card, { ...saved, reason: 'different' }, 'assistant', observed), /different continuation/)
 })
 
+test('a second saved block continues the same round while old recovery input cannot acknowledge it', async () => {
+  const { card, room, rt, args } = fixture()
+  const firstInspection = await inspectStartedContinuation(rt, room, card, args, 'assistant')
+  const first = { ...args, inspection: firstInspection.facts.inspection, issueResolutions: [
+    { issueId: 'context', decision: 'Context verified.', resolutionEvidence: 'checkpoint' },
+    { issueId: 'execution', decision: 'Block reviewed.', resolutionEvidence: 'checkpoint' },
+  ] }
+  assert.equal(resumeStartedContinuation(card, first, 'assistant', firstInspection), 'continuation:dispatch:20')
+
+  // The same developer and execution Session report another formal block
+  // after the first continuation.  Only this latest checkpoint, result and
+  // execution issue may authorize the second continuation.
+  const round = card.rounds[0]
+  round.planNode.checkpointAt = 30
+  round.planNode.completed = 'The original task was resumed and the cancellation guard was investigated.'
+  round.planNode.remaining = 'Continue the original task after the second reported blocker is resolved.'
+  round.planNode.block = { at: 31, cause: 'reported', by: 'dev', reason: 'A second task-context blocker needs review.' }
+  card.lifecycle.formalResults['formal-result:dispatch:continuation:continuation:dispatch:20'] = {
+    id: 'formal-result:dispatch:continuation:continuation:dispatch:20', dispatchId: 'dispatch', state: 'settled', text: 'blocked again', issueIds: ['execution-2'],
+  }
+  card.lifecycle.issues.push({ id: 'execution-2', kind: 'execution', round: 1, evidence: 'dispatch', state: 'waiting' })
+
+  const secondInspection = await inspectStartedContinuation(rt, room, card, args, 'assistant')
+  assert.equal(secondInspection.facts.formalResultId, 'formal-result:dispatch:continuation:continuation:dispatch:20')
+  const second = { ...args, inspection: secondInspection.facts.inspection,
+    reason: 'The latest saved checkpoint and its second formal block were verified in the original Session.',
+    issueResolutions: [{ issueId: 'execution-2', decision: 'Second block reviewed.', resolutionEvidence: 'latest checkpoint' }] }
+  assert.equal(resumeStartedContinuation(card, second, 'assistant', secondInspection), 'continuation:dispatch:30')
+  assert.equal(card.rounds.length, 1)
+  assert.equal(card.rounds[0].executionSession, 'exec')
+  assert.equal(card.rounds[0].startedAt, 10)
+  assert.equal(card.rounds[0].planNode.continuations.length, 2)
+  assert.equal(card.rounds[0].planNode.continuations[1].formalResultId,
+    'formal-result:dispatch:continuation:continuation:dispatch:20')
+  assert.throws(() => resumeStartedContinuation(card, first, 'assistant', firstInspection), /started execution|exact inspected|checkpoint|different continuation/)
+})
+
 test('continuation refuses an active execution, missing checkpoint, wrong manager, unrelated dependency, or unsettled block', async () => {
   for (const change of [
     ({ rt }) => { rt.resolveAgent = async () => ({ status: 'running', inbox: { nextTurn: [], nextStep: [] } }) },
@@ -52,6 +89,21 @@ test('continuation refuses an active execution, missing checkpoint, wrong manage
     const input = fixture(); change(input)
     await assert.rejects(inspectStartedContinuation(input.rt, input.room, input.card, input.args, 'assistant'))
   }
+})
+
+test('a later continuation requires its own settled formal block instead of reusing the root receipt', async () => {
+  const { card, room, rt, args } = fixture()
+  const round = card.rounds[0]
+  round.planNode.continuations = [{ id: 'continuation:dispatch:20', inspection: 'previous', reason: 'Previous recovery.', by: 'assistant', checkpointAt: 20 }]
+  round.planNode.checkpointAt = 30
+  round.planNode.block = { at: 31, cause: 'reported', by: 'dev', reason: 'Later block.' }
+  card.lifecycle.formalResults['formal-result:dispatch:continuation:continuation:dispatch:20'] = {
+    id: 'formal-result:dispatch:continuation:continuation:dispatch:20', dispatchId: 'dispatch', state: 'pending', issueIds: ['execution-2'],
+  }
+  card.lifecycle.issues[0].state = 'resolved'
+  card.lifecycle.issues[1].state = 'resolved'
+  card.lifecycle.issues.push({ id: 'execution-2', kind: 'execution', round: 1, state: 'waiting' })
+  await assert.rejects(inspectStartedContinuation(rt, room, card, args, 'assistant'), /settled formal receipt/)
 })
 
 test('inspection is stale if the original block changes', async () => {

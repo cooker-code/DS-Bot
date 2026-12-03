@@ -116,7 +116,49 @@ test('continues an already-started original developer round after a saved task-c
   await assert.rejects(f.tool({ action: 'checkpoint', taskId: f.taskId, round: 1,
     completed: 'A stale formal input tried to overwrite the continuation.', remaining: 'Never accept this.' }, developerSession, developer),
   error => error.code === 'TASK_CONTEXT_CONFLICT')
-  await f.tool({ action: 'submit', taskId: f.taskId, round: 1, result: 'The original developer continued in its original execution session and completed the task-card change.' }, developerSession, continuation)
+
+  // The same original developer can save a second real blocker after the
+  // first continuation.  It stays on round 1 and must get a separate formal
+  // receipt and continuation rather than another development dispatch.
+  await f.tool({ action: 'checkpoint', taskId: f.taskId, round: 1,
+    completed: 'The original task resumed and the cancellation guard was investigated.',
+    remaining: 'Continue the original task after the second saved blocker is reviewed.' }, developerSession, continuation)
+  await f.tool({ action: 'block', taskId: f.taskId, round: 1,
+    reason: 'The second saved execution checkpoint needs coordinator review.',
+    evidence: 'The original developer needs confirmation that the later checkpoint remains in scope.',
+    waitingFor: 'The task assistant must review the latest checkpoint and formal block.' }, developerSession, continuation)
+  await f.rt.waitForLifecycleIdle()
+  const secondBlocked = f.current().rounds[0]
+  const secondBlockResultId = 'formal-result:' + development.dispatchId + ':continuation:' + continuation.protocolDeliveryId
+  assert.equal(f.current().rounds.length, 1, 'the second blocker never creates another development round')
+  assert.equal(secondBlocked.executionSession, developerSession)
+  assert.deepEqual(secondBlocked.startReceipt, originalStartReceipt)
+  assert.ok(secondBlocked.planNode.block, 'the later block is saved on the original plan node')
+  assert.equal(f.current().lifecycle.formalResults[secondBlockResultId]?.state, 'settled',
+    'the second blocker has its own settled formal result')
+  const secondBlockIssues = f.current().lifecycle.formalResults[secondBlockResultId].issueIds
+    .map(id => f.current().lifecycle.issues.find(issue => issue.id === id))
+  assert.equal(secondBlockIssues.length, 1)
+  assert.equal(secondBlockIssues[0]?.kind, 'execution')
+  assert.equal(secondBlockIssues[0]?.state, 'open')
+
+  const secondInspection = await f.tool({ ...recoveryKey, action: 'inspect_recovery', continueStarted: true }, taskSession(f.rt, f.taskId, 'm', 'coordination'), f.manager)
+  const secondReason = 'The coordinator verified the latest original checkpoint and second formal block in the same execution Session.'
+  const deliveredBeforeSecondContinuation = f.agent(developerSession).calls.length
+  const resumedAgain = await f.tool({ ...recoveryKey, action: 'resume', continueStarted: true, inspection: secondInspection.inspection,
+    reason: secondReason,
+    issueResolutions: secondBlockIssues.map(issue => ({ issueId: issue.id, decision: 'The latest formal block was reviewed with its latest checkpoint.',
+      resolutionEvidence: 'The original dispatch, single start receipt, original execution Session and second checkpoint still match.' })) }, taskSession(f.rt, f.taskId, 'm', 'coordination'), f.manager)
+  assert.equal(resumedAgain.continuedRound, 1)
+  assert.equal(f.current().rounds.length, 1)
+  assert.equal(f.current().rounds[0].planNode.continuations.length, 2)
+  await eventually(() => f.agent(developerSession).calls.length > deliveredBeforeSecondContinuation, 'second continuation delivery')
+  const secondContinuation = f.agent(developerSession).calls.at(-1).source
+  assert.equal(secondContinuation.exchangeId, development.dispatchId)
+  assert.notEqual(secondContinuation.protocolDeliveryId, continuation.protocolDeliveryId)
+  assert.match(JSON.stringify(f.agent(developerSession).calls.at(-1)), new RegExp(secondReason))
+
+  await f.tool({ action: 'submit', taskId: f.taskId, round: 1, result: 'The original developer continued twice in its original execution session and completed the task-card change.' }, developerSession, secondContinuation)
   await eventually(() => f.current().rounds.length === 2, 'independent test dispatch')
   await f.rt.waitForLifecycleIdle()
   const testing = f.current().rounds[1], testerSession = taskSession(f.rt, f.taskId, 't', 'execution')
@@ -128,8 +170,9 @@ test('continues an already-started original developer round after a saved task-c
   await f.tool({ action: 'submit', taskId: f.taskId, round: 2, testVerdict: 'passed', cleanupEvidence: 'No independent-test resources were created.', result: 'Independent verification of the continued original result passed.' }, testerSession, tester)
   await f.rt.waitForLifecycleIdle()
   assert.equal(f.current().lifecycle.formalResults[blockResultId].state, 'settled', 'the original block receipt remains settled')
-  assert.equal(f.current().lifecycle.formalResults['formal-result:' + development.dispatchId + ':continuation:' + continuation.protocolDeliveryId]?.state, 'settled',
-    'the continued developer submission has a separate settled formal result')
+  assert.equal(f.current().lifecycle.formalResults[secondBlockResultId].state, 'settled', 'the second block receipt remains settled')
+  assert.equal(f.current().lifecycle.formalResults['formal-result:' + development.dispatchId + ':continuation:' + secondContinuation.protocolDeliveryId]?.state, 'settled',
+    'the twice-continued developer submission has a separate settled formal result')
   const detail = await f.tool({ action: 'read', taskId: f.taskId }, taskSession(f.rt, f.taskId, 'm', 'coordination'), f.manager)
   assert.equal(detail.stages.development.state, 'completed')
   assert.equal(detail.stages.testing.state, 'completed')

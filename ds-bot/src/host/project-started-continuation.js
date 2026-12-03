@@ -1,3 +1,4 @@
+import { currentFormalProjectResultId } from './project-result-state.js'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { taskInputError } from './task-action-contracts.js'
@@ -6,7 +7,6 @@ import { resolveLifecycleIssue } from './project-lifecycle.js'
 import { evaluateTaskReadiness, readinessError } from './project-question-state.js'
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
-const rootResultId = round => `formal-result:${round.dispatchId}`
 
 function executionDelivery(card, round, number) {
   return Object.values(card.lifecycle?.deliveries ?? {}).find(delivery => delivery.kind === 'execution' &&
@@ -20,16 +20,19 @@ function exactBinding(card, round) {
   return matches.length === 1 ? { id: matches[0][0], binding: matches[0][1] } : undefined
 }
 
-function scopedIssues(card, round, number, bindingId) {
+function scopedIssues(card, round, number, bindingId, result) {
   const all = card.lifecycle?.issues ?? []
   // `task_context` is emitted by the session layer.  It identifies the task
   // binding rather than a project-round number, which is why historical cards
   // legitimately have no `round` on this issue.
-  const context = all.filter(issue => issue.kind === 'task_context' && (issue.round == null || issue.round === number) &&
+  const context = all.filter(issue => issue.kind === 'task_context' && issue.state !== 'resolved' && (issue.round == null || issue.round === number) &&
     (issue.evidence === bindingId || issue.evidence === round.dispatchId || issue.evidence === round.executionSession))
-  // A formal `block` has always recorded its companion as kind `execution`.
-  // Do not invent a second issue kind just for a continuation.
-  const execution = all.filter(issue => issue.kind === 'execution' && issue.round === number)
+  // A formal `block` records its companion as kind `execution`.  Several
+  // interruptions may exist on one started round, so select only the issue
+  // named by the current formal result.  Historical resolved issues must not
+  // make a later, independently settled interruption ambiguous.
+  const resultIssues = (result?.issueIds ?? []).map(id => all.find(issue => issue.id === id)).filter(Boolean)
+  const execution = resultIssues.filter(issue => issue.kind === 'execution' && issue.round === number)
   return { context, execution, all }
 }
 
@@ -39,8 +42,8 @@ function relevant(card, args) {
   const delivery = executionDelivery(card, round, args.round)
   const bound = exactBinding(card, round)
   const receipt = round.deliveryReceipt
-  const result = card.lifecycle.formalResults?.[rootResultId(round)]
-  const issues = bound && scopedIssues(card, round, args.round, bound.id)
+  const result = card.lifecycle.formalResults?.[currentFormalProjectResultId(round)]
+  const issues = bound && scopedIssues(card, round, args.round, bound.id, result)
   return { round, delivery, bound, receipt, result, issues }
 }
 
@@ -54,7 +57,7 @@ function snapshot(card, args) {
       checkpointAt: round.planNode.checkpointAt, completed: round.planNode.completed, remaining: round.planNode.remaining,
       workspace: round.workspace, block: round.planNode.block, supersededBy: round.planNode.supersededBy,
     }, delivery: delivery && { id: delivery.id, state: delivery.state, dispatchId: delivery.dispatchId, ownerId: delivery.ownerId },
-    binding: bound && { id: bound.id, ...bound.binding }, receipt, result: result && { id: result.id, state: result.state, dispatchId: result.dispatchId, text: result.text },
+    binding: bound && { id: bound.id, ...bound.binding }, receipt, result: result && { id: result.id, state: result.state, dispatchId: result.dispatchId, text: result.text, issueIds: result.issueIds, continuationDeliveryId: result.continuationDeliveryId },
     issues: issues?.all.map(issue => ({ id: issue.id, kind: issue.kind, state: issue.state, round: issue.round, evidence: issue.evidence })) }
 }
 
@@ -83,10 +86,12 @@ function assertRequirements(card, args, value) {
     throw taskInputError('The original dispatch needs an immutable receipt and one exact ready execution binding.')
   if (!Number.isSafeInteger(round.planNode.checkpointAt) || !String(round.planNode.completed ?? '').trim() || !String(round.planNode.remaining ?? '').trim())
     throw taskInputError('The started execution needs its saved completed and remaining checkpoint before it can continue.')
-  if (result?.state !== 'settled' || result.dispatchId !== round.dispatchId)
+  if (result?.id !== currentFormalProjectResultId(round) || result.state !== 'settled' || result.dispatchId !== round.dispatchId)
     throw taskInputError('Continue only after the original block has its settled formal receipt.')
-  if (issues.context.length !== 1 || issues.execution.length !== 1 || !result.issueIds?.includes(issues.execution[0]?.id))
-    throw taskInputError('The continuation must identify the saved task-context issue and the execution issue recorded by its formal block.')
+  if (issues.execution.length !== 1)
+    throw taskInputError('The continuation must identify exactly the execution issue recorded by this formal block.')
+  if (issues.execution[0].notification?.viaFormalResultId && issues.execution[0].notification.viaFormalResultId !== result.id)
+    throw taskInputError('The current execution issue must point to its matching formal block receipt.')
   const permitted = new Set([...issues.context, ...issues.execution].map(issue => issue.id))
   if (issues.all.some(issue => issue.state !== 'resolved' && !permitted.has(issue.id)))
     throw taskInputError('Resolve unrelated task dependencies before continuing this execution.')
@@ -116,13 +121,16 @@ function resolveScopedIssues(card, args, actor, issues) {
 export async function inspectStartedContinuation(rt, room, card, args, actor) {
   const value = relevant(card, args)
   if (!value) throw taskInputError('Read the current lifecycle execution before continuing it.')
-  const saved = value.round.planNode?.continuations?.find(item => item.inspection === args.inspection)
-  if (saved) {
+  // A replay only acknowledges the active continuation. An older inspection
+  // must not be able to acknowledge a later block on the same execution.
+  const saved = value.round.planNode?.continuations?.at(-1)
+  if (saved && saved.inspection === args.inspection && !value.round.planNode.block && !value.round.result) {
     if (args.action !== 'resume' || args.continueStarted !== true || args.ownerId !== value.round.ownerId ||
-        args.inspection !== saved.inspection || args.reason?.trim() !== saved.reason || actor !== saved.by)
+        args.reason?.trim() !== saved.reason || actor !== saved.by)
       throw taskInputError('This started execution already has a different continuation decision.')
     return { facts: { kind: 'started_continuation', taskId: card.id, version: args.version, node: args.node, round: args.round,
-      ownerId: value.round.ownerId, dispatchId: value.round.dispatchId, continuationId: saved.id, inspection: saved.inspection, replay: true } }
+      ownerId: value.round.ownerId, dispatchId: value.round.dispatchId, continuationId: saved.id, inspection: saved.inspection,
+      formalResultId: saved.formalResultId, replay: true } }
   }
   const id = assertRequirements(card, args, value)
   const { round, bound } = value
@@ -140,7 +148,7 @@ export async function inspectStartedContinuation(rt, room, card, args, actor) {
   const facts = { kind: 'started_continuation', roomId: room.id, taskId: card.id, version: args.version, node: args.node, round: args.round,
     ownerId: round.ownerId, dispatchId: round.dispatchId, sessionId: bound.binding.sessionId, sessionBindingId: bound.id,
     deliveryId: value.delivery.id, continuationId: id, checkpointAt: round.planNode.checkpointAt,
-    formalResultId: rootResultId(round), inspection: digest(before) }
+    formalResultId: currentFormalProjectResultId(round), inspection: digest(before) }
   return { facts, before, assertCurrent(current) {
     if (!idle() || !isDeepStrictEqual(before, snapshot(current, args))) throw taskInputError('The started execution changed after inspection. Inspect it again.')
   } }
@@ -154,11 +162,13 @@ export function resumeStartedContinuation(card, args, actor, observation) {
   const existing = relevant(card, args)
   if (!existing || facts?.kind !== 'started_continuation') throw taskInputError('Inspect the started execution before continuing it.')
   const id = continuationId(existing.round, existing.round.planNode.checkpointAt)
-  const previous = existing.round.planNode.continuations?.find(item => item.inspection === args.inspection)
-  if (previous) {
-    if (args.inspection !== previous.inspection || args.reason?.trim() !== previous.reason || actor !== previous.by)
+  const previous = existing.round.planNode.continuations?.at(-1)
+  if (previous?.inspection === args.inspection && !existing.round.planNode.block && !existing.round.result) {
+    if (args.reason?.trim() !== previous.reason || actor !== previous.by)
       throw taskInputError('This started execution already has a different continuation decision.')
-    return id
+    if (facts.continuationId !== previous.id || facts.formalResultId !== previous.formalResultId)
+      throw taskInputError('The started execution changed after inspection. Inspect it again.')
+    return previous.id
   }
   observation.assertCurrent(card)
   if (args.inspection !== facts.inspection || args.ownerId !== facts.ownerId || typeof args.reason !== 'string' || !args.reason.trim())

@@ -1,3 +1,4 @@
+import { currentFormalProjectResultId } from './project-result-state.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { randomUUID } from 'node:crypto'
 import { assistantId, stageMissingTaskAssistant } from './project-assistant.js'
@@ -8,6 +9,8 @@ import { codeDelivery } from './project-status.js'
 import { reviewBaseline } from './project-branches.js'
 import { SOURCE_KIND } from './constants.js'
 import { P08_MISSING_FORMAL_RESULT } from './task-role-prompts.js'
+
+export { currentFormalProjectResultId }
 
 const clone = value => structuredClone(value)
 export const lifecycleDeliveryId = ({ taskId, round, dispatchId }) => `lifecycle:${taskId}:round:${round}:${dispatchId}`
@@ -64,17 +67,6 @@ export function recordFormalTurnEnd(card, round, now = Date.now()) {
     return { action: 'issue', reason: 'The formal execution turn ended again after the one allowed submit-or-block reminder, without a saved result.' }
   }
   return { action: 'none' }
-}
-
-// A recovered execution resumes in the original execution Session, but it must
-// not reuse the already-settled root-work return as evidence for its next
-// conclusion.  The recovery records a durable continuation delivery id; make
-// that id part of the formal-result identity so each resumed conclusion has an
-// independently auditable coordinator delivery.
-export function currentFormalProjectResultId(round) {
-  if (!round?.dispatchId) return
-  const continuation = round.planNode?.continuations?.at(-1)
-  return continuation?.id ? `formal-result:${round.dispatchId}:continuation:${continuation.id}` : `formal-result:${round.dispatchId}`
 }
 
 export function stageFormalProjectResult(card, round, text, now = Date.now()) {
@@ -189,14 +181,17 @@ export function install(rt) {
           if (delivery.kind === 'continuation') {
             const currentCard = locate(room.id, card.id)?.card
             const binding = currentCard?.taskSessions?.[round.sessionBindingId]
+            const continuation = round.planNode?.continuations?.at(-1)
             if (!executionSession || binding?.sessionId !== executionSession || binding.transition || binding.botId !== round.ownerId ||
-                binding.workId !== round.dispatchId) throw new Error('The continued execution needs its original ready task-session binding.')
+                binding.workId !== round.dispatchId || continuation?.id !== delivery.id)
+              throw new Error('The continued execution needs its original ready task-session binding.')
             await rt.deliver({ roomId: room.id, sessionId: executionSession, toId: round.ownerId, fromId: managerId,
               taskId: card.id, role: 'request', exchangeId: round.dispatchId, protocolDeliveryId: delivery.id,
               parentExchangeId: round.dispatchId, cardRound: delivery.round, resumed: true, recordExchange: false,
               validateDestination: () => stillActive() && locate(room.id, card.id)?.card.taskSessions?.[round.sessionBindingId]?.sessionId === executionSession,
-              text: '任务助理已核实并解除上下文阻塞。继续已经开工的第 ' + delivery.round +
-                ' 轮，从 project_task read 读取原 checkpoint，在原工作树完成剩余事项并正式 submit。已有开工回执，无需再次 start。' })
+              text: '任务助理已核实本次阻塞。继续已经开工的第 ' + delivery.round +
+                ' 轮。恢复决定：' + continuation.reason +
+                '。从 project_task read 读取原 checkpoint，在原工作树完成剩余事项并正式 submit。已有开工回执，无需再次 start。' })
           } else if (delivery.kind === 'p08' && !executionSession) throw new Error('The original formal execution session is unavailable for its submission reminder.')
           else if (delivery.kind === 'p08') {
             const currentCard = locate(room.id, card.id)?.card

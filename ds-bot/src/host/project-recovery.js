@@ -32,7 +32,7 @@ recoveryParameters.replaceUnconfirmed = {
 
 recoveryParameters.continueStarted = {
   type: 'boolean',
-  description: 'Inspect or resume the same started execution after its task-context blocker, using its original Session and saved checkpoint.',
+  description: 'Inspect or resume the same started execution after its current formally recorded blocker, using its original Session and saved checkpoint. It keeps the original dispatch, receipt and one start record.',
 }
 
 export function currentBinding(card, round) {
