@@ -2,21 +2,77 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { inspectStartedContinuation, resumeStartedContinuation } from '../src/host/project-started-continuation.js'
 
-function fixture() {
-  const round = { ownerId: 'dev', dispatchId: 'dispatch', executionSession: 'exec', sessionBindingId: 'binding', startedAt: 10,
-    startReceipt: { dispatchId: 'dispatch', sessionId: 'exec', startedAt: 10 },
-    planNode: { version: 2, node: 1, session: 'exec', checkpointAt: 20, completed: 'Read original worktree.', remaining: 'Implement the requested change.',
-      block: { at: 21, cause: 'reported', by: 'dev', reason: 'task context too large' } } }
-  const card = { id: 'task', rounds: [round], plans: [{ version: 2, nodes: [{ no: 1, itemId: '2:1', ownerId: 'dev', stage: 'development', status: 'blocked', dependsOn: [] }] }], taskSessions: { binding: { botId: 'dev', purpose: 'execution', workId: 'dispatch', phase: 'ready', sessionId: 'exec', contextFailure: { reason: 'too large' } } },
-    lifecycle: { schemaVersion: 1, revision: 7, requirements: { version: 2, executionPlan: { version: 2 } }, policy: { completionPolicy: { development: { required: true }, testing: { required: false, reason: 'not applicable' }, integration: { required: false, reason: 'not applicable' } }, humanAcceptanceRequired: false }, stages: { requirements: { state: 'completed' }, development: { state: 'blocked' }, testing: { state: 'not_applicable' }, integration: { state: 'not_applicable' }, overall: { state: 'blocked' } }, receipts: [], deliveries: { execution: { id: 'execution', kind: 'execution', round: 1, dispatchId: 'dispatch', ownerId: 'dev', state: 'sent' } },
-      formalResults: { 'formal-result:dispatch': { id: 'formal-result:dispatch', dispatchId: 'dispatch', state: 'settled', text: 'blocked', issueIds: ['execution'] } },
-      issues: [{ id: 'context', kind: 'task_context', evidence: 'binding', state: 'waiting' }, { id: 'execution', kind: 'execution', round: 1, evidence: 'dispatch', state: 'waiting' }] } }
-  round.deliveryReceipt = { dispatchId: 'dispatch', sessionId: 'exec', receivedAt: 5, confirmedAt: 6, basis: 'session_flush' }
-  const room = { id: 'room', admin: 'assistant', projectAssistantId: 'assistant' }
-  const rt = { live: new Map(), resolveAgent: async () => ({ status: 'idle', inbox: { nextTurn: [], nextStep: [] } }) }
-  const args = { action: 'resume', continueStarted: true, taskId: 'task', roomId: 'room', version: 2, node: 1, round: 1, ownerId: 'dev', reason: 'Persisted checkpoint and original task context were verified.' }
-  return { card, room, rt, args }
+import { startedContinuationFixture as fixture } from './project-continuation-fixture.js'
+import { currentFormalProjectResultId } from '../src/host/project-result-state.js'
+
+const resolutions = [
+  { issueId: 'context', decision: 'Context verified.', resolutionEvidence: 'checkpoint' },
+  { issueId: 'execution', decision: 'Failure reviewed.', resolutionEvidence: 'formal result' },
+]
+
+function systemFailure(f, at = 21, legacy = false) {
+  const round = f.card.rounds[0], reason = 'Codex error: Our servers are currently overloaded. Please try again later.'
+  round.planNode.block = { at, by: 'system', cause: 'failure', reason }
+  const issue = { id: 'execution', kind: 'execution_interrupted', openedBy: 'system', openedAt: at,
+    state: 'waiting', round: 1, evidence: 'dispatch', reason }
+  f.card.lifecycle.issues = [f.card.lifecycle.issues.find(item => item.id === 'context'), issue]
+  const id = currentFormalProjectResultId(round)
+  f.card.lifecycle.formalResults[id] = { id, dispatchId: 'dispatch', state: 'settled', createdAt: at + 1,
+    text: 'Execution interrupted; the task assistant must coordinate recovery. ' + reason,
+    ...(!legacy && { issueIds: ['execution'] }) }
 }
+
+test('a trusted system failure continues the original round, including a uniquely linked .52 failure', async () => {
+  for (const legacy of [false, true]) {
+    const f = fixture(); systemFailure(f, 21, legacy)
+    const before = structuredClone(f.card)
+    const observed = await inspectStartedContinuation(f.rt, f.room, f.card, f.args, 'assistant')
+    assert.deepEqual(f.card, before, 'inspection must not repair or write history')
+    resumeStartedContinuation(f.card, { ...f.args, inspection: observed.facts.inspection, issueResolutions: resolutions }, 'assistant', observed)
+    assert.equal(f.card.rounds.length, 1)
+    assert.equal(f.card.rounds[0].planNode.continuations[0].originalBlock.cause, 'failure')
+    assert.deepEqual(f.card.lifecycle.formalResults['formal-result:dispatch'].issueIds, ['execution'])
+    assert.equal(f.card.rounds[0].startReceipt.startedAt, 10)
+  }
+})
+
+test('failure before the first checkpoint resumes from the recorded assignment without inventing progress', async () => {
+  const f = fixture(); systemFailure(f)
+  delete f.card.rounds[0].planNode.checkpointAt; delete f.card.rounds[0].planNode.completed; delete f.card.rounds[0].planNode.remaining
+  const observed = await inspectStartedContinuation(f.rt, f.room, f.card, f.args, 'assistant')
+  resumeStartedContinuation(f.card, { ...f.args, inspection: observed.facts.inspection, issueResolutions: resolutions }, 'assistant', observed)
+  assert.equal(f.card.rounds[0].planNode.completed, undefined)
+  assert.equal(f.card.rounds[0].planNode.checkpointAt, undefined)
+})
+
+test('repeated failures at the same checkpoint get distinct continuations and reject the previous inspection', async () => {
+  const f = fixture(); systemFailure(f)
+  const first = await inspectStartedContinuation(f.rt, f.room, f.card, f.args, 'assistant')
+  const input = { ...f.args, inspection: first.facts.inspection, issueResolutions: resolutions }
+  const firstId = resumeStartedContinuation(f.card, input, 'assistant', first)
+  assert.equal(resumeStartedContinuation(f.card, input, 'assistant', first), firstId)
+  systemFailure(f, 31)
+  const second = await inspectStartedContinuation(f.rt, f.room, f.card, f.args, 'assistant')
+  assert.notEqual(second.facts.continuationId, firstId)
+  assert.throws(() => resumeStartedContinuation(f.card, input, 'assistant', first), /changed|inspection/)
+  const secondId = resumeStartedContinuation(f.card, { ...f.args, inspection: second.facts.inspection, issueResolutions: [resolutions[1]] }, 'assistant', second)
+  assert.notEqual(secondId, firstId)
+  assert.equal(f.card.rounds.length, 1)
+  assert.equal(f.card.rounds[0].planNode.checkpointAt, 20)
+})
+
+test('legacy system failure reconciliation rejects ambiguous, forged or out-of-window evidence', async () => {
+  for (const corrupt of [
+    f => { f.card.lifecycle.issues.push({ ...f.card.lifecycle.issues[1], id: 'another' }) },
+    f => { f.card.lifecycle.issues[1].openedBy = 'dev' },
+    f => { f.card.lifecycle.issues[1].evidence = 'another-dispatch' },
+    f => { f.card.lifecycle.issues[1].openedAt = 100 },
+    f => { f.card.lifecycle.formalResults['formal-result:dispatch'].text = 'different failure' },
+  ]) {
+    const f = fixture(); systemFailure(f, 21, true); corrupt(f)
+    await assert.rejects(inspectStartedContinuation(f.rt, f.room, f.card, f.args, 'assistant'), /exactly|matching|issue/)
+  }
+})
 
 test('same started round gains one audited continuation without a new dispatch or start', async () => {
   const { card, room, rt, args } = fixture()

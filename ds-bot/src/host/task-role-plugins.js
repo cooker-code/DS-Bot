@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
-import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
+import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_DEVELOPMENT_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
@@ -24,8 +24,10 @@ const ACTIONS = Object.freeze({
 const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
   const saved = state?.roleDefinitions?.[id]
   const prompt = activePrompt(state, id)
-  return saved && !has(saved, 'description') || prompt.source === 'builtin' && prompt.content === LEGACY_ROLE_PROMPTS[id]
+  return saved && !has(saved, 'description') || needsPromptUpgrade(id, prompt)
 })
+const needsPromptUpgrade = (id, prompt) => prompt.source === 'builtin' &&
+  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'development' && prompt.content === PREVIOUS_DEVELOPMENT_PROMPT)
 const protocolFor = (state, id) => definitions(state)[id]?.protocol ?? id
 const ordinaryIds = state => Object.keys(definitions(state)).filter(id => !['reception', 'coordination'].includes(id))
 const checkRoleName = (state, name, except) => {
@@ -105,7 +107,7 @@ function ensureCatalog(state) {
     if (!nextPrompts.some(item => item.roleId === id && item.version === 1)) nextPrompts.push(activePrompt(undefined, id))
     if (!nextBindings.some(item => item.roleId === id && item.version === 1)) nextBindings.push(activeApiBinding(undefined, id))
     const currentPrompt = activePrompt({ ...state, rolePromptVersions: nextPrompts }, id)
-    if (currentPrompt.source === 'builtin' && currentPrompt.content === LEGACY_ROLE_PROMPTS[id]) {
+    if (needsPromptUpgrade(id, currentPrompt)) {
       nextPrompts.push({ ...currentPrompt, version: currentPrompt.version + 1, content: BY_ROLE[id], createdAt: Date.now(), createdBy: 'system' })
       repaired = true
     }

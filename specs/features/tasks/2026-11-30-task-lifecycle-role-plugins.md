@@ -821,6 +821,14 @@ flowchart TD
 
 正式派工准备失败须关联原 stage/itemId/round；发送前失败与入队后结果不明分别记录。message_bot 的请求身份与 project-dispatch 轮次身份同步传播确定未发送事实。已有 uncertain 不自动改为可重试。
 
+### 模型失败与原轮续行（2026-12-03）
+
+原已开工执行因模型失败中断，保留system/failure和execution_interrupted，不改成执行者reported。检查当前原轮、dispatch、签收、首次start、ready执行绑定、当前失败formalResult及唯一关联问题后，只有原writer空闲、无该轮排队消息或子任务，才允许continueStarted续接同一轮、同一会话。首次checkpoint前的失败从原派工和已有工作树继续，不编造进展；同一checkpoint多次中断使用不同续行身份，重复恢复同一次中断不重复投递。恢复与关联问题处置、delivery、次数同事务保存，旧inspection不能解除新失败。
+
+用户选择的临时模型错误自动恢复每原轮最多3次，逐次等待1、2、5分钟；服务端明确要求更长Retry-After时不提前请求。认证、余额/额度、权限、业务阻塞、用户停止、换版和未知错误不自动重试；核查不能确认原执行安全时暂停自动恢复并通知助理，不消耗实际续行次数。次数、原失败身份和dueAt保存在原round.modelRecovery，重启不清零，耗尽仍保留原卡、错误及已有代码，通知助理按原卡处置，不建替代开发轮。
+
+内置开发角色将自测限制为本需求及直接影响的代码检查，复用已有依赖与有效结果，不反复申请权限。真实宿主、浏览器、端到端及独立验收交测试角色；不能以自测名义安装发布或操作日用团队。旧内置默认指引追加版本，用户Prompt及已派发快照保留；本次用户约束作为当前开发上下文和续行输入补充，不重写历史。
+
 inspect_recovery 对未送达且未开工的当前生命周期轮次检查持久绑定、原收件会话与历史、协议 work、账本和两层请求。只有确认 not_sent，协调者才可使用同一 owner、inspection、questionIds 和显式 issueResolutions 在原 resume 事务恢复投递。保存失败同时回滚问题决定、投递及请求资格；received/unconfirmed 继续等待核实。执行中阻塞仍用既有停止、工作树及后继轮次规则。旧 round-only 问题仅从实际绑定或原计划节点推导唯一身份，跨节点答案仍拒绝。
 
 辅助 delegate_work 可带原 issueId；卡片摘要从原 work 投影 recovery，不保存第二份工作状态。原卡可显示“阻塞 · 正在处理”，辅助结果不替代功能 start/submit 或测试回执。assigned 阶段保持 pending/execution_start，首次实际执行才进入 running。安装文件、运行加载与功能交付分别核实；需要用户重新加载时不能显示为原功能完成。

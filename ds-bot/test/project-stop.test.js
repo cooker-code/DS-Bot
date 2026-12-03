@@ -69,6 +69,7 @@ async function dispatchedCard(fixture) {
     nodes: [{ title: 'Write report', ownerId: 'd', stage: 'development', deliveryKind: 'document', instructions: 'Write the report.', deliverable: 'Report', acceptance: 'The report is saved.', dependsOn: [] }] }, taskSession(rt, taskId, 'm', 'coordination'), manager)
   const current = () => rt.state.rooms.r.projectCards[taskId]
   await eventually(() => current().rounds.length === 1 && Boolean(rt.state.works[current().rounds[0].dispatchId]))
+  await rt.waitForLifecycleIdle()
   return { taskId, current }
 }
 
@@ -78,6 +79,7 @@ test('A27 user stop cancels only its real work, records queued delivery cancella
   const round = current().rounds[0]
   const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
   await tool({ action: 'start', taskId, round: 1 }, taskSession(rt, taskId, 'd'), execution)
+  await rt.waitForLifecycleIdle()
   await rt.save({ required: true, mutate() { current().lifecycle.deliveries.queued = { id: 'queued', state: 'pending', taskId, round: 1, dispatchId: round.dispatchId }; return undefined } })
   // The authenticated user does not depend on a currently usable assistant.
   rt.state.rooms.r.projectAssistantId = 'missing'; rt.state.rooms.r.unresolvedTaskAssistant = true
@@ -157,6 +159,7 @@ test('A27 cancels a shared group session only when its live source proves this s
   const { taskId, current } = await dispatchedCard(fixture)
   const round = current().rounds[0]
   await rt.cancelDelegatedWork(round.dispatchId, 'Formal work closed before the Session stopped.')
+  await rt.waitForLifecycleIdle()
   round.result = 'Submitted before session exit.'
   round.executionSession = 'gd'; round.planNode.session = 'gd'
   agent('gd').status = 'running'

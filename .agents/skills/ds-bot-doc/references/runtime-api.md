@@ -173,6 +173,14 @@ IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_
 
 ## 2026-12-03 开工前派工恢复与展示
 
+### 模型失败后的同轮续行与自动恢复
+
+continueStarted:true也支持有可信系统失败和execution_interrupted关联的原已开工轮次。系统失败保留by=system/cause=failure，不伪装成开发主动reported；首次checkpoint前的失败从原派工与工作树续接，不虚构completed。旧.52缺issueIds时，只在原dispatch、系统issue、失败正文与formalResult创建时间范围唯一匹配后识别，在恢复事务中补齐关联。每次续行均绑定当前阻塞及正式结果，同一checkpoint再次失败不能复用旧delivery。
+
+临时过载、限流和网络错误在原轮rounds[].modelFailure保存与blockAt精确绑定的结构化错误（code、message、可选status/providerRetryAfterMs），在rounds[].modelRecovery保存pending（number、blockAt、formalResultId、dueAt）及attempts（number、at、blockAt、formalResultId、continuationId）。这些字段沿task_rounds.extra_json往返，不依赖固定字段的block表扩展。每原轮最多3次自动续行，逐次至少等待1、2、5分钟；有结构化providerRetryAfterMs时尊重更长等待。次数与到期时间随SQLite保留，重启不清零。每次恢复先证明原绑定、签收及开工未变，原writer空闲且无该轮排队/子任务；保存事务内核对当前检查与待重试身份，只登记一次delivery，发送前再核对。停止、换版、其他未解依赖、认证/额度/权限和未知错误均不自动重试。耗尽保留原问题和代码，通知原助理；手工恢复仍走inspect_recovery/resume，不更名派工。
+
+请求层与任务层不同：本地CLI路由providerRetryPolicy保留maxRetries=0，避免整次CLI工具重放；普通API默认公开policy为5次、500ms指数退避、上限10秒及10%抖动，实际依provider配置。代码自测限制写入开发角色指引，独立验收不由自测替代。
+
 原 project-task-list/detail、state.rooms[].projectCards 与 project_task read/list 返回可选 recovery：state=working/waiting、issueIds、functionStarted、可选 workId/workRef/ownerId/waitingFor。来自原卡未解决问题与关联辅助work，不能代替正式轮次或表示修复已加载。delegate_work 可选 issueId，限同卡未解决问题。
 
 对尚未开工的生命周期派工，`inspect_recovery` 返回 `kind=undelivered_dispatch`、原轮次、派工编号、目标负责人、检查过的会话、`deliveryState` 和 `inspection`。`resume` 必须由当前卡的合法管理会话提交，绑定同一计划版本、节点、原轮次、负责人和本次 inspection。在同一次保存中按 `issueResolutions` 处置原派工问题，并用 `questionIds` 采用属于当前节点的答案。

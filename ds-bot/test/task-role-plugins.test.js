@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { install, knowledgeSkillsFor, roleBindingsForRoom, snapshotTaskRoles, taskRoleAllows, taskRoleForNode } from '../src/host/task-role-plugins.js'
-import { P08_MISSING_FORMAL_RESULT, taskRoleEventContext, taskRolePromptText } from '../src/host/task-role-prompts.js'
+import { P08_MISSING_FORMAL_RESULT, taskRoleEventContext, taskRolePromptText, DEVELOPMENT_SELF_TEST_POLICY, PREVIOUS_DEVELOPMENT_PROMPT } from '../src/host/task-role-prompts.js'
 
 const room = (overrides = {}) => ({ id: 'room', admin: 'admin', members: ['admin', 'assistant', 'dev', 'tester', 'git'], projectAssistantId: 'assistant', ...overrides })
 const policy = (overrides = {}) => ({
   development: { required: true }, testing: { required: false, reason: 'Not selected' }, integration: { required: false, reason: 'No Git' }, ...overrides,
+})
+
+test('development defaults constrain self-tests while preserving saved role history and user prompts', () => {
+  for (const source of ['builtin', 'user']) {
+    const state = { roleDefinitions: {}, rolePromptVersions: [{ id: 'stable-development', roleId: 'development', version: 3,
+      source, content: PREVIOUS_DEVELOPMENT_PROMPT, active: true, createdAt: 1 }] }
+    const rt = { state, load: async () => {}, save: async ({ mutate }) => mutate() }
+    install(rt); rt.ensureTaskRoleCatalog()
+    assert.equal(state.rolePromptVersions.find(p => p.roleId === 'development' && p.version === 3).content, PREVIOUS_DEVELOPMENT_PROMPT)
+    const latest = state.rolePromptVersions.filter(p => p.roleId === 'development').sort((a, b) => a.version - b.version).at(-1)
+    assert.equal(latest.content.includes(DEVELOPMENT_SELF_TEST_POLICY), source === 'builtin')
+    assert.equal(latest.id, 'stable-development')
+    const length = state.rolePromptVersions.length
+    rt.ensureTaskRoleCatalog(); assert.equal(state.rolePromptVersions.length, length)
+  }
+  const context = taskRoleEventContext({ card: { id: 'current' }, role: 'development', round: { roleSnapshots: [{ promptBody: PREVIOUS_DEVELOPMENT_PROMPT }] } })
+  assert.match(context, /代码级检查/)
+  assert.match(context, /不为常规自测反复申请权限/)
+  assert.match(context, /独立验收交测试角色/)
 })
 
 test('the known old testing snapshot retains its legacy merge receipt without widening arbitrary interfaces', () => {

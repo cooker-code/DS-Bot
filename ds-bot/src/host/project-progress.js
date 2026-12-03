@@ -1,4 +1,5 @@
 import { currentFormalProjectResultId } from './project-result-state.js'
+import { installModelFailureRecovery } from './project-model-retry.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { randomUUID } from 'node:crypto'
 import { assistantId, stageMissingTaskAssistant } from './project-assistant.js'
@@ -8,7 +9,7 @@ import { beginValidation } from './project-validation.js'
 import { codeDelivery } from './project-status.js'
 import { reviewBaseline } from './project-branches.js'
 import { SOURCE_KIND } from './constants.js'
-import { P08_MISSING_FORMAL_RESULT } from './task-role-prompts.js'
+import { P08_MISSING_FORMAL_RESULT, DEVELOPMENT_SELF_TEST_POLICY } from './task-role-prompts.js'
 
 export { currentFormalProjectResultId }
 
@@ -183,15 +184,21 @@ export function install(rt) {
             const binding = currentCard?.taskSessions?.[round.sessionBindingId]
             const continuation = round.planNode?.continuations?.at(-1)
             if (!executionSession || binding?.sessionId !== executionSession || binding.transition || binding.botId !== round.ownerId ||
-                binding.workId !== round.dispatchId || continuation?.id !== delivery.id)
+                binding.phase !== 'ready' || binding.workId !== round.dispatchId || continuation?.id !== delivery.id)
               throw new Error('The continued execution needs its original ready task-session binding.')
+            const agent = await rt.resolveAgent(executionSession)
+            const idle = () => agent.status === 'idle' && rt.live?.get(executionSession)?.turn === undefined &&
+              !rt.hasSubagents?.(executionSession) && ![...(agent.inbox?.nextTurn ?? []), ...(agent.inbox?.nextStep ?? [])]
+                .some(message => message.source?.exchangeId === round.dispatchId)
+            if (!idle()) throw new Error('The original execution is still in flight; its saved continuation remains pending.')
             await rt.deliver({ roomId: room.id, sessionId: executionSession, toId: round.ownerId, fromId: managerId,
               taskId: card.id, role: 'request', exchangeId: round.dispatchId, protocolDeliveryId: delivery.id,
               parentExchangeId: round.dispatchId, cardRound: delivery.round, resumed: true, recordExchange: false,
-              validateDestination: () => stillActive() && locate(room.id, card.id)?.card.taskSessions?.[round.sessionBindingId]?.sessionId === executionSession,
-              text: '任务助理已核实本次阻塞。继续已经开工的第 ' + delivery.round +
+              validateDestination: () => stillActive() && idle() && locate(room.id, card.id)?.card.taskSessions?.[round.sessionBindingId]?.sessionId === executionSession,
+              text: (continuation.by === 'system:model-recovery' ? '系统已核实临时模型失败及原执行空闲，自动继续已经开工的第 ' : '任务助理已核实本次阻塞。继续已经开工的第 ') + delivery.round +
                 ' 轮。恢复决定：' + continuation.reason +
-                '。从 project_task read 读取原 checkpoint，在原工作树完成剩余事项并正式 submit。已有开工回执，无需再次 start。' })
+                '。从 project_task read 读取原 checkpoint（若尚无检查点则读取原派工与已有工作树），完成剩余事项并正式 submit。已有开工回执，无需再次 start。' +
+                (round.lifecycleBinding?.stage === 'development' ? '\n' + DEVELOPMENT_SELF_TEST_POLICY : '') })
           } else if (delivery.kind === 'p08' && !executionSession) throw new Error('The original formal execution session is unavailable for its submission reminder.')
           else if (delivery.kind === 'p08') {
             const currentCard = locate(room.id, card.id)?.card
@@ -444,4 +451,5 @@ export function install(rt) {
       await rt.waitForLifecycleIdle()
     }
   }, 'ds-bot: restore lifecycle outbox')
+  installModelFailureRecovery(rt)
 }

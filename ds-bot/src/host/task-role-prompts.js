@@ -1,6 +1,13 @@
 import { taskActionContext } from './task-action-contracts.js'
 const roleHeading = (id, title, lines) => ['## ' + title, ...lines.map(line => '- ' + line)].join('\n')
 
+export const DEVELOPMENT_SELF_TEST_POLICY = '开发自测限本需求及直接影响范围的代码级检查：静态检查、单元测试、隔离 fixture 和必要构建。复用已有依赖与夹具，在既有授权内自行完成，不为常规自测反复申请权限。真实宿主、浏览器、端到端操作和独立验收交测试角色安排；不操作日用团队或外部业务系统，不以自测名义安装、部署或发布。超出现有权限的检查记录未验证项并交原卡协调者安排，不把扩权限作为开发自测前置。保留有效结果，提交固定候选、自测证据和限制。'
+
+export const PREVIOUS_DEVELOPMENT_PROMPT = roleHeading('P03', '专业执行', [
+  '只在已准备好的任务上下文中执行。按需记录进展，通过正式提交动作交付固定产物、自检证据和仍存在的限制。',
+  '聊天中的完成声明、没有回执的提交说明或自测结果，都不能替代测试、合并或整项任务的完成条件。',
+])
+
 const P00 = roleHeading('P00', 'Formal task protocol', [
   'A task is not complete because a Bot says it is complete. Read its current lifecycle and use the required project_task action to record an analysis, delivery, review, problem, decision, or integration result.',
   'Treat the assigned work item, requirement version, plan version, execution round, and fixed artifact as authoritative. Do not substitute a new task, artifact, or owner in prose.',
@@ -19,6 +26,8 @@ export function taskRoleEventContext({ card, node, round, role, returnTo } = {})
     ['Return to', returnTo],
   ].filter(([, value]) => value !== undefined && value !== '')
   if (card) fields.push(['Current tool contract', JSON.stringify(taskActionContext(card, round))])
+  if ((role === 'development' || node?.stage === 'development') && !round?.roleSnapshots?.some(snapshot => snapshot.promptBody?.includes(DEVELOPMENT_SELF_TEST_POLICY)))
+    fields.push(['Development self-test scope', DEVELOPMENT_SELF_TEST_POLICY])
   return fields.length ? ['## Task context (host supplied)', ...fields.map(([label, value]) => `- ${label}: ${value}`),
     '- Use only these recorded facts for this event. Do not infer another task, candidate, directory, recipient, or permission.'].join('\n') : ''
 }
@@ -80,6 +89,7 @@ const BY_ROLE = {
   ]),
   development: roleHeading('P03', '专业执行', [
     '只在已准备好的任务上下文中执行。按需记录进展，通过正式提交动作交付固定产物、自检证据和仍存在的限制。',
+    DEVELOPMENT_SELF_TEST_POLICY,
     '聊天中的完成声明、没有回执的提交说明或自测结果，都不能替代测试、合并或整项任务的完成条件。',
   ]),
   testing: roleHeading('P04', '独立测试', [

@@ -32,7 +32,17 @@ function scopedIssues(card, round, number, bindingId, result) {
   // named by the current formal result.  Historical resolved issues must not
   // make a later, independently settled interruption ambiguous.
   const resultIssues = (result?.issueIds ?? []).map(id => all.find(issue => issue.id === id)).filter(Boolean)
-  const execution = resultIssues.filter(issue => issue.kind === 'execution' && issue.round === number)
+  let execution = resultIssues.filter(issue => ['execution', 'execution_interrupted'].includes(issue.kind) && issue.round === number)
+  const block = round.planNode?.block
+  // .52 wrote the system failure and its formal result together, but omitted
+  // their link. Require the exact immutable text, dispatch and time window.
+  if (!result?.issueIds?.length && block?.by === 'system' && block.cause === 'failure' &&
+      result?.text === 'Execution interrupted; the task assistant must coordinate recovery. ' + block.reason &&
+      Number.isSafeInteger(result.createdAt) && result.createdAt >= block.at) {
+    execution = all.filter(issue => issue.kind === 'execution_interrupted' && issue.openedBy === 'system' &&
+      issue.round === number && issue.evidence === round.dispatchId && issue.reason === block.reason &&
+      issue.openedAt >= block.at && issue.openedAt <= result.createdAt)
+  }
   return { context, execution, all }
 }
 
@@ -52,16 +62,21 @@ function snapshot(card, args) {
   if (!value) return
   const { round, delivery, bound, receipt, result, issues } = value
   return { revision: card.lifecycle.revision, round: args.round, dispatchId: round.dispatchId, ownerId: round.ownerId,
-    executionSession: round.executionSession, sessionBindingId: round.sessionBindingId, planNode: {
+    executionSession: round.executionSession, sessionBindingId: round.sessionBindingId, modelFailure: round.modelFailure, planNode: {
       version: round.planNode.version, node: round.planNode.node, session: round.planNode.session, startedAt: round.startedAt,
       checkpointAt: round.planNode.checkpointAt, completed: round.planNode.completed, remaining: round.planNode.remaining,
       workspace: round.workspace, block: round.planNode.block, supersededBy: round.planNode.supersededBy,
     }, delivery: delivery && { id: delivery.id, state: delivery.state, dispatchId: delivery.dispatchId, ownerId: delivery.ownerId },
     binding: bound && { id: bound.id, ...bound.binding }, receipt, result: result && { id: result.id, state: result.state, dispatchId: result.dispatchId, text: result.text, issueIds: result.issueIds, continuationDeliveryId: result.continuationDeliveryId },
-    issues: issues?.all.map(issue => ({ id: issue.id, kind: issue.kind, state: issue.state, round: issue.round, evidence: issue.evidence })) }
+    issues: issues?.all.map(issue => ({ id: issue.id, kind: issue.kind, state: issue.state, round: issue.round, evidence: issue.evidence,
+      reason: issue.reason, openedAt: issue.openedAt, openedBy: issue.openedBy, viaFormalResultId: issue.notification?.viaFormalResultId })) }
 }
 
-function continuationId(round, checkpointAt) { return `continuation:${round.dispatchId}:${checkpointAt}` }
+function continuationId(card, round) {
+  const base = `continuation:${round.dispatchId}:${round.planNode.checkpointAt ?? round.planNode.block.at}`
+  return card.lifecycle.deliveries?.[base] || round.planNode.continuations?.some(item => item.id === base)
+    ? `${base}:${digest({ block: round.planNode.block, result: currentFormalProjectResultId(round) }).slice(0, 16)}` : base
+}
 
 function assertRequirements(card, args, value) {
   const { round, delivery, bound, receipt, result, issues } = value
@@ -77,14 +92,17 @@ function assertRequirements(card, args, value) {
       round.planNode.supersededBy || round.result || !round.startedAt || !round.planNode.block || !delivery || delivery.state === 'superseded')
     throw taskInputError('Continue only the current blocked, started execution round.')
   const started = round.startReceipt
+  const block = round.planNode.block
+  const systemFailure = block.by === 'system' && block.cause === 'failure'
   if (started?.dispatchId !== round.dispatchId || started.sessionId !== round.executionSession || started.startedAt !== round.startedAt ||
-      round.planNode.block.by !== round.ownerId || round.planNode.block.cause !== 'reported' || !Number.isSafeInteger(round.planNode.block.at) ||
-      round.planNode.block.at < round.planNode.checkpointAt)
-    throw taskInputError('The original started execution and its reported block must remain exactly recorded.')
+      !(systemFailure || block.by === round.ownerId && block.cause === 'reported') || !Number.isSafeInteger(block.at) ||
+      block.at < round.startedAt || block.at < round.planNode.checkpointAt)
+    throw taskInputError('The original started execution and its recorded block must remain exactly recorded.')
   if (round.sessionBindingId !== bound?.id || receipt?.dispatchId !== round.dispatchId || receipt.sessionId !== bound.binding.sessionId ||
       !Number.isSafeInteger(receipt.receivedAt) || !Number.isSafeInteger(receipt.confirmedAt) || typeof receipt.basis !== 'string')
     throw taskInputError('The original dispatch needs an immutable receipt and one exact ready execution binding.')
-  if (!Number.isSafeInteger(round.planNode.checkpointAt) || !String(round.planNode.completed ?? '').trim() || !String(round.planNode.remaining ?? '').trim())
+  if ((!systemFailure || round.planNode.checkpointAt !== undefined) &&
+      (!Number.isSafeInteger(round.planNode.checkpointAt) || !String(round.planNode.completed ?? '').trim() || !String(round.planNode.remaining ?? '').trim()))
     throw taskInputError('The started execution needs its saved completed and remaining checkpoint before it can continue.')
   if (result?.id !== currentFormalProjectResultId(round) || result.state !== 'settled' || result.dispatchId !== round.dispatchId)
     throw taskInputError('Continue only after the original block has its settled formal receipt.')
@@ -95,7 +113,11 @@ function assertRequirements(card, args, value) {
   const permitted = new Set([...issues.context, ...issues.execution].map(issue => issue.id))
   if (issues.all.some(issue => issue.state !== 'resolved' && !permitted.has(issue.id)))
     throw taskInputError('Resolve unrelated task dependencies before continuing this execution.')
-  return continuationId(round, round.planNode.checkpointAt)
+  const issue = issues.execution[0]
+  if (systemFailure && (issue.kind !== 'execution_interrupted' || issue.openedBy !== 'system' ||
+      issue.evidence !== round.dispatchId || issue.reason !== block.reason || issue.openedAt < block.at))
+    throw taskInputError('The system failure needs its exact recorded interruption issue.')
+  return continuationId(card, round)
 }
 
 function nodeFor(card, round) {
@@ -161,7 +183,6 @@ export function resumeStartedContinuation(card, args, actor, observation) {
   const facts = observation?.facts
   const existing = relevant(card, args)
   if (!existing || facts?.kind !== 'started_continuation') throw taskInputError('Inspect the started execution before continuing it.')
-  const id = continuationId(existing.round, existing.round.planNode.checkpointAt)
   const previous = existing.round.planNode.continuations?.at(-1)
   if (previous?.inspection === args.inspection && !existing.round.planNode.block && !existing.round.result) {
     if (args.reason?.trim() !== previous.reason || actor !== previous.by)
@@ -171,6 +192,7 @@ export function resumeStartedContinuation(card, args, actor, observation) {
     return previous.id
   }
   observation.assertCurrent(card)
+  const id = continuationId(card, existing.round)
   if (args.inspection !== facts.inspection || args.ownerId !== facts.ownerId || typeof args.reason !== 'string' || !args.reason.trim())
     throw taskInputError('Continue only the exact inspected owner, checkpoint and recovery reason.')
   if (facts.continuationId !== id) throw taskInputError('The checkpoint changed after inspection. Inspect it again.')
@@ -181,6 +203,11 @@ export function resumeStartedContinuation(card, args, actor, observation) {
   const existingDelivery = card.lifecycle.deliveries?.[deliveryId]
   if (existingDelivery) throw taskInputError('The continuation delivery already exists without its matching audit record.')
   const block = structuredClone(existing.round.planNode.block)
+  if (block.by === 'system' && block.cause === 'failure') {
+    const result = card.lifecycle.formalResults[facts.formalResultId]
+    result.issueIds = [...new Set([...(result.issueIds ?? []), ...existing.issues.execution.map(issue => issue.id)])]
+    for (const issue of existing.issues.execution) (issue.notification ??= {}).viaFormalResultId = result.id
+  }
   const at = Date.now()
   const continuation = { id: deliveryId, at, by: actor, reason: args.reason.trim(), inspection: facts.inspection,
     checkpointAt: facts.checkpointAt, originalBlock: block, formalResultId: facts.formalResultId }
