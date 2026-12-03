@@ -1,0 +1,190 @@
+✔ literal percent worktree links open the actual file, encoded links remain idempotent (15.015084ms)
+✔ a relative file link names the file in the folder it was written in (0.759041ms)
+✔ a name with # or ? still resolves after the link is made absolute (0.452792ms)
+✔ a path with spaces, parentheses or a percent sign opens as written (0.256042ms)
+✔ absolute paths, web links, anchors and code are left as they are (0.193041ms)
+✔ only the links outside code change (0.185959ms)
+✔ legacy round-only issue adopts the exact saved node answer, while a different node remains rejected (3.35875ms)
+✔ an inspected absent dispatch restores both original identities once, retains audit and can roll back (1.064625ms)
+✔ dispatch recovery refuses inbox evidence without changing requests (0.313667ms)
+✔ dispatch recovery refuses history evidence without changing requests (0.203375ms)
+✔ dispatch recovery refuses unreadable evidence without changing requests (0.232791ms)
+✔ dispatch recovery refuses pending evidence without changing requests (0.997709ms)
+✔ dispatch recovery refuses stale evidence without changing requests (0.228833ms)
+✔ dispatch recovery refuses empty_legacy evidence without changing requests (0.228042ms)
+✔ auxiliary repair is visible without fabricating formal start, and assigned stages wait for execution (1.392083ms)
+✔ only a new or explicitly migrated card receives lifecycle schema v1 (0.653209ms)
+✔ requirements save v2, acceptance, plan reference and policy with optimistic revision (2.745417ms)
+✔ only effective explicit receipts complete the independent stages and release ready nodes (0.763666ms)
+✔ a receipt for an old node or a mismatched completion policy cannot advance a stage (0.189125ms)
+✔ every required work item needs a matching receipt, and read-only receipt projection does not persist it (1.957ms)
+✔ normalized TODO statuses and stable item dependencies do not redispatch active or completed work (0.530667ms)
+✔ legally absent testing is not forged as completed (0.144959ms)
+✔ issues deduplicate; a decision does not falsely complete or resolve the blocked work (0.355417ms)
+✔ a no-op advance keeps lifecycle revision and completion time stable (0.175542ms)
+✔ stopped, deleted, or stale work cannot be revived by later receipts (0.284792ms)
+✔ formal dispatch persists one delivery obligation for the round and never creates a second one on recovery (0.898417ms)
+✔ a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery (0.183667ms)
+✔ a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending (0.135208ms)
+✔ a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both (0.117ms)
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (1.752208ms)
+✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.76275ms)
+✔ a failed directory preparation persists proof for that exact unsent attempt with the original node identity (1.435125ms)
+✔ a restarted outbox settles a previously saved formal result exactly once (0.753292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ focused questions persist individually, block only named nodes, and wake only the assistant on the original card (208.976459ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: This question was already answered
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-questions.js:180:64)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+✔ duplicate, stale, cross-task and invalid answers cannot replace a saved decision (97.282583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:358:5)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/index.js:96:76)
+at open (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/project-questions.test.js:27:16)
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ an answer saved before shutdown is delivered after restart and private origin stays out of card projections (114.197375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a pending question follows its work item after a plan reorder (62.883292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: This question was already answered
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-questions.js:180:64)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+✔ legacy question migration serializes two different answers and keeps the first decision (65.089875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ coordinator changes to the card during delivery do not lose recipient receipts or duplicate messages (94.820416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+at Object.load (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:358:5)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/memory.js:411:13
+at Object.effect (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/fake-ctx.js:101:23)
+at Module.install (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/memory.js:410:7)
+at createRuntime (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/index.js:96:76)
+at open (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/project-questions.test.js:27:16)
+✔ append, stable replay and explicit revision preserve other pending questions across storage (78.681292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ two independent appends inside the original transaction both survive (64.364ms)
+✔ old identities survive age and receipt volume without permitting another delivery (2.042292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ formal directory preparation failure releases both request identities before any handoff is delivered (248.144833ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a request with an id is delivered once, and a repeat gives the first receipt back (43.200458ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ the same request id with other content is refused, and nothing goes out (64.390584ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ two callers with the same request id do not collide (45.162084ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ two calls at once with the same request id admit it once (52.571708ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a repeat after a restart gives the receipt back and sends nothing (61.18475ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a repeat after the recipient read the message does not send it again (48.661666ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a request whose delivery failed is not sent again (39.343791ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a request with an id takes in the message before it, and a repeat merges nothing (63.084125ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a request with an id that queues, or that answers the user, goes out once (47.807291ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+✔ a request with an id in a group calls the member once (46.476666ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a request that was in the air when DS Bot stopped is not sent again (54.379292ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a name whose receipt is no longer kept is not used again (33.425333ms)
+[ds-bot] ds-bot: the receipt of the request was not saved: the disk is full
+at rt.save (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/request-id.test.js:366:33)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:98:18
+at Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:144:7)
+at execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/tools.js:502:69)
+at async waitForActual (node:assert:646:5)
+at async strict.rejects (node:assert:769:25)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/request-id.test.js:367:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ a request whose receipt cannot be saved is not sent (32.925833ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ calls without a request id are sent as they were (30.368375ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ the receipt of a request is kept in the team file (30.20675ms)
+[ds-bot] ds-bot: the receipt of the request was not saved: The Bot team cannot be saved after this host stopped.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:459:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:98:18
+at Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:144:7)
+at execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/tools.js:502:69)
+at async waitForActual (node:assert:646:5)
+at async strict.rejects (node:assert:769:25)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/request-id.test.js:415:5)
+at async Test.run (node:internal/test_runner/test:1409:7)
+✔ a named request is not delivered when its state save is skipped: stopped (24.547833ms)
+[ds-bot] ds-bot: not saving the Bot team: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-request-hTuYpM is open in another dsh (Web or Desktop, pid 1 on blankdeMacBook-Pro.local-other). This window shows the team but cannot change it; close the other one and reload.
+[ds-bot] ds-bot: the receipt of the request was not saved: This host cannot save the Bot team: The Bot team in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-request-hTuYpM is open in another dsh (Web or Desktop, pid 1 on blankdeMacBook-Pro.local-other). This window shows the team but cannot change it; close the other one and reload.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:462:55)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:98:18
+at Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:144:7)
+at execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/tools.js:502:69)
+at async waitForActual (node:assert:646:5)
+at async strict.rejects (node:assert:769:25)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/request-id.test.js:415:5)
+at async Test.run (node:internal/test_runner/test:1409:7)
+✔ a named request is not delivered when its state save is skipped: lock lost (24.40425ms)
+✔ an ordinary blocked task shows its reason and waiting condition before expanding handoffs (0.678334ms)
+✔ parallel work can show a blocked node while other work stays active, and superseded blockers stay hidden (0.107708ms)
+✔ lifecycle-only issues are visible even when no execution block exists (0.098917ms)
+✔ waiting input and unapplied answers never appear in readyNodes; adoption is atomic with publication (4.433875ms)
+✔ a waiting decision is history; the original issue controls recovery and wrong-node adoption is rejected (1.076459ms)
+✔ ordinary progress and submit cannot silently consume independent validation fields (5.225ms)
+✔ save errors distinguish before-mutation, rejected mutation and uncertain storage write (0.292917ms)
+✔ formal coordination follows current unresolved facts and preserves the first auto-accepted result (0.855ms)
+✔ pre-upgrade settled formal results do not acquire a new delivery obligation (0.283791ms)
+✔ only a persisted completed contract preserves historical answers without inventing adoption (1.169792ms)
+✔ repair work explains a blocked card without claiming the feature started or completed (0.566667ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1266.853875

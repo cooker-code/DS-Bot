@@ -1,0 +1,241 @@
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1096:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+✔ a message_bot dispatch can submit its original round after delegated evidence returns (312.129584ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1096:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+✔ a message_bot dispatch can block its original round after delegated evidence returns (178.38025ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ formal submit wakes each coordinator once after the owner finishes (217.314459ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ formal block wakes each coordinator once after the owner finishes (206.815375ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ formal final wakes each coordinator once after the owner finishes (201.414209ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: saved task action has pending delivery: Coordination notification was not enqueued
+at rt.deliver (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/group-work.test.js:223:67)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-assistant.js:33:60
+at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:106:25
+at async Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/requests.js:147:41)
+at async projectNotice (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-assistant.js:33:18)
+at async notify (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:858:20)
+at async notifyProjectChange (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:892:5)
+at async execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:822:202)
+✔ formal notice-failure wakes each coordinator once after the owner finishes (195.923958ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ only the dispatched owner turn exposes its failure on a card with no public reply yet (105.946375ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r2, Bot a, Session da: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r2, Bot b, Session db: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: r2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: da needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: db needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ the same worker receives each project dispatch in the assigning group (841.111208ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a user-appointed assistant handles one intake, dispatch and review while the admin stays available (282.67375ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: unassigned project notification failed: The group admin changed before recovery notification.
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-handoffs.js:113:74
+at async send (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-handoffs.js:139:18)
+at async file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-handoffs.js:266:9
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/test/group-work.test.js:3311:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ changing the admin during recovery capability loading does not notify the old admin (74.897667ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ project dispatch validates the card before sending and never merges unread different cards (42.767875ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The original execution or candidate folder changed. Inspect the worktrees again.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at Object.validate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-recovery.js:182:139)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-recovery.js:239:16)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:960:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Inspect the stopped execution and current worktrees before recovery.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-recovery.js:241:76)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:960:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Inspect the stopped execution and current worktrees before recovery.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-recovery.js:241:76)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:960:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Verify the artifact commit and the target repository before recovery.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-recovery.js:255:11)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:960:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: This round already has a different recovery decision.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-recovery.js:236:187)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:960:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1096:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Approve a submitted round of this node in the current plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-plan.js:429:127)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1047:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+✔ interrupted picture task hands its checkpoint to one successor; a delayed receipt stays with the retired round (816.891334ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ same-owner recovery keeps its checkpoint through another interruption and enforces the designated tester (229.634542ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Pick a qualified executing Bot from this group; management and execution require separate contexts.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at checkOwner (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-plan.js:20:129)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-plan.js:155:5
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:998:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: This artifact requires the requested human decision. Revise the plan for returned work.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1041:17)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: This acceptance request is no longer current.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1178:65)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: This task is not awaiting that decision.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/task-action-contracts.js:2:24)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/project-tasks.js:1182:70)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:496:28
+✔ an intake has one phase through pickup, scoped clarification, dispatch and optional final acceptance (339.640958ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✔ a task checkout selection binds future dispatches and preserves already dispatched work (1586.755375ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+✔ a legacy task uses one dispatched checkout for pending steps, even if the plan omitted its branch (328.665791ms)
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: d needs the team tools but its Agent cannot register them yet
+✔ project delegation questions and answers carry their original dispatch round (212.283875ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6149.990958
