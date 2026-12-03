@@ -1,0 +1,12 @@
+{
+  "livePID": 19038,
+  "url": "http://127.0.0.1:4179/",
+  "retiredPIDs": [
+    99414,
+    8381,
+    12085
+  ],
+  "retiredExited": true,
+  "repo": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-table-sorting",
+  "database": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/upstream.sqlite3"
+}

@@ -1,0 +1,53 @@
+{
+  "checks": {
+    "workUnchanged": true,
+    "indexUnchanged": true,
+    "devUnchanged": true,
+    "catalogFactsUnchanged": true,
+    "oldServicesExited": true,
+    "testProcessesExited": true,
+    "cliEmptyKeywordReturnsAll626": true,
+    "retiredService12085Exited": true
+  },
+  "tests": {
+    "suite": 47,
+    "passed": 47,
+    "independentReviewer": "review_client",
+    "command": "python3 -m unittest scripts/upstream-sync/tests/test_upstream_catalog.py scripts/upstream-sync/tests/test_community_designs.py",
+    "followup": "独立复核空关键词修复，所属用例1/1通过；主执行者PR专项31/31、社区16/16通过。"
+  },
+  "browser": {
+    "columns": 14,
+    "directionChecks": 28,
+    "keyboardEnter": true,
+    "urlReload": true,
+    "filterNotWantedPreserved": [
+      2039,
+      2042
+    ],
+    "firstDescendingPage": [
+      2975,
+      2858
+    ],
+    "secondDescendingPage": [
+      2854,
+      2667
+    ],
+    "noPageOverlap": true,
+    "allCommunityColumnsVisibleAtOriginalViewport": true,
+    "weightHelpAndEscape": true
+  },
+  "candidate": {
+    "scripts/upstream-sync/upstream_catalog/store.py": "3544d612f2919044a325c36c0efeceec02af5d04ab4ab120045609046904ef80",
+    "scripts/upstream-sync/upstream_catalog/web.py": "54342df3fb1bab6695486fd7294e71bf68d7c37dbfd88d9d816af04f329688a8",
+    "scripts/upstream-sync/upstream_catalog/__init__.py": "115659f7d9e86db8bacadb8f7bd2a7b75a92da6825b0c05ada2c8f33a065ce8f",
+    "scripts/upstream-sync/upstream_catalog/community.py": "55d9a696f41559a2c534762b7ab0c9bc88df3f9d1d7d109a434d85b2692c466e",
+    "scripts/upstream-sync/upstream_catalog/source.py": "c15e80100c02e2e13c471455f7e28241caca76b170e861b364c9f3ea7df4ff75",
+    "scripts/upstream-sync/upstream_catalog/assets/index.html": "26f6d7227b197e7fd01f350cc8d407986b6ddf074f2e8daf8ffc99de02c9d6f4",
+    "scripts/upstream-sync/upstream_catalog/assets/style.css": "d1b1f57608a77fa94ba0afa0e78af04498d9d8bd16894b8af9274701a15afc2d",
+    "scripts/upstream-sync/upstream_catalog/assets/app.js": "b701f878c34d8f9a3b04a2c886477876ce815071afa99a26541a80e7fd506e50",
+    "scripts/upstream-sync/tests/test_community_designs.py": "e5670442eebb7030803306cd47c3be2c7605d8708d7bcc97195f22eade7f85be",
+    "scripts/upstream-sync/tests/test_upstream_catalog.py": "7d79ebe0e5315cd8e569b4eaaf16c98104437a76460b404a6fb33ee2f7ac2bf6",
+    "scripts/upstream-sync/upstream-catalog.py": "aa5ed0dbaac600613612e4d20e27b4d6d2eddb95e6b4c0fb0d5fc1b8c4ce909c"
+  }
+}
