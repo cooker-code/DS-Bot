@@ -1,0 +1,27 @@
+{
+  "observedAt": "2026-12-03T17:37:19.343581+08:00",
+  "candidate": "c978c275729c55aeec5ad6b37104340a7a95479a",
+  "profiles": [
+    {
+      "profile": "desktop",
+      "version": "0.3.10-local.55",
+      "filesCompared": 208,
+      "differences": []
+    },
+    {
+      "profile": "web",
+      "version": "0.3.10-local.55",
+      "filesCompared": 208,
+      "differences": []
+    }
+  ],
+  "localAccessActive": false,
+  "dailyTargetBeforeReload": {
+    "storedStatus": "active",
+    "shapeStatus": "reviewPhase",
+    "lifecycleRevision": 98
+  },
+  "runtime55Loaded": "not_verified",
+  "dailyDatabaseWritesByCodex": false,
+  "restartByCodex": false
+}

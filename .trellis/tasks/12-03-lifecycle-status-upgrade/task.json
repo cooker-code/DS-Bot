@@ -3,5 +3,8 @@
   "name": "旧生命周期状态索引兼容加载",
   "status": "in_progress",
   "branch": "codex/fix-ae437c35-status-recovery",
-  "base": "360c06668"
+  "base": "360c06668",
+  "candidate": "c978c275729c55aeec5ad6b37104340a7a95479a",
+  "version": "0.3.10-local.55",
+  "notes": "源码、独立复核、真实旧库加载与私有副本保存重读、双profile安装完成；日用运行恢复待用户重载核实。"
 }
