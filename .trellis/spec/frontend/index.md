@@ -1,9 +1,9 @@
 ---
 id: trellis-spec-frontend
-type: module-design
+type: "trellis-spec"
 status: draft
 title: Frontend 开发规范导航
-parent: dsbot-ui-design
+parent: "dsbot-docs-standards"
 references: [dsbot-development, dsbot-architecture]
 tags: [trellis, frontend]
 ---

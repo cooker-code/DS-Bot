@@ -3,7 +3,8 @@ id: dsbot-task-bot-capability-description-20261201
 type: task-spec
 status: draft
 title: Bot 能力说明与技能加载核查
-references: [dsbot-ui-design, dsbot-task-roles, dsbot-tools]
+references: ["dsbot-ui-design","dsbot-task-roles","dsbot-tools","dsbot-module-team","dsbot-module-capabilities","dsbot-module-tasks"]
+parent: "dsbot-tasks-trellis"
 ---
 # Bot 能力说明与技能加载核查
 

@@ -4,6 +4,7 @@ type: release-log
 title: DS Bot changelog
 status: draft
 references: [dsbot-project]
+parent: "dsbot-docs-index"
 ---
 
 # Changelog

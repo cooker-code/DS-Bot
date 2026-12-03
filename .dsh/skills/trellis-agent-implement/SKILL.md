@@ -4,6 +4,9 @@ user-invocable: false
 description: |
   仅供子 Agent 使用的 Trellis 实现角色。主会话不得直接加载此技能。
   它理解规范和需求，然后实现功能。不允许执行 git commit。
+id: "dsbot-source-dsh-skills-trellis-agent-implement-skill"
+type: "skill"
+status: "active"
 ---
 
 ## 必须：先加载 Trellis 上下文

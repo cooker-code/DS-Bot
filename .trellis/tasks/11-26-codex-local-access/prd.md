@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-codex-local-access-prd"
+type: "task-spec"
+title: "后门（Backdoor）：Codex 本机受限访问 DS Bot"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 后门（Backdoor）：Codex 本机受限访问 DS Bot
 
 ## Goal

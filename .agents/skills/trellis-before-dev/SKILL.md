@@ -1,6 +1,9 @@
 ---
 name: trellis-before-dev
 description: "在实现开始前发现并注入 .trellis/spec/ 中的项目专属编码规范。读取目标包的 Spec 索引、开发前检查清单和共享思考指南。适用于开始新的编码任务、编写代码前、切换包或需要刷新项目约定与标准时。"
+id: "dsbot-source-agents-skills-trellis-before-dev-skill"
+type: "skill"
+status: "active"
 ---
 
 在开始 task 前读取相关开发规范。

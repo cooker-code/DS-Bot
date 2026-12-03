@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prototype-brief"
+type: "guide"
+title: "用户已批准的文字交互范围"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd"
+---
 # 用户已批准的文字交互范围
 
 上一轮方案：增加“社区新功能与设计”入口，按功能说明用途、场景、限制、上游实现阶段、本地采用状态及暂缓原因，附设计原文与PR；PR详情增加相关设计说明、变更和固定版本链接。

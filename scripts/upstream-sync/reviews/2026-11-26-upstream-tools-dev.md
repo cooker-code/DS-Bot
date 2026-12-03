@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-tools-dev"
+type: "verification-report"
+title: "同步管理工具集成dev"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 同步管理工具集成dev
 
 记录时间：2026-11-26T15:47:31+08:00。本批从dev@b36afbaf建立`chore/upstream-tools-in-dev`，从6dac17c7提取管理工具、skill、同步材料和引用路径；应用源码未提取。用户本次授权管理工具合入dev，并要求页面不展示分支信息。

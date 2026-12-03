@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-12-01-role-definitions-ui-evidence-independent-review"
+type: "verification-report"
+title: "独立只读复核"
+status: "draft"
+parent: "task-role-definitions-ui-1201"
+---
 # 独立只读复核
 
 固定产品候选：`73d976dd4c8ab0296a08d1b9ee2570ee4a7faaa6`。审核者：integration_review。结论：通过，无新增可操作缺陷。

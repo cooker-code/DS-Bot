@@ -1,6 +1,9 @@
 ---
 name: record-browser-gif
 description: 把浏览器 / Web 界面操作录成优化过的 GIF：优先用当前可用的浏览器控制工作流（支持 recordVideo 时开 Playwright Videos 拿更高帧率），用随附编码器裁剪、变速、收尾定格并控制尺寸与体积；需要挂到 PR 时用 gh --attach，不可用时退回专用 assets 分支。触发词：录 GIF、录屏、界面演示、PR 演示证据、截图。改了用户可见界面行为的 PR 按模板需要截图证据，用本 skill 从该 PR 分支的真实服务与真实模型流程录 GIF 即满足。
+id: "dsbot-source-agents-skills-record-browser-gif-skill"
+type: "skill"
+status: "active"
 ---
 
 # 录制浏览器演示 GIF

@@ -1,0 +1,251 @@
+{
+  "scope": "41 design documents; explicit principal paths only, not exhaustive acceptance",
+  "documents": [
+    {
+      "title": "角色权限",
+      "document": "specs/features/team/2026-10-07-roles-and-permissions.md",
+      "scope": "[permissions.js](../ds-bot/src/host/permissions.js)、roster 的群变更检查；用户／Main／管理员分权",
+      "conclusion": "存在差异：权限主机制有依据，普通 Bot @ 派工条款见 F01"
+    },
+    {
+      "title": "Bot 运行",
+      "document": "specs/features/team/2026-10-10-bot-runtime.md",
+      "scope": "[models.js](../ds-bot/src/host/models.js)、roster、folders；创建模型、思考与目录配置",
+      "conclusion": "存在差异：F01、F05；预设与真实宿主生效未重测"
+    },
+    {
+      "title": "头像库",
+      "document": "specs/features/team/2026-10-23-avatar-library.md",
+      "scope": "[avatar-library.js](../ds-bot/src/host/avatar-library.js)与客户端同名模块；内容去重、500 上限、批次 20、列表最多 48",
+      "conclusion": "存在小差异：PNG 回退见 F11；导入交互未重测"
+    },
+    {
+      "title": "隐私 Bot",
+      "document": "specs/features/team/2026-10-27-private-bots.md",
+      "scope": "[privacy.js](../ds-bot/src/host/privacy.js)的路径／会话检查、禁止入群和保留归档保护",
+      "conclusion": "边界待补：CLI 自带工具见 F09，未作攻击面全审计"
+    },
+    {
+      "title": "批量换模型",
+      "document": "specs/features/team/2026-11-13-bot-models.md",
+      "scope": "[bot-model-batch.js](../ds-bot/src/client/bot-model-batch.js)；逐个更新，跳过 CLI／不可用项，单项失败继续",
+      "conclusion": "主路径对应；没有运行真实批量更换"
+    },
+    {
+      "title": "并行会话",
+      "document": "specs/features/team/2026-11-13-parallel-sessions.md",
+      "scope": "[threads.js](../ds-bot/src/host/threads.js)、parts、read-only-dock；独立链、切换与停止实际会话",
+      "conclusion": "存在沿革差异：物理存储见 F06；前台切换不等于停止后台"
+    },
+    {
+      "title": "群聊",
+      "document": "specs/features/collaboration/2026-10-07-group-chat.md",
+      "scope": "[groups.js](../ds-bot/src/host/groups.js)的 openingCall、group_relay、成员本群会话",
+      "conclusion": "存在差异：F01；用户点名与 Bot 展示文字须分开"
+    },
+    {
+      "title": "Bot 交接",
+      "document": "specs/features/collaboration/2026-10-16-bot-handoffs.md",
+      "scope": "[requests.js](../ds-bot/src/host/requests.js)、work-protocol、task-routing；等待、回传和身份",
+      "conclusion": "存在差异：旧群 @／message_bot 等价说明见 F01，物理保存见 F06"
+    },
+    {
+      "title": "群 Goal",
+      "document": "specs/features/collaboration/2026-11-01-group-goal.md",
+      "scope": "[goals.js](../ds-bot/src/host/goals.js)与 groups.memberTurn／callFrom；阶段、空闲提醒与当前轮次点名",
+      "conclusion": "主路径对应；Goal 当前轮次 @ 调用用例通过，普通群帖子不等价，见 F01；真实模型全程未重测"
+    },
+    {
+      "title": "共享待办",
+      "document": "specs/features/collaboration/2026-11-10-group-todos.md",
+      "scope": "[tools.js](../ds-bot/src/host/tools.js) group_todo；100 条、200 字、ID 前缀及勾选",
+      "conclusion": "主路径对应；勾选不是项目终验"
+    },
+    {
+      "title": "消息账本",
+      "document": "specs/features/collaboration/2026-11-10-message-ledger.md",
+      "scope": "[ledger.js](../ds-bot/src/host/ledger.js)、delivery、groups；追加全文、范围／锚点、投递证据",
+      "conclusion": "主路径对应；热状态的物理保存见 F06，异常恢复未全量重放"
+    },
+    {
+      "title": "群改动",
+      "document": "specs/features/collaboration/2026-11-12-group-changes.md",
+      "scope": "[changes.js](../ds-bot/src/host/changes.js)；workspace/changes、当前轮次快照、变更入口",
+      "conclusion": "主路径对应；依赖宿主 workspaceChanges，未做真实改动面板验证"
+    },
+    {
+      "title": "成员任务面板",
+      "document": "specs/features/collaboration/2026-11-12-group-task-board.md",
+      "scope": "[tasks.js](../ds-bot/src/host/tasks.js)；成员显式登记、状态和删除列表",
+      "conclusion": "存在沿革差异：F06；删除列表不等于停止执行"
+    },
+    {
+      "title": "项目派工",
+      "document": "specs/features/tasks/2026-11-19-project-task-dispatch.md",
+      "scope": "[project-tasks.js](../ds-bot/src/host/project-tasks.js)、project-plan、project-assistant、project-lifecycle",
+      "conclusion": "存在重要差异：F03；部分段落是旧卡协议，不能作为新卡合同"
+    },
+    {
+      "title": "多角色需求",
+      "document": "specs/features/tasks/2026-11-30-group-roles-and-prompts-requirements.md",
+      "scope": "[task-role-plugins.js](../ds-bot/src/host/task-role-plugins.js)、team-storage/project-roles、members-section、task-role-settings；定义／Prompt／分配／快照",
+      "conclusion": "主路径对应；读取旧配置、权限、工具 guard 和全部并发场景本次未重跑，历史实施记录不等于本次验收"
+    },
+    {
+      "title": "生命周期与角色 Plan",
+      "document": "specs/features/tasks/2026-11-30-task-lifecycle-role-plugins.md",
+      "scope": "[project-lifecycle.js](../ds-bot/src/host/project-lifecycle.js)、project-lifecycle-actions、project-progress、project-integration；五阶段、问题与正式回执",
+      "conclusion": "主路径对应；集成自动检查的实际范围见 F04，不据此推定完整业务回归或原 Plan 全部 V 场景通过"
+    },
+    {
+      "title": "上下文与记忆",
+      "document": "specs/features/context/2026-10-09-context-and-memory.md",
+      "scope": "[steward.js](../ds-bot/src/host/steward.js)、parts、memory-entries",
+      "conclusion": "存在差异：阈值、容量、新段入口见 F02"
+    },
+    {
+      "title": "记忆恢复",
+      "document": "specs/features/context/2026-11-01-memory-restore.md",
+      "scope": "[memory.js](../ds-bot/src/host/memory.js)的 memoryHistory／memoryRestore；作用域、日志分页、逆操作和原文匹配",
+      "conclusion": "主路径对应；没有打开用户记忆或重放真实日志"
+    },
+    {
+      "title": "记忆分层",
+      "document": "specs/features/context/2026-11-09-memory-layers.md",
+      "scope": "[memory-entries.js](../ds-bot/src/host/memory-entries.js)、memory-tidy；分层容量、pin、到期和整理预算",
+      "conclusion": "存在小差异：少量条目的五分之一例外见 F11"
+    },
+    {
+      "title": "浏览器与密钥旧总览",
+      "document": "specs/features/capabilities/2026-10-08-browser-and-secrets.md",
+      "scope": "[browser-plugins.js](../ds-bot/src/host/browser-plugins.js)、secrets、connectors/index；只读浏览与可配置后端、密钥保存",
+      "conclusion": "边界待补：是早期总览，已注明新后端接替；不能再从旧 GitHub 专用接口或 state.json 推出现状，见 F06"
+    },
+    {
+      "title": "浏览器插件",
+      "document": "specs/features/capabilities/2026-10-21-browser-plugins.md",
+      "scope": "[browser-plugins.js](../ds-bot/src/host/browser-plugins.js)、browser/mount；团队后端、每 Bot profile、操作授权和 handoff",
+      "conclusion": "主路径对应；未启动浏览器或验证每种后端的真实下载／上传"
+    },
+    {
+      "title": "Office",
+      "document": "specs/features/capabilities/2026-10-27-office-documents.md",
+      "scope": "[office-skills.js](../ds-bot/src/host/office-skills.js)、[office/cli.js](../ds-bot/src/office/cli.js)；条件注入、路由与命令／退出码",
+      "conclusion": "主路径对应；不等于所有 Office 格式编辑或外部软件兼容通过"
+    },
+    {
+      "title": "电脑操控",
+      "document": "specs/features/capabilities/2026-11-04-computer-use.md",
+      "scope": "[computer/index.js](../ds-bot/src/host/computer/index.js)、catalog、leases；四级权限、保护应用、60 秒租约",
+      "conclusion": "主路径对应；未操作用户应用，真实 CUA 服务依赖另验"
+    },
+    {
+      "title": "连接器",
+      "document": "specs/features/capabilities/2026-11-04-connectors.md",
+      "scope": "[connectors/index.js](../ds-bot/src/host/connectors/index.js)、oauth、gateway；目录、OAuth、nonce 网关、401 刷新",
+      "conclusion": "存在 UI 差异：F08；认证安全全审计和远端连通不在已验证范围"
+    },
+    {
+      "title": "IM",
+      "document": "specs/features/capabilities/2026-11-04-im.md",
+      "scope": "[im/index.js](../ds-bot/src/host/im/index.js)、平台适配；配对、目标绑定、来源回传及 sendUser",
+      "conclusion": "边界待补：会话表述见 F12；平台接入不等于平台已授权可用"
+    },
+    {
+      "title": "本地 CLI",
+      "document": "specs/features/capabilities/2026-11-04-local-agents.md",
+      "scope": "[local-agents/adapter.js](../ds-bot/src/host/local-agents/adapter.js)、codex／claude／acp、mcp；CLI 进程与 DSH 会话桥",
+      "conclusion": "主路径对应；发现会启动短时探测进程，不等于开启模型工作会话；未逐 CLI 实际运行"
+    },
+    {
+      "title": "密钥加密",
+      "document": "specs/features/capabilities/2026-11-12-encrypted-secrets.md",
+      "scope": "[secrets-crypto.js](../ds-bot/src/host/secrets-crypto.js)、secrets；scrypt、AES-256-GCM、口令和锁定模式",
+      "conclusion": "主路径对应；不是密码学审计或用户旧密钥迁移验收"
+    },
+    {
+      "title": "搜索摘要",
+      "document": "specs/features/capabilities/2026-11-14-search-summaries.md",
+      "scope": "[web-search.js](../ds-bot/web-search.js)；summary 字段、路由原点、HTTPS 与 Search API 计划",
+      "conclusion": "主路径对应；未发收费搜索请求，远端支持不能由本地定义推断"
+    },
+    {
+      "title": "GPT 快速模式",
+      "document": "specs/features/capabilities/2026-11-26-gpt-fast-mode.md",
+      "scope": "[model-fast.js](../ds-bot/src/host/model-fast.js)；OpenAI 协议、GPT 选择、loopback 与 service_tier 改写",
+      "conclusion": "主路径对应；未核对供应商计费或远端是否接受 fast"
+    },
+    {
+      "title": "长消息",
+      "document": "specs/features/interface/2026-10-16-long-messages.md",
+      "scope": "[constants.js](../ds-bot/src/host/constants.js)、client/fold、paste-card；2,000 热摘要、20,000 内联、200,000 展示、1,500 粘贴阈值",
+      "conclusion": "主行为有依据；物理 state.json 描述见 F06，附件与宿主实际渲染未重测"
+    },
+    {
+      "title": "Widget 视图",
+      "document": "specs/features/interface/2026-10-20-widget-views.md",
+      "scope": "[tools.js](../ds-bot/src/host/tools.js) show_view、client/widget-cell、deep-view 依赖；校验、待答与回注",
+      "conclusion": "存在差异：IM 群例外见 F07；deep-view 全组件／沙箱未做安全和交互全验"
+    },
+    {
+      "title": "侧边对话",
+      "document": "specs/features/interface/2026-10-21-btw.md",
+      "scope": "[side.js](../ds-bot/src/host/side.js)、btw、client/side-chat；新快照、完成问答对、不派工具、独立文件",
+      "conclusion": "主路径对应；真实路由缓存命中和成本本轮未测"
+    },
+    {
+      "title": "消息布局与思考",
+      "document": "specs/features/interface/2026-10-22-message-layout.md",
+      "scope": "[channel.js](../ds-bot/src/host/channel.js) prefs、client/settings／cells／styles；宽度、思考开关、140px／全文",
+      "conclusion": "主路径对应；本次没有重新验收视觉、滚动和所有设备布局"
+    },
+    {
+      "title": "侧边栏分组",
+      "document": "specs/features/interface/2026-11-04-sidebar-sections.md",
+      "scope": "[roster.js](../ds-bot/src/host/roster.js)、client/sidebar；sectionId、首 Main 例外、分组保存／删除",
+      "conclusion": "存在沿革差异：分组物理保存见 F06；拖动、动画和窄栏未逐项运行"
+    },
+    {
+      "title": "斜杠菜单",
+      "document": "specs/features/interface/2026-11-13-bot-slash-commands.md",
+      "scope": "[agent-commands.js](../ds-bot/src/host/agent-commands.js)、client/command-actions；作用域同名遮蔽与开关",
+      "conclusion": "主路径对应；菜单行仍存在，不能解释成按会话删除宿主命令"
+    },
+    {
+      "title": "长回复阅读",
+      "document": "specs/features/interface/2026-11-13-long-reply-reading.md",
+      "scope": "[client/reading.js](../ds-bot/src/client/reading.js)；h1～h4 过滤、96px 尾部、胶囊与滚动计算",
+      "conclusion": "主路径对应；未在真实聊天滚动区复测观察器与键盘交互"
+    },
+    {
+      "title": "DSH 让步",
+      "document": "specs/features/engineering/2026-10-13-dsh-concessions.md",
+      "scope": "[groups.js](../ds-bot/src/host/groups.js) relay 与账本范围、channel 取行",
+      "conclusion": "存在差异：C1／C12 影响描述见 F10；其他宿主限制没有逐项复测"
+    },
+    {
+      "title": "AGENTS 更新建议",
+      "document": "specs/features/engineering/2026-10-27-agents-md-upkeep.md",
+      "scope": "[learning.js](../ds-bot/src/host/learning.js)；1～3 处提议、用户同意后应用、原文／hash 检查",
+      "conclusion": "主路径对应；没有修改项目 AGENTS 或真实文件批准状态"
+    },
+    {
+      "title": "按群拆库",
+      "document": "specs/features/engineering/2026-11-19-team-sqlite-storage.md",
+      "scope": "[team-storage/split.js](../ds-bot/src/host/team-storage/split.js)、split-schema、member-settings；目录键、分库、配置继承与事务",
+      "conclusion": "主路径对应；历史版本与完整当前模型分开，见 F06；本次 DDL 不替代真实迁移演练"
+    },
+    {
+      "title": "异步 dev 集成",
+      "document": "specs/features/engineering/2026-11-21-async-dev-integration.md",
+      "scope": "[project-integration.js](../ds-bot/src/host/project-integration.js)与 project-lifecycle；操作意图、授权、合并与阶段回执",
+      "conclusion": "原方案未完整对应：F04"
+    },
+    {
+      "title": "本机后门",
+      "document": "specs/features/engineering/2026-11-26-backdoor.md",
+      "scope": "[local-operator.js](../ds-bot/src/host/local-operator.js)；Unix socket、严格字段、十个现行白名单入口和受限投影",
+      "conclusion": "主路径对应；原文首版五项后的新增记录有区分；未调用日用管理 socket"
+    }
+  ]
+}

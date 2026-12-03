@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-spec-bootstrap-references-spec-writing"
+type: "guide"
+title: "规范写作"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-spec-bootstrap-skill"
+---
 # 规范写作
 
 Trellis specs 是未来 agents 的编码指南。他们应该解释如何在这个存储库中工作，而不是如何组织通用项目。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-prd"
+type: "task-spec"
+title: "任务助理交接失败与旧卡接续"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 任务助理交接失败与旧卡接续
 
 ## Goal

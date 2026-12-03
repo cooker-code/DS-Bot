@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-21-task-detail-resize-report"
+type: "verification-report"
+title: "节点2开发候选与自测"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-21-task-detail-resize-prd"
+---
 # 节点2开发候选与自测
 
 ## 版本与交付边界

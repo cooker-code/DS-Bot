@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd"
+type: "task-spec"
+title: "恢复六张阻塞原卡"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 恢复六张阻塞原卡
 
 补齐后门工作区查询、选择与原卡续跑接口。核实已完成成果后经原管理流程结单，修正失效绑定后恢复其余原卡，保留既有实现、验收和未提交成果，不重复开发，不以通知受理作为完成。原授权不扩大到生产发布、数据库迁移或远端推送。

@@ -1,0 +1,79 @@
+{
+  "goal-and-requirements": {
+    "label": "目标与边界",
+    "path": "specs/goal-and-requirements.md"
+  },
+  "architecture-design": {
+    "label": "系统设计",
+    "path": "specs/architecture.md"
+  },
+  "module-design": {
+    "label": "模块",
+    "directory": "specs/features"
+  },
+  "submodule-design": {
+    "label": "子模块",
+    "directory": "specs/features"
+  },
+  "detailed-design": {
+    "label": "功能设计",
+    "directory": "specs/features"
+  },
+  "feature-design": {
+    "label": "功能设计",
+    "directory": "specs/features"
+  },
+  "task-spec": {
+    "label": "任务",
+    "directory": "specs/tasks"
+  },
+  "trellis-prd": {
+    "label": "任务（Trellis）"
+  },
+  "trellis-spec": {
+    "label": "Trellis 规范",
+    "directory": ".trellis/spec"
+  },
+  "policy": {
+    "label": "项目规范",
+    "directory": "specs/standards"
+  },
+  "navigation": {
+    "label": "目录",
+    "directory": "specs"
+  },
+  "decision": {
+    "label": "决策",
+    "directory": "specs/adr"
+  },
+  "idea": {
+    "label": "想法",
+    "directory": "specs/ideas"
+  },
+  "verification-report": {
+    "label": "核验报告"
+  },
+  "verification": {
+    "label": "验证记录"
+  },
+  "delivery-record": {
+    "label": "交付记录"
+  },
+  "api-contract": {
+    "label": "接口契约",
+    "directory": "specs/features"
+  },
+  "skill": {
+    "label": "技能"
+  },
+  "guide": {
+    "label": "指南",
+    "directory": "specs/docs"
+  },
+  "release-log": {
+    "label": "版本记录"
+  },
+  "audit-log": {
+    "label": "采用记录"
+  }
+}

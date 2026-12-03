@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-docs-upstream-remaining-review"
+type: "verification-report"
+title: "历史 119 个 upstream PR：依赖、原因与当前余项"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # 历史 119 个 upstream PR：依赖、原因与当前余项
 
 **当前口径 · 2026-11-26 12:59 +0800（Asia/Taipei）：** [PR #2028](https://github.com/Fei-Craft/DS-Bot/pull/2028)已完整采用（6），独立验证并安装.29到web/desktop；全历史265项为采用95、需讨论5、暂缓108、跳过57，待处理113。历史119项队列累计6项采用/跳过，仍保留119行。本批不合dev，详见[实施回执](../reviews/2026-11-26-upstream-2028-implementation.md)。

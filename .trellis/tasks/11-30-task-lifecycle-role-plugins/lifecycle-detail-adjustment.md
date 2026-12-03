@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-lifecycle-detail-adjustment"
+type: "guide"
+title: "作业详情移除生命周期展示"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 作业详情移除生命周期展示
 
 - 用户要求：作业生命周期不要在作业详情中体现。

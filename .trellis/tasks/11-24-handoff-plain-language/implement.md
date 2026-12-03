@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-implement"
+type: "guide"
+title: "实施与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd"
+---
 # 实施与验证
 
 1. 在 codex/handoff-plain-language 独立工作树实施 API、派生缓存、客户端切换、中文文案和构建。

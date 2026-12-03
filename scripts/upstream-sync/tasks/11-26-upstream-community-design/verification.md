@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-verification"
+type: "verification-report"
+title: "验证结果"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd"
+---
 # 验证结果
 
 - 22台账+10社区不同用例通过，独立初始29/29及增量10/10。

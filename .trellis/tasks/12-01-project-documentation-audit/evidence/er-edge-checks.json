@@ -1,0 +1,144 @@
+{
+  "physical_edges_checked": 23,
+  "edges": [
+    {
+      "parent": "rooms",
+      "child": "room_members",
+      "label": "room_id",
+      "database": "room"
+    },
+    {
+      "parent": "rooms",
+      "child": "room_member_settings",
+      "label": "room_id",
+      "database": "room"
+    },
+    {
+      "parent": "rooms",
+      "child": "room_todos",
+      "label": "room_id",
+      "database": "room"
+    },
+    {
+      "parent": "rooms",
+      "child": "tasks",
+      "label": "room_id",
+      "database": "room"
+    },
+    {
+      "parent": "tasks",
+      "child": "task_intakes",
+      "label": "task_pk",
+      "database": "room"
+    },
+    {
+      "parent": "tasks",
+      "child": "task_rounds",
+      "label": "task_pk",
+      "database": "room"
+    },
+    {
+      "parent": "tasks",
+      "child": "task_notes",
+      "label": "task_pk",
+      "database": "room"
+    },
+    {
+      "parent": "tasks",
+      "child": "task_blocks",
+      "label": "task_pk",
+      "database": "room"
+    },
+    {
+      "parent": "tasks",
+      "child": "task_plans",
+      "label": "task_pk",
+      "database": "room"
+    },
+    {
+      "parent": "task_plans",
+      "child": "task_plan_nodes",
+      "label": "task_and_version",
+      "database": "room"
+    },
+    {
+      "parent": "task_plan_nodes",
+      "child": "task_plan_dependencies",
+      "label": "predecessor",
+      "database": "room"
+    },
+    {
+      "parent": "task_plan_nodes",
+      "child": "task_plan_dependencies",
+      "label": "successor",
+      "database": "room"
+    },
+    {
+      "parent": "task_rounds",
+      "child": "task_round_plans",
+      "label": "task_and_round",
+      "database": "room"
+    },
+    {
+      "parent": "task_plan_nodes",
+      "child": "task_round_plans",
+      "label": "task_version_node",
+      "database": "room"
+    },
+    {
+      "parent": "task_round_plans",
+      "child": "task_round_inputs",
+      "label": "consuming_round",
+      "database": "room"
+    },
+    {
+      "parent": "task_round_plans",
+      "child": "task_round_inputs",
+      "label": "source_round",
+      "database": "room"
+    },
+    {
+      "parent": "task_round_plans",
+      "child": "task_node_blocks",
+      "label": "task_and_round",
+      "database": "room"
+    },
+    {
+      "parent": "task_node_blocks",
+      "child": "task_recovery_decisions",
+      "label": "task_and_round",
+      "database": "room"
+    },
+    {
+      "parent": "role_definitions",
+      "child": "role_prompt_versions",
+      "label": "role_id",
+      "database": "catalog"
+    },
+    {
+      "parent": "role_definitions",
+      "child": "role_api_bindings",
+      "label": "role_id",
+      "database": "catalog"
+    },
+    {
+      "parent": "rooms",
+      "child": "group_member_roles",
+      "label": "room_id",
+      "database": "room"
+    },
+    {
+      "parent": "rooms",
+      "child": "role_config_events",
+      "label": "room_id",
+      "database": "room"
+    },
+    {
+      "parent": "tasks",
+      "child": "task_role_snapshots",
+      "label": "task_pk",
+      "database": "room"
+    }
+  ],
+  "failures": []
+}

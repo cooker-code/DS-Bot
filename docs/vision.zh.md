@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-docs-vision-zh"
+type: "guide"
+title: "DS Bot 系统总览阅读入口"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # DS Bot 系统总览阅读入口
 
 系统定位、核心模块、通信机制、任务协作与设计导航集中维护在 [specs/goal-and-requirements.md](../specs/goal-and-requirements.md)。

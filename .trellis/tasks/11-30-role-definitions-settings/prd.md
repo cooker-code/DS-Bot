@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd"
+type: "task-spec"
+title: "成员角色选择与角色定义设置"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 成员角色选择与角色定义设置
 
 用户截图要求：将专业角色合入成员行现有选择入口，移除群设置下方的独立专业角色区域；在设置通用下方新增角色定义，支持自定义角色提示词和使用的工具。

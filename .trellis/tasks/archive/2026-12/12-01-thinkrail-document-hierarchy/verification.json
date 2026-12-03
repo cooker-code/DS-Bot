@@ -1,0 +1,57 @@
+{
+  "verifiedAt": "2026-12-01",
+  "scope": "DS Bot ThinkRail 文件与原生树逻辑；未执行宿主界面验收",
+  "sourceCore": {
+    "repository": "JetBrains/thinkrail",
+    "commit": "7d1a1aece1a165ce0cffe119a46ef2fdb5f6e5c0"
+  },
+  "graph": {
+    "ok": true,
+    "count": 150,
+    "issues": []
+  },
+  "categories": {
+    "架构": 60,
+    "task": 21,
+    "规范": 15,
+    "决策": 2,
+    "ideas": 2,
+    "资料": 49
+  },
+  "treeChecks": [
+    {
+      "includeCompleted": false,
+      "rows": 148,
+      "rootCount": 1,
+      "directCategories": 6,
+      "collapsedRows": 7
+    },
+    {
+      "includeCompleted": true,
+      "rows": 150,
+      "rootCount": 1,
+      "directCategories": 6,
+      "collapsedRows": 7
+    }
+  ],
+  "preservation": {
+    "originalIdentities": 130,
+    "unchangedStatuses": 130,
+    "unchangedBodies": 124,
+    "reviewedBodyChanges": [
+      "specs/README.md",
+      "specs/features/README.md",
+      "docs/README.md",
+      "specs/adr/README.md",
+      "specs/architecture.md",
+      "specs/thinkrail.md"
+    ],
+    "unrelatedFields": 293,
+    "preservedFieldBytes": 293,
+    "originalIdeaAndMergeTaskBodies": true
+  },
+  "newOrChangedLinks": {
+    "checked": 154,
+    "errors": []
+  }
+}

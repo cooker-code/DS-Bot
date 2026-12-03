@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-requirement-status-verification"
+type: "verification-report"
+title: "需求版本与手动状态修改验收回执"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-task-requirement-status-prd"
+---
 # 需求版本与手动状态修改验收回执
 
 代码候选：`b213a56ed3043e665a114ef74dd34ff15bd519c5`，分支 `feat/task-requirement-status`。2026-11-26 独立测试者只读复核通过；本回执仅记录已核实范围，用户验收由用户判断。候选保留在功能分支，未合入 dev，未安装、发布，也未改日用数据。

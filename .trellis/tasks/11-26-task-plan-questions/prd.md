@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+type: "task-spec"
+title: "执行计划清单与项目逐题补充"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 执行计划清单与项目逐题补充
 
 ## 目标

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-prd"
+type: "task-spec"
+title: "11 月 24 日上游同步"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 11 月 24 日上游同步
 
 来源区间为 c08ca3ab..fb0d3c03，共 38 个 PR。以本地 ac9f8877 为比较基线。

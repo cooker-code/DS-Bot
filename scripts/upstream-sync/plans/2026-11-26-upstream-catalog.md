@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-plans-2026-11-26-upstream-catalog"
+type: "guide"
+title: "上游同步台账、增量更新与PR管理页"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游同步台账、增量更新与PR管理页
 
 - 日期：2026-11-26

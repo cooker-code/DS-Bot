@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-12-01-role-definitions-ui-report"
+type: "verification-report"
+title: "角色定义页改版回执"
+status: "draft"
+parent: "task-role-definitions-ui-1201"
+---
 # 角色定义页改版回执
 
 用户要求的下拉单角色浏览、默认可读的简介与中文指引、管理员／任务助理优先顺序、任务操作说明已实现。功能分支 `codex/role-definitions-ui-1201`，基线为 `dev@791bed3b9`。本轮没有合入 dev、推送、打包或安装日用 DSH。

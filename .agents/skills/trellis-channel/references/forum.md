@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-channel-references-forum"
+type: "guide"
+title: "论坛通道"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-channel-skill"
+---
 # 论坛通道
 
 论坛通道是持久、按主题组织的通道。创建时通过 `--type forum` 指定，之后不能更改。它不是普通聊天流：默认阅读顺序是**论坛摘要 → 一个线程时间线 → 当前上下文**。

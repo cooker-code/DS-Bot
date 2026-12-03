@@ -1,9 +1,9 @@
 ---
 id: dsbot-tools
-type: module-design
+type: "submodule-design"
 title: 工具目录、实际可用范围与核查方法
 status: draft
-parent: dsbot-architecture
+parent: "dsbot-module-capabilities"
 references: [dsbot-project, dsbot-database, dsbot-development, dsbot-task-roles]
 tags: [tools, runtime, catalog]
 ---
@@ -186,3 +186,6 @@ tags: [tools, runtime, catalog]
 ## 本轮修正
 
 上一轮46／47项清单不能代表实际可用全集。本轮补齐20项已实测原生工具、邮箱5项、浏览器14个互斥后端名称，以及电脑提供方与交接工具；保留设置目录、模型schema、执行授权三者的差别。
+## 本子模块目标
+
+[目标与范围](architecture/modules/tool-scope-goals.md)补充使用者、范围与完成条件；接口和状态契约继续由本文维护。

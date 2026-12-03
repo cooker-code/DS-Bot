@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-final-smoke"
+type: "verification-report"
+title: "Fixed-candidate lifecycle smoke"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # Fixed-candidate lifecycle smoke
 
 - Candidate: `cf1dbb0a9cb16d22754b3c4e0cb7cbb23d150da5`

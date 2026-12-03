@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-browser-plugins-readme"
+type: "guide"
+title: "Bot 浏览器插件"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # Bot 浏览器插件
 
 团队只选一个后端，每个 Bot 一份 Chromium profile。不配时，桌面里的 `read_browser` 保持只读。

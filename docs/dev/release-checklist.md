@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-docs-dev-release-checklist"
+type: "guide"
+title: "发布检查阅读入口"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # 发布检查阅读入口
 
 发布检查及本地二次开发、日用安装标准的正文已迁至 [specs/release.md](../../specs/release.md)。本页保留原章节导航；适用检查、授权边界、版本和安装完成条件统一在 specs 维护。

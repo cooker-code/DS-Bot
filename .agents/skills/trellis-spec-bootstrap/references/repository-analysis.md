@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-spec-bootstrap-references-repository-analysis"
+type: "guide"
+title: "存储库分析"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-spec-bootstrap-skill"
+---
 # 存储库分析
 
 目标是在编写规则之前发现项目的真实架构。不要从通用 spec 模板开始并填充空白。从代码开始，然后是 spec 结构。

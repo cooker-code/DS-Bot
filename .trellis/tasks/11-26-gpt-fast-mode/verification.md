@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-verification"
+type: "verification-report"
+title: "GPT Fast 自动验证与独立回执"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-prd"
+---
 # GPT Fast 自动验证与独立回执
 
 - 日期：2026-11-26

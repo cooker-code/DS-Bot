@@ -3,6 +3,7 @@ id: dsbot-task-requirement-version-content-20261201
 type: trellis-prd
 title: 原始需求隐藏验收区与整理内容核查
 status: draft
+parent: "dsbot-tasks-trellis"
 references: [dsbot-project, dsbot-design-task-lifecycle-role-plugins]
 ---
 

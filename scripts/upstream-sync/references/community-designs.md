@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-references-community-designs"
+type: "guide"
+title: "社区功能与设计：帮助决定是否加入本地"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # 社区功能与设计：帮助决定是否加入本地
 
 先回答：上游改了什么，谁在什么场景用得上，本地已有逻辑会受什么影响，采用还需要补什么。按功能解释，不把文件列表、PR数量或文档合入当成结论。

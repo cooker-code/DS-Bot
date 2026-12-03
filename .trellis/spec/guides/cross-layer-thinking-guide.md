@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-guides-cross-layer-thinking-guide"
+type: "trellis-spec"
+title: "跨层思维指南"
+status: "draft"
+parent: "trellis-spec-guides"
+---
 # 跨层思维指南
 
 > **目的**：在实施之前仔细考虑跨层的数据流。

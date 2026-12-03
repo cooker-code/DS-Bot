@@ -1,6 +1,9 @@
 ---
 name: trellis-check
 description: "执行全面质量验证：Spec 合规性、lint、type-check、测试、跨层数据流、代码复用和一致性检查。适用于代码完成后需要质量验证、提交前，或长会话中需要发现上下文漂移时。"
+id: "dsbot-source-agents-skills-trellis-check-skill"
+type: "skill"
+status: "active"
 ---
 
 # 代码质量检查

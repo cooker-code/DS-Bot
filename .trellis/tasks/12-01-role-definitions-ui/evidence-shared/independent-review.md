@@ -4,6 +4,7 @@ type: verification
 title: 共享角色精简与删除的独立只读复核
 status: draft
 references: [delivery-role-settings-0-3-10-43, dsbot-task-roles]
+parent: "task-role-definitions-ui-1201"
 ---
 
 # 独立只读复核

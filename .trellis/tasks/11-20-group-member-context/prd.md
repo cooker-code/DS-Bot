@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-20-group-member-context-prd"
+type: "task-spec"
+title: "群成员上下文展示与会话接续（讨论稿）"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 群成员上下文展示与会话接续（讨论稿）
 
 ## 目标

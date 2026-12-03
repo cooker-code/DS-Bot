@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-2130-complete-flow"
+type: "verification-report"
+title: "PR 2130 完整流程复核：为什么当前实现不能作为完整交付"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # PR 2130 完整流程复核：为什么当前实现不能作为完整交付
 
 - 复核时间：2026-11-26 10:00 +0800（Asia/Taipei）

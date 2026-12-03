@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-task-reply-composer-report"
+type: "verification-report"
+title: "群聊任务补充输入区：验证记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+---
 # 群聊任务补充输入区：验证记录
 
 实现候选：`b800795c4f7223932cb33b4012805a3d58a5a3dd`，原分支 `fix/task-reply-composer`，基线 `352675bd`。实现已合入本地 dev，并以 0.3.10.34 安装到 Desktop profile；运行实例加载待用户手动重新加载后确认。以下是开发检查与隔离环境观察，用户验收另行判断。

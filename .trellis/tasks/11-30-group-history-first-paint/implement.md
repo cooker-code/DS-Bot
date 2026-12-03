@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-implement"
+type: "guide"
+title: "实施与验证顺序"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+---
 # 实施与验证顺序
 
 1. 日用窗口只读观察，不修改设置或发送消息。受控切换DS-Bot群和数据开发群，首个AX观察帧分别约1098ms／1007ms已就绪；冷等待曾可见但未受控，不伪记为精确耗时。

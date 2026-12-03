@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-readme"
+type: "guide"
+title: "上游更新台账"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # 上游更新台账
 
 本目录集中管理同步上游仓库所需的全部工具和材料。技能入口仍在`.agents/skills/sync-upstream/SKILL.md`，以后新增同步相关文件都放在这里。页面和命令不会自动合代码、回滚插件或重启DSH。

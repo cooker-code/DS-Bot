@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-23-wecom-dm-room-prd"
+type: "task-spec"
+title: "企微私聊绑定 DS Bot 群"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 企微私聊绑定 DS Bot 群
 
 1. 用户可在设置 → IM → 企业微信连接 → 聊天中，给已有私聊单独选择 DS Bot 群。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-role-definitions-settings-evidence-review"
+type: "verification-report"
+title: "本轮独立复核"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd"
+---
 # 本轮独立复核
 
 - 审核者：`/root/review_role_settings`，只读审查。

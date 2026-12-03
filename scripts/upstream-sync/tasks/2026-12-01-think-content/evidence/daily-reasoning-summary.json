@@ -1,0 +1,49 @@
+{
+  "observedOn": "2026-12-01",
+  "method": "Read-only observation of DSH public session data diagnostics UI",
+  "conversation": "任务助理 · DS-Bot群-2",
+  "loadedPluginVersion": "0.3.10.45",
+  "provider": "openai-codex",
+  "model": "gpt-6.1-sol",
+  "api": "openai-codex-responses",
+  "turn": 16,
+  "turnStartedAt": "2026-12-01T14:43:57.905+08:00",
+  "steps": [
+    {
+      "step": 7,
+      "assistantMessageSeq": 1823,
+      "providerSummary": [
+        { "type": "summary_text", "text": "**Posting the group update**" },
+        { "type": "summary_text", "text": "**Checking issue requirements**" }
+      ],
+      "reasoningStream": {
+        "type": "reasoning-chunks",
+        "time0": 1796107498090,
+        "index": 0,
+        "dt": [0, 2306, 1],
+        "texts": ["**Posting the group update**", "\n\n", "**Checking issue requirements**", "\n\n"]
+      },
+      "completedReasoningText": "**Posting the group update**\n\n**Checking issue requirements**",
+      "savedReasoningText": "**Posting the group update**\n\n**Checking issue requirements**"
+    },
+    {
+      "step": 8,
+      "assistantMessageSeq": 1828,
+      "providerSummary": [
+        { "type": "summary_text", "text": "**Stopping further investigation**" }
+      ],
+      "reasoningStream": {
+        "type": "reasoning-chunks",
+        "time0": 1796107506628,
+        "index": 0,
+        "dt": [0],
+        "texts": ["**Stopping further investigation**", "\n\n"]
+      },
+      "completedReasoningText": "**Stopping further investigation**",
+      "savedReasoningText": "**Stopping further investigation**"
+    }
+  ],
+  "scope": "Manually transcribed public summary fields, reasoning chunks, block-end text and saved content observed in the UI; not a raw HTTP capture or a claim about encrypted reasoning.",
+  "privacy": "Excludes credentials, encrypted_content, session identifiers, tool arguments and unrelated conversation content.",
+  "cleanup": "Closed the diagnostic tab created for this inspection and restored the original 报告工程师 conversation and details panel; no model or team settings changed."
+}

@@ -3,7 +3,8 @@ id: task-project-question-heading
 type: task-spec
 status: draft
 title: 移除项目提问的任务名下拉框
-references: [dsbot-project-task-dispatch, dsbot-ui-design]
+references: ["dsbot-project-task-dispatch","dsbot-ui-design","dsbot-module-tasks","dsbot-module-interface"]
+parent: "dsbot-tasks-trellis"
 ---
 
 # 移除项目提问的任务名下拉框

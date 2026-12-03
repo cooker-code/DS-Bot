@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-12-01-merge-dev-package-evidence-setup-notes"
+type: "verification-report"
+title: "测试设置更正"
+status: "draft"
+parent: "dsbot-task-merge-dev-package-20261201"
+---
 # 测试设置更正
 
 首次在同一隔离团队连续运行 test/na 两个样本，第二次创建同名Bot被拒绝。该次结果未当作产品失败；停止本次所有进程并按独立空数据目录分别运行，最终两条主线通过。首次通用样本未使用空数据，已主动停止；最终通用冒烟另在全新目录完成。

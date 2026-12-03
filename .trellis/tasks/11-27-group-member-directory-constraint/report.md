@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-report"
+type: "verification-report"
+title: "群设置目录约束错误：修复与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd"
+---
 # 群设置目录约束错误：修复与验证
 
 实现候选 `967a807f6f0b8265006c4f0827af0174b9fa8517`，基线 `39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84`，修复分支 `fix/group-member-directory-constraint`。源码修复及本次行为验证已完成，独立只读复核通过。2026-11-27 按用户“打包，重新部署”的授权，发布候选 `b2acfb2a0f2661193965b3c9977daef002cf509f` 已以 0.3.10.35 安装到 Desktop 和 Web profile；运行实例加载待用户重新加载后确认。未合入 dev，用户验收另行判断。

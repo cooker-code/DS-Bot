@@ -1,15 +1,21 @@
 ---
 id: dsbot-task-roles
-type: module-design
+type: "submodule-design"
 title: 角色指令加载、任务工具推进与配置分工
 status: draft
-parent: dsbot-architecture
-references: [dsbot-project, dsbot-database, dsbot-ui-design, dsbot-tools]
+parent: "dsbot-module-tasks"
+references: [dsbot-project, dsbot-database, dsbot-ui-design, dsbot-tools, dsbot-design-task-flow-reliability]
 tags: [roles, tasks, prompt, product]
 ---
 # 角色指令加载、任务工具推进与配置分工
 
 本文记录2026-12-01用户确认并实施的角色配置分工、指令加载与正式任务协议。任务阶段和数据契约分别以[系统规范](goal-and-requirements.md)、[数据库规范](database.md)及[角色接口](../.agents/skills/ds-bot-doc/references/runtime-api.md)为准；工具完整目录见[工具规范](tools.md)。角色定义页已移除工具选择与任务操作清单；群内角色沿用共享定义，Bot 个人说明只用于专长和偏好。
+
+## 正式工作会话身份
+
+新协调任命和正式执行使用 task-sessions 的独立 Session；Bot 身份与角色定义不变，资格须同时匹配 task、用途、work 和当前分段。普通群会话不能继续操作已绑定给该 Bot 的协调工作，旧段和 closed 任命不能复活权限；管理员原受理及明确允许的业务澄清保留原入口。重新任命同一 Bot 建立新协调 workId，普通补充沿原任命；执行自己承担的节点仍须独立 execution 会话，不能把协调会话当执行权限。
+
+问答、执行补充、结果和 report_back 讨论回到对应任务当前段。新生命周期仍由宿主自动派工，独立会话不增加第二次 message_bot。候选实现与检查见 [原任务](../.trellis/tasks/12-02-task-scoped-bot-sessions/prd.md)，旧在途工作沿适用协议。
 
 ## 用户本轮明确的目标
 
@@ -69,6 +75,8 @@ tags: [roles, tasks, prompt, product]
 | Git集成 | project_task.integrate 核对真实用户授权、仓库、目标、候选和前置结果，实际执行并保存回执 | 不能用提示词、角色名或文字提交代替合并 |
 | 后续推进与整体完成 | advancePlanLifecycle 依据当前有效需求及各必需阶段回执推导，持久投递并恢复未完成义务 | 缺必要结果或用户终验时不宣布整体完成 |
 
+调用拒绝与实际业务阻塞分别处理：具名 not_saved 输入错误由当前调用者纠正一次，版本冲突先回读；正常等待用户不建 issue 或反复派工，无法继续才合并协调。任务助理在需求发布前直接保存需用户回答的原卡问题，小圈保留外联职责；答案的采用取当前合同或原 issue 决定，角色 Prompt 不授予权限。
+
 如果模型漏交卷，现有实现会发一次P08提交／阻塞提醒，仍无正式结果则登记问题交助理。这个Prompt只提醒补正式工具调用，不写入完成状态。因此“完全不需要Prompt指导”与“任务状态不能由Prompt维护”应区分；本需求要求后者。
 正式工具可以保证身份、版本、权限、事务和状态迁移满足合同；不能仅凭提交成功保证业务内容正确，仍须核验产物、测试和独立复核证据。
 
@@ -127,3 +135,6 @@ tags: [roles, tasks, prompt, product]
 3. 只说“完成了”而未交卷：不产生开发完成事实，按漏交卷处理恢复或报告问题。
 4. 全局改一份角色说明：后续新派工和相应管理上下文采用新定义，群成员仍引用同一角色ID；历史任务快照保留。
 5. Bot个人说明与任务角色矛盾：应明确暴露配置问题，不能把自然语言排序当作程序已经解决冲突。界面用途提示和上下文分段已实现；不声称可以自动解决任意自然语言矛盾。
+## 本子模块目标
+
+[目标与范围](architecture/modules/task-role-goals.md)补充使用者、范围与完成条件；接口和状态契约继续由本文维护。

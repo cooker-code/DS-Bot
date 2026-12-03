@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-report"
+type: "verification-report"
+title: "Bot 简介、派工技能与群公告更新记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-prd"
+---
 # Bot 简介、派工技能与群公告更新记录
 
 ## 已保存的日用配置

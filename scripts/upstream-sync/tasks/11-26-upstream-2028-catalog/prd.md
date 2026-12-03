@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd"
+type: "task-spec"
+title: "上游PR完整适配与增量台账"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游PR完整适配与增量台账
 
 ## Goal

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-implement"
+type: "guide"
+title: "观察步骤"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+---
 # 观察步骤
 
 1. 先读取已安装39版对应的Plan、实现和历史验证，保存目标日用群配置基线。

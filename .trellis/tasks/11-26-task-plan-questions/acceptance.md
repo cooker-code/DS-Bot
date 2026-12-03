@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-plan-questions-acceptance"
+type: "verification-report"
+title: "执行计划清单与项目逐题补充：验收回执"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+---
 # 执行计划清单与项目逐题补充：验收回执
 
 2026-11-26，功能分支 `feat/task-plan-questions`，基线 `ec64d5e07b3c13c8857a29b9242e71146384b9e2`。本回执区分实现、独立验证与用户验收；用户验收等待实际使用反馈。

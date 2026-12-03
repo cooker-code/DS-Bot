@@ -1,6 +1,9 @@
 ---
 name: trellis-continue
 description: "恢复当前任务。加载 workflow Phase 索引，判断应从哪个 Phase/Step 继续，再通过 get_context.py --mode phase 获取该步骤的详细说明。适用于返回进行中的任务并需要明确下一步时。"
+id: "dsbot-source-dsh-skills-trellis-continue-skill"
+type: "skill"
+status: "active"
 ---
 
 # 继续当前任务

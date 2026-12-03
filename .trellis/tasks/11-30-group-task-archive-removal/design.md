@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-design"
+type: "guide"
+title: "核验口径"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+---
 # 核验口径
 
 代码存在、自动化通过、日用配置已采用、真实Bot完成是四种证据，分别记录。既有3715/3715结果可覆盖未变源码的自动检查；不能代替本次真实需求运行。

@@ -1,6 +1,9 @@
 ---
 name: trellis-start
 description: "通过读取 workflow 指南、开发者身份、Git 状态、当前 Task 和 .trellis/ 中的项目规范来初始化 AI 开发会话。对传入任务进行分类，并路由到需求探索、直接编辑或 Task workflow。适用于开始新的编码会话、恢复工作、启动新任务或重新建立项目上下文。"
+id: "dsbot-source-dsh-skills-trellis-start-skill"
+type: "skill"
+status: "active"
 ---
 
 # 开始会话

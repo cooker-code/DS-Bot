@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-channel-references-progress-debugging"
+type: "guide"
+title: "进度与排障"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-channel-skill"
+---
 # 进度与排障
 
 美化输出面向操作人员；原始输出才是审计日志。应先使用子命令 `forum`、`thread`、`messages`、`context` 作为审计接口，而不是手工 `grep events.jsonl`。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+type: "task-spec"
+title: "梳理 AGENTS、Thinkrail 规范与通信机制"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 梳理 AGENTS、Thinkrail 规范与通信机制
 
 ## 目标

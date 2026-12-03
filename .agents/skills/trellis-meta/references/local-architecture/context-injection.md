@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-context-injection"
+type: "guide"
+title: "本地上下文注入系统"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地上下文注入系统
 
 Trellis 上下文注入的目的是使 AI 在正确的时间读取正确的文件，而不是依赖于模型内存。在用户项目中，注入是通过 `.trellis/` 脚本与平台 hooks、agents 和 skills 一起实现的。

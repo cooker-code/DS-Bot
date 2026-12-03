@@ -4,24 +4,31 @@ type: goal-and-requirements
 status: draft
 title: DS Bot 系统架构与设计
 tags: [project, architecture]
-references: [dsbot-tools, dsbot-task-roles, dsbot-message-layout, dsbot-local-agents]
+references: [dsbot-tools, dsbot-task-roles, dsbot-message-layout, dsbot-local-agents, dsbot-reading-index, dsbot-runtime-flows, dsbot-document-extraction-report]
+parent: "dsbot-docs-architecture"
 ---
 
 # DS Bot 系统架构与设计
 
 DS Bot 把用户的一项需求交给有分工的 Bot 团队，在 DeepSeek Harness（DSH）提供的会话中执行，并把任务、消息、产物和验收证据关联起来。本文是系统级总览，说明目标与边界、核心模块的分工和依赖，以及一项工作怎样从输入走到可核查的结果。
 
+本文面向在本机与长期 Bot 团队协作的用户，以及维护插件的开发者。用户可以与一个 Bot 对话，也可以在群内交给多名成员分工；开发者通过任务卡、源码与正式回执追踪实现和结果。本地分支仅维护 macOS 上由 DSH Desktop 或 Web 加载的插件，支持边界见[目录规范](architecture.md#8-支持范围与已移除模块)。
+
+第一次阅读从[项目阅读目录](index.md)进入：先读本文的系统定位，再读[运行时序](runtime-flows.md)理解真实组件、交互与数据流，随后按[功能核验表](features/README.md)进入对应模块；需要对象解释时读[项目主线](project-understanding.md)，存储细节见[数据库 ER](database-design.md)。本文保留产品目标和系统原则；本次源码核对范围与未核实项见[抽取记录](project-document-extraction.md)，不能据此认定全部功能已经运行验收。
+
 ## 整体架构图
 
-![DS Bot 整体架构：群路由、任务与轮次、委托工作、上下文和长期记忆的关系](../docs/images/ds-bot-architecture-overview.svg)
+当前系统图统一维护在[组件与进程边界](runtime-flows.md#1-组件与进程边界)、[用户输入与界面刷新](runtime-flows.md#2-用户输入与界面刷新)和[新任务与历史任务的分界](runtime-flows.md#3-新任务与历史任务的分界)。先用这些图理解当前实现，再按下节阅读历史卡的正式派工示例。
 
-外框是 **DSH 宿主**，左侧是 **DS Bot 插件**，右侧是宿主公开的会话、模型路由和工具执行能力。框表示软件职责边界。团队界面通过 `api/bot` 调用业务动作；Bot 在自己的 DSH 会话中调用插件工具。远端模型服务与本地命令行工具（CLI）进程位于宿主边界之外，本地 CLI 经插件适配器接入模型路由。MCP 即 Model Context Protocol（模型上下文协议），用于 CLI 的团队工具桥。
+[原始整体架构图](../docs/images/ds-bot-architecture-overview.svg)保留作资料溯源；其中底部“任务登记不会自动投递”的提示仅适用于无生命周期的历史卡。采用 `lifecycle.schemaVersion=1` 的新卡会保存投递义务并由宿主自动发送，不能套用原图的这条旧卡提示。
 
-图中将**群路由、任务与轮次、委托工作、会话上下文、长期记忆**分开：蓝色实线表示业务调用与消息投递，灰色虚线表示关联、上下文或记忆支撑、存储与展示。任务轮次与委托工作通过 `taskId`、`dispatchId` 关联；**登记轮次不会自动投递**。上下文换段更新当前会话和执行关联，并刷新记忆快照，仍沿用原任务；记忆按 Bot、群和团队的作用域加载，原始会话历史由 DSH 保存。
+原始图的外框是 **DSH 宿主**，左侧是 **DS Bot 插件**，右侧是宿主公开的会话、模型路由和工具执行能力。框表示软件职责边界。团队界面通过 `api/bot` 调用业务动作；Bot 在自己的 DSH 会话中调用插件工具。远端模型服务与本地命令行工具（CLI）进程位于宿主边界之外，本地 CLI 经插件适配器接入模型路由。MCP 即 Model Context Protocol（模型上下文协议），用于 CLI 的团队工具桥。
 
-### 示例：A 给 B 派任务
+图中将**群路由、任务与轮次、委托工作、会话上下文、长期记忆**分开：蓝色实线表示业务调用与消息投递，灰色虚线表示关联、上下文或记忆支撑、存储与展示。任务轮次与委托工作通过 `taskId`、`dispatchId` 关联；历史卡的登记、投递与开工分别核对，新卡的持久投递顺序以运行时序为准。上下文换段更新当前会话和执行关联，并刷新记忆快照，仍沿用原任务；记忆按 Bot、群和团队的作用域加载，原始会话历史由 DSH 保存。
 
-假设 A 是工程群的任务助理，B 是本群当前空闲的开发 Bot，要实现“在任务详情显示开始时间”；开发节点之后还有验收节点。本例使用 `delegate_work` 绑定正式执行轮次：`taskId` 指原任务卡，`card_round` 指该轮次号，`dispatchId` 是派工标识，`request_id` 是本次请求重试时沿用的稳定身份。以下是机制示例。
+### 历史卡示例：A 给 B 派任务
+
+本例仅适用于无 lifecycle 的历史卡；新卡自动投递见[新旧任务分界](runtime-flows.md#3-新任务与历史任务的分界)。假设 A 是工程群的任务助理，B 是本群当前空闲的开发 Bot，要实现“在任务详情显示开始时间”；开发节点之后还有验收节点。本例使用 `delegate_work` 绑定正式执行轮次：`taskId` 指原任务卡，`card_round` 指该轮次号，`dispatchId` 是派工标识，`request_id` 是本次请求重试时沿用的稳定身份。以下是机制示例。
 
 ![A 给 B 派任务的时序：登记轮次、委托、路由、投递、执行、结果回传与认可](../docs/images/ds-bot-task-handoff.svg)
 
@@ -55,14 +62,14 @@ DS Bot 是一支持久化的 Bot 团队，基于 [DeepSeek Harness](https://gith
 
 1. **基于 DSH，成员独立。** 每个 Bot 独立运行，保留持久身份。不同 Bot 之间可以协作；同一 Bot 的并行会话，以及手动新建、切换会话入口按本地约定保留，见[项目运行边界](architecture.md#项目运行边界)。
 2. **可靠。** 工作始终围绕目标，有证据、有边界、结果可复核。自我改进能力属于后续目标，不能据此自动改写项目规则或扩大权限。
-3. **记忆与持久化。** Bot 持续工作并拥有长期记忆。公开 Bot 之间的记忆互相只读，主 Bot 可在授权内修改其他公开 Bot 的记忆；隐私 Bot 的记忆只对其自身和用户开放。Bot 和用户可以管理该 Bot 自身的记忆，群记忆由群成员共享，具体边界见[记忆设计](../docs/plans/2026-10-09-context-and-memory.md)与[隐私 Bot](../docs/plans/2026-10-27-private-bots.md)。
-4. **权限分级。** 主 Bot（Main Bot）在 Bot 角色中拥有团队管理权限，可以创建和修改其他非隐私 Bot；普通 Bot 可以修改自身设置。只有用户能删除 Bot、任免主 Bot，以及设置 Bot 或群的沙盒权限。可以有多个主 Bot。岗位职责和任务委派均不授予额外权限，具体规则见[角色与权限](../docs/plans/2026-10-07-roles-and-permissions.md)。
-5. **群聊协作。** 群聊是多 Bot 协作的核心形式，支持管理员和不同回答方式。管理员先答模式下，普通问题默认交给管理员；显式点名时由被点名成员回答。管理员管理本群成员和协作，群内派工只交给本群成员，见[群聊设计](../docs/plans/2026-10-07-group-chat.md)。
+3. **记忆与持久化。** Bot 持续工作并拥有长期记忆。公开 Bot 之间的记忆互相只读，主 Bot 可在授权内修改其他公开 Bot 的记忆；隐私 Bot 的记忆只对其自身和用户开放。Bot 和用户可以管理该 Bot 自身的记忆，群记忆由群成员共享，具体边界见[记忆设计](features/context/2026-10-09-context-and-memory.md)与[隐私 Bot](features/team/2026-10-27-private-bots.md)。
+4. **权限分级。** 主 Bot（Main Bot）在 Bot 角色中拥有团队管理权限，可以创建和修改其他非隐私 Bot；普通 Bot 可以修改自身设置。只有用户能删除 Bot、任免主 Bot，以及设置 Bot 或群的沙盒权限。可以有多个主 Bot。岗位职责和任务委派均不授予额外权限，具体规则见[角色与权限](features/team/2026-10-07-roles-and-permissions.md)。
+5. **群聊协作。** 群聊是多 Bot 协作的核心形式，支持管理员和不同回答方式。管理员先答模式下，普通问题默认交给管理员；显式点名时由被点名成员回答。管理员管理本群成员和协作，群内派工只交给本群成员，见[群聊设计](features/collaboration/2026-10-07-group-chat.md)。
 6. **工作目录明确。** 每个 Bot 可以有自己的工作目录，群也可以设置统一目录。Bot 可调整自身工作目录；群已设统一目录时，成员在该群内沿用它，群目录由用户或主 Bot 修改。实际执行还须绑定任务指定的仓库、分支和工作树。
 7. **浏览器独立。** 每个 Bot 有独立的浏览器环境，互不影响。Cookie 导入属于后续目标，不能把未核实的方式写成已交付能力。
 8. **界面与动效。** 界面清楚、精致，动效流畅且不妨碍操作。素材使用和交互遵循[界面规范](design-ui.md)。
 9. **公开插件接口。** 团队能力只使用 DSH 公开插件 API，不修改宿主或依赖其安装内部文件。缺少宿主能力时，说明具体缺口与影响。
-10. **接入本地智能体。** 支持将本地智能体的命令行工具（CLI）接入为 Bot，按同一套协作和权限规则参与团队。运行方式与支持范围见[本地智能体设计](../docs/plans/2026-11-04-local-agents.md)。
+10. **接入本地智能体。** 支持将本地智能体的命令行工具（CLI）接入为 Bot，按同一套协作和权限规则参与团队。运行方式与支持范围见[本地智能体设计](features/capabilities/2026-11-04-local-agents.md)。
 
 ## 核心模块与依赖
 
@@ -118,7 +125,7 @@ DSH 负责会话、模型循环和工具执行；上表中的 DSH 符号对应�
 
 ### 旧卡 A 给 B 派任务的 API 调用链
 
-以下编号与前面的[派工时序图](#示例a-给-b-派任务)一致，沿用 A 为任务助理、B 当前空闲、开发后还有验收节点的前提。
+以下编号与前面的[派工时序图](#历史卡示例a-给-b-派任务)一致，沿用 A 为任务助理、B 当前空闲、开发后还有验收节点的前提。
 
 | 图中环节 | 实际调用与源码位置 | 该步保存或能证明什么 |
 | --- | --- | --- |
@@ -213,7 +220,7 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 
 群角色保存职责、默认 Prompt／版本与受信任 API 工作协议，支持同 Bot 多角色及普通角色多人，管理员保留特殊身份。角色、Prompt 与关系分别保存到 catalog/群库明确表；代码常量只做初始默认种子。旧 JSON 关系经存储适配导入后，当前专业关系以 memberRoles 为准，管理员与助理仍沿原唯一任命。HTTP `set-task-role-bindings` 由用户配置，模型只能读取角色，不能凭简介自任命或授予 Git 权限。分析、取舍和具体修复由 Bot 判断；版本、权限、持久投递、阶段状态和 TODO 回标由宿主校验。普通 Bot 群消息里的 @ 仅展示，显式 `message_bot` 委派与 `post_to_group report_back:true` 讨论分别携带意图标记；用户 @ 仍会调用成员。
 
-实现见 [生命周期核心](../ds-bot/src/host/project-lifecycle.js)、[推进与投递](../ds-bot/src/host/project-progress.js)、[角色合同](../ds-bot/src/host/task-role-plugins.js)及[完整 Plan 与 API／Prompt 对照](../docs/plans/2026-11-30-task-lifecycle-role-plugins.md)。
+实现见 [生命周期核心](../ds-bot/src/host/project-lifecycle.js)、[推进与投递](../ds-bot/src/host/project-progress.js)、[角色合同](../ds-bot/src/host/task-role-plugins.js)及[完整 Plan 与 API／Prompt 对照](features/tasks/2026-11-30-task-lifecycle-role-plugins.md)。
 
 ### 旧卡从正式派工到结果认可
 
@@ -255,7 +262,7 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 | 长期记忆与会话接续 | 依照 Bot 与群的记忆边界保存和加载；上下文分段不改变持久身份，不抹掉旧任务证据。 |
 | 权限与外部能力 | 用户、主 Bot、群内管理身份、沙盒和能力授权共同限定动作；岗位分工、任务创建或 CLI 接入都不授予额外权限。 |
 
-物理存储、事务与离线维护见[数据库规范](database.md)，记忆和隐私边界见[上下文与记忆](../docs/plans/2026-10-09-context-and-memory.md)、[隐私 Bot](../docs/plans/2026-10-27-private-bots.md)及[角色与权限](../docs/plans/2026-10-07-roles-and-permissions.md)。
+物理存储、事务与离线维护见[数据库规范](database.md)，记忆和隐私边界见[上下文与记忆](features/context/2026-10-09-context-and-memory.md)、[隐私 Bot](features/team/2026-10-27-private-bots.md)及[角色与权限](features/team/2026-10-07-roles-and-permissions.md)。
 
 ## 工程协作如何使用这些能力
 
@@ -291,7 +298,7 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 | 3. 架构责任人建立首版导览 | 已有项目沿一条真实业务路径核对入口、处理者、存储与使用方，注明基线版本；全新项目先标明已定结构和计划，在首个可运行实现交付后核实。 | 管理员能解释项目用途、数据来源和变更影响，并说明导览的版本与覆盖范围。 |
 | 4. 助理组织复验与交接 | 用初始化中的可验收工作或首个真实小需求，走通收件、派工、执行者开工、提交和独立复核，回读原卡与相关文档。已有等价证据直接复用。 | 用户从原 task 能找到需求、负责人、候选、验证结果和项目要求的报告，管理员能在原问题下给出结果。 |
 
-群目录和权限按前文的角色边界处理，任命与派工按[项目派工设计](../docs/plans/2026-11-19-project-task-dispatch.md)执行。架构责任属于本群分工，承担者沿用自身和项目已有权限。[群配置实现](../ds-bot/src/host/roster.js) · [派工负责人判定](../ds-bot/src/host/project-assistant.js)
+群目录和权限按前文的角色边界处理，任命与派工按[项目派工设计](features/tasks/2026-11-19-project-task-dispatch.md)执行。架构责任属于本群分工，承担者沿用自身和项目已有权限。[群配置实现](../ds-bot/src/host/roster.js) · [派工负责人判定](../ds-bot/src/host/project-assistant.js)
 
 管理员据此说明哪些工作已经能接、哪些仍受阻、由谁补齐。只验证了本机终端中的工具，就只能报告安装情况；成员在目标会话走通所需路径后，才可宣布该类工作就绪。目录、执行权限或依赖版本变化时，重验受影响的入口。
 
@@ -319,7 +326,7 @@ B 完成实现并成功提交后，开发结果按协议交回 A。这次开发�
 
 这些原则约束所有模块和团队工作；工程项目按前文的职责与证据要求使用系统能力。
 
-1. **正确行为优先。** 不为兼容某种宿主行为无限增加复杂度；无法避免的限制记入 [DSH 让步总账](../docs/plans/2026-10-13-dsh-concessions.md)，说明受影响的能力。
+1. **正确行为优先。** 不为兼容某种宿主行为无限增加复杂度；无法避免的限制记入 [DSH 让步总账](features/engineering/2026-10-13-dsh-concessions.md)，说明受影响的能力。
 2. **在已有授权内推进。** 团队自行查现状、准备环境、分工、实现、复核和交付。只有无法从现有信息确定、且会改变目标或验收含义的业务取舍，超出已有授权的操作，以及明确保留给用户的设置或人工终验，才交给用户。技术阻塞先由团队协调，未受影响的工作继续推进。
 3. **咨询与任务各有入口。** 了解现状的问题在原问题下直接答复。需要持续跟踪或独立验收的工作登记为 task；同一目标的补充沿用原 task，新增可独立验收的结果才另建任务。
 4. **结论对应证据。** 说明适用版本、环境与核实范围，区分计划、候选实现、已合并、已安装和实际加载。材料缺失或过期时继续查证；仍无法确认的部分写明缺口和下一步负责人。
@@ -338,10 +345,10 @@ DS Bot 的产品方向、已定设计的变更、协作规则、发版和架构�
 
 ### 什么时候写与怎样维护
 
-- 设计文档用中文。大功能在同一 PR 中附 `docs/plans/<日期>-<主题>.md`，与代码一起审查、一起合并；上游同步专用设计遵循其目录归属。
+- 设计文档用中文。大功能在同一 PR 中附 `specs/features/<功能组>/<日期>-<主题>.md`，与代码一起审查、一起合并；上游同步专用设计遵循其目录归属。
 - 改变已定设计，先取得维护者认可。存在且获准使用 Issue 时带 `maintainer` 标签讨论；当前任务卡已有明确决定时沿用原记录，不另造 Issue。GitHub 入口与授权见 [git.md](git.md#111-仓库与协作权限)。
 - 更新时直接修改原文的现行行为，保留原始设计日期，在文末“变更”记录差异和真实关联；不把失效规则叠加在现行正文里。修复偏离既定规则的 bug 通常不必新建设计，但发现文档错误或改变契约时仍须修正相关正文。
-- 新增或更名设计时，同步下面的索引，写清读者能从它查到什么；`docs/plans/README.md` 只保留到本节的入口，避免维护两份完整索引。
+- 新增或更名设计时，同步 [功能与设计索引](features/README.md)，写清读者能从它查到什么；`docs/plans/` 只保留旧址导航，避免维护两份完整索引。
 - 规格、详细正文及文档目录的分工和更新责任统一见 [Thinkrail 与规格维护规范](thinkrail.md)。实施者随改动更新，架构责任人核对跨模块关系，审核者检查同一候选，任务助理登记结果与遗漏。
 
 ### 详细设计的格式
@@ -372,48 +379,10 @@ DS Bot 的产品方向、已定设计的变更、协作规则、发版和架构�
 
 ### 现行设计索引
 
-以下是本地设计入口，主题摘要用于导航。行为和支持范围以对应正文、维护者决定与适用版本的验证记录为准。
+完整的功能边界、源码／存储／测试对照和 41 份设计入口统一在 [features/README.md](features/README.md) 维护。按成员、协作、项目任务、上下文、能力、界面和工程七组查找；本节不重复维护另一份完整清单。
 
-- [GPT 模型快速模式](../docs/plans/2026-11-26-gpt-fast-mode.md)：按供应商和模型申请 Fast 的开关、费用含义及请求转发恢复。
+本地上游专项设计及采用决定仍在 [本地上游适配](../scripts/upstream-sync/plans/2026-11-25-local-upstream-decisions.md)、[上游增量台账与 PR 管理页](../scripts/upstream-sync/plans/2026-11-26-upstream-catalog.md)。[设置功能 .29 部署](../scripts/upstream-sync/reviews/2026-11-26-upstream-2028-implementation.md)与[社区设计增量回执](../scripts/upstream-sync/reviews/2026-11-26-upstream-community-implementation.md)是各自版本的既往证据，不能推定当前部署或加载状态。
 
-| 文档 | 内容 |
-|---|---|
-| [群任务执行与群内多角色体系 Plan](../docs/plans/2026-11-30-task-lifecycle-role-plugins.md) | 小圈需求 v1、助理需求 v2、群内多角色、管理员特殊职责、SQLite Prompt 版本及可选测试、五阶段完成、问题统一归助理；逐节点 API、完整 Prompt、可回标实施 TODO 与验收计划，隔离实施与验证中；验收证据和逐项状态见 Plan 的 TODO，不代表已安装到日用群 |
-| [后门（Backdoor）](../docs/plans/2026-11-26-backdoor.md) | 本机受限操作入口；从这里定位宿主白名单、Codex 调用、启停命令、测试和后续扩展 |
-| [本地上游适配](../scripts/upstream-sync/plans/2026-11-25-local-upstream-decisions.md) | 保留并行会话和任务卡；协作完整流程交付条件及.27断点、设置搜索与预览、二开缺陷报告 |
-| [DSH 让步总账](../docs/plans/2026-10-13-dsh-concessions.md) | 因 DSH 本身的限制而做的妥协。判断「是 DS Bot 的 bug 还是 DSH 的限制」先看这里 |
-| [角色与权限](../docs/plans/2026-10-07-roles-and-permissions.md) | 用户、Main Bot、群管理员、普通 Bot 各能做什么；Bot 的权限预设和群的统一权限 |
-| [隐私 Bot](../docs/plans/2026-10-27-private-bots.md) | 只有用户能开关；其他 Bot 读不到它的文件夹、记忆和会话，外发由用户批准；独立文件夹、删除后的保护和隔离边界 |
-| [群聊](../docs/plans/2026-10-07-group-chat.md) | 谁来回答、同时开工与按顺序发言、@ 提及、派活批次、干活中的进度和迟到的回复、审批与全部停止 |
-| [群聊 Goal](../docs/plans/2026-11-01-group-goal.md) | 管理员先对齐再写 Goal；分阶段派给成员、每阶段带证据验收；每轮带 Goal 账本防跑偏；空闲时自动推进；暂停、纠偏、终止；会话头胶囊和吊舱显示进度与分工 |
-| [Bot 聊天和群聊的 `/` 菜单](../docs/plans/2026-11-13-bot-slash-commands.md) | `/` 菜单里 DSH 命令行的执行被按 agent 作用域遮蔽（菜单行仍在）；DS Bot 动作进菜单：`/scheduled-task`、群里 bare `/goal` 打开群 Goal；技能不受影响 |
-| [群聊任务面板](../docs/plans/2026-11-12-group-task-board.md) | Bot 用 `group_task` 显式登记群里的任务：负责人、目标、状态、最新进展、结果摘要、历史；面板上补备注以 `@负责人` 的用户消息下发；数据随群保存 |
-| [计划一 · 团队状态按群拆库](../docs/plans/2026-11-19-team-sqlite-storage.md) | 目录库、Bot 基础库与群库的 ER、两种历史来源的导入、成员目录及模型隔离 |
-| [计划二 · 从一期项目任务到任务详情、分配与终验](../docs/plans/2026-11-19-project-task-dispatch.md) | 已确认的二期范围：任务列表与详情、按节点派工、动态阻塞处置与接管、人工终验和已完成需求查询 |
-| [群聊共享待办](../docs/plans/2026-11-10-group-todos.md) | 每个群一份清单：成员用 `group_todo` 加、勾、删、清空已完成、看，用户在群详情里看、勾、删；随群保存和删除；上限 100 条，满了删一条或清空已完成后再加 |
-| [浏览器、搜索、密钥和连接器](../docs/plans/2026-10-08-browser-and-secrets.md) | 每个 Bot 的浏览器和 `read_browser`、`auto` 联网搜索、密钥卡和替换规则、GitHub 连接器(已被 2026-11-04 通用连接器取代) |
-| [密钥的静态加密](../docs/plans/2026-11-12-encrypted-secrets.md) | 可选的 `secrets.json` 口令加密：同一文件原子切换成 scrypt + AES-256-GCM 信封；无人值守用环境变量或口令文件解锁；锁定时的行为和回滚 |
-| [浏览器插件](../docs/plans/2026-10-21-browser-plugins.md) | 全团队一个浏览器后端，每个 Bot 一份 profile；`refs` / `script` / `task` |
-| [电脑操控](../docs/plans/2026-11-04-computer-use.md) | 设置里的总开关和 DSH 提供方；每个 Bot 四档（关 / 只看 / 后台操作 / 可以动前台）；按 Bot 记的应用授权；不能碰的应用；应用租约和前台租约；指示器、停止、「电脑」页；接管和交接卡与浏览器共用 |
-| [上下文与记忆](../docs/plans/2026-10-09-context-and-memory.md) | 对话分段、上下文管家（压缩还是换段）、交接包、`read_own_chat`；记忆的存放、格式、权限、整理和冻结 |
-| [记忆的四种读法](../docs/plans/2026-11-09-memory-layers.md) | 常驻、增量、自动召回、按需；额度、团队常驻层、定期整理、群的持久日志 |
-| [记忆撤销与更改记录](../docs/plans/2026-11-01-memory-restore.md) | 记忆窗口「更改记录」列出 `journal.jsonl` 的改动；按记录 id 对单条添加、修改或删除做逆操作撤销 |
-| [Bot 运行配置](../docs/plans/2026-10-10-bot-runtime.md) | Agent 预设、每个 Bot 的模型和思考强度、新 Bot 默认模型、工作文件夹、能力（MCP、技能、能力包） |
-| [本地 Agent CLI 作为 Bot](../docs/plans/2026-11-04-local-agents.md) | 本地 agent CLI 作为 Bot 的运行方式（英文文档）：运行方式的选择和切换、会话映射、工具桥、审批、记忆、会话管理与徽标 |
-| [头像库](../docs/plans/2026-10-23-avatar-library.md) | 可复用的自定义头像库（`bot/avatars/`，按内容去重）与单张容错的批量导入 |
-| [AGENTS.md 维护](../docs/plans/2026-10-27-agents-md-upkeep.md) | 从项目工作中审阅持久规则；用户批准后才原子写入 |
-| [消息账本](../docs/plans/2026-11-10-message-ledger.md) | 群里的每条消息先写进群的只追加账本，界面、成员、记忆整理、IM 都从账本读；一轮的工具结果只记序号范围，刷新后不丢；群历史正常显示，旧讨论归档标记不再隐藏内容 |
-| [长消息](../docs/plans/2026-10-16-long-messages.md) | 长消息摘要、超过 2 万字时的文件化，以及成员和界面读取全文的规则 |
-| [读长回复](../docs/plans/2026-11-13-long-reply-reading.md) | 比可见区域高的 Bot 回复，开头滚出去后顶部出现阅读胶囊：回到开头、显示读到哪一节、按标题跳转 |
-| [Bot 之间派活](../docs/plans/2026-10-16-bot-handoffs.md) | Bot 看得到对方的状态；没读的消息合成一条；派活树：下面的活交回后才往上交，不许发给在等结果的 Bot；不设总量和链长上限 |
-| [Bot 视图](../docs/plans/2026-10-20-widget-views.md) | Bot 在回答里画视图：固定组件目录的 JSON 蓝图（含图表、输入和本地公式），目录外的放沙箱 html；提问卡回路的泛化 |
-| [Side chat（侧边对话）](../docs/plans/2026-10-21-btw.md) | 人顺带问一句：侧栏里的常驻对话，以与会话同构的请求回答、不执行工具、不打断、不进模型可见历史；可追问、可开多条；Bot 之间的 `ask_bot` 另行提案 |
-| [消息布局和宽度](../docs/plans/2026-10-22-message-layout.md) | 气泡 / 平铺布局与独立宽度；思考按 Markdown 渲染，支持紧凑预览与完整展开阅读 |
-| [侧边栏分组](../docs/plans/2026-11-04-sidebar-sections.md) | 按工作把 Bot 和群聊收进分组：折叠态 3D 微缩角色簇与状态透出、选中行露出、组头 `+`（新建或选已有加入）、右键与拖拽归组、88px 窄栏角色簇方块、Main Bot 工具 `section` 参数 |
-| [搜索来源摘要](../docs/plans/2026-11-14-search-summaries.md) | 当前路由的搜索能力与来源长摘要 |
-| [IM](../docs/plans/2026-11-04-im.md) | 在微信、飞书、钉钉、企业微信、QQ、Telegram、Discord、Slack 里和 Bot 或群说话：IM 机器人绑一个 Bot，群绑 DS Bot 群；只认配对过的账号；回复和卡片发回聊天软件；只有占着团队锁的 dsh 连接 |
-| [Office 文档](../docs/plans/2026-10-27-office-documents.md) | Bot 离线处理 .docx/.pptx/.xlsx：应用带的 payload、`office.js` 命令行、office 路由换成带 `office-tools` 的版本 |
-| [连接器](../docs/plans/2026-11-04-connectors.md) | 通用连接器引擎、OAuth、网关、邮箱 |
-| [功能结单与异步集成](../docs/plans/2026-11-21-async-dev-integration.md) | 功能卡独立结单、Git 管理师更新本地 dev、快照回执和中断恢复 |
+## 项目与模块目标的阅读关系
 
-本地已定设计：[上游增量台账与PR管理页](../scripts/upstream-sync/plans/2026-11-26-upstream-catalog.md)，包含PR台账和社区功能/设计判断入口。[设置功能.29部署](../scripts/upstream-sync/reviews/2026-11-26-upstream-2028-implementation.md)与[社区设计增量回执](../scripts/upstream-sync/reviews/2026-11-26-upstream-community-implementation.md)分别记录。
+本文是项目总目标；各模块的使用者、能力、非目标与完成条件从[模块总览](features/README.md#模块目标与源码映射)进入。目录、放置约束见[项目架构](architecture.md)，组件声明与锁定版本见[项目规范](standards/project.md)，完整类型手册见[文档类型与关系](standards/document-types.md)。目标整理不表示真实模型、外部平台或日用实例已经验收。

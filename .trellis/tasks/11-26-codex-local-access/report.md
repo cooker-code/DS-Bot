@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-codex-local-access-report"
+type: "verification-report"
+title: "后门（Backdoor）· 验收记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-codex-local-access-prd"
+---
 # 后门（Backdoor）· 验收记录
 
 - 日期：2026-11-26

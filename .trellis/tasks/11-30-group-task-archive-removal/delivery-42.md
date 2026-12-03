@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-delivery-42"
+type: "guide"
+title: "0.3.10.42 本地交付"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+---
 # 0.3.10.42 本地交付
 
 日期：2026-12-01。用户授权“合并到 dev，删除分支，并打包”；按 specs/release.md 的本地交付标准包含日用 profile 安装，不含远端推送或主动重启宿主。

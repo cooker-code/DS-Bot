@@ -1,6 +1,9 @@
 ---
 name: trellis-break-loop
 description: "进行深度缺陷分析，打破“修复—遗忘—复发”循环。分析根因类别、既有修复为何失败、预防机制，并将知识沉淀到 Spec。适用于修复缺陷后预防同类问题再次发生。"
+id: "dsbot-source-agents-skills-trellis-break-loop-skill"
+type: "skill"
+status: "active"
 ---
 
 # 打破循环——深度缺陷分析

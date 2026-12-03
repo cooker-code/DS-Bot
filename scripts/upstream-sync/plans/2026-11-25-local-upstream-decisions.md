@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-plans-2026-11-25-local-upstream-decisions"
+type: "guide"
+title: "本地上游适配：并行会话、派活、设置与报告"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 本地上游适配：并行会话、派活、设置与报告
 
 - 日期：2026-11-25

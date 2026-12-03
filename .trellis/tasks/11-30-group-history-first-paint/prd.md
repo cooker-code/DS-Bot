@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+type: "task-spec"
+title: "群历史首屏回归与加载优化"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 群历史首屏回归与加载优化
 
 用户要求：先测实际首屏加载耗时，解释为何0.3.10.38相对原包变慢，再做批量读取、旧历史按需加载和减少重复扫描，保留完整历史及现有任务流程；验证通过后本地打包安装，用户自行重新加载。

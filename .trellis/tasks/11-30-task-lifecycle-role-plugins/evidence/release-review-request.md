@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-release-review-request"
+type: "verification-report"
+title: "最终独立复核输入（上下文重置后先读本文件）"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 最终独立复核输入（上下文重置后先读本文件）
 
 - 只读审查，不改代码，不操作日用，不运行全仓（root正在跑）。

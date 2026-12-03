@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-package-delivery"
+type: "verification-report"
+title: "0.3.10.38 本地打包与安装回执"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 0.3.10.38 本地打包与安装回执
 
 日期：2026-11-30。用户授权：“打包。我在本地重新加载”。

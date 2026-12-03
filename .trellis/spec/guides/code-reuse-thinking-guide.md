@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-guides-code-reuse-thinking-guide"
+type: "trellis-spec"
+title: "代码重用思维指南"
+status: "draft"
+parent: "trellis-spec-guides"
+---
 # 代码重用思维指南
 
 > **目的**：在创建新代码之前停下来思考 - 它是否已经存在？

@@ -1,8 +1,21 @@
+---
+id: trellis-spec-project-handoffs
+type: trellis-spec
+title: 项目卡受理与可靠交接
+status: draft
+parent: trellis-spec-backend
+references: [dsbot-design-task-lifecycle-role-plugins, dsbot-design-task-flow-reliability]
+---
+
 # 项目卡受理与可靠交接
 
 ## 范围和触发
 
 修改接单、群任务助理任命、未分配卡扫描或交接恢复时遵守本契约。实现见 [project-handoffs.js](../../../ds-bot/src/host/project-handoffs.js) 和 [project-tasks.js](../../../ds-bot/src/host/project-tasks.js)。
+
+## 会话归属
+
+新正式协调/执行先预留 task/Bot/purpose/work 绑定，确认空白 Session 后再交接；补充、问答、结果和重试沿精确绑定，unknown 或损坏记录不得回落到群日用会话。切换后的新正式工作与旧在途 work 分别按持久身份选路，不能仅按卡是否存在 taskSessions 分支。具体行为和维护入口统一见 [任务会话合同](../../../specs/features/tasks/2026-11-19-project-task-dispatch.md#正式工作会话边界2026-12-02-候选)与[上下文合同](../../../specs/features/context/2026-10-09-context-and-memory.md#正式任务内的压缩与换段2026-12-02-候选)。
 
 ## 签名
 
@@ -49,7 +62,9 @@
 
 正式 `card_round` 无论由 `delegate_work` 还是直接 `message_bot` 派发，都登记以本轮 `dispatchId` 为身份的协议 work。不能只在新工具的包装层登记：保留的旧入口同样会在执行中发出子委托。`group-work.test.js` 必须覆盖管理通知触发派工、负责人委托核实、结果返回后在原轮 `submit/block`，并证明协助者不能替原负责人提交。只校验消息中的 `taskId` 或子结果到达会话不足以证明该链路成立。
 
-正式提交或阻塞已通过 `projectNotice` 成功通知原派工人时，在该协议 work 保存 `{projectNotice:{event,toId}}`；回合结束只关闭 work，不再自动回传第二条通知。通知失败不得登记此标记，保留协议自动回传。最终交付通知管理员、派工人为助理时，两人各收自己的结果。标记保存在既有 `works_json`，无需改表；项目卡验收状态不受 work 关闭影响。
+以下通知标记仅用于无 lifecycle 的历史卡；新卡使用正式结果与关联 issue 的同一协调义务，当前助理承接、投递去重和正常等待规则见[生命周期合同](../../../specs/features/tasks/2026-11-30-task-lifecycle-role-plugins.md#94-共通输入输出和错误)。
+
+历史卡正式提交或阻塞已通过 `projectNotice` 成功通知原派工人时，在该协议 work 保存 `{projectNotice:{event,toId}}`；回合结束只关闭 work，不再自动回传第二条通知。通知失败不得登记此标记，保留协议自动回传。最终交付通知管理员、派工人为助理时，两人各收自己的结果。标记保存在既有 `works_json`，无需改表；项目卡验收状态不受 work 关闭影响。
 
 ## 错误与正确做法
 

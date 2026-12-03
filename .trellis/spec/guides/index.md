@@ -1,9 +1,9 @@
 ---
 id: trellis-spec-guides
-type: module-design
+type: "trellis-spec"
 status: draft
 title: 思考指南
-parent: dsbot-architecture
+parent: "dsbot-docs-standards"
 tags: [trellis, spec, guides]
 ---
 

@@ -4,6 +4,7 @@ type: delivery-record
 status: draft
 title: 全部开发分支集成与 0.3.10.45 本地交付
 references: [dsbot-release, dsbot-project-task-dispatch]
+parent: "dsbot-task-merge-dev-package-20261201"
 ---
 
 # 全部开发分支集成与 0.3.10.45 本地交付

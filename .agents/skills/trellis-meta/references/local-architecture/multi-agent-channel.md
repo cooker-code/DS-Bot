@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-multi-agent-channel"
+type: "guide"
+title: "本地多智能体通道运行时"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地多智能体通道运行时
 
 `trellis channel` 是随 Trellis CLI 提供的本地多智能体协作运行时。它让主 AI（人工智能）会话能够派生同级 worker（工作代理，Claude Code、Codex 或 `.trellis/agents/` 下的任意代理定义），通过事件日志交换持久消息，并在无需手工拼接 shell 管道的情况下协调审查或 brainstorm（头脑风暴）循环。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-i1-baseline"
+type: "verification-report"
+title: "I1 基线与复用核查"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # I1 基线与复用核查
 
 - 实施工作树：`DS-Bot/.worktrees/codex%2Ftask-lifecycle-role-plan`。

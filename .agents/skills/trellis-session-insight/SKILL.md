@@ -1,6 +1,9 @@
 ---
 name: trellis-session-insight
 description: "通过 `trellis mem` CLI 检索过去的 AI 对话。当用户询问“上次如何解决 X”“之前讨论过吗”“关于 X 的决定是什么”“本任务做了什么”，或开始与既有工作重叠的 brainstorm、排查熟悉的缺陷、跨会话继续工作、复盘任务时使用。命令返回原始历史对话；应根据当时情境决定更新规范、追加任务注记、在回答中引用，还是仅作为理解背景。"
+id: "dsbot-source-agents-skills-trellis-session-insight-skill"
+type: "skill"
+status: "active"
 ---
 
 # Trellis 会话洞察

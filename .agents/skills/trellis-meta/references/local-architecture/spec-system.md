@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-spec-system"
+type: "guide"
+title: "本地规格系统"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地规格系统
 
 `.trellis/spec/` 是用户项目特定的工程spec 库。 Trellis 并不是让 AI 记住约定；它注入相关的 specs 或需要 AI 在正确的时间读取它们。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-backend-error-handling"
+type: "trellis-spec"
+title: "错误处理"
+status: "draft"
+parent: "trellis-spec-backend"
+---
 # 错误处理
 
 > 本项目如何处理错误。

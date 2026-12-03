@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-spec-structure"
+type: "guide"
+title: "更改本地规格结构"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 更改本地规格结构
 
 当用户想要更改后面的工程约定 AI 、添加新的 spec 层或调整 monorepo 包映射时，请编辑 `.trellis/spec/` 和 `.trellis/config.yaml` 。

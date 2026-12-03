@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-21-task-start-time-format-prd"
+type: "task-spec"
+title: "项目任务开始时间固定显示月日时分秒"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 项目任务开始时间固定显示月日时分秒
 
 DS Bot 原卡：363786dc-eb00-44fe-989f-ac3bf2580a72；计划 v3，执行 round 3（恢复 round 2 候选），节点 1。

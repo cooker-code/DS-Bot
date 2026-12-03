@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-agents"
+type: "guide"
+title: "更换本地代理"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 更换本地代理
 
 当用户想要更改 `trellis-research`、`trellis-implement` 或 `trellis-check` 行为时，请编辑用户项目中的平台 agent 文件。

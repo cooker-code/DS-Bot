@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-27-execution-handoff-prd"
+type: "task-spec"
+title: "修复正式派工在子委托返回后丢失执行身份"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 修复正式派工在子委托返回后丢失执行身份
 
 关联原卡：`192d54c8-8f7e-4a22-8b3a-6375dffed36b`，数据开发群 V2 节点3、第4轮。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd"
+type: "task-spec"
+title: "目标"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 目标
 
 1. 查看任务往来时能理解实际含义，随时核对完整模型输入输出。

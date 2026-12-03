@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-2028-review"
+type: "verification-report"
+title: "PR2028：用途、当前缺口与完整适配方案"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # PR2028：用途、当前缺口与完整适配方案
 
 - 日期：2026-11-26，复核范围为上游PR2028第一父补丁与本地5c364e05应用。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-codex-local-access-implement"
+type: "guide"
+title: "实现与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-codex-local-access-prd"
+---
 # 实现与验证
 
 1. 独立工作树 `feat/codex-local-access`，基线 `dev@ec64d5e0`；保留主目录原有改动。

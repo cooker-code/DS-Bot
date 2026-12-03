@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-verification"
+type: "verification-report"
+title: "群任务执行与群内多角色体系：验证记录"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 群任务执行与群内多角色体系：验证记录
 
 日期：2026-11-30。协调与集成：Codex 主会话。实施目录：`.worktrees/codex%2Ftask-lifecycle-role-plan`，分支 `codex/task-lifecycle-role-plan`，基线 `40f1127e4a57c5ef7672e9473c7cb7669377c39e`。

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-platform-files-skills-and-commands"
+type: "guide"
+title: "技能、命令、提示和工作流程"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 技能、命令、提示和工作流程
 
 技能和 commands 是用户与 Trellis 交互的文本入口点。不同的平台使用不同的名称，但其核心目的是相同的：告诉AI当用户表达某种意图时如何进入Trellis流程。

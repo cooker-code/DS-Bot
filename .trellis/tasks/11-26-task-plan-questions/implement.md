@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-plan-questions-implement"
+type: "guide"
+title: "实施与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+---
 # 实施与验证
 
 1. 清单、稳定身份、成果复用和在途映射。

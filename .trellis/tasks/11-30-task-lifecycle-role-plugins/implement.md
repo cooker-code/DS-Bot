@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-implement"
+type: "guide"
+title: "执行与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+---
 # 执行与验证
 
 唯一清单见 [Plan 第 12 节](../../../docs/plans/2026-11-30-task-lifecycle-role-plugins.md)。主会话负责协调、模块接线和 TODO 回标；代理只在明确拥有的文件内实现，不重置其他改动。
