@@ -207,7 +207,7 @@ export function install(rt) {
       }
       if (logged) {
         confirmSource(logged)
-        if (queued && formal) {
+        if (queued && (formal || protocolDeliveryId)) {
           try { await ctx.sessions.flush(agent.session) } catch (error) { throw Object.assign(error, { deliveryUncertain: true }) }
         }
         await saveFormalDeliveryReceipt(targetSessionId, queued ? 'session_flush' : 'session_history')

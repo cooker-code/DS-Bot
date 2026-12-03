@@ -223,7 +223,10 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       if (!formalResultNeedsCoordination(card, formal, toId)) { await drainOutbox(); return }
       const round = card.rounds.find(item => item.dispatchId === formal.dispatchId)
       if (!round) return
-      const id = 'result-' + formal.dispatchId + ':' + toId
+      // Root work and every recovery continuation need distinct delivery ids.
+      // Reusing the root id would make a later real submit look delivered merely
+      // because the old blocked-work return reached this coordinator.
+      const id = 'result-' + (formal.continuationDeliveryId ? formal.id : formal.dispatchId) + ':' + toId
       await rt.save({ required: true, mutate() {
         if (assistantId(room) !== toId || room.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId] !== formal || outbox()[id]) return
         outbox()[id] = { id: formal.dispatchId, fromId: round.ownerId,
@@ -238,6 +241,10 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
     protocolSkipReplay(args) {
       if (args.silent) return true
       if (!args.controlNotice && [args.exchangeId, args.work, args.replyTo, args.workQuestion].some(id => receipt(id)?.status === 'cancelled')) return true
+      // A continuation has a new durable message identity but deliberately
+      // retains its already-closed parent dispatch ID. It is authorized only
+      // while it remains the latest continuation on that exact card round.
+      if (rt.isTaskContinuationDelivery?.(args)) return false
       const id = args.work ?? args.exchangeId
       const work = records()[id]
       if (work?.pendingAnswer && !args.workAnswer && !args.workQuestion) return true

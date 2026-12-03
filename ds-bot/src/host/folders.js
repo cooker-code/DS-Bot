@@ -27,7 +27,19 @@ export function install(rt) {
   // A member's own pick inside one group, made with working_directory there: a path,
   // or null for the team workspace, which a missing entry would read as the Bot's
   // folder. A group's folder outranks it; without one the Bot's folder is the default.
-  const workDirOf = ({ botId, roomId, workRoomId } = {}) => {
+  const taskWorkDirOf = ({ roomId, taskId, bindingId } = {}) => {
+    if (!roomId || (!taskId && !bindingId)) return undefined
+    const room = rt.roomOf(roomId)
+    const card = taskId ? room?.projectCards?.[taskId]
+      : Object.values(room?.projectCards ?? {}).find(item => Object.hasOwn(item.taskSessions ?? {}, bindingId))
+    const binding = card?.taskSessions?.[bindingId]
+    if (!binding || binding.purpose !== 'execution') return undefined
+    const round = card.rounds?.find(item => item.dispatchId === binding.workId)
+    return round?.workspace?.workDir ?? round?.planNode?.workDir
+  }
+  const workDirOf = ({ botId, roomId, workRoomId, taskId, bindingId } = {}) => {
+    const taskDir = taskWorkDirOf({ roomId: roomId ?? workRoomId, taskId, bindingId })
+    if (taskDir !== undefined) return taskDir
     const room = rt.roomOf(roomId ?? workRoomId)
     if (botId !== undefined && Object.hasOwn(memberSettings(room), botId) && memberSettings(room)[botId].override) return room.memberDirs?.[botId] ?? undefined
     if (room?.workDir !== undefined) return room.workDir

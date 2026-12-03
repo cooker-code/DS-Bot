@@ -184,4 +184,4 @@ IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_
 | 结果未知且 `replacementEligible:true` | 对已登记派工准备问题、保有两层旧 uncertain 请求且没有尝试回执、执行绑定、活动工作或收件迹象的旧轮，管理者可明确传 `replaceUnconfirmed:true`。在同一事务保留原请求、撤销旧轮执行资格，并为相同计划节点和负责人登记一个后继轮次。旧投递结果仍为未知。 |
 | 其余情况 | 保留阻塞，报告检查范围及仍缺少的依据。 |
 
-任务详情的 `rounds[].deliveryReceipt` 提供已确认收件的派工编号、会话、时间和确认依据。执行会话首次开工时，`rounds[].startReceipt` 保存派工编号、会话和开工时间。后续重复调用保留首次记录。替换关系由旧轮的 `planNode.supersededBy` 和新轮的 `planNode.previousRound` 互相指向。已开工的恢复仍使用既有恢复合同。
+任务详情的 `rounds[].deliveryReceipt` 提供已确认收件的派工编号、会话、时间和确认依据。执行会话首次开工时，`rounds[].startReceipt` 保存派工编号、会话和开工时间。后续重复调用保留首次记录。替换关系由旧轮的 `planNode.supersededBy` 和新轮的 `planNode.previousRound` 互相指向。已开工轮次因任务上下文告警正式暂停且已保存检查点时，任务助理可在原卡调用 `inspect_recovery` 和 `resume`，两次均传 `continueStarted:true`、当前计划、节点、轮次和原负责人。恢复时附检查标识、理由及相关未解问题的处置证据。续行沿原执行绑定，保留原签收与开工时间，在新收件回执中记录续行通知，开发提交的结果与原阻塞结算分别保存。更换负责人与其他阻塞恢复继续使用原有合同。

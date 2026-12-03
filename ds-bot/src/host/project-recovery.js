@@ -1,3 +1,4 @@
+import { inspectStartedContinuation } from './project-started-continuation.js'
 import { taskInputError } from './task-action-contracts.js'
 // A recovery always consumes a particular blocked dispatch. The next dispatch
 // keeps its task and node, but gets a new round and exchange identity.
@@ -27,6 +28,11 @@ export const recoveryParameters = Object.fromEntries(Object.entries({
 recoveryParameters.replaceUnconfirmed = {
   type: 'boolean',
   description: 'Explicitly replace one inspected, never-started legacy dispatch whose saved delivery outcome remains unconfirmed.',
+}
+
+recoveryParameters.continueStarted = {
+  type: 'boolean',
+  description: 'Inspect or resume the same started execution after its task-context blocker, using its original Session and saved checkpoint.',
 }
 
 export function currentBinding(card, round) {
@@ -161,6 +167,11 @@ const requirements = (card, node, round, owner) => {
 }
 
 export async function inspectRecovery(rt, room, card, args, actor) {
+  if (args.continueStarted === true) {
+    if (args.replaceUnconfirmed || !['inspect_recovery', 'resume'].includes(args.action))
+      throw taskInputError('Use either continued execution or replacement for the matching inspected round.')
+    return inspectStartedContinuation(rt, room, card, args, actor)
+  }
   const undelivered = await inspectUndeliveredDispatch(rt, room, card, args)
   if (undelivered) return undelivered
   const round = checkTarget(card, args)

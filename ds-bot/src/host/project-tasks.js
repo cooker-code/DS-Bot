@@ -1,3 +1,5 @@
+import { currentFormalProjectResultId } from './project-progress.js'
+import { resumeStartedContinuation } from './project-started-continuation.js'
 import { formalResultNeedsCoordination } from './project-result-state.js'
 import { evaluateTaskReadiness, readinessError } from './project-question-state.js'
 import { resumeUndeliveredDispatch } from './project-dispatch-recovery.js'
@@ -45,6 +47,16 @@ export function projectRoomForCard(rt, id) {
 
 export function hasBlockedExecution(card) {
   return card?.rounds.some(run => currentBinding(card, run) && run.planNode.block && !run.result)
+}
+
+function continuationSource(card, round, source) {
+  const latest = round?.planNode?.continuations?.at(-1)
+  if (!latest) return undefined
+  if (source?.taskId !== card?.id || source.exchangeId !== round.dispatchId) return false
+  if (source.protocolDeliveryId === latest.id) return latest
+  const reminder = card.lifecycle?.deliveries?.[source.protocolDeliveryId]
+  return reminder?.kind === 'p08' && reminder.continuationId === latest.id && reminder.round === card.rounds.indexOf(round) + 1 &&
+    reminder.dispatchId === round.dispatchId && reminder.ownerId === round.ownerId ? reminder : false
 }
 
 export function intakeLines(rt, room, intakeId) {
@@ -375,7 +387,7 @@ export function install(rt) {
   installLifecycleActions(rt)
   rt.teamTools.push(defineTool({
     name: 'project_task',
-    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Save critical missing user context with clarify before publishing requirements. An unanswered or unapplied answer is normal waiting, not an API issue. Correct a rejected not_saved input once locally; escalate one issue with both diagnostics only if it still cannot proceed. A real business impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. For a never-started dispatch, inspect_recovery returns kind=undelivered_dispatch and deliveryState. Resume with the same owner and inspection. A not_sent dispatch retries its original identity; a receivedSessionId confirms the existing received work without resending. If replacementEligible is true, use replaceUnconfirmed:true to retire the old unstarted dispatch and issue exactly one new round on the original card. Adopt questionIds and resolve only the original dispatch issues with issueResolutions in the same transaction. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
+    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Save critical missing user context with clarify before publishing requirements. An unanswered or unapplied answer is normal waiting, not an API issue. Correct a rejected not_saved input once locally; escalate one issue with both diagnostics only if it still cannot proceed. A real business impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. For a never-started dispatch, inspect_recovery returns kind=undelivered_dispatch and deliveryState. Resume with the same owner and inspection. A not_sent dispatch retries its original identity; a receivedSessionId confirms the existing received work without resending. If replacementEligible is true, use replaceUnconfirmed:true to retire the old unstarted dispatch and issue exactly one new round on the original card. For a started round paused after a verified task-context failure, inspect_recovery and resume with continueStarted:true continue its saved checkpoint in the same execution session without another dispatch or start. Adopt questionIds and resolve only the original dispatch issues with issueResolutions in the same transaction. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
     parameters: {
       acceptWork: { type: 'boolean', description: 'With reply, create the formal task card before announcing acceptance of actual work, including read-only investigation.' },
       contextSources: { type: 'array', items: { type: 'integer' }, description: 'With acceptance or management handoff, explicitly select related public messages by their sequence numbers in this group. Preserve their source and attachments; do not copy the whole group history.' },
@@ -462,6 +474,15 @@ export function install(rt) {
           args = { ...args, round: index + 1 }
         }
       }
+      // Execution callers may omit round because it is derived from the formal
+      // dispatch source above. Check the current continuation only after that
+      // derivation, otherwise an old root source can evade this guard.
+      const continuation = continuationSource(card, card?.rounds?.[args.round - 1], source)
+      if (['start', 'checkpoint', 'submit', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action) &&
+          card?.rounds?.[args.round - 1]?.planNode?.continuations?.length && !continuation)
+        throw taskInputError('Use the current continuation handoff for this recovered execution round.', 'TASK_CONTEXT_CONFLICT')
+      if (continuation && args.action === 'start')
+        throw taskInputError('This continuation resumes an already-started execution; do not start it again.', 'TASK_CONTEXT_CONFLICT')
       if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action)) {
         const round = card.rounds[args.round - 1], node = round && executionNode(card, round)
         rt.assertTaskRoleAction(card, round, node, actor, args.action)
@@ -831,7 +852,7 @@ export function install(rt) {
       if (current?.lifecycle) {
         await rt.flushLifecycleOutbox?.(room.id, id)
         await rt.taskLifecycleChanged(room.id, id)
-        const formal = current.lifecycle.formalResults?.['formal-result:' + current.rounds[args.round - 1]?.dispatchId]
+        const formal = current.lifecycle.formalResults?.[currentFormalProjectResultId(current.rounds[args.round - 1])]
         const delivery = formal ? formal.coordinationDeliveries?.[assistantId(room)] ? 'delivered' : formalResultNeedsCoordination(current, formal, assistantId(room)) ? 'pending' : 'not_required' : undefined
         return JSON.stringify({ ...change, ...projectCardSummary(current), commitState: 'saved', ...(delivery && { delivery }) })
       }
@@ -963,6 +984,10 @@ function changeProject(rt, room, args, actor, source, id, manager, observation, 
     setProjectQuestions(rt, room, card, { ...args, reason }, actor)
   } else if (['wait', 'resume', 'takeover'].includes(args.action)) {
     if (!manager || !card || (source?.intakeId && !card.intakes.includes(source.intakeId))) throw taskInputError('Use the manager chat for this card.')
+    if (args.continueStarted === true) {
+      const continuationId = resumeStartedContinuation(card, args, actor, observation)
+      return JSON.stringify({ ...projectCardSummary(card), continuedRound: args.round, continuationId })
+    }
     if (args.replaceUnconfirmed === true && !observation?.facts.kind) {
       const replacementRound = replayUnconfirmedDispatch(card, args)
       if (replacementRound)

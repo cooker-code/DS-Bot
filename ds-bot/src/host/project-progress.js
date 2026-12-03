@@ -26,7 +26,10 @@ export function registerLifecycleDispatch(card, input, now = Date.now()) {
 export function activeLifecycleDelivery(card, delivery) {
   if (!card?.lifecycle || card.lifecycle.schemaVersion !== 1 || card.lifecycle.terminal || card.completedWithTaskId) return false
   const round = card.rounds?.[delivery.round - 1], binding = round?.planNode
+  if (delivery.kind === 'continuation' && !(binding?.continuations?.at(-1)?.id === delivery.id &&
+      round.startedAt && round.sessionBindingId && card.taskSessions?.[round.sessionBindingId]?.phase === 'ready')) return false
   if (delivery.kind === 'p08') return delivery.taskId === card.id && delivery.dispatchId === round?.dispatchId &&
+    (!binding?.continuations?.length || delivery.continuationId === binding.continuations.at(-1)?.id) &&
     Boolean(currentBinding(card, round) && missingFormalResult(round))
   return delivery.taskId === card.id && delivery.dispatchId === round?.dispatchId && delivery.ownerId === round?.ownerId &&
     Boolean(currentBinding(card, round) && !binding.supersededBy && !binding.block && !round.result)
@@ -51,8 +54,9 @@ function sessionOwnsExecution(card, round, sessionId) {
 export function recordFormalTurnEnd(card, round, now = Date.now()) {
   if (card?.lifecycle?.schemaVersion !== 1 || !missingFormalResult(round)) return { action: 'none' }
   const binding = round.planNode
-  if (!binding.p08) {
-    binding.p08 = { promptedAt: now }
+  const continuationId = binding.continuations?.at(-1)?.id
+  if (!binding.p08 || binding.p08.continuationId !== continuationId) {
+    binding.p08 = { promptedAt: now, ...(continuationId ? { continuationId } : {}) }
     return { action: 'prompt', prompt: P08_MISSING_FORMAL_RESULT }
   }
   if (!binding.p08.escalatedAt) {
@@ -62,17 +66,30 @@ export function recordFormalTurnEnd(card, round, now = Date.now()) {
   return { action: 'none' }
 }
 
+// A recovered execution resumes in the original execution Session, but it must
+// not reuse the already-settled root-work return as evidence for its next
+// conclusion.  The recovery records a durable continuation delivery id; make
+// that id part of the formal-result identity so each resumed conclusion has an
+// independently auditable coordinator delivery.
+export function currentFormalProjectResultId(round) {
+  if (!round?.dispatchId) return
+  const continuation = round.planNode?.continuations?.at(-1)
+  return continuation?.id ? `formal-result:${round.dispatchId}:continuation:${continuation.id}` : `formal-result:${round.dispatchId}`
+}
+
 export function stageFormalProjectResult(card, round, text, now = Date.now()) {
   const lifecycle = card?.lifecycle
   if (lifecycle?.schemaVersion !== 1 || !round?.dispatchId) return
-  const id = `formal-result:${round.dispatchId}`
+  const id = currentFormalProjectResultId(round)
   const results = lifecycle.formalResults ??= {}
   const existing = results[id]
   if (existing) {
     if (existing.text !== String(text ?? round.result ?? '')) throw new Error('This formal dispatch already has a different saved outcome.')
     return existing
   }
-  return results[id] = { id, coordinationVersion: 1, dispatchId: round.dispatchId, text: String(text ?? round.result ?? ''), state: 'pending', createdAt: now }
+  const continuation = round.planNode?.continuations?.at(-1)
+  return results[id] = { id, coordinationVersion: 1, dispatchId: round.dispatchId, text: String(text ?? round.result ?? ''), state: 'pending', createdAt: now,
+    ...(continuation?.id ? { continuationDeliveryId: continuation.id, continuationOf: `formal-result:${round.dispatchId}` } : {}) }
 }
 
 export function install(rt) {
@@ -101,8 +118,13 @@ export function install(rt) {
         try {
           if (!rt.completeFormalProjectWork) throw new Error('The formal work settlement capability is unavailable.')
           if (item.state === 'pending') {
-            await rt.completeFormalProjectWork(item.dispatchId, item.text)
-            if (rt.protocolClosed && !rt.protocolClosed(item.dispatchId)) throw new Error('The formal work still has an unresolved question, wait or return obligation.')
+            // The root protocol work has already produced its immutable terminal
+            // receipt.  A continuation is a later result in that same execution
+            // Session, so settling it must never close or reuse the root work.
+            if (!item.continuationDeliveryId) {
+              await rt.completeFormalProjectWork(item.dispatchId, item.text)
+              if (rt.protocolClosed && !rt.protocolClosed(item.dispatchId)) throw new Error('The formal work still has an unresolved question, wait or return obligation.')
+            }
             await rt.save({ required: true, mutate() {
               const current = locate(room.id, card.id)?.card.lifecycle?.formalResults?.[item.id]
               if (!current || current.state !== 'pending') return
@@ -164,10 +186,31 @@ export function install(rt) {
           if (!stillActive()) continue
           const round = card.rounds[delivery.round - 1]
           const executionSession = rt.protocolWorksView?.().find(work => work.dispatchId === round.dispatchId)?.toSession ?? round.executionSession ?? rt.state.works?.[round.dispatchId]?.toSession
-          if (delivery.kind === 'p08' && !executionSession) throw new Error('The original formal execution session is unavailable for its submission reminder.')
-          if (delivery.kind === 'p08') await rt.deliver({ roomId: room.id, sessionId: executionSession,
-            toId: delivery.ownerId, fromId: managerId, taskId: card.id, role: 'request', exchangeId: delivery.dispatchId,
-            protocolDeliveryId: delivery.id, parentExchangeId: delivery.dispatchId, text: delivery.message, cardRound: delivery.round, resumed: true })
+          if (delivery.kind === 'continuation') {
+            const currentCard = locate(room.id, card.id)?.card
+            const binding = currentCard?.taskSessions?.[round.sessionBindingId]
+            if (!executionSession || binding?.sessionId !== executionSession || binding.transition || binding.botId !== round.ownerId ||
+                binding.workId !== round.dispatchId) throw new Error('The continued execution needs its original ready task-session binding.')
+            await rt.deliver({ roomId: room.id, sessionId: executionSession, toId: round.ownerId, fromId: managerId,
+              taskId: card.id, role: 'request', exchangeId: round.dispatchId, protocolDeliveryId: delivery.id,
+              parentExchangeId: round.dispatchId, cardRound: delivery.round, resumed: true, recordExchange: false,
+              validateDestination: () => stillActive() && locate(room.id, card.id)?.card.taskSessions?.[round.sessionBindingId]?.sessionId === executionSession,
+              text: '任务助理已核实并解除上下文阻塞。继续已经开工的第 ' + delivery.round +
+                ' 轮，从 project_task read 读取原 checkpoint，在原工作树完成剩余事项并正式 submit。已有开工回执，无需再次 start。' })
+          } else if (delivery.kind === 'p08' && !executionSession) throw new Error('The original formal execution session is unavailable for its submission reminder.')
+          else if (delivery.kind === 'p08') {
+            const currentCard = locate(room.id, card.id)?.card
+            const binding = currentCard?.taskSessions?.[round.sessionBindingId]
+            if (delivery.continuationId && (!binding || binding.sessionId !== executionSession || binding.transition ||
+                binding.phase !== 'ready' || binding.botId !== round.ownerId || binding.workId !== round.dispatchId ||
+                round.planNode?.continuations?.at(-1)?.id !== delivery.continuationId))
+              throw new Error('The continued execution reminder needs its current original task-session binding.')
+            await rt.deliver({ roomId: room.id, sessionId: executionSession,
+              toId: delivery.ownerId, fromId: managerId, taskId: card.id, role: 'request', exchangeId: delivery.dispatchId,
+              protocolDeliveryId: delivery.id, parentExchangeId: delivery.dispatchId, text: delivery.message, cardRound: delivery.round, resumed: true,
+              ...(delivery.continuationId ? { validateDestination: () => stillActive() &&
+                locate(room.id, card.id)?.card.taskSessions?.[round.sessionBindingId]?.sessionId === executionSession } : {}) })
+          }
           else await tool.execute({ to: target.name, taskId: card.id, card_round: delivery.round, request_id: delivery.id, reply_to: 'user', when: 'now', message: 'Execute the saved assignment. The host will provide its durable task handoff.' },
             { agent: { id: managerSession }, protocolDispatch: true, projectContext: { roomId: room.id, taskId: card.id, role: 'request' } })
           await updateDelivery(room.id, card.id, delivery.id, current => {
@@ -298,6 +341,24 @@ export function install(rt) {
     return job.promise
   }
   Object.assign(rt, { registerLifecycleDispatch, stageFormalProjectResult, flushLifecycleOutbox, queueProjectAdvance, advanceTask, prepareLifecycleExecution,
+    isTaskContinuationDelivery(args) {
+      if (!args?.protocolDeliveryId || !args.taskId || !args.exchangeId || !args.roomId || !args.toId || !args.sessionId) return false
+      for (const room of Object.values(rt.state.rooms ?? {})) {
+        const card = room.projectCards?.[args.taskId]
+        const round = card?.rounds?.find(item => item.dispatchId === args.exchangeId)
+        const binding = round?.sessionBindingId && card?.taskSessions?.[round.sessionBindingId]
+        const continuation = round?.planNode?.continuations?.at(-1)
+        const delivery = continuation && card.lifecycle?.deliveries?.[args.protocolDeliveryId]
+        if (room.id !== args.roomId || args.toId !== round?.ownerId || args.sessionId !== binding?.sessionId ||
+            binding?.purpose !== 'execution' || binding.phase !== 'ready' || binding.transition || binding.workId !== round.dispatchId ||
+            binding.botId !== round.ownerId || !continuation || delivery?.taskId !== card.id || delivery.round !== card.rounds.indexOf(round) + 1 ||
+            delivery.dispatchId !== round.dispatchId || delivery.ownerId !== round.ownerId || delivery.sessionId !== binding.sessionId ||
+            !['pending', 'sent'].includes(delivery.state)) continue
+        if (delivery.kind === 'continuation' && continuation.id === delivery.id) return true
+        if (delivery.kind === 'p08' && delivery.continuationId === continuation.id) return true
+      }
+      return false
+    },
     markLifecycleDispatchUnsent: ({ roomId, taskId, deliveryId, attemptId }) => updateDelivery(roomId, taskId, deliveryId, current => {
       if (current.attempt?.id === attemptId && current.attempt.state === 'prepared') {
         current.attempt.state = 'not_sent'; current.state = 'blocked'
@@ -310,11 +371,13 @@ export function install(rt) {
         if (!card || !round || card.lifecycle?.schemaVersion !== 1 || !missingFormalResult(round)) return
         const before = clone(round.planNode), beforeDeliveries = clone(card.lifecycle.deliveries); outcome = recordFormalTurnEnd(card, round)
         if (outcome.action === 'prompt') {
-          const id = `${round.dispatchId}:p08`
+          const continuationId = round.planNode.continuations?.at(-1)?.id
+          const id = continuationId ? `${round.dispatchId}:p08:${continuationId}` : `${round.dispatchId}:p08`
           ;(card.lifecycle.deliveries ??= {})[id] ??= { id, kind: 'p08', roomId, taskId, round: roundNumber,
             dispatchId: round.dispatchId, ownerId: round.ownerId, managerSession: Object.values(card.lifecycle.deliveries ?? {})
               .find(item => item.round === roundNumber && item.kind === 'execution')?.managerSession,
-            state: 'pending', message: outcome.prompt, createdAt: Date.now() }
+            state: 'pending', message: outcome.prompt, createdAt: Date.now(),
+            ...(continuationId ? { continuationId, sessionId: round.executionSession ?? round.planNode.session } : {}) }
           round.planNode.p08.deliveryId = id
         }
         return () => { round.planNode = before; if (beforeDeliveries === undefined) delete card.lifecycle.deliveries; else card.lifecycle.deliveries = beforeDeliveries }
@@ -331,7 +394,9 @@ export function install(rt) {
     if (decision.kind === 'reject' || signal?.aborted) return decision
     await rt.load()
     const latestInput = decision.messages?.findLast(message => message.role === 'user')
-    const source = rt.live.get(agent.id)?.info ?? latestInput?.source
+    // The latest queued input decides this turn. A prior live record can still
+    // describe the root handoff after a continuation has been appended.
+    const source = latestInput?.source
     if (source?.kind !== SOURCE_KIND || !source.taskId || !source.roomId || !source.exchangeId) return decision
     const found = locate(source.roomId, source.taskId)
     if (found?.card.lifecycle?.schemaVersion !== 1) return decision
@@ -339,7 +404,23 @@ export function install(rt) {
     const round = found?.card.rounds?.[roundNumber - 1]
     if (!roundNumber || !round || round.ownerId !== rt.selfOf(agent.id)) return decision
     const delivery = Object.values(found.card.lifecycle?.deliveries ?? {}).find(item => item.kind === 'execution' && item.round === roundNumber)
-    if (!delivery || (source.protocolDeliveryId && source.protocolDeliveryId !== delivery.id)) return decision
+    const continuation = round.planNode?.continuations?.at(-1)
+    const continuationDelivery = continuation && found.card.lifecycle.deliveries?.[continuation.id]
+    const isContinuation = continuation?.id === source.protocolDeliveryId && continuationDelivery?.kind === 'continuation' &&
+      ['pending', 'sent'].includes(continuationDelivery.state) && activeLifecycleDelivery(found.card, continuationDelivery) &&
+      continuationDelivery.dispatchId === round.dispatchId &&
+      continuationDelivery.ownerId === round.ownerId && continuationDelivery.round === roundNumber &&
+      continuationDelivery.sessionId === agent.id
+    // Once a continuation is issued, the original delivery and an earlier
+    // continuation lose authority over the same already-started round. P08 and
+    // other non-execution protocol notices retain their existing pass-through.
+    if (continuation && !isContinuation && source.protocolDeliveryId !== delivery?.id) {
+      const notice = Object.values(found.card.lifecycle.deliveries ?? {}).find(item => item.id === source.protocolDeliveryId &&
+        item.kind === 'p08' && item.round === roundNumber && item.dispatchId === round.dispatchId)
+      if (!notice || notice.continuationId !== continuation.id || !['pending', 'sent'].includes(notice.state) ||
+          notice.ownerId !== round.ownerId || notice.sessionId !== agent.id) return { kind: 'reject' }
+    }
+    if (!delivery || (source.protocolDeliveryId && source.protocolDeliveryId !== delivery.id && !isContinuation)) return decision
     if (!activeLifecycleDelivery(found.card, delivery))
       return { kind: 'reject' }
     if (!sessionOwnsExecution(found.card, round, agent.id)) return { kind: 'reject' }
