@@ -21,55 +21,60 @@ export const openTasksOf = room => listOf(room).filter(task => OPEN_STATUSES.inc
 export const pastTasksOf = room => listOf(room).filter(task => !OPEN_STATUSES.includes(task.status))
 const newId = () => `t_${randomBytes(4).toString('hex')}`
 
-// Called inside the team writer queue. Group messages retain their intake IDs, so
-// remember dismissed intakes even for older cards created before the inbox existed.
-export function deleteBoardTasks(room, items) {
-  if (!room) throw new Error('Unknown group chat')
-  if (!Array.isArray(items) || !items.length) throw new Error('Select tasks to delete.')
-  const selected = { member: new Set(), project: new Set(), intake: new Set() }
+// Validate the complete selection before applying any stop. Keep IDs, references,
+// histories and evidence; task-delete is a compatibility name, not deletion.
+export async function cancelBoardTasks(rt, room, items, actor = 'user') {
+  if (!room || rt.roomOf(room.id) !== room) throw new Error('Unknown group chat')
+  if (!Array.isArray(items) || !items.length) throw new Error('Select task cards to cancel.')
+  const selected = new Map()
   for (const item of items) {
-    if (!item || !Object.hasOwn(selected, item.kind) || typeof item.id !== 'string' || !item.id)
+    if (!item || !['member', 'project'].includes(item.kind) || typeof item.id !== 'string' || !item.id)
       throw new Error('Invalid task selection.')
-    selected[item.kind].add(item.id)
+    const card = (item.kind === 'project' ? room.projectCards : room.tasks)?.[item.id]
+    if (!card) throw new Error('No such task in this project group.')
+    if (card.status === 'done') throw new Error('That task is already finished.')
+    if (item.kind === 'project' && (card.deletedAt || card.lifecycle?.terminal && card.lifecycle.terminal.kind !== 'stopped'))
+      throw new Error('This task has already ended with a different terminal decision.')
+    selected.set(item.kind + ':' + item.id, { ...item, card })
   }
-  const dismissed = new Set(room.deletedTaskIntakes)
-  const changes = {}
-  for (const [kind, field] of [['member', 'tasks'], ['project', 'projectCards']]) {
-    const entries = Object.entries(room[field] ?? {})
-    const remaining = entries.filter(([id, task]) => {
-      if (!selected[kind].has(id)) return true
-      if (kind === 'project') for (const intake of task.intakes ?? []) dismissed.add(intake)
-      return false
-    })
-    if (remaining.length !== entries.length) changes[field] = Object.fromEntries(remaining)
+  const results = []
+  for (const { kind, id, card } of selected.values()) {
+    if (kind === 'project') results.push(await rt.stopProjectTask(room, { taskId: id,
+      expectedRevision: card.lifecycle?.revision, reason: card.lifecycle?.terminal?.reason ?? card.cancellation?.reason ?? 'Cancelled from the task board.' }, actor))
+    else results.push(await stopMemberTask(rt, room, id, actor, 'Cancelled from the task board.'))
   }
-  for (const [id, card] of Object.entries(changes.projectCards ?? {})) {
-    const updated = { ...card }
-    for (const field of ['parentTaskId', 'followsTaskId']) {
-      if (selected.project.has(card[field])) delete updated[field]
-    }
-    changes.projectCards[id] = updated
+  return results
+}
+
+async function stopMemberTask(rt, room, id, actor, reason) {
+  await rt.save({ required: true, mutate() {
+    const task = tasksOf(room)[id]
+    if (!task) throw new Error('No such task.')
+    if (task.status === 'done') throw new Error('That task is already finished.')
+    const previous = structuredClone(task)
+    task.status = 'cancelled'
+    task.reason ??= reason
+    task.cancellation ??= { kind: 'stopped', by: actor, reason, at: Date.now() }
+    task.stopVerification = { state: 'unconfirmed', requestedAt: task.cancellation.at }
+    task.updatedAt = Date.now()
+    return () => { for (const key of Object.keys(task)) delete task[key]; Object.assign(task, previous) }
+  } })
+  const task = tasksOf(room)[id]
+  const sessionId = room.sessions?.[task.botId]
+  let agent = sessionId ? await rt.resolveAgent(sessionId).catch(() => undefined) : undefined
+  // Old member cards share their owner's group Session. Never interrupt it just
+  // because the owner matches: another card may now be running there.
+  if (agent && rt.live.get(sessionId)?.info?.taskId === id) {
+    try { agent.cancel({ kind: 'hook', reason: 'ds-bot/task-card-stopped' }); await agent.whenIdle?.() } catch { /* keep unconfirmed */ }
+    agent = await rt.resolveAgent(sessionId).catch(() => undefined)
   }
-  for (const intake of room.projectInbox ?? []) {
-    if (!selected.intake.has(intake.id)) continue
-    if (!['pending', 'planning', 'clarify'].includes(intake.status)) throw new Error('The intake changed. Check the task list again.')
-    dismissed.add(intake.id)
-  }
-  if (dismissed.size !== (room.deletedTaskIntakes?.length ?? 0)) changes.deletedTaskIntakes = [...dismissed]
-  if (room.projectInbox?.some(intake => dismissed.has(intake.id)))
-    changes.projectInbox = room.projectInbox.filter(intake => !dismissed.has(intake.id))
-  if (room.projectReplyScopes && (dismissed.size || selected.project.size)) {
-    changes.projectReplyScopes = Object.fromEntries(Object.entries(room.projectReplyScopes)
-      .filter(([, key]) => !dismissed.has(key) && !selected.project.has(key)))
-  }
-  const previous = Object.fromEntries(Object.keys(changes).map(key => [key, room[key]]))
-  Object.assign(room, changes)
-  return () => {
-    for (const [key, value] of Object.entries(previous)) {
-      if (value === undefined) delete room[key]
-      else room[key] = value
-    }
-  }
+  const verified = agent && agent.status === 'idle' && rt.live.get(sessionId)?.turn === undefined
+  await rt.save({ required: true, mutate() {
+    const previous = task.stopVerification
+    task.stopVerification = { ...previous, state: verified ? 'verified' : 'unconfirmed', checkedAt: Date.now(), activeSessions: verified ? [] : [sessionId].filter(Boolean) }
+    return () => { task.stopVerification = previous }
+  } })
+  return { task }
 }
 
 // Why DS Bot blocked a task: the member's turn failed, or the user stopped it. The panel
@@ -125,19 +130,6 @@ export function install(rt) {
     task.status = 'done'
     delete task.blocked
     task.result = text
-    task.updatedAt = Date.now()
-    return { task }
-  }
-  const cancel = (room, botId, id, reason, isAdmin) => {
-    const task = pickTask(room, id, botId)
-    if (task === undefined) return { error: 'No open task to cancel.' }
-    if (!OPEN_STATUSES.includes(task.status)) return { error: 'That task is already finished.' }
-    if (task.botId !== botId && !isAdmin) return { error: `Task ${task.id} belongs to another member; only its owner, the admin or a Main Bot cancels it.` }
-    delete task.beforeClarification
-    task.status = 'cancelled'
-    delete task.blocked
-    const why = oneLine(reason, REASON_MAX)
-    if (why !== '') task.reason = why
     task.updatedAt = Date.now()
     return { task }
   }
@@ -233,7 +225,14 @@ export function install(rt) {
           break
         }
         case 'complete': result = complete(room, self, args.id, args.result); break
-        case 'cancel': result = cancel(room, self, args.id, args.reason, isAdmin); break
+        case 'cancel': {
+          const task = pickTask(room, args.id, self)
+          if (!task) return 'No open task to cancel.'
+          if (!OPEN_STATUSES.includes(task.status)) return 'That task is already finished.'
+          if (task.botId !== self && !isAdmin) return `Task ${task.id} belongs to another member; only its owner, the admin or a Main Bot cancels it.`
+          result = await stopMemberTask(rt, room, task.id, self, oneLine(args.reason, REASON_MAX) || 'Cancelled by its owner or administrator.')
+          break
+        }
         case 'show': return ledger(room, self)
         default: return `Unknown action ${action}.`
       }
@@ -291,17 +290,13 @@ export function install(rt) {
       const noted = note(room, id, text, 'user')
       return noted === undefined ? { error: 'Write a note first.' } : { task: noted }
     },
-    taskCancel: (roomId, id) => {
+    cancelBoardTasks: (roomId, items, actor = 'user') => cancelBoardTasks(rt, rt.roomOf(roomId), items, actor),
+    taskCancel: async (roomId, id) => {
       const room = rt.roomOf(roomId)
-      if (room === undefined) return { error: 'No such group.' }
-      const task = tasksOf(room)[String(id ?? '')]
-      if (task === undefined) return { error: 'No such task.' }
-      if (!OPEN_STATUSES.includes(task.status)) return { error: 'That task is already finished.' }
-      delete task.beforeClarification
-      task.status = 'cancelled'
-      delete task.blocked
-      task.updatedAt = Date.now()
-      return { task }
+      if (!room) return { error: 'No such group.' }
+      if (!tasksOf(room)[id]) return { error: 'No such task.' }
+      if (tasksOf(room)[id].status === 'done') return { error: 'That task is already finished.' }
+      return stopMemberTask(rt, room, id, 'user', 'Cancelled from the task board.')
     },
   })
 }

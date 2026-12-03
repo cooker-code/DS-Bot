@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
-import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
+import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
@@ -18,14 +18,16 @@ const BUILTINS = Object.freeze({
   'git-integration': { id: 'git-integration', name: 'Git integration', version: 1, protected: false, enabled: true, stages: ['integration'], promptIds: ['P00', 'P05'] },
 })
 const ACTIONS = Object.freeze({
-  reception: ['reply', 'delegate', 'retry_handoff', 'report'], coordination: ['read', 'roles', 'submit_requirements', 'resolve_issue', 'inspect_recovery', 'resume', 'takeover', 'clarify'],
+  reception: ['reply', 'delegate', 'retry_handoff', 'report', 'stop'], coordination: ['read', 'roles', 'submit_requirements', 'resolve_issue', 'inspect_recovery', 'resume', 'takeover', 'clarify'],
   development: ['start', 'checkpoint', 'submit', 'block'], testing: ['start', 'checkpoint', 'submit', 'return_for_changes', 'record_merge', 'block'], 'git-integration': ['start', 'integrate', 'block'],
 })
 const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
   const saved = state?.roleDefinitions?.[id]
   const prompt = activePrompt(state, id)
-  return saved && !has(saved, 'description') || prompt.source === 'builtin' && prompt.content === LEGACY_ROLE_PROMPTS[id]
+  return saved && !has(saved, 'description') || needsPromptUpgrade(id, prompt)
 })
+const needsPromptUpgrade = (id, prompt) => prompt.source === 'builtin' &&
+  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'development' && [PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT].includes(prompt.content))
 const protocolFor = (state, id) => definitions(state)[id]?.protocol ?? id
 const ordinaryIds = state => Object.keys(definitions(state)).filter(id => !['reception', 'coordination'].includes(id))
 const checkRoleName = (state, name, except) => {
@@ -73,7 +75,11 @@ function activePrompt(state, role) {
 }
 function activeApiBinding(state, role) {
   const saved = catalog(state).bindings.filter(item => item?.roleId === role && item.active !== false).sort((a, b) => a.version - b.version).at(-1)
-  return saved ? clone(saved) : { roleId: role, version: 1, protocol: protocolFor(state, role), tool: 'project_task', actions: ACTIONS[protocolFor(state, role)] ?? [], stages: BUILTINS[protocolFor(state, role)]?.stages ?? [], source: 'builtin', active: true }
+  const binding = saved ? clone(saved) : { roleId: role, version: 1, protocol: protocolFor(state, role), tool: 'project_task', actions: ACTIONS[protocolFor(state, role)] ?? [], stages: BUILTINS[protocolFor(state, role)]?.stages ?? [], source: 'builtin', active: true }
+  // Cancellation is part of the protected administrator interface, including
+  // catalogs saved before it was introduced. Historical snapshots stay intact.
+  if (role === 'reception' && !binding.actions.includes('stop')) binding.actions = [...binding.actions, 'stop']
+  return binding
 }
 function needsTestingReceipt(binding, state) {
   const previous = ['start', 'checkpoint', 'submit', 'return_for_changes', 'block']
@@ -105,7 +111,7 @@ function ensureCatalog(state) {
     if (!nextPrompts.some(item => item.roleId === id && item.version === 1)) nextPrompts.push(activePrompt(undefined, id))
     if (!nextBindings.some(item => item.roleId === id && item.version === 1)) nextBindings.push(activeApiBinding(undefined, id))
     const currentPrompt = activePrompt({ ...state, rolePromptVersions: nextPrompts }, id)
-    if (currentPrompt.source === 'builtin' && currentPrompt.content === LEGACY_ROLE_PROMPTS[id]) {
+    if (needsPromptUpgrade(id, currentPrompt)) {
       nextPrompts.push({ ...currentPrompt, version: currentPrompt.version + 1, content: BY_ROLE[id], createdAt: Date.now(), createdBy: 'system' })
       repaired = true
     }

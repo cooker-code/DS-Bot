@@ -69,6 +69,7 @@ async function dispatchedCard(fixture) {
     nodes: [{ title: 'Write report', ownerId: 'd', stage: 'development', deliveryKind: 'document', instructions: 'Write the report.', deliverable: 'Report', acceptance: 'The report is saved.', dependsOn: [] }] }, taskSession(rt, taskId, 'm', 'coordination'), manager)
   const current = () => rt.state.rooms.r.projectCards[taskId]
   await eventually(() => current().rounds.length === 1 && Boolean(rt.state.works[current().rounds[0].dispatchId]))
+  await rt.waitForLifecycleIdle()
   return { taskId, current }
 }
 
@@ -78,6 +79,7 @@ test('A27 user stop cancels only its real work, records queued delivery cancella
   const round = current().rounds[0]
   const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
   await tool({ action: 'start', taskId, round: 1 }, taskSession(rt, taskId, 'd'), execution)
+  await rt.waitForLifecycleIdle()
   await rt.save({ required: true, mutate() { current().lifecycle.deliveries.queued = { id: 'queued', state: 'pending', taskId, round: 1, dispatchId: round.dispatchId }; return undefined } })
   // The authenticated user does not depend on a currently usable assistant.
   rt.state.rooms.r.projectAssistantId = 'missing'; rt.state.rooms.r.unresolvedTaskAssistant = true
@@ -157,6 +159,7 @@ test('A27 cancels a shared group session only when its live source proves this s
   const { taskId, current } = await dispatchedCard(fixture)
   const round = current().rounds[0]
   await rt.cancelDelegatedWork(round.dispatchId, 'Formal work closed before the Session stopped.')
+  await rt.waitForLifecycleIdle()
   round.result = 'Submitted before session exit.'
   round.executionSession = 'gd'; round.planNode.session = 'gd'
   agent('gd').status = 'running'
@@ -180,4 +183,82 @@ test('A27 rolls back both the in-memory card and SQLite transaction if its first
     assert.deepEqual(current(), before)
     assert.deepEqual(splitTeamStorage(home).read().rooms.r.projectCards[taskId], before)
   } finally { locked.close() }
+})
+
+
+test('administrator stop uses the current group session, preserves saved bindings and does not grant planning', async t => {
+  const fixture = await host(t), { rt, tool } = fixture
+  const { taskId, current } = await dispatchedCard(fixture)
+  const source = { kind: 'request', role: 'request', roomId: 'r', taskId }
+  const room = rt.state.rooms.r
+  // Persisted old binding is derived, never overwritten or widened globally.
+  room.taskRoleBindings.roles.reception.apiBinding = { version: 1, actions: ['reply'], stages: [] }
+  const binding = structuredClone(room.taskRoleBindings)
+  const args = { action: 'stop', taskId, expectedRevision: current().lifecycle.revision, reason: 'Administrator cancelled this card.' }
+  await assert.rejects(tool(args, 'gd', source), /administrator|coordinator|role|session/i)
+  await assert.rejects(tool(args, 'a', source), /group|session|role/i)
+  await assert.rejects(tool(args, 'ga', { ...source, taskId: 'another-card' }), /task|card/i)
+  await assert.rejects(tool({ action: 'submit_requirements', taskId }, 'ga', source), /coordinator|role|revision/i)
+  room.projectAssistantId = 'missing'; room.unresolvedTaskAssistant = true
+  const stopped = await tool({ ...args, expectedRevision: current().lifecycle.revision }, 'ga', source)
+  assert.equal(stopped.status, 'cancelled')
+  assert.equal(current().lifecycle.terminal.by, 'a')
+  assert.deepEqual(room.taskRoleBindings, binding)
+  const detail = await tool({ action: 'read', taskId }, 'ga', source)
+  assert.equal(detail.rounds.length, 1)
+})
+
+test('legacy formal stop retains evidence, stops exact execution, blocks dispatch/resume/takeover/handoff and leaves another card usable', async t => {
+  const { rt, tool, agent, call, home } = await host(t)
+  const room = rt.state.rooms.r
+  room.projectCards.legacy = { id: 'legacy', title: 'Historical card', goal: 'Keep history', intakes: [], rounds: [
+    { ownerId: 'd', assignedAt: 1, dispatchId: 'legacy-work', executionSession: 'legacy-execution', plan: 'Original plan', result: 'Existing evidence' },
+  ], plans: [{ version: 1, by: 'm', at: 1, nodes: [] }] }
+  room.projectCards.other = { id: 'other', title: 'Other', goal: 'Other card', acceptance: 'Notes exist', intakes: [], rounds: [], plans: [] }
+  agent('legacy-execution').status = 'running'
+  agent('legacy-execution').cancel = function(args) { this.cancelCalls.push(args); this.status = 'idle' }
+  const pendingHandoff = { status: 'pending', documentKey: 'legacy-document', evidence: 'Keep handoff history' }
+  room.projectCards.legacy.managementHandoff = pendingHandoff
+  const original = structuredClone(room.projectCards.legacy.rounds)
+  const source = { kind: 'request', role: 'request', roomId: 'r', taskId: 'legacy' }
+  await tool({ action: 'stop', taskId: 'legacy', reason: 'Stop historical work.' }, 'ga', source)
+  assert.equal(agent('legacy-execution').cancelCalls.length, 1)
+  assert.equal(room.projectCards.legacy.lifecycle, undefined)
+  assert.notEqual(room.projectCards.legacy.managementHandoff, pendingHandoff, 'retire in-flight destination identity')
+  assert.equal(room.projectCards.legacy.managementHandoff.status, 'cancelled')
+  assert.equal(room.projectCards.legacy.managementHandoff.evidence, 'Keep handoff history')
+  assert.equal(room.projectCards.legacy.cancelledAt, room.projectCards.legacy.cancellation.at)
+  assert.equal(room.projectCards.legacy.stopVerification.state, 'verified')
+  assert.deepEqual(room.projectCards.legacy.rounds, original)
+  for (const action of ['dispatch', 'resume', 'takeover', 'handoff', 'plan', 'assign']) {
+    await assert.rejects(tool({ action, taskId: 'legacy', version: 1, node: 1, round: 1, ownerId: 'd', plan: 'Late mutation' }, 'gm', source), /stopped/)
+  }
+  const detail = await call('project-task-detail', { roomId: 'r', taskId: 'legacy' })
+  assert.equal(detail.value.status, 'cancelled')
+  assert.deepEqual(detail.value.rounds, original)
+  await tool({ action: 'plan', taskId: 'other', version: 1, nodes: [{ title: 'Unrelated work', ownerId: 'd', deliveryKind: 'other', instructions: 'Continue unrelated work', deliverable: 'Notes', acceptance: 'Notes exist', dependsOn: [] }] }, 'gm', { ...source, taskId: 'other' })
+  await tool({ action: 'dispatch', taskId: 'other', version: 1, node: 1 }, 'gm', { ...source, taskId: 'other' })
+  assert.equal(room.projectCards.other.rounds.length, 1)
+  assert.equal(room.projectCards.legacy.rounds.length, 1)
+  const reloaded = splitTeamStorage(home).read().rooms.r.projectCards.legacy
+  assert.equal(reloaded.cancellation.by, 'a')
+  assert.deepEqual(reloaded.rounds, original)
+})
+
+test('board lifecycle cancellation uses real shutdown, keeps other cards and reports unknown agent status honestly', async t => {
+  const fixture = await host(t), { rt, call, agent } = fixture
+  const { taskId, current } = await dispatchedCard(fixture)
+  current().rounds[0].executionSession = 'unknown-status'
+  agent('unknown-status').status = undefined
+  const room = rt.state.rooms.r
+  room.projectCards.unrelated = { id: 'unrelated', title: 'Keep', rounds: [], intakes: [] }
+  const response = await call('task-delete', { roomId: 'r', items: [{ kind: 'project', id: taskId }] })
+  assert.equal(response.ok, true, response.error?.message)
+  assert.equal(current().lifecycle.terminal.kind, 'stopped')
+  assert.equal(current().lifecycle.stopVerification.state, 'unconfirmed')
+  assert.ok(room.projectCards.unrelated)
+  assert.equal(rt.state.works[current().rounds[0].dispatchId], undefined)
+  const count = current().rounds.length
+  await rt.taskLifecycleChanged('r', taskId); await rt.waitForLifecycleIdle()
+  assert.equal(current().rounds.length, count)
 })

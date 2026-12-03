@@ -49,7 +49,7 @@ function TaskStatusFilter({ statuses, onChange, disabled }) {
       'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': isOpen, 'data-filtered': !all || undefined,
       onClick: isOpen ? close : open, onKeyDown: e => {
         if (e.key === 'ArrowDown' && !isOpen) { e.preventDefault(); open() }
-      } }, t('Tasks'), h(ChevronDownIcon)),
+      } }, t('Task cards'), h(ChevronDownIcon)),
     shownPlace ? createPortal(h('div', { ref: menu, role: 'menu', 'aria-label': label, style: shownPlace,
       className: 'bt-menu bt-task-filter-menu' + (shownPlace.bottom !== undefined ? ' bt-menu-up' : ''),
       'data-leaving': leaving || undefined, onBlur: e => {
@@ -124,6 +124,7 @@ function ProjectCard({ card, predecessor, successors, roster, now, onOpen, resto
       h(TaskRecoveryProgress, { recovery: card.recovery, roster, compact: true }),
       predecessor ? h('span', { className: 'bt-project-meta' }, t('Follows {task}', { task: predecessor.title })) : null,
       successors?.map(task => h('span', { key: task.taskId, className: 'bt-project-meta' }, t('Follow-up: {task}', { task: task.title }))),
+      card.status === 'cancelled' ? h('span', { className: 'bt-project-meta', role: 'status' }, t(card.stopVerification?.state === 'verified' ? 'Task stop verified' : 'Stop not yet confirmed')) : null,
       branch || hasStart ? h('span', { className: 'bt-project-meta' },
         branch ? h('span', { className: 'bt-project-branch', title: branch }, branch) : null,
         hasStart ? h('span', { className: 'bt-project-times' },
@@ -187,6 +188,7 @@ function TaskRow({ task, bot, room, actions }) {
       h('span', { className: 'bt-task-status' }, t(TASK_STATUS[task.status])),
       h('span', { className: 'bt-task-time' }, clockLabel(task.startedAt))),
     h('div', { className: 'bt-task-goal' }, task.goal),
+    task.status === 'cancelled' ? h('div', { className: 'bt-project-meta', role: 'status' }, t(task.stopVerification?.state === 'verified' ? 'Task stop verified' : 'Stop not yet confirmed')) : null,
     open ? h('div', { className: 'bt-task-actions' },
       h('button', { type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, 'aria-expanded': writing, onClick: () => setWriting(value => !value) }, t('Add a note')),
       h('button', {
@@ -230,14 +232,14 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   const hasRows = Boolean(cards.length || open.length)
   const past = all.filter(([, task]) => !OPEN.includes(task.status)).reverse()
   const selected = editing ? [
-    ...all.map(([id]) => ({ kind: 'member', id })),
-    ...cards.map(card => ({ kind: 'project', id: card.taskId })),
+    ...all.filter(([, task]) => task.status !== 'done').map(([id]) => ({ kind: 'member', id })),
+    ...cards.filter(card => !['done'].includes(card.status)).map(card => ({ kind: 'project', id: card.taskId })),
   ].filter(({ kind, id }) => selection.has(kind + ':' + id)) : []
-  const pick = (kind, id, title, content) => {
+  const pick = (kind, id, title, content, finished = false) => {
     const key = kind + ':' + id
     return h('label', { key, className: 'bt-task-pick' },
       h('input', { type: 'checkbox', checked: selection.has(key), 'aria-label': t('Select {name}', { name: title }),
-        disabled: confirmation !== null, onChange: ({ target }) => {
+        disabled: finished || confirmation !== null, onChange: ({ target }) => {
           const checked = target.checked
           setSelection(previous => {
             const next = new Set(previous)
@@ -249,7 +251,7 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   }
   const summary = (title, status) => h('span', { className: 'bt-task bt-task-head' },
     h('span', { className: 'bt-task-name' }, title), h('span', { className: 'bt-task-status' }, status))
-  const row = ([id, task]) => editing ? pick('member', id, task.goal, summary(task.goal, t(TASK_STATUS[task.status])))
+  const row = ([id, task]) => editing ? pick('member', id, task.goal, summary(task.goal, t(TASK_STATUS[task.status])), task.status === 'done')
     : h(TaskRow, { key: id, task, bot: roster.byId?.[task.botId], room, actions })
   const remove = async () => {
     if (deleting.current || !confirmation?.length) return
@@ -290,7 +292,7 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   }
   function renderCard(card) {
     const row = h(ProjectCard, { key: card.taskId, card, predecessor: byId.get(card.followsTaskId), successors: successors.get(card.taskId), roster, now, onOpen: editing ? undefined : onOpen, restoreFocus: returnId === card.taskId })
-    if (editing) return pick('project', card.taskId, card.title, row)
+    if (editing) return pick('project', card.taskId, card.title, row, card.status === 'done')
     if (!taskManagementEnabled(room) || card.status !== 'failed' || card.version || !card.ownerId || !actions.resume) return row
     return h('div', { key: card.taskId }, row,
       h(ProjectRetry, { key: card.round + '-' + card.updatedAt, card, roomId: room.id, actions }))
@@ -321,13 +323,13 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
         h('span', { className: 'bt-tasks-count', 'aria-live': 'polite' }, count),
         editing ? h('button', { ref: deleteButton, type: 'button', className: 'bt-mini bt-task-delete',
           disabled: !selected.length || confirmation !== null, onClick: () => { setError(''); setConfirmation(selected) } },
-          t('Delete ({count})', { count: selected.length })) : null,
+          t('Cancel cards ({count})', { count: selected.length })) : null,
         hasRows || past.length || editing ? h('button', { ref: editButton, type: 'button', className: 'bt-mini', disabled: confirmation !== null,
           onClick: () => { setError(''); setSelection(editing ? null : new Set()) } }, t(editing ? 'Cancel' : 'Edit')) : null)),
-    confirmation ? h('div', { className: 'bt-task-confirm', role: 'alertdialog', 'aria-label': t('Delete task'),
+    confirmation ? h('div', { className: 'bt-task-confirm', role: 'alertdialog', 'aria-label': t('Cancel task card'),
       onKeyDown: e => { if (e.key === 'Escape' && !busy) { e.stopPropagation(); cancelConfirmation() } } },
-      h('p', null, t('Permanently delete the selected tasks ({count})?', { count: confirmation.length })),
-      h('p', null, t('Group messages are kept. Bots already working may continue.')),
+      h('p', null, t('Cancel the selected task cards ({count})?', { count: confirmation.length })),
+      h('p', null, t('Cards, history and evidence are kept. Only linked work is stopped; unconfirmed stops remain marked.')),
       h('div', { className: 'bt-task-toolbar' },
         h('button', { type: 'button', className: 'bt-mini', autoFocus: true, disabled: busy, onClick: cancelConfirmation }, t('Cancel')),
         h('button', { type: 'button', className: 'bt-mini bt-task-delete', disabled: busy, onClick: remove }, t('Confirm')))) : null,

@@ -15253,7 +15253,7 @@ var ZH = {
   "Waiting for: {value}": "等待：{value}",
   "Next action": "下一动作",
   "Enable task management": "启用任务管理",
-  "Existing tasks are still available to view.": "已有任务仍可查看。",
+  "Existing tasks are still available to view.": "已有任务卡仍可查看。",
   "Task assistant": "任务助理",
   "The previous assistant name could not be matched to one member.": "旧助理名称无法匹配到唯一成员，请重新选择。",
   "The appointed assistant has left the group.": "原助理已离群，请重新选择成员。",
@@ -15264,17 +15264,17 @@ var ZH = {
   "Unassigned · choose a group admin": "未任命 · 请先选择群管理员",
   "Group goals, notices and background…": "群目标、通知和补充背景…",
   "No instructions": "暂无职责说明",
-  "Link task": "关联任务",
-  "Choose a task": "选择任务",
-  "Task reply": "补充此任务",
-  "Add task update": "补充任务",
+  "Link task": "关联任务卡",
+  "Choose a task": "选择任务卡",
+  "Task reply": "补充此任务卡",
+  "Add task update": "补充任务卡",
   "Task update": "补充内容",
   "Change linked task": "更换",
   "Add requirements, changes or feedback…": "写下需要补充的要求、调整或反馈…",
   "Ctrl / ⌘ + Enter to send": "Ctrl / ⌘ + Enter 发送",
   "Send update": "发送补充",
   "Requirement version": "需求版本",
-  "Task status": "任务状态",
+  "Task status": "任务卡状态",
   "Change status": "更改状态",
   "New status": "新状态",
   "Reason for change (required)": "更改原因（必填）",
@@ -16533,15 +16533,21 @@ var ZH = {
   "Answering…": "正在回答…",
   Cancelled: "已取消",
   // The group task board
-  Tasks: "任务",
+  Tasks: "任务卡",
+  "Task cards": "任务卡",
+  "Cancel cards ({count})": "取消任务卡（{count}）",
+  "Cancel task card": "取消任务卡",
+  "Cancel the selected task cards ({count})?": "确定取消所选的 {count} 张任务卡吗？",
+  "Cards, history and evidence are kept. Only linked work is stopped; unconfirmed stops remain marked.": "保留任务卡、历史和证据，只停止关联执行。无法确认停止时会标为未确认。",
+  "Stop not yet confirmed": "停止尚未确认",
   "Assigned": "已指派",
   "Delete the selected sessions ({count})? DSH will archive their history and stop their scheduled tasks.": "删除选中的 {count} 个会话？DSH 会归档聊天记录，并停止这些会话的定时任务。",
   "Delete ({count})": "删除（{count}）",
   "Permanently delete the selected tasks ({count})?": "确定永久删除所选的 {count} 项任务吗？",
   "Group messages are kept. Bots already working may continue.": "群消息会保留。已开工的 Bot 可能继续执行。",
   "The intake changed. Check the task list again.": "该需求的受理状态已变更，请重新查看任务列表。",
-  "Filter tasks by status": "按任务状态筛选",
-  "Task statuses": "任务状态说明",
+  "Filter tasks by status": "按任务卡状态筛选",
+  "Task statuses": "任务卡状态说明",
   "Planning": "规划中",
   "Dispatching": "指派中",
   "Human acceptance": "人工终验",
@@ -16575,7 +16581,7 @@ var ZH = {
   "Workspaces by task step": "查看各步骤的工作区",
   "Policy when planned": "规划时的策略",
   "No reason recorded.": "这版计划没有记录选择理由。",
-  "Task details": "任务详情",
+  "Task details": "任务卡详情",
   "Started {time}": "开始 {time}",
   "Elapsed {time}": "执行 {time}",
   "Submitted {time}": "提交 {time}",
@@ -16658,11 +16664,11 @@ var ZH = {
   "Not updated after a restart": "重启后未更新",
   "Its model call failed ({code})": "模型调用失败（{code}）",
   "Add a note": "补一句",
-  "Cancel task": "取消任务",
+  "Cancel task": "取消任务卡",
   "Click again to cancel": "再点一次取消",
   "History ({count})": "历史（{count}）",
   "Hide history": "收起历史",
-  "No task is running in this group.": "这个群还没有进行中的任务。",
+  "No task is running in this group.": "这个群还没有进行中的任务卡。",
   "What should change?": "要补什么？",
   "Note: {text}": "备注：{text}",
   "Answered from progress so far; nothing was run": "基于目前已有进展的回答，没有执行任何操作",
@@ -27514,7 +27520,7 @@ var HANDOFF_CSS = `
 .bt-handoff .bt-q-foot{flex-wrap:wrap}
 `;
 
-// node_modules/deep-view/src/react/ui.js
+// ../../../ds-bot/node_modules/deep-view/src/react/ui.js
 var import_react26 = require("react");
 var FallbackMarkdown = ({ text }) => (0, import_react26.createElement)("span", null, String(text ?? ""));
 var ViewUi = (0, import_react26.createContext)({ t: (key) => key, Markdown: FallbackMarkdown });
@@ -27581,7 +27587,7 @@ function useOptionKeys2(count, onPick, ownRef) {
   return count > 0 && listening <= 1;
 }
 
-// node_modules/deep-view/src/core/formula.js
+// ../../../ds-bot/node_modules/deep-view/src/core/formula.js
 var FUNCTIONS = {
   min: { args: [1, Infinity], run: (...values) => Math.min(...values.map(num)) },
   max: { args: [1, Infinity], run: (...values) => Math.max(...values.map(num)) },
@@ -27862,7 +27868,7 @@ function evaluate(tree, lookup) {
   }
 }
 
-// node_modules/deep-view/src/core/views.js
+// ../../../ds-bot/node_modules/deep-view/src/core/views.js
 var LAYOUT = ["stack", "row"];
 var DISPLAY = ["text", "metric", "table", "chart", "progress", "callout", "sources", "html"];
 var INPUT_TYPES = ["slider", "choice", "toggle", "number"];
@@ -28494,7 +28500,7 @@ function validateForm(node, values) {
   return { fields };
 }
 
-// node_modules/deep-view/src/react/chart.js
+// ../../../ds-bot/node_modules/deep-view/src/react/chart.js
 var import_react27 = require("react");
 var PALETTE = ["var(--dv-accent)", "var(--dv-ink-tangerine)", "var(--dv-ink-green)", "var(--dv-ink-violet)", "var(--dv-ink-sky)", "var(--dv-ink-rose)", "var(--dv-ink-yellow)", "var(--dv-ink-cyan)", "var(--dv-ink-magenta)"];
 var colorAt = (index) => PALETTE[index % PALETTE.length];
@@ -28933,7 +28939,7 @@ var CHART_CSS = `
 @media (prefers-reduced-motion:reduce){.dv-chart-mark,.dv-chart-dot{transition:none}.dv-chart-tip{animation:none}}
 `;
 
-// node_modules/deep-view/src/react/frame.js
+// ../../../ds-bot/node_modules/deep-view/src/react/frame.js
 var import_react28 = require("react");
 var THEME_VARS = [
   ["--view-ink", "--bt-ink", "--dv-ink"],
@@ -29015,7 +29021,7 @@ var HTML_CSS = `
 .dv-view-frame-stopped{margin:0;font-size:13px;line-height:18px;color:var(--dv-ink-2)}
 `;
 
-// node_modules/deep-view/src/react/card.js
+// ../../../ds-bot/node_modules/deep-view/src/react/card.js
 var import_react29 = require("react");
 var mdLabels2 = (ui2) => ({ code: { copyLabel: ui2.t("Copy"), copiedLabel: ui2.t("Copied") }, footnotes: ui2.t("Footnotes") });
 var TONES2 = ["good", "warn", "bad"];
@@ -29757,7 +29763,7 @@ ${CHART_CSS}
 ${HTML_CSS}
 `;
 
-// node_modules/deep-view/src/react/styles.js
+// ../../../ds-bot/node_modules/deep-view/src/react/styles.js
 var THEME_CSS = `
 body{
 --dv-ink:var(--dsw-alias-label-primary);
@@ -29855,10 +29861,10 @@ button.dv-q-opt:active{background:var(--dv-active)}
 @media (prefers-reduced-motion:reduce){.dv-q,.dv-view-bare,.dv-q-submit,.dv-menu,.dv-q-check{animation:none}}
 `;
 
-// node_modules/deep-view/src/react/index.js
+// ../../../ds-bot/node_modules/deep-view/src/react/index.js
 var DEEP_VIEW_CSS = THEME_CSS + QUESTION_CSS + WIDGET_CSS;
 
-// node_modules/deep-view/src/core/reply.js
+// ../../../ds-bot/node_modules/deep-view/src/core/reply.js
 var REPLY_KIND = "user-question-reply";
 var REPLY_SOURCE_KIND = "deep-view-reply";
 function viewCardText(args) {
@@ -38061,7 +38067,7 @@ var CONNECTORS_PAGE_CSS = `
 @media (prefers-reduced-motion:reduce){.bt-app[data-fresh]::after,.bt-app[data-fresh] .bt-app-icon,.bt-app[data-fresh] .bt-app-btn-done{animation:none}}
 `;
 
-// node_modules/qrcode-generator/dist/qrcode.mjs
+// ../../../ds-bot/node_modules/qrcode-generator/dist/qrcode.mjs
 var qrcode = function(typeNumber, errorCorrectionLevel) {
   const PAD0 = 236;
   const PAD1 = 17;
@@ -43295,7 +43301,7 @@ function TaskStatusFilter({ statuses, onChange, disabled }) {
           open();
         }
       }
-    }, t("Tasks"), (0, import_react63.createElement)(ChevronDownIcon)),
+    }, t("Task cards"), (0, import_react63.createElement)(ChevronDownIcon)),
     shownPlace ? (0, import_react_dom12.createPortal)(
       (0, import_react63.createElement)(
         "div",
@@ -43407,6 +43413,7 @@ function ProjectCard({ card, predecessor, successors, roster, now, onOpen, resto
       (0, import_react63.createElement)(TaskRecoveryProgress, { recovery: card.recovery, roster, compact: true }),
       predecessor ? (0, import_react63.createElement)("span", { className: "bt-project-meta" }, t("Follows {task}", { task: predecessor.title })) : null,
       successors?.map((task) => (0, import_react63.createElement)("span", { key: task.taskId, className: "bt-project-meta" }, t("Follow-up: {task}", { task: task.title }))),
+      card.status === "cancelled" ? (0, import_react63.createElement)("span", { className: "bt-project-meta", role: "status" }, t(card.stopVerification?.state === "verified" ? "Task stop verified" : "Stop not yet confirmed")) : null,
       branch || hasStart ? (0, import_react63.createElement)(
         "span",
         { className: "bt-project-meta" },
@@ -43497,6 +43504,7 @@ function TaskRow3({ task, bot, room: room2, actions }) {
       (0, import_react63.createElement)("span", { className: "bt-task-time" }, clockLabel(task.startedAt))
     ),
     (0, import_react63.createElement)("div", { className: "bt-task-goal" }, task.goal),
+    task.status === "cancelled" ? (0, import_react63.createElement)("div", { className: "bt-project-meta", role: "status" }, t(task.stopVerification?.state === "verified" ? "Task stop verified" : "Stop not yet confirmed")) : null,
     open ? (0, import_react63.createElement)(
       "div",
       { className: "bt-task-actions" },
@@ -43559,10 +43567,10 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
   const hasRows = Boolean(cards.length || open.length);
   const past = all.filter(([, task]) => !OPEN.includes(task.status)).reverse();
   const selected = editing ? [
-    ...all.map(([id]) => ({ kind: "member", id })),
-    ...cards.map((card) => ({ kind: "project", id: card.taskId }))
+    ...all.filter(([, task]) => task.status !== "done").map(([id]) => ({ kind: "member", id })),
+    ...cards.filter((card) => !["done"].includes(card.status)).map((card) => ({ kind: "project", id: card.taskId }))
   ].filter(({ kind, id }) => selection.has(kind + ":" + id)) : [];
-  const pick2 = (kind, id, title, content) => {
+  const pick2 = (kind, id, title, content, finished = false) => {
     const key = kind + ":" + id;
     return (0, import_react63.createElement)(
       "label",
@@ -43571,7 +43579,7 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
         type: "checkbox",
         checked: selection.has(key),
         "aria-label": t("Select {name}", { name: title }),
-        disabled: confirmation !== null,
+        disabled: finished || confirmation !== null,
         onChange: ({ target }) => {
           const checked = target.checked;
           setSelection((previous) => {
@@ -43591,7 +43599,7 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
     (0, import_react63.createElement)("span", { className: "bt-task-name" }, title),
     (0, import_react63.createElement)("span", { className: "bt-task-status" }, status)
   );
-  const row = ([id, task]) => editing ? pick2("member", id, task.goal, summary(task.goal, t(TASK_STATUS[task.status]))) : (0, import_react63.createElement)(TaskRow3, { key: id, task, bot: roster.byId?.[task.botId], room: room2, actions });
+  const row = ([id, task]) => editing ? pick2("member", id, task.goal, summary(task.goal, t(TASK_STATUS[task.status])), task.status === "done") : (0, import_react63.createElement)(TaskRow3, { key: id, task, bot: roster.byId?.[task.botId], room: room2, actions });
   const remove = async () => {
     if (deleting.current || !confirmation?.length) return;
     deleting.current = true;
@@ -43634,7 +43642,7 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
   }
   function renderCard(card) {
     const row2 = (0, import_react63.createElement)(ProjectCard, { key: card.taskId, card, predecessor: byId.get(card.followsTaskId), successors: successors.get(card.taskId), roster, now, onOpen: editing ? void 0 : onOpen, restoreFocus: returnId === card.taskId });
-    if (editing) return pick2("project", card.taskId, card.title, row2);
+    if (editing) return pick2("project", card.taskId, card.title, row2, card.status === "done");
     if (!taskManagementEnabled(room2) || card.status !== "failed" || card.version || !card.ownerId || !actions.resume) return row2;
     return (0, import_react63.createElement)(
       "div",
@@ -43704,7 +43712,7 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
               setConfirmation(selected);
             }
           },
-          t("Delete ({count})", { count: selected.length })
+          t("Cancel cards ({count})", { count: selected.length })
         ) : null,
         hasRows || past.length || editing ? (0, import_react63.createElement)("button", {
           ref: editButton,
@@ -43723,7 +43731,7 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
       {
         className: "bt-task-confirm",
         role: "alertdialog",
-        "aria-label": t("Delete task"),
+        "aria-label": t("Cancel task card"),
         onKeyDown: (e) => {
           if (e.key === "Escape" && !busy) {
             e.stopPropagation();
@@ -43731,8 +43739,8 @@ function TaskBoard({ room: room2, roster, actions, onOpen, returnId, statuses = 
           }
         }
       },
-      (0, import_react63.createElement)("p", null, t("Permanently delete the selected tasks ({count})?", { count: confirmation.length })),
-      (0, import_react63.createElement)("p", null, t("Group messages are kept. Bots already working may continue.")),
+      (0, import_react63.createElement)("p", null, t("Cancel the selected task cards ({count})?", { count: confirmation.length })),
+      (0, import_react63.createElement)("p", null, t("Cards, history and evidence are kept. Only linked work is stopped; unconfirmed stops remain marked.")),
       (0, import_react63.createElement)(
         "div",
         { className: "bt-task-toolbar" },
@@ -43936,7 +43944,7 @@ function candidates(roster, sessionId, query) {
       rows2.push({ updated: updated ?? 0, id, candidate: {
         name: title,
         description,
-        section: t("Tasks"),
+        section: t("Task cards"),
         icon: GoalIcon,
         value: JSON.stringify({ sessionId, roomId: room2.id, kind, id, title })
       } });

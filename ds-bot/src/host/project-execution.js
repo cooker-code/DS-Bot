@@ -5,6 +5,7 @@ import { HISTORY_TIMEOUT_MS, REPLY_KIND, SOURCE_KIND } from './constants.js'
 import { blockRound, currentBinding } from './project-recovery.js'
 import { projectImages, projectRoomForCard, projectSources } from './project-tasks.js'
 import { scopeFields, scopeOf, taskHistory } from './task-routing.js'
+import { modelFailureWaitingFor } from './project-model-retry.js'
 
 export function dispatchedRound(rt, sessionId, source) {
   if (!source?.taskId || !source.exchangeId || source.kind !== SOURCE_KIND) return
@@ -36,7 +37,7 @@ export async function lifecycleTurnEnd(rt, sessionId, source, event) {
 
 // Apply the interruption to the same exchange inside the SQLite writer queue:
 // a newer round may already have been committed when the event is delivered.
-export async function interruptProject(rt, room, card, round, cause, reason, at = Date.now()) {
+export async function interruptProject(rt, room, card, round, cause, reason, at = Date.now(), failure) {
   const match = () => {
     const current = rt.roomOf(room.id)?.projectCards?.[card.id]
     const run = current?.rounds.find(r => r.dispatchId === round.dispatchId)
@@ -48,16 +49,22 @@ export async function interruptProject(rt, room, card, round, cause, reason, at 
     if (!run) return
     const current = rt.roomOf(room.id).projectCards[card.id], before = structuredClone(current)
     blockRound(run, { at, cause, by: 'system', reason: rt.redactSecrets(reason).slice(0, 2000) })
+    if (failure) run.modelFailure = { blockAt: at, code: failure.code, message: rt.redactSecrets(failure.message ?? '').slice(0, 2000),
+      ...(Number.isFinite(failure.status) && { status: failure.status }),
+      ...(Number.isFinite(failure.providerRetryAfterMs) && { providerRetryAfterMs: failure.providerRetryAfterMs }) }
     if (current.lifecycle) {
-      rt.recordLifecycleIssue(room, current, { kind: 'execution_interrupted', round: current.rounds.indexOf(run) + 1,
-        reason: run.planNode.block.reason, evidence: run.dispatchId, waitingFor: 'Coordinator inspection of the interrupted execution' }, 'system')
-      rt.stageFormalProjectResult(current, run, 'Execution interrupted; the task assistant must coordinate recovery. ' + run.planNode.block.reason)
+      const reported = rt.recordLifecycleIssue(room, current, { kind: 'execution_interrupted', round: current.rounds.indexOf(run) + 1,
+        reason: run.planNode.block.reason, evidence: run.dispatchId, waitingFor: modelFailureWaitingFor(run) }, 'system')
+      const formal = rt.stageFormalProjectResult(current, run, 'Execution interrupted; the task assistant must coordinate recovery. ' + run.planNode.block.reason)
+      formal.issueIds = [...new Set([...(formal.issueIds ?? []), reported.issue.id])]
+      current.lifecycle.issues.find(issue => issue.id === reported.issue.id).notification.viaFormalResultId = formal.id
     }
     return () => { for (const key of Object.keys(current)) delete current[key]; Object.assign(current, before) }
   } })
   if (rt.roomOf(room.id)?.projectCards?.[card.id]?.lifecycle) {
     await rt.taskLifecycleChanged(room.id, card.id)
     await rt.flushLifecycleOutbox(room.id, card.id)
+    rt.scheduleModelFailureRecovery?.()
     return
   }
   const blocked = rt.roomOf(room.id)?.projectCards?.[card.id]?.rounds.find(r => r.dispatchId === round.dispatchId)?.planNode?.block
@@ -271,7 +278,7 @@ export async function restoreFailedProjects(rt, remember) {
       await rt.ctx.sessions?.flush?.(agent.session)
     }
     if (dispatch?.round.planNode && !dispatch.round.result) {
-      await interruptProject(rt, dispatch.room, dispatch.card, dispatch.round, 'failure', end.data.reason.error?.message ?? 'The model turn failed.', end.time)
+      await interruptProject(rt, dispatch.room, dispatch.card, dispatch.round, 'failure', end.data.reason.error?.message ?? 'The model turn failed.', end.time, end.data.reason.error)
     } else if (dispatch && !dispatch.round.result && !dispatch.round.failedAt) {
       dispatch.round.failedAt = end.time ?? failure?.at ?? Date.now()
       await rt.save({ required: true })

@@ -1,0 +1,103 @@
+{
+  "recordedAt": "2026-12-03T14:15:19+08:00",
+  "backup": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/backups/2026-12-03-before-table-sorting-2026-12-03T14-15-19+08-00.sqlite3",
+  "before": {
+    "stats": {
+      "schemaVersion": 2,
+      "directCommits": 0,
+      "total": 626,
+      "statuses": {
+        "采用": 96,
+        "需讨论": 33,
+        "暂缓": 368,
+        "跳过": 129
+      },
+      "notWanted": 2,
+      "needsReview": 0,
+      "pendingExport": 0,
+      "source": {
+        "repo_id": 1409013846,
+        "canonical_url": "https://github.com/Fei-Craft/DS-Bot",
+        "branch": "dev",
+        "checkpoint_sha": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+        "scanned_at": "2026-12-03T12:36:31+08:00"
+      }
+    },
+    "preferences": [
+      {
+        "repo_id": 1409013846,
+        "pr_number": 2028,
+        "wanted": 1,
+        "reason": "用户2026-11-26明确批准完整适配PR2028",
+        "decided_at": "2026-11-26T12:50:49+08:00",
+        "revision": 1
+      },
+      {
+        "repo_id": 1409013846,
+        "pr_number": 2039,
+        "wanted": 0,
+        "reason": "用户已确认保留同一Bot并行会话，跳过上游删除方案",
+        "decided_at": "2026-11-26T12:50:49+08:00",
+        "revision": 1
+      },
+      {
+        "repo_id": 1409013846,
+        "pr_number": 2042,
+        "wanted": 0,
+        "reason": "用户已确认保留手动新建和切换会话，跳过上游删除方案",
+        "decided_at": "2026-11-26T12:50:49+08:00",
+        "revision": 1
+      }
+    ]
+  },
+  "after": {
+    "stats": {
+      "schemaVersion": 2,
+      "directCommits": 0,
+      "total": 626,
+      "statuses": {
+        "采用": 96,
+        "需讨论": 33,
+        "暂缓": 368,
+        "跳过": 129
+      },
+      "notWanted": 2,
+      "needsReview": 0,
+      "pendingExport": 0,
+      "source": {
+        "repo_id": 1409013846,
+        "canonical_url": "https://github.com/Fei-Craft/DS-Bot",
+        "branch": "dev",
+        "checkpoint_sha": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+        "scanned_at": "2026-12-03T12:36:31+08:00"
+      }
+    },
+    "preferences": [
+      {
+        "repo_id": 1409013846,
+        "pr_number": 2028,
+        "wanted": 1,
+        "reason": "用户2026-11-26明确批准完整适配PR2028",
+        "decided_at": "2026-11-26T12:50:49+08:00",
+        "revision": 1
+      },
+      {
+        "repo_id": 1409013846,
+        "pr_number": 2039,
+        "wanted": 0,
+        "reason": "用户已确认保留同一Bot并行会话，跳过上游删除方案",
+        "decided_at": "2026-11-26T12:50:49+08:00",
+        "revision": 1
+      },
+      {
+        "repo_id": 1409013846,
+        "pr_number": 2042,
+        "wanted": 0,
+        "reason": "用户已确认保留手动新建和切换会话，跳过上游删除方案",
+        "decided_at": "2026-11-26T12:50:49+08:00",
+        "revision": 1
+      }
+    ]
+  },
+  "unchanged": true
+}

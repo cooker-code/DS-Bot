@@ -253,12 +253,15 @@ export async function executeLifecycleAction(rt, args, context) {
     if (!rt.integrateProjectTask) throw taskInputError('Git integration capability is unavailable.')
     return rt.integrateProjectTask(room, args, actor, { source, session })
   }
-  if (!manager || !runsProject(rt, room, actor, card) || !(rt.taskManagerSession?.(session, room, card.id, actor) ?? room.sessions?.[actor] === session)) throw taskInputError('Use the appointed coordinator management session.')
-  if (!card.lifecycle && args.action !== 'reconcile_stage') throw taskInputError('This historical card requires controlled reconciliation first.')
   if (args.action === 'stop') {
+    const administrator = room.admin === actor && room.sessions?.[actor] === session
+    if (!administrator && (!manager || !runsProject(rt, room, actor, card) || !(rt.taskManagerSession?.(session, room, card.id, actor) ?? room.sessions?.[actor] === session)))
+      throw taskInputError('Use the group administrator or appointed coordinator management session.')
     await rt.stopProjectTask(room, args, actor)
     return summary(getCard(rt, room.id, card.id))
   }
+  if (!manager || !runsProject(rt, room, actor, card) || !(rt.taskManagerSession?.(session, room, card.id, actor) ?? room.sessions?.[actor] === session)) throw taskInputError('Use the appointed coordinator management session.')
+  if (!card.lifecycle && args.action !== 'reconcile_stage') throw taskInputError('This historical card requires controlled reconciliation first.')
   if (card.lifecycle && (!Number.isSafeInteger(args.expectedRevision) || args.expectedRevision !== card.lifecycle.revision)) throw taskInputError('Read the current lifecycleRevision before this decision.', 'TASK_REVISION_CONFLICT')
   const beforeVersion = card.lifecycle?.revision
   const planningBasis = value => ({ goal: value.goal, acceptance: value.acceptance, intakes: value.intakes, requirementSources: value.requirementSources, receptionDraft: value.receptionDraft, plans: value.plans, questions: value.questions?.map(question => { const answer = question.answer && { ...question.answer }; if (answer) { delete answer.deliveries; delete answer.deliveredAt; delete answer.error } return { ...question, ...(answer && { answer }) } }) })

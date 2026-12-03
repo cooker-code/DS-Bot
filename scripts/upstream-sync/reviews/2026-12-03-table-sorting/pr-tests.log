@@ -1,0 +1,36 @@
+test_annotation_completes_pending_inventory_and_rejects_half_status (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_annotation_completes_pending_inventory_and_rejects_half_status) ... ok
+test_backup_is_consistent (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_backup_is_consistent) ... ok
+test_bootstrap_backfills_pr_body_when_cached_dates_already_exist (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_bootstrap_backfills_pr_body_when_cached_dates_already_exist) ... ok
+test_cli_can_start_daily_page_from_dev (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_cli_can_start_daily_page_from_dev) ... ok
+test_daily_dev_page_saves_choices_but_cannot_export_or_sync (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_daily_dev_page_saves_choices_but_cannot_export_or_sync) ... ok
+test_direct_commit_review_is_cached_and_exported_once (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_direct_commit_review_is_cached_and_exported_once) ... ok
+test_every_pr_column_sorts_both_directions_before_pagination (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_every_pr_column_sorts_both_directions_before_pagination) ... ok
+test_export_includes_current_assessment_and_validation_with_legacy_history (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_export_includes_current_assessment_and_validation_with_legacy_history) ... ok
+test_export_refuses_concurrent_markdown_change (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_export_refuses_concurrent_markdown_change) ... ok
+test_export_retains_history_and_is_repeatable (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_export_retains_history_and_is_repeatable) ... ok
+test_failed_source_scan_keeps_checkpoint_and_data (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_failed_source_scan_keeps_checkpoint_and_data) ... ok
+test_failed_transaction_records_failure_without_partial_inventory (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_failed_transaction_records_failure_without_partial_inventory) ... ok
+test_filters_sort_pagination_and_sql_input (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_filters_sort_pagination_and_sql_input) ... ok
+test_github_metadata_batches_and_validates_source_identity (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_github_metadata_batches_and_validates_source_identity) ... ok
+test_http_real_reads_writes_origin_and_allowlist (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_http_real_reads_writes_origin_and_allowlist) ... ok
+test_import_repeat_and_choices_survive_reopen (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_import_repeat_and_choices_survive_reopen) ... ok
+test_incremental_inventory_does_not_advance_before_analysis (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_incremental_inventory_does_not_advance_before_analysis) ... ok
+test_initial_bootstrap_failure_keeps_database_empty_and_success_is_atomic (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_initial_bootstrap_failure_keeps_database_empty_and_success_is_atomic) ... ok
+test_linked_worktree_reuses_main_catalog_and_choices (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_linked_worktree_reuses_main_catalog_and_choices) ... ok
+test_local_reassessment_is_scoped_and_respects_not_wanted (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_local_reassessment_is_scoped_and_respects_not_wanted) ... ok
+test_metadata_failure_does_not_change_rows_or_source_cursor (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_metadata_failure_does_not_change_rows_or_source_cursor) ... ok
+test_new_pr_export_includes_difference_scenario_and_not_wanted (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_new_pr_export_includes_difference_scenario_and_not_wanted) ... ok
+test_optimistic_choice_conflict_and_undo (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_optimistic_choice_conflict_and_undo) ... ok
+test_readonly_queries_cannot_write (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_readonly_queries_cannot_write) ... ok
+test_rejects_unrelated_database_without_mutating_it (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_rejects_unrelated_database_without_mutating_it) ... ok
+test_relocated_cli_exports_central_ledger_and_defaults_backup_location (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_relocated_cli_exports_central_ledger_and_defaults_backup_location) ... ok
+test_remote_observation_does_not_advance_reviewed_coverage (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_remote_observation_does_not_advance_reviewed_coverage) ... ok
+test_shared_path_and_dev_write_guard (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_shared_path_and_dev_write_guard) ... ok
+test_source_dates_are_persisted_and_not_refreshed_by_decisions (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_source_dates_are_persisted_and_not_refreshed_by_decisions) ... ok
+test_source_identity_is_not_silently_replaced (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_source_identity_is_not_silently_replaced) ... ok
+test_time_sorts_use_distinct_dates_and_normalize_timezones (scripts.upstream-sync.tests.test_upstream_catalog.CatalogTests.test_time_sorts_use_distinct_dates_and_normalize_timezones) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 8.999s
+
+OK

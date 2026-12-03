@@ -7,6 +7,7 @@ import { createRuntime } from '../index.js'
 import { fakeAttachments, fakeContext } from './fake-ctx.js'
 import { splitTeamStorage } from '../src/host/team-storage/split.js'
 import { taskSession } from './task-session-fixture.js'
+import { currentFormalProjectResultId } from '../src/host/project-result-state.js'
 
 const seed = () => ({ version: 1, mainBotIds: ['a'], revision: 0, agents: {}, exchanges: [], exchangeTurns: {}, questions: {}, prefs: {}, sections: [], capabilities: { items: {} }, works: {}, requests: {}, views: {}, closedCards: {}, switching: {}, privateArchives: [],
   bots: { a: { id: 'a', name: 'Chief', sessionId: 'a', createdAt: 1 }, m: { id: 'm', name: 'Assistant', sessionId: 'm', createdAt: 2 }, d: { id: 'd', name: 'Developer', sessionId: 'd', createdAt: 3 }, t: { id: 't', name: 'Tester', sessionId: 't', createdAt: 4 } },
@@ -41,7 +42,7 @@ async function fixture(t) {
       { title: 'Independently verify original card', ownerId: 't', stage: 'testing', deliveryKind: 'other', instructions: 'Verify the result.', deliverable: 'Verification', acceptance: 'Passed verification saved', dependsOn: [1], independentReview: true },
     ] }, taskSession(rt, taskId, 'm', 'coordination'), manager)
   await rt.waitForLifecycleIdle()
-  return { rt, tool, agent, taskId, manager, current }
+  return { rt, tool, agent, taskId, manager, current, ctx }
 }
 
 const until = async (predicate, label) => {
@@ -49,6 +50,61 @@ const until = async (predicate, label) => {
   while (!predicate() && Date.now() < end) await new Promise(resolve => setTimeout(resolve, 10))
   assert.ok(predicate(), label)
 }
+
+test('a real formal model failure records its issue and resumes the same SQLite-backed execution exactly once', async t => {
+  const f = await fixture(t)
+  const round = f.current().rounds[0], session = taskSession(f.rt, f.taskId, 'd')
+  const source = { kind: 'bot', role: 'request', roomId: 'r', taskId: f.taskId, exchangeId: round.dispatchId }
+  await f.tool({ action: 'start', taskId: f.taskId, round: 1 }, session, source)
+  await f.tool({ action: 'checkpoint', taskId: f.taskId, round: 1, completed: 'Implemented and self-tested existing code.', remaining: 'Finish the original delivery.' }, session, source)
+  await f.rt.waitForLifecycleIdle()
+  const startReceipt = structuredClone(f.current().rounds[0].startReceipt)
+  const callsBefore = f.agent(session).calls.length
+  const endedAt = Date.now(), hostSession = f.agent(session).session
+  const fire = event => { for (const listener of f.ctx.listeners.get('session/event') ?? []) listener(hostSession, event) }
+  fire({ type: 'turn/start', time: endedAt - 1, data: { turn: 7 } })
+  f.rt.live.get(session).info = source
+  fire({ type: 'turn/end', time: endedAt, data: { turn: 7, reason: { kind: 'error',
+    error: { code: 'PI_AI_ERROR', message: 'Our servers are currently overloaded.', providerRetryAfterMs: 180_000 } } } })
+  await until(() => f.current().rounds[0].modelFailure?.providerRetryAfterMs === 180_000, 'turn/end failure persisted')
+  await until(() => f.current().lifecycle.formalResults[currentFormalProjectResultId(f.current().rounds[0])]?.state === 'settled', 'formal interruption settled')
+  await f.rt.runModelFailureRecovery()
+  let current = f.current().rounds[0]
+  const formalId = currentFormalProjectResultId(current), formal = f.current().lifecycle.formalResults[formalId]
+  assert.equal(current.modelRecovery.pending.dueAt, endedAt + 180_000)
+  const pendingStored = splitTeamStorage(f.rt.home).read().rooms.r.projectCards[f.taskId].rounds[0]
+  assert.equal(pendingStored.modelFailure.providerRetryAfterMs, 180_000)
+  assert.equal(pendingStored.modelFailure.blockAt, pendingStored.planNode.block.at)
+  assert.equal(pendingStored.modelRecovery.pending.dueAt, endedAt + 180_000)
+  assert.equal(formal.state, 'settled')
+  assert.equal(formal.issueIds.length, 1)
+  const issue = f.current().lifecycle.issues.find(item => item.id === formal.issueIds[0])
+  assert.equal(issue.kind, 'execution_interrupted')
+  assert.match(issue.waitingFor, /3 minute/)
+  assert.equal(issue.notification.viaFormalResultId, formalId)
+  current.modelRecovery.pending.dueAt = 0
+  await f.rt.save({ required: true })
+  await Promise.all([f.rt.runModelFailureRecovery(), f.rt.runModelFailureRecovery()])
+  await f.rt.waitForLifecycleIdle()
+  current = f.current().rounds[0]
+  await until(() => f.agent(session).calls.length === callsBefore + 1, 'continuation actually delivered after concurrent formal settlement')
+  assert.equal(f.current().rounds.length, 1)
+  assert.deepEqual(current.startReceipt, startReceipt)
+  assert.equal(current.planNode.block, undefined)
+  assert.equal(current.modelRecovery.attempts.length, 1)
+  assert.equal(f.agent(session).calls.length, callsBefore + 1, JSON.stringify({ deliveries: f.current().lifecycle.deliveries,
+    issues: f.current().lifecycle.issues, live: f.rt.live.get(session) }))
+  assert.match(JSON.stringify(f.agent(session).calls.at(-1)), /系统已核实临时模型失败/)
+  assert.match(JSON.stringify(f.agent(session).calls.at(-1)), /不为常规自测反复申请权限/)
+  assert.equal(current.executionSession, session)
+  const stored = splitTeamStorage(f.rt.home).read().rooms.r.projectCards[f.taskId].rounds[0]
+  assert.deepEqual(stored.modelRecovery, current.modelRecovery)
+  const continuation = current.planNode.continuations.at(-1)
+  await f.tool({ action: 'submit', taskId: f.taskId, round: 1, result: 'Completed the preserved work after model recovery.' }, session,
+    { ...source, protocolDeliveryId: continuation.id })
+  await f.rt.waitForLifecycleIdle()
+  assert.equal(f.current().rounds[0].submittedAt > 0, true)
+})
 
 test('an uncertain legacy execution is replaced once, reaches the developer once, then submits and passes independent verification', async t => {
   const f = await fixture(t)

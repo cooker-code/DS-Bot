@@ -1,6 +1,7 @@
 """Explain source changes using cached designs, versioned evidence and PR decisions."""
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from .store import CatalogError, REPO_ID, SOURCE_URL, STATUSES, now
 
@@ -162,7 +163,7 @@ def _related(store, identity, role=None):
     sql = 'SELECT p.*,r.role,r.source_sha design_source_sha,r.path design_path,r.change_kind,r.previous_path,r.blob_sha design_blob_sha,c.wanted FROM pr_designs r JOIN prs p ON p.repo_id=r.repo_id AND p.number=r.pr_number LEFT JOIN preferences c ON c.repo_id=p.repo_id AND c.pr_number=p.number WHERE r.design_id=?'
     params = [identity]
     if role:sql+=' AND r.role=?';params.append(role)
-    return [dict(r) for r in store.db.execute(sql+' ORDER BY p.weight DESC,p.number',params)]
+    return [store.public_row(r) for r in store.db.execute(sql+' ORDER BY p.weight DESC,p.number',params)]
 
 
 def _summary(store, row):
@@ -172,6 +173,8 @@ def _summary(store, row):
     out['change_summary'] = '设计变化：' + ('；'.join('#'+str(r['number'])+' '+(r['purpose'] or r['title']) for r in updates[:3]) or '当前没有已登记设计变化PR') + '\n相关实现：' + ('；'.join('#'+str(r['number'])+' '+(r['purpose'] or r['title']) for r in related[:3]) or '尚未关联实现PR')
     out['change_label'] = {'A':'新增设计','M':'设计调整','R':'设计改名','D':'设计删除'}.get(updates[0]['change_kind'],'设计主题') if updates else '设计主题'
     out.update(key='design:'+str(row['id']),entry_kind='design',relatedPRs=related,counts={s:sum(r['status']==s for r in related) for s in STATUSES},weight=max([r['weight'] for r in related] or [1]),url=_url(row['source_sha'],row['path']),effective_stage='待核实' if row['needs_review'] else row['upstream_stage'])
+    from .comparisons import for_design
+    out['comparison'] = {'presence':'excluded','local':'此功能设计属于本地长期排除范围；相关混合PR仍逐项保留实际本地判断。'} if row['scope']=='excluded' else for_design(related)
     return out
 
 
@@ -179,13 +182,14 @@ def list_entries(store, args):
     entries = [_summary(store,r) for r in store.db.execute("SELECT * FROM designs WHERE kind='design'")]
     # A PR without a plan file must remain discoverable as a functional change.
     for row in store.db.execute("SELECT p.*,c.wanted,c.reason choice_reason FROM prs p LEFT JOIN preferences c ON c.repo_id=p.repo_id AND c.pr_number=p.number WHERE (p.category IS NULL OR p.category<>'maintenance') AND NOT EXISTS(SELECT 1 FROM pr_designs r JOIN designs d ON d.id=r.design_id WHERE r.repo_id=p.repo_id AND r.pr_number=p.number AND d.kind='design')"):
-        r = dict(row);source=json.loads(r['upstream_json'] or '{}')
+        r = store.public_row(row);source=json.loads(r['upstream_json'] or '{}')
         files=source.get('files',[])
         excluded=bool(files) and all(p.startswith(('app/','mobile/','link/','docker/')) for p in files)
         scope='excluded' if excluded else 'plugin'
         r['change_summary']=r['purpose'] or r['title']
         r.update(key='pr:'+str(r['number']),entry_kind='pr',upstream_stage='待核实',effective_stage='待核实',stage_evidence='该PR已合入固定来源；没有设计文档，完整功能阶段需结合实现核实。',scope=scope,limitations='本PR未提供关联设计；限制与差异见本地评估。',local_notes=r['local_difference'],relatedPRs=[dict(row)],counts={s:int(r['status']==s) for s in STATUSES},changed_at=source.get('mergedAt') or r['updated_at'],synced_at=source.get('sourceSyncedAt') or r['updated_at'],needs_review=r['needs_review'],url=r['url'])
         entries.append(r)
+        r['relatedPRs'] = [store.public_row(row)]
     for item in store.meta('direct_commits', {}).values():
         entries.append({**item, 'key':'commit:'+item['sha'], 'entry_kind':'commit',
                         'title':item.get('purpose') or item.get('body','').split('\n')[0] or item['sha'][:8],
@@ -205,7 +209,29 @@ def list_entries(store, args):
         elif field=='scope':entries=[r for r in entries if r['scope']==value]
         elif field=='recent':entries=[r for r in entries if (r['entry_kind']=='design' and r['id'] in latest.get('changedDesigns',[])) or (r['entry_kind']=='pr' and r['number'] in latest.get('changedPRs',[])) or (r['entry_kind']=='commit' and r['sha'] in latest.get('changedCommits',[]))]
         elif field=='q':entries=[r for r in entries if value.casefold() in ' '.join(str(r.get(k) or '') for k in ('title','purpose','scenario','local_notes','path')).casefold() or any(str(p['number'])==value.lstrip('#') for p in r['relatedPRs'])]
-    entries.sort(key=lambda r:(not bool(r['needs_review']),-r['weight'],r['entry_kind']!='design',r['title']))
+    sort = args.get('sort') or 'priority'
+    defaults = {'priority':'asc','title':'asc','stage':'asc','status':'asc','local':'asc','weight':'desc','changed':'desc'}
+    if sort not in defaults:raise CatalogError('Invalid sort')
+    direction = args.get('direction') or defaults[sort]
+    if direction not in ('asc','desc'):raise CatalogError('Invalid sort direction')
+    def value(row):
+        if sort=='priority':return (not bool(row['needs_review']),-row['weight'],row['entry_kind']!='design',row['title'])
+        if sort=='title':return row['title'].casefold()
+        if sort=='stage':return STAGES.index(row['effective_stage'])
+        if sort=='local':return {'equivalent':0,'related':1,'absent':2,'excluded':3}.get(row.get('comparison',{}).get('presence'))
+        if sort=='status':
+            counts = row['counts']
+            ranks = [i for i,s in enumerate(STATUSES) if counts.get(s,0)]
+            return (min(ranks),sum(counts.values())) if ranks else None
+        if sort=='weight':return row['weight'] if row.get('purpose') else None
+        try:
+            date = datetime.fromisoformat(row.get('changed_at') or '')
+            return date.replace(tzinfo=date.tzinfo or timezone.utc).timestamp()
+        except ValueError:return None
+    # Stable identity breaks ties and keeps pages disjoint; sort the whole filtered set.
+    entries.sort(key=lambda row:row['key'])
+    known = [(value(row),row) for row in entries]
+    entries = [row for _,row in sorted((pair for pair in known if pair[0] is not None),key=lambda pair:pair[0],reverse=direction=='desc')] + [row for key,row in known if key is None]
     try:offset=int(args.get('offset') or 0);limit=int(args.get('limit') or 50)
     except ValueError:raise CatalogError('分页无效')
     if offset<0 or not 1<=limit<=100:raise CatalogError('分页无效')

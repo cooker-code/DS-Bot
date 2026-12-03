@@ -95,6 +95,12 @@ def rehearse_intro(copy_root, bot_id, proposed_intro):
 ```
 
 
+## 生命周期状态索引升级兼容
+
+`tasks.status`的生命周期值是任务事实的派生索引，`shape_json.status`区分其投影版本。新写入的schemaVersion=1生命周期卡使用lifecyclePhase；其他项目卡保留reviewPhase及历史phase/derived的校验。读取不得把status列注入为生命周期完成事实。
+
+.53及之前的reviewPhase索引可能没有考虑已在已解决issue.decisions采用的答复。仅当旧列为active、当前有效事实派生done，且去掉已解决问题决定中questionIds的旧投影仍为active时，允许加载这一已知旧索引。采用事实、回执和人工验收要求保留不变；新lifecyclePhase索引及其他不一致仍拒绝。只读加载不改库，涉及该群事实变化的正常宿主required save才更新当前派生索引与标记；启动推进会更新完成阶段与修订号，无变化的空写不强制刷新所有群。跨版验证必须包含旧索引状态和真实只读快照读取，不能仅用新编码器生成夹具再往返。
+
 ## 任务解释的派生缓存
 
 插件 home 下 `task-explanations/<群与卡的 SHA-256>/<消息 key 与语言的 SHA-256>.json` 保存 `{messageKey,sourceHash,language,text,generatedAt}`。sourceHash 包含原文、说话人上下文、语言与规则版本；生成成功才原子替换，失败不保存。不参与任务状态、模型输入输出或 SQLite 修订。只读宿主可读有效缓存，生成受团队写锁约束。宿主停止后可仅删除此派生目录，下次点击重新生成，原消息不受影响。

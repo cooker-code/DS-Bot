@@ -53,7 +53,7 @@ async function activeExecutionSessions(rt, room, taskId) {
       } catch { /* Re-resolve below; an unavailable session remains unconfirmed. */ }
       agent = await rt.resolveAgent(sessionId).catch(() => undefined)
     }
-    if (!agent || agent.status === 'running' || rt.live.get(sessionId)?.turn !== undefined) active.push(sessionId)
+    if (!agent || agent.status !== 'idle' || rt.live.get(sessionId)?.turn !== undefined) active.push(sessionId)
   }
   return active
 }
@@ -73,7 +73,17 @@ export async function stopProjectTask(rt, room, { taskId, expectedRevision, reas
     const previous = structuredClone(current)
     try {
       if (current.deletedAt || current.lifecycle?.terminal?.kind === 'deleted') throw new Error('A deleted task cannot be stopped or revived.')
-      if (!current.lifecycle) throw new Error('This task has no lifecycle contract.')
+      if (!current.lifecycle) {
+        if (current.cancellation && current.cancellation.reason !== reason) throw new Error('This task has already ended with a different terminal decision.')
+        if (!current.cancellation) {
+          current.cancellation = { kind: 'stopped', reason, by: actor, at: Date.now() }
+          firstStop = true
+        }
+        current.cancelledAt ??= current.cancellation.at
+        if (current.managementHandoff) current.managementHandoff = { ...current.managementHandoff, status: 'cancelled' }
+        current.stopVerification ??= { state: 'unconfirmed', requestedAt: Date.now() }
+        return () => restore(current, previous)
+      }
       const terminal = current.lifecycle.terminal
       if (terminal) {
         if (terminal.kind !== 'stopped' || terminal.reason !== reason) throw new Error('This task has already ended with a different terminal decision.')
@@ -83,6 +93,10 @@ export async function stopProjectTask(rt, room, { taskId, expectedRevision, reas
         stopLifecycle(current, { expectedRevision, reason }, actor)
         firstStop = true
       }
+      current.cancelledAt ??= current.lifecycle.terminal.at
+      // Pending handoffs validate the saved record identity before delivery.
+      // Keep its history, but retire the old in-flight identity on cancellation.
+      if (current.managementHandoff) current.managementHandoff = { ...current.managementHandoff, status: 'cancelled' }
       current.lifecycle.stopVerification ??= { state: 'unconfirmed', requestedAt: Date.now() }
       for (const delivery of Object.values(current.lifecycle.deliveries ?? {})) if (delivery.state === 'pending') delivery.state = 'cancelled'
     } catch (error) {
@@ -107,16 +121,17 @@ export async function stopProjectTask(rt, room, { taskId, expectedRevision, reas
   const active = await activeExecutionSessions(rt, room, taskId)
   await rt.save({ required: true, mutate() {
     const current = cardFor(rt, room.id, taskId)
-    if (!current?.lifecycle?.terminal) throw new Error('The task stop record is no longer available.')
-    const record = current.lifecycle.stopVerification ??= { state: 'unconfirmed', requestedAt: Date.now() }
+    if (!current?.lifecycle?.terminal && !current?.cancellation) throw new Error('The task stop record is no longer available.')
+    const holder = current.lifecycle ?? current
+    const record = holder.stopVerification ??= { state: 'unconfirmed', requestedAt: Date.now() }
     const previous = structuredClone(record)
     Object.assign(record, { state: active.length ? 'unconfirmed' : 'verified', checkedAt: Date.now(), activeSessions: active })
     return () => restore(record, previous)
   } })
   await rt.taskLifecycleChanged?.(room.id, taskId)
   const card = cardFor(rt, room.id, taskId)
-  return { taskId, stopped: true, idempotent: !firstStop, terminal: structuredClone(card.lifecycle.terminal),
-    stopVerification: structuredClone(card.lifecycle.stopVerification), card: structuredClone(card) }
+  return { taskId, stopped: true, idempotent: !firstStop, terminal: structuredClone(card.lifecycle?.terminal ?? card.cancellation),
+    stopVerification: structuredClone((card.lifecycle ?? card).stopVerification), card: structuredClone(card) }
 }
 
 export function installProjectStop(rt) {

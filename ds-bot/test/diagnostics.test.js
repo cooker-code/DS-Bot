@@ -10,6 +10,18 @@ import { BLOCKING_CODES, failureLine, install as installTurns, turnFailure } fro
 import { errorCode } from '../src/host/channel.js'
 import { SOURCE_KIND } from '../src/host/constants.js'
 
+test('temporary local model errors do not credential-block the Bot and retain a structured retry-after', () => {
+  const busy = turnFailure({ code: 'LOCAL_AGENT_ERROR', message: 'Our servers are currently overloaded.', providerRetryAfterMs: 180_000 })
+  assert.equal(busy.code, 'LOCAL_AGENT_BUSY')
+  assert.equal(BLOCKING_CODES.has(busy.code), false)
+  assert.equal(busy.providerRetryAfterMs, 180_000)
+  for (const message of ['HTTP 429 insufficient credits', 'Authentication failed', 'Local CLI failed to load its config']) {
+    const permanent = turnFailure({ code: 'LOCAL_AGENT_ERROR', message })
+    assert.equal(permanent.code, 'LOCAL_AGENT_ERROR')
+    assert.equal(BLOCKING_CODES.has(permanent.code), true)
+  }
+})
+
 test('cleanText hides keys, tokens and the home folder', () => {
   const home = '/home/user'
   const text = 'key sk-abcdef123456 and Bearer abc.def.ghi.jkl at http://h:1/?token=XYZ123&x=1 in /home/user/.dsh/bot, "api_key": "zzzzzzzzz", saved VALUE1234'

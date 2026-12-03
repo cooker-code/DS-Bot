@@ -12,7 +12,7 @@ export function questionBlocksNode(card, no) {
   const plan = card.plans?.at(-1), node = plan?.nodes[no - 1]
   if (!node) return openProjectQuestions(card).some(question => !(question.nodes?.length || question.itemIds?.length))
   const candidate = { ...node, itemId: taskPlanItemId(card, plan, node) }
-  return evaluateTaskReadiness({ ...card, lifecycle: card.lifecycle && { ...card.lifecycle, issues: [] } }, candidate).questionIds.length > 0
+  return evaluateTaskReadiness(card, candidate, 'dispatch', { checkIssues: false }).questionIds.length > 0
 }
 export const publicProjectQuestions = card => allQuestions(card).map(({ imOrigin: _origin, ...question }) => {
   if (!question.answer) return { ...question, handling: questionState(card, question) }

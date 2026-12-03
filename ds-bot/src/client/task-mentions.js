@@ -19,7 +19,7 @@ function candidates(roster, sessionId, query) {
     const add = (kind, id, title, status, updated, owners = []) => {
       if (![title, id].some(value => value.toLowerCase().includes(needle))) return
       const description = [room.name, statusOf(status), ...owners.map(owner => roster.byId[owner]?.name)].filter(Boolean).join(' · ')
-      rows.push({ updated: updated ?? 0, id, candidate: { name: title, description, section: t('Tasks'), icon: GoalIcon,
+      rows.push({ updated: updated ?? 0, id, candidate: { name: title, description, section: t('Task cards'), icon: GoalIcon,
         value: JSON.stringify({ sessionId, roomId: room.id, kind, id, title }) } })
     }
     for (const card of room.projectCards ?? [])

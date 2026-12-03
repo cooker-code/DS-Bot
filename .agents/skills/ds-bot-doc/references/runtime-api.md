@@ -9,7 +9,7 @@ parent: "dsbot-module-tasks"
 
 # 项目工作、会话与运行操作
 
-这些操作和设置共用同一通道，有些会启动工作、发消息或终止执行。查看一个项目的进度用 `project-task-list`，从列表取 `taskId` 再读明细。主卡完成后，同群关联子卡（含多级）同步为 done；删除主卡会解除直接子卡关联，保留其完成状态与历史。全队视图在 `state.rooms[].projectCards` 使用同一套摘要。Bot 会话中的 `project_task` 使用该 Bot 的身份和派工资格。新正式派工交给按 task/Bot/purpose/work 绑定的专用会话，旧在途工作保持原群会话，新派工可在 `project-task-detail` 返回的 `rounds[].executionSession` 查看实际收件会话 ID，开工核对该轮工作树。阻塞恢复核对原执行会话和候选负责人的本群会话。[通道处理器](../../../../ds-bot/src/host/channel.js)
+这些操作和设置共用同一通道，有些会启动工作、发消息或终止执行。查看一个项目的进度用 `project-task-list`，从列表取 `taskId` 再读明细。主卡完成后，同群关联子卡（含多级）同步为 done；取消主卡保留主子卡关联、历史与证据，不级联取消其他卡；任务看板不提供物理删除。全队视图在 `state.rooms[].projectCards` 使用同一套摘要。Bot 会话中的 `project_task` 使用该 Bot 的身份和派工资格。新正式派工交给按 task/Bot/purpose/work 绑定的专用会话，旧在途工作保持原群会话，新派工可在 `project-task-detail` 返回的 `rounds[].executionSession` 查看实际收件会话 ID，开工核对该轮工作树。阻塞恢复核对原执行会话和候选负责人的本群会话。[通道处理器](../../../../ds-bot/src/host/channel.js)
 
 ## 群、task 与工作树
 
@@ -32,7 +32,7 @@ parent: "dsbot-module-tasks"
 | `answer-project-question` | `roomId,taskId,questionId` 为字符串，`answer` 含 `selected`（至多一个现有选项）和/或 `custom`（不超过 4000 字符）。 | `answerProjectQuestion` 在团队写锁和事务内保存到群库 `tasks.extra_json.questions[].answer`，返回 `{saved:true,questionId,delivered}`。重复同答案幂等，不同答案、撤回/未知题、跨群跨卡拒绝。保存后后台通知当前管理员和任务助理，固定消息 ID 去重，重启继续未完成投递；`delivered` 只表示协调 Bot 已收到，开工仍查正式轮次。回读 `project-task-detail.questions` 的题目、答案、`deliveredAt/error`；IM 来源与内部投递回执不返回公共接口。 |
 | `continue-project-task` | roomId、taskId、text、requestId 均为字符串。 | 校验任务开启与本群任务归属后，按 requestId 去重，向群当前会话发送带 taskId 的用户消息。返回 true，回读群账本与卡片需求。群内 @ 项目卡并填写正文时，以首个引用为消息上下文，多卡引用保留各卡 ID 与正文顺序；明确点名其他成员时仍按群聊点名规则投递，交给本群管理员处理。 |
 | `update-project-task-status` | 用户手动更正阻塞或失败卡，传 `roomId,taskId,previous,status,reason` 字符串；previous 是已读状态，reason 必填且最多 2000 字符。status 可为 clarify/planning/dispatching/active/review/blocked/failed/done/cancelled，必须不同于当前状态。 | `updateProjectTaskStatus` 在团队写锁及保存事务内核对群启用、卡归属、旧状态和可编辑状态；仅当前 blocked/failed 可保存，状态已变、空原因、未知卡、关闭任务管理或只读宿主均拒绝。返回最新完整卡片明细。群库 `tasks.extra_json.statusHistory` 追加 `{from,status,reason,at,by:"user",basis}`，派工轮次、结果、阻塞与失败证据不改，不启动或停止 Bot，不伪造节点验收。生命周期卡拒绝此标量覆盖；旧卡的主子卡也各自按原执行和验收合同推进，父卡改为 done 不改写子卡结果；cancelled 不级联。自动执行或计划推进后原更正失效，历史继续保留；`tasks.status` 使用同一状态投影。通过 project-task-detail 的 status、statusHistory（不含内部 basis）及 project-task-list 回读。 |
-| `stop-project-task` | `roomId,taskId,expectedRevision,reason`。首次停止需当前 lifecycleRevision 与非空原因；同一停止原因可不带新修订号重试核验。 | 用户正式停止入口，复用 `project_task stop` 的 `stopProjectTask` 服务；即使助理不可用仍可使用。先原子保存 terminal 并取消待投递，再实际取消属于本卡的正式 work 和执行会话；拒绝跨群、删除卡、不同终止决定和过期首次请求。返回 canonical project detail，`terminal` 是停止决定，`stopVerification.state=unconfirmed|verified` 是实际执行核验；未核实显示停止中，不能只用 cancelled 宣称进程已退出。首存失败回滚整卡且不触发取消副作用；回读 project-task-detail 的相同字段。 |
+| `stop-project-task` | `roomId,taskId,expectedRevision,reason`。首次停止需当前 lifecycleRevision 与非空原因；同一停止原因可不带新修订号重试核验。 | 用户正式停止入口，复用 `project_task stop` 的 `stopProjectTask` 服务；即使助理不可用仍可使用。先原子保存 terminal（历史卡为 cancellation，不自动迁移）并取消待投递，再实际取消属于本卡的正式 work 和执行会话；拒绝跨群、删除卡、不同终止决定和过期首次请求。返回 canonical project detail，`terminal` 是停止决定，`stopVerification.state=unconfirmed|verified` 是实际执行核验；未核实显示停止中，不能只用 cancelled 宣称进程已退出。首存失败回滚整卡且不触发取消副作用；回读 project-task-detail 的相同字段。 |
 | `set-task-node-constraint` | roomId、taskId、version、node、field（fixedOwner 或 independentReview）、value（布尔值）。 | 派工前在原计划上新增一版，保存节点约束；拒绝过期版本。成功返回 true，回读 project-task-detail 的 plans。 |
 | `set-task-integration-finish` | 操作者指定 roomId、taskId、version、node，以当前计划的独立测试合并节点作为结单位置。 | 保留原计划和轮次，将未派发的后续节点显示为 omitted，并通知助理处理。拒绝变更已开始的下游或过期计划；回读详情 finishAfterIntegration。 |
 | `set-task-predecessor` | roomId、taskId、followsTaskId 指定同群前置卡。 | channel 调用 setPredecessor 保存群库任务字段，拒绝循环。返回前置卡 ID，通过 project-task-list 回读。两卡各自完成。 |
@@ -42,13 +42,13 @@ parent: "dsbot-module-tasks"
 | `group-rows-batch` | `roomId,ranges:[{from,to?,anchor?}]`，1–64 项，seq 为安全整数，anchor 最长 256 字符。 | 与 `group-rows` 同源的只读窗口接口；返回 `{views:[{rows,open,active?,speaking,calledIds?}]}`，顺序与请求一致。旧群分段 ID 可定位原群；不进入 Bot 工具清单。 |
 | `group-relay-replies` | 读取被 save-token 省略的旧群回复。请求为 `sessionId:string,preview:string`，preview 最长65,536字符。 | `groups.groupRelayReplies` 仅从该群完整 ledger 记录恢复唯一可证明的回复数组，缺记录、边界不连续或匹配不唯一返回 `null`，不猜测恢复。`channel.js` 将其列为只读入口，无写入副作用。客户端 `team-actions.groupRelayReplies` 和 `parts` 历史读取共同使用，保留项目 scope 与收件回执过滤。回读示例为 `group-relay-replies --payload '{"sessionId":"<群会话ID>","preview":"<被省略的回复原文>"}'`。 |
 | `goal-draft` / `goal-control` | 草拟用 `roomId,text`。操作已有目标用 `roomId,goalId,action,stopWork?`，显式的 stopWork 同时影响执行。 | `goalDraft/goalControl` 返回团队视图。从群目标和实际执行分别回读。[goals.js](../../../../ds-bot/src/host/goals.js) |
-| `task-note` / `task-cancel` / `task-delete` | 留言用 `roomId,id,text`，取消用 `roomId,id`，删除看板项用 `roomId,items` 指定对象。 | `taskNote/taskCancel/deleteBoardTasks`。留言写记录并可能作为用户消息发到群，前两者返回团队视图，删除返回 true。[tasks.js](../../../../ds-bot/src/host/tasks.js) |
+| `task-note` / `task-cancel` / `task-delete` | 留言用 `roomId,id,text`，成员卡取消用 `roomId,id`；看板批量取消沿用 `task-delete` 标识，传 `roomId,items:[{kind,id}]`。 | `taskNote/taskCancel/cancelBoardTasks`。批量先检查全部对象，再逐卡逻辑取消，返回 true；不物理删除、不解除关联。项目卡复用 `stopProjectTask`；成员卡只停止 live source 明确属于本卡的会话，保留历史并返回停止核验，未知或其他卡的执行保持 unconfirmed。[tasks.js](../../../../ds-bot/src/host/tasks.js) |
 | `stop-chat` / `stop-member-work` / `stop-room-work` | 分别传 `botId,sessionId?`、`roomId,botId` 或 `roomId`，停止相应实际执行。 | `stopChat/stopMemberWork/stopRoomWork` 处理活动轮次。私聊指定 sessionId 时只停止该 Bot 拥有的对应活动会话，省略时停止当前会话。用 state.partsRunning 回读。 |
 | `abandon-work` / `resume` | `id` 为待放弃的单次交接。恢复用 `botId`，指定项目失败轮次时传 `target:{roomId,taskId,round,failedAt}`。 | `abandonWork/resumeBot` 返回确认。核对目标轮次与错误时间，读当前执行判断是否真正恢复。 |
 
 ## 生命周期卡的 Bot 工具协议
 
-新生命周期卡的 `project_task` 仍运行在群内 Bot 会话，不是 HTTP endpoint。调用者必须是本群成员；新群及生命周期卡的协调动作必须由已任命、不同于管理员的任务助理当前群管理会话执行。缺助理可保存原话v1和配置问题，不能由管理员代交v2；仅完全未迁移旧群保留原兼容流程。HTTP 的 `task-role-catalog`、`get-task-role-bindings` 和 task detail 是用户/已认证宿主的只读查看入口，读取不改变模型或 Bot 的资格；`set-task-role-bindings` 是用户/已认证可写宿主的设置入口，不能由模型通过 HTTP 自授角色或 Git 权限。角色 Prompt、Bot 自述、`message_bot` 文本和 HTTP 读取都不授予 `project_task` 执行权限。宿主负责持久化、版本比较、有效 receipt、依赖、就绪队列及正式投递；Bot 负责基于事实分析、选择已配置负责人、记录问题与决定。历史卡未显式受控迁移时继续使用其旧 `plan → dispatch → message_bot → start/submit/approve` 合同，不能把新 action 强加给它。
+新生命周期卡的 `project_task` 仍运行在群内 Bot 会话，不是 HTTP endpoint。取消是窄例外：本群管理员当前管理会话可以 stop；此例外不适用于其他协调动作。调用者必须是本群成员；新群及生命周期卡的协调动作必须由已任命、不同于管理员的任务助理当前群管理会话执行。缺助理可保存原话v1和配置问题，不能由管理员代交v2；仅完全未迁移旧群保留原兼容流程。HTTP 的 `task-role-catalog`、`get-task-role-bindings` 和 task detail 是用户/已认证宿主的只读查看入口，读取不改变模型或 Bot 的资格；`set-task-role-bindings` 是用户/已认证可写宿主的设置入口，不能由模型通过 HTTP 自授角色或 Git 权限。角色 Prompt、Bot 自述、`message_bot` 文本和 HTTP 读取都不授予 `project_task` 执行权限。宿主负责持久化、版本比较、有效 receipt、依赖、就绪队列及正式投递；Bot 负责基于事实分析、选择已配置负责人、记录问题与决定。历史卡未显式受控迁移时继续使用其旧 `plan → dispatch → message_bot → start/submit/approve` 合同，不能把新 action 强加给它。
 
 | action（均属于 `project_task`） | 实际参数与成功语义 |
 | --- | --- |
@@ -58,7 +58,7 @@ parent: "dsbot-module-tasks"
 | start / submit / checkpoint / block | 已派发负责人的执行会话使用绑定的 `round`（宿主可从正式投递关联补入）。`submit` 交固定产物、结果和证据；testing 必须带通过结论和 cleanup evidence，integration 不能用文本 `submit` 完成。普通 checkpoint 用 completed/remaining；独立代码验收的 validation 在派工前按冻结输入初始化，checkpoint 用 checking、passedCheck+evidence、checksComplete，可保存真实 cleanupEvidence。普通轮不得混入验收字段。`block` 记录 reason、evidence、waitingFor，可附 resultFiles；附件检查失败整次不保存，成功仍阻塞。block、issue 与正式结果同次关联保存，经原持久队列只形成一次必要协调输入。最终聊天文本、仅提及 commit 或自测都不是正式完成。 |
 | resolve_issue | 协调者以 `taskId,expectedRevision,issueId,decision` 记录决定；可传 `issueState:open|decided|waiting|resolved`、`waitingFor`、`evidence`。可传 questionIds，题目须已回答、未撤回且作用于该 issue；采用不代表真实权限解除。只有 `resolved:true` 或 `issueState:"resolved"` 且含 `resolutionEvidence` 才真正解决。若补入 Git 授权，还需 `authorizationId` 对应同目标、由用户保存的授权；该 ID 本身不授予新权限。 |
 | integrate | 已派发的 integration 负责人在其绑定轮次传 `taskId,round,expectedTargetCommit`。宿主核对 development completed、testing completed 或合法 not_applicable、唯一候选、角色快照和保存的用户授权，再执行本地 merge 或支持的 GitHub 远端集成；未知/冲突/目标变化都建 issue 并交助理协调。 |
-| stop | 协调者传 `taskId,expectedRevision,reason`，停止生命周期、取消未投递工作并验证活动执行会话；停止不等于自动认可或删除已有证据。 |
+| stop | 本群管理员当前管理会话或原合法协调者传 `taskId,expectedRevision,reason`。生命周期卡首次需当前修订；旧卡不迁移生命周期，保存 cancellation。同原因可重验。复用 `stopProjectTask` 停止本卡执行与后续派工，保留原卡、关联和证据。助理缺失不阻止管理员停止；不开放规划、恢复、结果改写或 Git 权限，不伪造 user 身份。 |
 | reconcile_stage | 仅历史卡受控迁移使用。协调者传 `taskId,expectedRevision,adoptedRounds`，每个 round 必须已有实际 submitted、accepted、未失效的交付证据；不能传任意 done。 |
 
 生命周期 summary 的五个状态组为 requirements、development、testing、integration、overall。整体完成只有所有必需阶段 completed 或有明确 not_applicable 且（要求时）人工终验 receipt 已记录后才成立；`decided` 或 `waiting` issue 仍不是 resolved。开发完成、测试完成、Git 合并完成和整体完成必须分别读各 stage，不能把其中任何一个代替另一个。
@@ -173,6 +173,14 @@ IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_
 
 ## 2026-12-03 开工前派工恢复与展示
 
+### 模型失败后的同轮续行与自动恢复
+
+continueStarted:true也支持有可信系统失败和execution_interrupted关联的原已开工轮次。系统失败保留by=system/cause=failure，不伪装成开发主动reported；首次checkpoint前的失败从原派工与工作树续接，不虚构completed。旧.52缺issueIds时，只在原dispatch、系统issue、失败正文与formalResult创建时间范围唯一匹配后识别，在恢复事务中补齐关联。每次续行均绑定当前阻塞及正式结果，同一checkpoint再次失败不能复用旧delivery。
+
+临时过载、限流和网络错误在原轮rounds[].modelFailure保存与blockAt精确绑定的结构化错误（code、message、可选status/providerRetryAfterMs），在rounds[].modelRecovery保存pending（number、blockAt、formalResultId、dueAt）及attempts（number、at、blockAt、formalResultId、continuationId）。这些字段沿task_rounds.extra_json往返，不依赖固定字段的block表扩展。每原轮最多3次自动续行，逐次至少等待1、2、5分钟；有结构化providerRetryAfterMs时尊重更长等待。次数与到期时间随SQLite保留，重启不清零。每次恢复先证明原绑定、签收及开工未变，原writer空闲且无该轮排队/子任务；保存事务内核对当前检查与待重试身份，只登记一次delivery，发送前再核对。停止、换版、其他未解依赖、认证/额度/权限和未知错误均不自动重试。耗尽保留原问题和代码，通知原助理；手工恢复仍走inspect_recovery/resume，不更名派工。
+
+请求层与任务层不同：本地CLI路由providerRetryPolicy保留maxRetries=0，避免整次CLI工具重放；普通API默认公开policy为5次、500ms指数退避、上限10秒及10%抖动，实际依provider配置。代码自测限制写入开发角色指引，独立验收不由自测替代。
+
 原 project-task-list/detail、state.rooms[].projectCards 与 project_task read/list 返回可选 recovery：state=working/waiting、issueIds、functionStarted、可选 workId/workRef/ownerId/waitingFor。来自原卡未解决问题与关联辅助work，不能代替正式轮次或表示修复已加载。delegate_work 可选 issueId，限同卡未解决问题。
 
 对尚未开工的生命周期派工，`inspect_recovery` 返回 `kind=undelivered_dispatch`、原轮次、派工编号、目标负责人、检查过的会话、`deliveryState` 和 `inspection`。`resume` 必须由当前卡的合法管理会话提交，绑定同一计划版本、节点、原轮次、负责人和本次 inspection。在同一次保存中按 `issueResolutions` 处置原派工问题，并用 `questionIds` 采用属于当前节点的答案。
@@ -184,4 +192,4 @@ IM 收件的原连接、聊天、绑定和提出人保存在群库 `rooms.extra_
 | 结果未知且 `replacementEligible:true` | 对已登记派工准备问题、保有两层旧 uncertain 请求且没有尝试回执、执行绑定、活动工作或收件迹象的旧轮，管理者可明确传 `replaceUnconfirmed:true`。在同一事务保留原请求、撤销旧轮执行资格，并为相同计划节点和负责人登记一个后继轮次。旧投递结果仍为未知。 |
 | 其余情况 | 保留阻塞，报告检查范围及仍缺少的依据。 |
 
-任务详情的 `rounds[].deliveryReceipt` 提供已确认收件的派工编号、会话、时间和确认依据。执行会话首次开工时，`rounds[].startReceipt` 保存派工编号、会话和开工时间。后续重复调用保留首次记录。替换关系由旧轮的 `planNode.supersededBy` 和新轮的 `planNode.previousRound` 互相指向。已开工轮次因任务上下文告警正式暂停且已保存检查点时，任务助理可在原卡调用 `inspect_recovery` 和 `resume`，两次均传 `continueStarted:true`、当前计划、节点、轮次和原负责人。恢复时附检查标识、理由及相关未解问题的处置证据。续行沿原执行绑定，保留原签收与开工时间，在新收件回执中记录续行通知，开发提交的结果与原阻塞结算分别保存。更换负责人与其他阻塞恢复继续使用原有合同。
+任务详情的 `rounds[].deliveryReceipt` 提供已确认收件的派工编号、会话、时间和确认依据。执行会话首次开工时，`rounds[].startReceipt` 保存派工编号、会话和开工时间。后续重复调用保留首次记录。替换关系由旧轮的 `planNode.supersededBy` 和新轮的 `planNode.previousRound` 互相指向。已开工轮次保存检查点并正式报告阻塞后，任务助理可在原卡调用 `inspect_recovery` 和 `resume`，两次均传 `continueStarted:true`、当前计划、节点、轮次和原负责人。检查结果的 `formalResultId` 标识本次暂停的正式回执。恢复时附检查标识、理由及本次暂停所关联未解问题的处置证据。同一轮再次暂停时，按新检查点重新检查，先前回执保留在历史中。续行沿原执行绑定，保留原签收与开工时间，在新收件回执中记录续行通知，开发提交的结果与原阻塞结算分别保存。更换负责人与其他阻塞恢复继续使用原有合同。

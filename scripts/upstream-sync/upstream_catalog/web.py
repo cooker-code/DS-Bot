@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from .store import Store, CatalogError, Conflict
 from . import community
+from . import discussions
 from .source import branch, writable, group_names, ledger_path, coverage
 
 ASSETS = Path(__file__).parent / 'assets'
@@ -41,10 +42,13 @@ def server(repo, database, port):
                     if url.path == '/api/meta':
                         current = branch(repo)
                         result = db.stats();result.update(branch=current, canExport=bool(current and current not in ('dev','main','master')), repo=str(repo), database=str(database), coverage=coverage(db,repo), groupNames=group_names(repo), groups=[r[0] for r in db.db.execute('SELECT DISTINCT dependency_group FROM prs WHERE dependency_group IS NOT NULL ORDER BY dependency_group')])
+                        result['discussionCached'] = db.db.execute("SELECT count(*) FROM metadata WHERE key LIKE 'pr_discussion:%' AND json_extract(value,'$.complete')=1").fetchone()[0]
+                        result['comparisonCounts'] = dict(db.db.execute("SELECT json_extract(value,'$.presence'),count(*) FROM metadata WHERE key LIKE 'pr_comparison:%' GROUP BY json_extract(value,'$.presence')"))
                         return self.send(200, result)
                     if url.path == '/api/community':return self.send(200,community.list_entries(db,{k:v[0] for k,v in parse_qs(url.query).items()}))
                     if url.path.startswith('/api/design/') and url.path[12:].isdigit():return self.send(200,community.design_detail(db,int(url.path[12:])))
                     if url.path == '/api/prs':return self.send(200, db.list({k: v[0] for k, v in parse_qs(url.query).items()}))
+                    if url.path.startswith('/api/discussion/') and url.path[16:].isdigit():return self.send(200,discussions.cached(db,int(url.path[16:])))
                     if url.path.startswith('/api/pr/') and url.path[8:].isdigit():return self.send(200, db.detail(int(url.path[8:])))
                 self.send(404, {'error': 'Not found'})
             except CatalogError as exc:self.send(400, {'error': str(exc)})
@@ -60,6 +64,10 @@ def server(repo, database, port):
                 data = json.loads(self.rfile.read(size))
                 if not isinstance(data, dict):raise CatalogError('JSON object required')
                 with Store(database) as db:
+                    if self.path == '/api/discussion':
+                        writable(repo)
+                        if type(data.get('number')) is not int or type(data.get('refresh',False)) is not bool:raise CatalogError('Invalid discussion request')
+                        return self.send(200,discussions.refresh(db,data['number'],data.get('refresh',False)))
                     if self.path == '/api/preference':
                         if type(data.get('number')) is not int or type(data.get('revision')) is not int:raise CatalogError('Invalid PR/revision')
                         return self.send(200, db.preference(data['number'], data.get('wanted'), data.get('reason', ''), data['revision']))

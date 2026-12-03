@@ -1,0 +1,77 @@
+{
+  "recordedAt": "2026-12-03T11:27:33+08:00",
+  "candidate": "9a17993194d28ccbc0530a2a3487b8636ebce8a9",
+  "tarball": "/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.50.tgz",
+  "desktopInstalledVersion": "0.3.10-local.50",
+  "regularFilesMatchedPackage": 206,
+  "oldWriterPid": 9530,
+  "newWriterPid": 77568,
+  "originalCardBeforeRecovery": {
+    "taskId": "ae437c35-46e3-455b-8e88-7d197b60e6f8",
+    "revision": 60,
+    "status": "blocked",
+    "oldDispatch": "22d16f83-0db2-47e7-bc64-db69fcd38acb",
+    "oldRound": 1,
+    "receipt": null,
+    "startedAt": null,
+    "submittedAt": null,
+    "developmentStartCount": 0,
+    "waitingIssues": [
+      "issue-1",
+      "issue-2",
+      "issue-3",
+      "issue-4",
+      "issue-5"
+    ]
+  },
+  "scopedTestSummary": [
+    "ℹ tests 272",
+    "ℹ suites 0",
+    "ℹ pass 272",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 37944.288667"
+  ],
+  "isolatedHostReport": "runtime50-smoke.json",
+  "continueRequest": {
+    "id": "ae437c35-recover-original-local50-20261203",
+    "accepted": true
+  },
+  "receivedAndStarted": {
+    "revision": 71,
+    "developerRound": {
+      "round": 2,
+      "dispatchId": "00b89d65-90ef-433e-b8ca-1d66aff04375",
+      "ownerId": "session-0dbbe924-c06b-4f23-84a3-7f722facb799",
+      "stage": "development",
+      "supersededBy": null,
+      "deliveryReceipt": {
+        "dispatchId": "00b89d65-90ef-433e-b8ca-1d66aff04375",
+        "sessionId": "session-6d12e122-37c4-4a9c-ab01-b72b233fe8c4",
+        "receivedAt": 1796268541670,
+        "basis": "session_flush",
+        "confirmedAt": 1796268541670
+      },
+      "startReceipt": {
+        "dispatchId": "00b89d65-90ef-433e-b8ca-1d66aff04375",
+        "sessionId": "session-6d12e122-37c4-4a9c-ab01-b72b233fe8c4",
+        "startedAt": 1796268550775
+      },
+      "startedAt": 1796268550775,
+      "submittedAt": null,
+      "commit": null,
+      "acceptedAt": null,
+      "result": null
+    },
+    "oldRound": {
+      "number": 1,
+      "supersededBy": 2,
+      "startedAt": null
+    },
+    "developerStartCount": 1,
+    "developerReport": "开发工程师确认在原功能分支读取规范，已回报助理并请求处理 issue-6。",
+    "testing": "pending"
+  }
+}

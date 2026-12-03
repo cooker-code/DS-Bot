@@ -1,0 +1,813 @@
+
+> ds-bot@0.3.10-local.45 lint
+> node scripts/lint.mjs
+
+
+  ! eslint(no-control-regex): Unexpected control characters
+    ,-[src/client/read-page.js:55:40]
+ 54 |   }
+ 55 |   const expand = text => text.replace(/\u0001(\d+)[\u0002\u0003]/g, (_, index) => expand(stash[Number(index)]))
+    :                                        ^^^|^^      ^^^|^^^^^|^^
+    :                                           |           |     `-- 'U+0003' is a control character.
+    :                                           |           `-- 'U+0002' is a control character.
+    :                                           `-- 'U+0001' is a control character.
+ 56 |   const flow = text => text
+    `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! eslint(no-control-regex): Unexpected control characters
+    ,-[src/client/read-page.js:61:15]
+ 60 |     .replace(/\n{3,}/g, '\n\n')
+ 61 |     .replace(/\u0003\n\n(?=\u0001\d+\u0003)/g, '\u0003\n')
+    :               ^^^|^^       ^^^|^^   ^^^|^^
+    :                  |            |        `-- 'U+0003' is a control character.
+    :                  |            `-- 'U+0001' is a control character.
+    :                  `-- 'U+0003' is a control character.
+ 62 |     .trim()
+    `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! eslint(no-control-regex): Unexpected control characters
+     ,-[src/client/read-page.js:219:40]
+ 218 |       if (!ctx.shown) return ''
+ 219 |       const data = node.data.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+     :                                        ^^^|^^ ^^^|^^^^^|^^^^^|^^^^^|^^ ^^^|^^
+     :                                           |      |     |     |     |      `-- 'U+001F' is a control character.
+     :                                           |      |     |     |     `-- 'U+000E' is a control character.
+     :                                           |      |     |     `-- 'U+000C' is a control character.
+     :                                           |      |     `-- 'U+000B' is a control character.
+     :                                           |      `-- 'U+0008' is a control character.
+     :                                           `-- 'U+0000' is a control character.
+ 220 |       const text = ctx.pre ? data : data.replace(/[\t\n\r ]+/g, ' ')
+     `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/side.js:170:28]
+ 169 |       if (wasWriting || !writes()) return
+ 170 |       for (const botId of [...chats.keys()]) {
+     :                            ^^^
+ 171 |         chats.delete(botId)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[test/card-hold.test.js:399:27]
+ 398 |   const shared = key()
+ 399 |   for (const listener of [...keys]) listener(shared)
+     :                           ^^^
+ 400 |   // Two open cards both stay silent rather than the first listener stealing the key.
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[test/card-hold.test.js:410:27]
+ 409 |   assert.equal(field(alone).props['aria-keyshortcuts'], 'c')
+ 410 |   for (const listener of [...keys]) listener(key())
+     :                           ^^^
+ 411 |   await tick()
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/learning.js:298:35]
+ 297 |   const { ctx, config, home, state } = rt
+ 298 |   const settings = { ...LEARNING, ...(config.learningTimes ?? {}) }
+     :                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 299 |   const on = config.learning !== false && config.memory !== false
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/client/bot-settings.js:137:94]
+ 136 |   const upload = (file) => {
+ 137 |     if (file) void run(avatarImage(file).then(image => actions.updateBot(bot.id, { avatar: { ...(bot.avatar ?? {}), image } })))
+     :                                                                                              ^^^^^^^^^^^^^^^^^^^^^
+ 138 |   }
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-length-check): Found a useless array length check
+      ,-[src/host/im/index.js:1274:27]
+ 1273 |         if (openCard(cardKey)) continue
+ 1274 |         const droppable = entries.length === 0 || entries.every(entry => entry.answer !== undefined
+      :                           ^^^^^^^^^^^^^^^^^^^^
+ 1275 |           && (entry.edited === true || entry.messageId === undefined || !editable || conn.chats?.[entry.chatKey] === undefined))
+      `----
+  help: The empty check is useless as `Array#every()` returns `true` for an empty array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+      ,-[src/host/im/index.js:1416:25]
+ 1415 |       }
+ 1416 |       for (const id of [...runners.keys()]) if (conns[id] === undefined) await stop(id)
+      :                         ^^^
+ 1417 |       for (const id of [...statuses.keys()]) if (conns[id] === undefined) { statuses.delete(id); sendStatuses.delete(id) }
+      `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+      ,-[src/host/im/index.js:1417:25]
+ 1416 |       for (const id of [...runners.keys()]) if (conns[id] === undefined) await stop(id)
+ 1417 |       for (const id of [...statuses.keys()]) if (conns[id] === undefined) { statuses.delete(id); sendStatuses.delete(id) }
+      :                         ^^^
+ 1418 |       for (const conn of Object.values(conns)) {
+      `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/connectors-page.test.js:33:30]
+ 32 |   if (typeof node.type === 'function') return expand(node.type(node.props))
+ 33 |   return { ...node, props: { ...(node.props ?? {}), children: expand(node.props?.children) } }
+    :                              ^^^^^^^^^^^^^^^^^^^^^
+ 34 | }
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/connectors-page.test.js:42:62]
+ 41 |   useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
+ 42 |   createElement: (type, p, ...children) => ({ type, props: { ...(p ?? {}), children } }),
+    :                                                              ^^^^^^^^^^^^
+ 43 |   Fragment: 'fragment',
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '\''
+     ,-[src/host/tasks.js:108:38]
+ 107 |     if (status !== undefined && !OPEN_STATUSES.includes(status)) {
+ 108 |       return { error: `A running task\'s status is ${OPEN_STATUSES.join(', ')}; finish it with complete or cancel.` }
+     :                                      ^^
+ 109 |     }
+     `----
+  help: Replace `\'` with `'`.
+
+  ! eslint(no-control-regex): Unexpected control characters
+    ,-[src/host/im/format.js:15:38]
+ 14 |   })
+ 15 |   return renderInline(kept).replace(/\u0000(\d+)\u0000/g, (_all, index) => spans[Number(index)])
+    :                                      ^^^|^^     ^^^|^^
+    :                                         |          `-- 'U+0000' is a control character.
+    :                                         `-- 'U+0000' is a control character.
+ 16 | }
+    `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/browser.js:149:23]
+ 148 |     for (const client of clients.values()) client.end?.()
+ 149 |     for (const id of [...pending.keys()]) settle(id, { error: 'DS Bot stopped before the page was read.' })
+     :                       ^^^
+ 150 |     clients.clear()
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/computer/index.js:341:27]
+ 340 |   rt.closeComputerWaiters = () => {
+ 341 |     for (const waiter of [...cursorWaiters]) {
+     :                           ^^^
+ 342 |       cursorWaiters.delete(waiter)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/computer/index.js:428:27]
+ 427 |     cursors.set(botId, { botId, seq: ++cursorSeq, t: Date.now(), ...event })
+ 428 |     for (const waiter of [...cursorWaiters]) waiter.wake()
+     :                           ^^^
+ 429 |   }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/computer/index.js:942:28]
+ 941 |       if (!key.startsWith(`${botId}:`)) continue
+ 942 |       for (const entry of [...decisions.keys()]) {
+     :                            ^^^
+ 943 |         if (aliases.has(entry) || normName(entry) === wanted) decisions.delete(entry)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/computer/index.js:979:24]
+ 978 |     ctl.waitingFor = undefined
+ 979 |     for (const ask of [...pendingAsks.values()]) if (ask.botId === botId) ask.resolve('deny')
+     :                        ^^^
+ 980 |     await rt.stopChat?.(botId)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! eslint(no-dupe-keys): Duplicate key 'page'
+      ,-[test/im.test.js:1782:7]
+ 1781 |     sessionController: {
+ 1782 |       page: async () => ({records:[],hasMore:false}),
+      :       ^^|^
+      :         `-- Key is first defined here
+ 1783 |       prompt: async (request) => { prompts.push(request); return { ok: true } },
+ 1784 |       create: async () => {
+ 1785 |         if (createGate) await createGate()
+ 1786 |         if (failCreate) throw new Error('create failed')
+ 1787 |         return { sessionId: `s${++created}` }
+ 1788 |       },
+ 1789 |       resolveAgent: async sessionId => ({ agent: agentOf(sessionId) }),
+ 1790 |       selectModel: async () => {},
+ 1791 |       page: async () => ({ records: [], hasMore: false }),
+      :       ^^|^
+      :         `-- and duplicated here
+ 1792 |     },
+      `----
+  help: Consider removing the duplicated key
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/local-agents-signin.test.js:42:30]
+ 41 |   if (typeof node.type === 'function') return expand(node.type(node.props))
+ 42 |   return { ...node, props: { ...(node.props ?? {}), children: expand(node.props?.children) } }
+    :                              ^^^^^^^^^^^^^^^^^^^^^
+ 43 | }
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/local-agents-signin.test.js:51:62]
+ 50 |   useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
+ 51 |   createElement: (type, p, ...children) => ({ type, props: { ...(p ?? {}), children } }),
+    :                                                              ^^^^^^^^^^^^
+ 52 |   Fragment: 'fragment',
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/host/computer/leases.js:57:35]
+ 56 |     endSession: (sessionId) => {
+ 57 |       for (const [key, lease] of [...leases]) if (lease.sessionId === sessionId) drop(key)
+    :                                   ^^^
+ 58 |     },
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/host/computer/leases.js:61:35]
+ 60 |     releaseBot: (botId) => {
+ 61 |       for (const [key, lease] of [...leases]) if (lease.botId === botId) drop(key)
+    :                                   ^^^
+ 62 |     },
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/host/computer/leases.js:64:26]
+ 63 |     releaseAll: () => {
+ 64 |       for (const key of [...leases.keys()]) drop(key)
+    :                          ^^^
+ 65 |     },
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! eslint(no-self-assign): this expression is assigned to itself
+    ,-[src/office/xlsx.js:69:31]
+ 68 |   else if (t === 'str' || t === 'inlineStr') value = t === 'inlineStr' ? textOf(firstOf(c, 'is') ?? c) : value
+ 69 |   else if (t === 'e') value = value // error text as stored
+    :                               ^^^^^
+ 70 |   else if (value !== undefined && (fmt.get(Number(c.getAttribute('s') ?? 0)) === 'date' || dateLike(fmt.get(Number(c.getAttribute('s') ?? 0)), Number(value))) && !Number.isNaN(Number(value))) {
+    `----
+  help: Remove the self-assignment or assign to a different variable.
+
+  ! unicorn(no-new-array): Do not use `new Array(singleArgument)`.
+    ,-[src/client/learning-card-model.js:47:64]
+ 46 |   } else {
+ 47 |     const keep = Array.from({ length: midA.length + 1 }, () => new Array(midB.length + 1).fill(0))
+    :                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 48 |     for (let i = midA.length - 1; i >= 0; i--) {
+    `----
+  help: It's not clear whether the argument is meant to be the length of the array or the only element. If the argument is the array's length, consider using `Array.from({ length: n })`. If the argument is the only element, use `[element]`.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/secret-card-multiline.test.js:32:70]
+ 31 |       useCallback: fn => fn,
+ 32 |       createElement: (type, props, ...children) => ({ type, props: { ...(props ?? {}), children: children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false && c !== true) } }),
+    :                                                                      ^^^^^^^^^^^^^^^^
+ 33 |       useState: (initial) => {
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/secret-card-multiline.test.js:60:34]
+ 59 |       if (typeof node.type === 'function') return expand(node.type(node.props))
+ 60 |       return { ...node, props: { ...(node.props ?? {}), children: expand(node.props?.children) } }
+    :                                  ^^^^^^^^^^^^^^^^^^^^^
+ 61 |     }
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:315:29]
+ 314 |   }
+ 315 |   for (const [rid, rel] of [...presRels]) {
+     :                             ^^^
+ 316 |     if (rel.type.endsWith('/slide') && !newEntries.some(e => e.rid === rid)) presRels.delete(rid)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:364:31]
+ 363 |   // Drop content relationships whose Id no part XML uses any more.
+ 364 |   for (const [owner, map] of [...pkg.rels]) {
+     :                               ^^^
+ 365 |     if (!pkg.parts.has(owner)) continue
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:367:30]
+ 366 |     const xml = pkg.get(owner) ?? Buffer.alloc(0)
+ 367 |     for (const [id, rel] of [...map]) {
+     :                              ^^^
+ 368 |       if (rel.mode !== 'Internal' || !CONTENT_REL.test(rel.type)) continue
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:389:23]
+ 388 |   }
+ 389 |   for (const name of [...pkg.parts.keys()]) {
+     :                       ^^^
+ 390 |     if (name.endsWith('.rels')) continue
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:395:33]
+ 394 |     // Clean rels of removed owners + dangling rels/Overrides.
+ 395 |     for (const [owner, map] of [...pkg.rels]) {
+     :                                 ^^^
+ 396 |       if (owner !== '' && !pkg.parts.has(owner)) { pkg.rels.delete(owner); continue }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:397:32]
+ 396 |       if (owner !== '' && !pkg.parts.has(owner)) { pkg.rels.delete(owner); continue }
+ 397 |       for (const [id, rel] of [...map]) {
+     :                                ^^^
+ 398 |         if (rel.mode !== 'External' && !pkg.parts.has(pkg.targetOf(owner, rel.target))) map.delete(id)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:401:25]
+ 400 |     }
+ 401 |     for (const part of [...pkg.overrides.keys()]) if (!pkg.parts.has(part)) pkg.overrides.delete(part)
+     :                         ^^^
+ 402 |     // Media no remaining rel references (bail if any rel target resolves there).
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/pptx.js:405:25]
+ 404 |     for (const [owner] of pkg.rels) for (const rel of pkg.relList(owner)) used.add(pkg.targetOf(owner, rel.target))
+ 405 |     for (const name of [...pkg.parts.keys()]) {
+     :                         ^^^
+ 406 |       if (/^(ppt|word|xl)\/media\//.test(name) && !used.has(name)) { removed.push(name); pkg.remove(name) }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret.
+     ,-[src/client/mark.js:107:46]
+ 106 |     onClick: pokeable ? () => { if (!reducedMotion() && document.body?.dataset.btMotion !== 'quiet') setPoked(true) } : undefined,
+ 107 |     onAnimationEnd: poked ? (event) => { if (/^bt-poke/.test(event.animationName)) setPoked(false) } : undefined,
+     :                                              ^^^^^^^^^^^^^^^
+ 108 |   }
+     `----
+  help: Replace `/^bt-poke/.test(event.animationName)` with `event.animationName.startsWith('bt-poke')`.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret.
+     ,-[src/office/check.js:268:10]
+ 267 |   for (const name of pkg.parts.keys()) {
+ 268 |     if (!/^word\//.test(name) || !name.endsWith('.xml')) continue
+     :          ^^^^^^^^^^^^^^
+ 269 |     try { for (const p of elementsOf(parseXml(pkg.get(name)).documentElement, 'w:p')) paraIds.add(p.getAttribute('w14:paraId')) } catch { /* malformed stays */ }
+     `----
+  help: Replace `/^word\//.test(name)` with `name.startsWith('word/')`.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret.
+     ,-[src/office/check.js:272:10]
+ 271 |   for (const name of pkg.parts.keys()) {
+ 272 |     if (!/^word\//.test(name) || !name.endsWith('.xml')) continue
+     :          ^^^^^^^^^^^^^^
+ 273 |     let doc
+     `----
+  help: Replace `/^word\//.test(name)` with `name.startsWith('word/')`.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/check.js:304:23]
+ 303 |   // Content types: drop Overrides for absent parts, add Overrides for known types.
+ 304 |   for (const part of [...pkg.overrides.keys()]) {
+     :                       ^^^
+ 305 |     if (!pkg.parts.has(part)) { pkg.overrides.delete(part); fixed.push(`-${part}`) }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/check.js:314:30]
+ 313 |   for (const [owner, map] of pkg.rels) {
+ 314 |     for (const [id, rel] of [...map]) {
+     :                              ^^^
+ 315 |       if (rel.mode !== 'External' && !pkg.parts.has(pkg.targetOf(owner, rel.target))) { map.delete(id); fixed.push(`${owner || '/'}#${id}`) }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/package.js:132:25]
+ 131 |   flush() {
+ 132 |     for (const name of [...this.parts.keys()]) {
+     :                         ^^^
+ 133 |       if (!name.endsWith('.rels')) continue
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/office/docx.js:21:28]
+ 20 |     if (!changes) {
+ 21 |       for (const child of [...node.childNodes]) {
+    :                            ^^^
+ 22 |         if (tag === 'w:del' || tag === 'w:moveFrom') continue
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/office/docx.js:39:26]
+ 38 |     out += pre
+ 39 |     for (const child of [...node.childNodes]) walk(child, mark)
+    :                          ^^^
+ 40 |     out += post
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/docx.js:425:24]
+ 424 |   const rPr = elementsOf(fld, 'w:r')[0] && childrenOf(elementsOf(fld, 'w:r')[0], 'w:rPr')[0]
+ 425 |   for (const child of [...fld.childNodes]) fld.removeChild(child)
+     :                        ^^^
+ 426 |   const r = doc.createElement('w:r')
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/docx.js:562:25]
+ 561 |     const anchor = nextPPr ? nextPPr.nextSibling : next.firstChild
+ 562 |     for (const node of [...p.childNodes]) {
+     :                         ^^^
+ 563 |       if (node === pPr) continue
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/docx.js:624:26]
+ 623 |         if (parent.tagName === 'w:sectPr') { keep.add('w:headerReference'); keep.add('w:footerReference') }
+ 624 |         for (const c of [...parent.childNodes]) if (!keep.has(c.tagName) && c !== el) parent.removeChild(c)
+     :                          ^^^
+ 625 |         if (stored) {
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/docx.js:633:28]
+ 632 |             : (kept[0] ?? el)
+ 633 |           for (const s of [...stored.childNodes]) parent.insertBefore(s, anchor)
+     :                            ^^^
+ 634 |         }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/office/xml.js:69:26]
+ 68 |     }
+ 69 |     for (const child of [...node.childNodes]) walk(child)
+    :                          ^^^
+ 70 |   }
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/office/xml.js:109:26]
+ 108 |     const gone = deleted || (skipDeleted && (el.tagName === 'w:del' || el.tagName === 'w:moveFrom'))
+ 109 |     for (const child of [...el.childNodes]) walk(child, gone)
+     :                          ^^^
+ 110 |   }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[test/office.test.js:353:28]
+ 352 |       const body = childrenOf(doc.documentElement, 'w:body')[0]
+ 353 |       for (const child of [...body.childNodes]) body.removeChild(child)
+     :                            ^^^
+ 354 |       const p = parseXml(`<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${content}</w:p>`).documentElement
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): `Promise.allSettled` accepts an iterable, so it's unnecessary to convert the iterable to an array.
+      ,-[src/host/groups.js:1370:31]
+ 1369 |     round.closed = true
+ 1370 |     await Promise.allSettled([...turns])
+      :                               ^^^
+ 1371 |     delete round.nudge
+      `----
+  help: Consider removing the spread operator.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+      ,-[src/host/groups.js:1756:25]
+ 1755 |     // a goal that was written or stopped keeps only its user line.
+ 1756 |     for (const post of [...posts]) {
+      :                         ^^^
+ 1757 |       if (post.goal === 'nudge' || post.goal === 'resume') {
+      `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret.
+     ,-[dev/mock-llm.mjs:640:9]
+ 639 |     if (/报.{0,3}数|count off/i.test(userLine)) return [text(String((said.length ? Math.max(...said) : 0) + 1))]
+ 640 |     if (/^User: 撑爆/.test(userLine)) return 'overflow'
+     :         ^^^^^^^^^^^^^^^^^^
+ 641 |     if ((ask = /^User: 报错(?:\s+(\S+))?/.exec(userLine)) && (!ask[1] || ask[1] === me)) return 'auth'
+     `----
+  help: Replace `/^User: 撑爆/.test(userLine)` with `userLine.startsWith('User: 撑爆')`.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[test/bot-browsers.test.js:16:31]
+ 15 |       value = resolved
+ 16 |       for (const listener of [...listeners]) listener()
+    :                               ^^^
+ 17 |     },
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-thenable): Do not add `then` to an object.
+     ,-[test/right-panel.test.js:370:62]
+ 369 |   let asked
+ 370 |   const actions = { runStats: (id) => { asked = id; return { then: ok => { ok(values) } } } }
+     :                                                              ^^^^
+ 371 |   // The first render starts the read; it has nothing to draw until the read lands.
+     `----
+  help: If an object is defined as 'thenable', once it's accidentally used in an await expression, it may cause problems
+
+  ! unicorn(no-thenable): Do not add `then` to an object.
+     ,-[test/right-panel.test.js:381:91]
+ 380 |   // Moving to another part clears the previous part's figures until the new read finishes.
+ 381 |   assert.equal(RunStats({ bot, part: 'a-2', running: false, actions: { runStats: () => ({ then() {} }) } }), null)
+     :                                                                                           ^^^^
+ 382 | })
+     `----
+  help: If an object is defined as 'thenable', once it's accidentally used in an await expression, it may cause problems
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/host/connectors/index.js:69:19]
+ 68 |   const entries = () => {
+ 69 |     const list = [...CATALOG.filter(entry => entry.id !== 'github' || options !== null)]
+    :                   ^^^
+ 70 |     for (const [id, saved] of Object.entries(state.connectors ?? {})) {
+    `----
+  help: `CATALOG.filter` returns a new array. Spreading it into an array expression to create a new array is redundant.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/index.js:133:23]
+ 132 |     if (url === undefined) return undefined
+ 133 |     const headers = { ...(entry.headers ?? {}) }
+     :                       ^^^^^^^^^^^^^^^^^^^^^^^^
+ 134 |     // An added server keeps the headers the user typed; its sign-in token goes on top.
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/index.js:257:26]
+ 256 |   const saveState = async (id, patch) => {
+ 257 |     state.connectors = { ...(state.connectors ?? {}), [id]: { ...state.connectors?.[id], ...patch } }
+     :                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 258 |     await rt.save()
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/index.js:446:28]
+ 445 |       if (discovery.metadata === undefined) throw new Error('This service does not publish OAuth sign-in metadata')
+ 446 |       state.connectors = { ...(state.connectors ?? {}), [id]: { ...state.connectors?.[id], oauth: { authorizationServerUrl: discovery.authorizationServerUrl, resource: discovery.resource, scope: discovery.scope } } }
+     :                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 447 |       await rt.save()
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/client/settings-shell.js:50:31]
+ 49 |       value = typeof next === 'function' ? next(value) : next
+ 50 |       for (const listener of [...listeners]) listener()
+    :                               ^^^
+ 51 |     },
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/provider-missing-hint.test.js:31:30]
+ 30 |   if (typeof node.type === 'function') return expand(node.type(node.props))
+ 31 |   return { ...node, props: { ...(node.props ?? {}), children: expand(node.props?.children) } }
+    :                              ^^^^^^^^^^^^^^^^^^^^^
+ 32 | }
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+    ,-[test/provider-missing-hint.test.js:35:62]
+ 34 | const react = {
+ 35 |   createElement: (type, p, ...children) => ({ type, props: { ...(p ?? {}), children } }),
+    :                                                              ^^^^^^^^^^^^
+ 36 |   Fragment: 'fragment',
+    `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! eslint(no-control-regex): Unexpected control characters
+     ,-[src/host/connectors/mail/index.js:186:64]
+ 185 |             const safe = (raw) => {
+ 186 |               let name = basename(String(raw ?? '')).replace(/[\0-\x1f\\]/g, '_').replace(/^\.+/, '') || 'attachment'
+     :                                                                ^| ^^|^
+     :                                                                 |   `-- 'U+001F' is a control character.
+     :                                                                 `-- '\0' matches the null character (U+0000), which is a control character.
+ 187 |               while (taken.has(name)) name = `_${name}`
+     `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/mail/index.js:362:7]
+ 361 |     state.connectors = {
+ 362 |       ...(state.connectors ?? {}),
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 363 |       mail: { ...mail, allowedRecipients: allowed, noDraftFor: noDraft },
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/mail/index.js:401:32]
+ 400 |           await host.secrets.writeSecret(mailSecretName(address, 'PASSWORD'), password, `Mailbox ${address}`)
+ 401 |           state.connectors = { ...(state.connectors ?? {}), mail: { ...state.connectors?.mail, accounts: { ...accounts(), [id]: account } } }
+     :                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 402 |           await rt.save()
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/mail/index.js:558:26]
+ 557 |     const account = { id, address: email, provider: 'gmail', auth: 'google', createdAt: Date.now() }
+ 558 |     state.connectors = { ...(state.connectors ?? {}), mail: { ...state.connectors?.mail, accounts: { ...accounts(), [id]: account } } }
+     :                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 559 |     await host.secrets.writeSecret(mailSecretName(email, 'TOKEN'), tokens.access_token, `Mailbox ${email}`)
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/work-protocol.js:297:30]
+ 296 |       for (const list of [agent.inbox?.nextStep, agent.inbox?.nextTurn]) {
+ 297 |         for (const entry of [...(list ?? [])]) if ([entry.source?.exchangeId, entry.source?.work, entry.source?.workQuestion, entry.source?.replyTo].some(key => branch.some(node => node.id === key))) agent.inbox.remove(entry.id)
+     :                              ^^^
+ 298 |       }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/work-protocol.js:301:97]
+ 300 |         const asker = await rt.resolveAgent(destination(item.work, 'from'))
+ 301 |         for (const list of [asker.inbox?.nextStep, asker.inbox?.nextTurn]) for (const entry of [...(list ?? [])]) {
+     :                                                                                                 ^^^
+ 302 |           if ([entry.source?.work, entry.source?.workQuestion, entry.source?.replyTo].some(key => branch.some(node => node.id === key))) { asker.inbox.remove(entry.id); rt.forgetDelivery?.(entry.source?.exchangeId) }
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+     ,-[src/host/connectors/mail/transport.js:214:95]
+ 213 |       ...init,
+ 214 |       headers: { Authorization: `Bearer ${deps.token()}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+     :                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+ 215 |     })
+     `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+    ,-[src/client/sources.js:14:31]
+ 13 |       value = resolved
+ 14 |       for (const listener of [...listeners]) listener()
+    :                               ^^^
+ 15 |     },
+    `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/local-agents/acp.js:694:27]
+ 693 |     this.probeWorkers.clear()
+ 694 |     for (const worker of [...this.workers.values()]) {
+     :                           ^^^
+ 695 |       this.detachWorker(worker)
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#endsWith over a regex with a dollar sign.
+     ,-[test/im-discord.test.js:123:70]
+ 122 |   assert.equal(byId('20').chat.kind, 'direct')
+ 123 |   const lookups = fake.calls.filter(call => call.method === 'GET' && /channels\/g1$/.test(call.path))
+     :                                                                      ^^^^^^^^^^^^^^^^^^^^
+ 124 |   assert.equal(lookups.length, 1, 'the channel name is read once per connection')
+     `----
+  help: Replace `/channels\/g1$/.test(call.path)` with `call.path.endsWith('channels/g1')`.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#endsWith over a regex with a dollar sign.
+     ,-[test/im-discord.test.js:146:43]
+ 145 |   const { messageId } = await handle.send({ key: 'dm1', kind: 'direct' }, { text: 'x'.repeat(4500), buttons: [{ data: 'q:q1:0', label: 'yes' }, { data: 'q:q1:1', label: 'no' }] })
+ 146 |   const posts = fake.calls.filter(call => /messages$/.test(call.path) && call.method === 'POST')
+     :                                           ^^^^^^^^^^^^^^^^
+ 147 |   assert.equal(posts.length, 3)
+     `----
+  help: Replace `/messages$/.test(call.path)` with `call.path.endsWith('messages')`.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#endsWith over a regex with a dollar sign.
+     ,-[test/im-discord.test.js:153:64]
+ 152 |   await handle.edit({ key: 'dm1', kind: 'direct' }, '55', { text: 'done', buttons: [] })
+ 153 |   assert.ok(fake.calls.some(call => call.method === 'PATCH' && /messages\/55$/.test(call.path)))
+     :                                                                ^^^^^^^^^^^^^^^^^^^^
+ 154 | })
+     `----
+  help: Replace `/messages\/55$/.test(call.path)` with `call.path.endsWith('messages/55')`.
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#endsWith over a regex with a dollar sign.
+     ,-[test/im-discord.test.js:179:68]
+ 178 |   await handle.edit({ key: 'dm1', kind: 'direct' }, '55', { text, buttons: [] })
+ 179 |   const patch = fake.calls.find(call => call.method === 'PATCH' && /messages\/55$/.test(call.path))
+     :                                                                    ^^^^^^^^^^^^^^^^^^^^
+ 180 |   assert.ok(patch, 'PATCH called')
+     `----
+  help: Replace `/messages\/55$/.test(call.path)` with `call.path.endsWith('messages/55')`.
+
+  ! unicorn(no-new-array): Do not use `new Array(singleArgument)`.
+     ,-[test/secrets.test.js:453:55]
+ 452 |   prototype[0] = Object.freeze({ type: 'text', text: 'clean' })
+ 453 |   const content = Object.freeze(Object.setPrototypeOf(new Array(1), prototype))
+     :                                                       ^^^^^^^^^^^^
+ 454 |   const message = Object.freeze({ role: 'user', content })
+     `----
+  help: It's not clear whether the argument is meant to be the length of the array or the only element. If the argument is the array's length, consider using `Array.from({ length: n })`. If the argument is the only element, use `[element]`.
+
+  ! unicorn(no-new-array): Do not use `new Array(singleArgument)`.
+     ,-[test/secrets.test.js:467:43]
+ 466 |   let reads = 0
+ 467 |   const content = new Proxy(Object.freeze(new Array(1)), {
+     :                                           ^^^^^^^^^^^^
+ 468 |     has: (target, key) => key === '0' || Reflect.has(target, key),
+     `----
+  help: It's not clear whether the argument is meant to be the length of the array or the only element. If the argument is the array's length, consider using `Array.from({ length: n })`. If the argument is the only element, use `[element]`.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[src/host/agent-commands.js:153:30]
+ 152 |     offSaved?.()
+ 153 |     for (const sessionId of [...shields.keys()]) unmount(sessionId)
+     :                              ^^^
+ 154 |   }, 'ds-bot: command shield cleanup')
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! eslint(no-dupe-keys): Duplicate key 'endpoint'
+    ,-[test/im-dingtalk.test.js:34:34]
+ 33 |         res.writeHead(200, { 'content-type': 'application/json' })
+ 34 |         res.end(JSON.stringify({ endpoint: wss.url.replace('ws://', 'http://').replace(/:\d+$/, ''), ticket: 'tk1', endpoint: `${wss.url}` }))
+    :                                  ^^^^|^^^                                                                           ^^^^|^^^
+    :                                      |                                                                                  `-- and duplicated here
+    :                                      `-- Key is first defined here
+ 35 |         return
+    `----
+  help: Consider removing the duplicated key
+
+  ! unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret.
+    ,-[src/client/activity-row.js:90:52]
+ 89 |     const settle = (event) => {
+ 90 |       if (event.target !== event.currentTarget || !/^bt-row/.test(event.animationName)) return
+    :                                                    ^^^^^^^^^^^^^^
+ 91 |       delete event.currentTarget.dataset.btEnter
+    `----
+  help: Replace `/^bt-row/.test(event.animationName)` with `event.animationName.startsWith('bt-row')`.
+
+  ! unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily.
+     ,-[test/computer-mount-loop.test.js:112:31]
+ 111 |     save: async () => {
+ 112 |       for (const listener of [...savedListeners]) await listener()
+     :                               ^^^
+ 113 |     },
+     `----
+  help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+
+  ! eslint(require-yield): This generator function does not have `yield`
+    ,-[test/run-mode.test.js:66:18]
+ 65 |         calls: 0,
+ 66 | ,->     async *stream() {
+ 67 | |         this.calls += 1
+ 68 | |         throw new Error('a switch of run mode makes no model call')
+ 69 | `->     },
+ 70 |         listProviders: () => [{ id: 'ds', name: 'DS' }, ...[...routes.keys()].map(id => ({ id, name: routes.get(id).providerInfo(id).name }))],
+    `----
+  help: Add a `yield` expression inside the generator body, or convert it to a regular function if iteration behavior is not needed.
+
+Found 86 warnings and 0 errors.
+Finished in 65ms on 666 files with 97 rules using 11 threads.

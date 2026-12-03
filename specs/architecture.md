@@ -262,3 +262,4 @@ DSH 通过 plugin.js 的 apply 加载 index.js 并安装共享 rt 模块；客�
 新增文档目录为 specs/skills/、specs/skills/trellis/、specs/tasks/trellis/、specs/standards/ 与 specs/architecture/modules/，分别拥有技能阅读、Trellis 技能、Trellis 任务、项目及文档规范、补充模块目标。七个 features 功能组内的 goal-and-requirements.md 各自保存模块目标、非目标和完成条件。原始技能、任务、源码和 docs 素材保留工具原位置。新增模块、目录或文件前先读本文的目录职责与文件放置约束，职责变化时同步原文。
 
 [模块总览](features/README.md)负责真实边界与目标映射，[项目规范](standards/project.md)负责组件版本，[文档类型与关系](standards/document-types.md)负责类型及七类导航；不在多个页面复制组件清单。
+

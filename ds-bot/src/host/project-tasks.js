@@ -84,6 +84,7 @@ async function acceptWork(rt, room, intakeId, reason, title, delegatedSeq, docum
     const contextRefs = rt.resolveTaskContextSources?.(room, contextSources)
     const existing = cardForIntake(room, intakeId)
     if (existing) {
+      if (existing.cancellation || existing.lifecycle?.terminal) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
       const newerSource = delegatedSeq && delegatedSeq > (existing.delegatedSeq ?? 0)
       const unplanned = !existing.plans?.length && !existing.rounds?.length
       const updateDocument = document && (unplanned || newerSource)
@@ -178,6 +179,7 @@ export const projectCardSummary = (card, taskId = card.id, works) => {
     startedAt: (card.rounds ?? []).reduce((first, run) =>
       Number.isFinite(run.startedAt) && (first === undefined || run.startedAt < first) ? run.startedAt : first, undefined),
     ...lifecycleSummary(card, works),
+    ...(card.cancellation && { status: 'cancelled', terminal: card.cancellation, stoppedAt: card.cancellation.at, stopVerification: card.stopVerification }),
   }
 }
 
@@ -277,6 +279,7 @@ export async function updateProjectTaskStatus(rt, { roomId, taskId, previous, st
     if (typeof taskId !== 'string' || !Object.hasOwn(room.projectCards ?? {}, taskId))
       throw Object.assign(new Error('No such task'), { code: 'bot/not-found' })
     const card = room.projectCards[taskId]
+    if (card.cancellation) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
     const current = projectCardSummary(card).status
     if (card.lifecycle) throw taskInputError('Lifecycle status is derived from formal results. Resolve its issue, resume, or stop the original task instead of overriding its status.')
     if (current !== previous) throw taskInputError('The task status changed. Reopen it to edit the latest status.')
@@ -312,6 +315,7 @@ export async function updateProjectTaskText(rt, { roomId, taskId, field: key, pr
   await rt.save({ required: true, mutate() {
     const room = targetRoom()
     const card = room.projectCards[taskId]
+    if (card.cancellation || card.lifecycle?.terminal) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
     const beforeImages = card.fieldImages?.[key] ?? []
     const images = uniqueImages([...beforeImages.filter(image => !removeImages.includes(image.attachmentId)), ...added])
     const sources = key === 'requirement' ? projectSources(rt, room, card.intakes ?? [], taskId) : []
@@ -387,7 +391,7 @@ export function install(rt) {
   installLifecycleActions(rt)
   rt.teamTools.push(defineTool({
     name: 'project_task',
-    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Save critical missing user context with clarify before publishing requirements. An unanswered or unapplied answer is normal waiting, not an API issue. Correct a rejected not_saved input once locally; escalate one issue with both diagnostics only if it still cannot proceed. A real business impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. For a never-started dispatch, inspect_recovery returns kind=undelivered_dispatch and deliveryState. Resume with the same owner and inspection. A not_sent dispatch retries its original identity; a receivedSessionId confirms the existing received work without resending. If replacementEligible is true, use replaceUnconfirmed:true to retire the old unstarted dispatch and issue exactly one new round on the original card. For a started round paused after a verified task-context failure, inspect_recovery and resume with continueStarted:true continue its saved checkpoint in the same execution session without another dispatch or start. Adopt questionIds and resolve only the original dispatch issues with issueResolutions in the same transaction. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
+    description: 'Manage the original project task through formal API facts. Reception: reply with acceptWork saves the raw user requirement v1; delegate/retry_handoff hands that same card to the appointed assistant without inventing acceptance criteria. Coordination: read the card, roles and enabled skills; analyze the real goal using skill and source evidence, prepare branches/worktree, then submit_requirements with current expectedRevision, complete requirement v2, observable acceptance, analysisSources, typed nodes and completionPolicy. The host atomically saves the contract, dispatches ready nodes, delivers assignments, validates execution context and advances stages. Do not send another message_bot after lifecycle dispatch. Preserve itemId when revising; development, testing, Git integration and overall completion are separate facts. Code submit needs an exact verified commit; documents/investigations use typed results and evidence. Independent testing requires its designated non-author and the same fixed candidate. Integration uses integrate and a saved user-granted authorization, never a model permission flag. Testing may be not applicable only with a saved allowed policy and reason. Owners checkpoint, submit or block their exact current round; final text and ordinary group @ posts do not complete or dispatch work. Save critical missing user context with clarify before publishing requirements. An unanswered or unapplied answer is normal waiting, not an API issue. Correct a rejected not_saved input once locally; escalate one issue with both diagnostics only if it still cannot proceed. A real business impediment becomes an issue for the assistant; use resolve_issue with a concrete decision and real resolutionEvidence, inspect_recovery then resume/takeover or revise requirements to create the next round. A decision alone does not resolve a problem. For a never-started dispatch, inspect_recovery returns kind=undelivered_dispatch and deliveryState. Resume with the same owner and inspection. A not_sent dispatch retries its original identity; a receivedSessionId confirms the existing received work without resending. If replacementEligible is true, use replaceUnconfirmed:true to retire the old unstarted dispatch and issue exactly one new round on the original card. For a started round paused after its current formal blocker, inspect_recovery and resume with continueStarted:true continue its saved checkpoint in the same execution session without another dispatch or start. Resolve only the current formal block issue and matching unresolved task-context issue with issueResolutions in that transaction. The delivered continuation carries the coordinator decision. stop cancels real work and verifies it stopped. Only the user can approve final acceptance or grant Git permissions. read/context/list return five stages and TODO owner/status/evidence. reconcile_stage explicitly verifies historical accepted evidence on the original card; it never sets arbitrary done. Legacy cards without a lifecycle retain plan/dispatch, explicit message_bot and approve; do not apply that two-call protocol to new lifecycle tasks.',
     parameters: {
       acceptWork: { type: 'boolean', description: 'With reply, create the formal task card before announcing acceptance of actual work, including read-only investigation.' },
       contextSources: { type: 'array', items: { type: 'integer' }, description: 'With acceptance or management handoff, explicitly select related public messages by their sequence numbers in this group. Preserve their source and attachments; do not copy the whole group history.' },
@@ -441,7 +445,7 @@ export function install(rt) {
       if (args.roomId && args.roomId !== room.id) throw taskError('GROUP_CONTEXT_MISMATCH')
       if (!['list', 'read', 'context', 'scan'].includes(args.action)) {
         if (!taskRoom(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
-        if ((room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) && !['start', 'checkpoint', 'submit', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action)) throw taskError('TASK_ASSISTANT_INVALID')
+        if ((room.unresolvedTaskAssistant || (room.projectAssistantId && !assistantId(room))) && !['stop', 'start', 'checkpoint', 'submit', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action)) throw taskError('TASK_ASSISTANT_INVALID')
       }
       const manager = runsProject(rt, room, actor, room.projectCards?.[id]) && rt.taskManagerSession(session, room, id, actor)
       const original = Number.isSafeInteger(source?.intakeSeq) && rt.ledger.record('group-' + room.id, source.intakeSeq)
@@ -464,6 +468,7 @@ export function install(rt) {
         throw taskInputError('This mention asks for a group answer. Use project_task reply.')
       if (['branches', 'describe_branch', 'prepare_worktree'].includes(args.action)) return JSON.stringify(await manageBranches(rt, room, args, actor, exec))
       const card = cards.find(item => item.id === id)
+      if (card?.cancellation && !['read', 'context', 'stop'].includes(args.action)) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
       const assistant = assistantId(room)
       if (card?.lifecycle && ['start', 'submit', 'checkpoint', 'block', 'return_for_changes', 'record_merge', 'integrate'].includes(args.action) && !manager) {
         const work = rt.state.works?.[rt.workOf?.(source)]
@@ -510,6 +515,7 @@ export function install(rt) {
           await rt.save({ required: true, mutate() {
             const current = room.projectCards?.[card.id]
             const issue = current?.lifecycle?.issues.find(item => item.id === missingAssistant.id && item.kind === 'assistant_missing' && item.state !== 'resolved')
+            if (current?.cancellation || current?.lifecycle?.terminal) throw new Error('This task is stopped; it cannot be advanced or dispatched.')
             if (!current || !assistantId(room) || !issue) return
             const previous = structuredClone(current)
             resolveLifecycleIssue(current, {
@@ -652,7 +658,7 @@ export function install(rt) {
         try { await checkProjectStart(rt, card, target, session) } catch (error) {
           await rt.save({ required: true, mutate() {
             const current = rt.roomOf(room.id)?.projectCards?.[id], run = current?.rounds[args.round - 1]
-            if (!currentBinding(current, run) || run.dispatchId !== target.dispatchId || run.planNode.block || run.startedAt) return
+            if (current?.cancellation || current?.lifecycle?.terminal || !currentBinding(current, run) || run.dispatchId !== target.dispatchId || run.planNode.block || run.startedAt) return
             blockRound(run, { by: 'system', cause: 'worktree', reason: rt.redactSecrets(error.message), waitingFor: 'Manager verification of the working tree' })
             return () => { delete run.planNode.block }
           } })
@@ -941,7 +947,7 @@ async function notifyProjectChange(rt, room, args, actor, source, result) {
 function changeProject(rt, room, args, actor, source, id, manager, observation, session, executionSession) {
   if (room.deletedTaskIntakes?.includes(source?.intakeId)) throw taskInputError('This intake was deleted from the task list.')
   let card = id && Object.hasOwn(room.projectCards, id) ? room.projectCards[id] : undefined
-  if (card?.lifecycle?.terminal && !['read', 'context', 'list'].includes(args.action)) throw taskInputError('This task is stopped; the old execution cannot advance it.')
+  if ((card?.lifecycle?.terminal || card?.cancellation) && !['read', 'context', 'list'].includes(args.action)) throw taskInputError('This task is stopped; the old execution cannot advance it.')
   const receipt = room.projectInbox?.find(item => item.id === source?.intakeId)
   const linked = source?.intakeId && cardForIntake(room, source.intakeId)
   let dispatchRound
@@ -1250,7 +1256,7 @@ export async function decideAcceptance(rt, room, args) {
     if (!room || rt.roomOf(room.id) !== room || !review || review.id !== args.reviewId ||
         review.version !== original.plans.at(-1).version) throw taskInputError('This acceptance request is no longer current.')
     if (review.status === status && review.feedback === feedback) return
-    if (original.lifecycle?.terminal) throw taskInputError('A stopped task cannot accept a new final review.')
+    if (original.lifecycle?.terminal || original.cancellation) throw taskInputError('A stopped task cannot accept a new final review.')
     if (original.completedWithTaskId) throw taskInputError('This task was completed with its primary task.')
     if (review.status !== 'pending' || original.clarification) throw taskInputError('This task is not awaiting that decision.')
     const card = structuredClone(original)

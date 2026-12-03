@@ -17,6 +17,7 @@ import { threadCurrentOfPart } from './threads.js'
 import { viaOf } from '../shared/im-platforms.js'
 import { reminderText } from './schedules.js'
 import { usageChunk } from './usage.js'
+import { isTransientModelFailure } from './project-model-retry.js'
 
 // Failures only the user can fix: a key, a sign-in, a balance. They block the Bot
 // until it is fixed (`bot.blocked`, for the repair card).
@@ -43,7 +44,8 @@ export function turnFailure(error) {
   const rawCode = typeof error?.code === 'string' && error.code !== '' ? error.code : 'UNKNOWN'
   const raw = typeof error?.message === 'string' ? error.message.trim() : ''
   const contentPolicy = rawCode === 'AUTH' && error?.status === 403 && CONTENT_POLICY.test(raw)
-  const code = contentPolicy ? 'CONTENT_POLICY' : rawCode
+  const transientLocal = rawCode === 'LOCAL_AGENT_ERROR' && isTransientModelFailure({ by: 'system', cause: 'failure' }, error)
+  const code = contentPolicy ? 'CONTENT_POLICY' : transientLocal ? 'LOCAL_AGENT_BUSY' : rawCode
   const message = code === 'AUTH' || raw === '' ? '' : cleanText(raw).slice(0, 500)
   const requestId = typeof error?.requestId === 'string' && error.requestId !== '' ? error.requestId : requestIdOf(raw)
   return {
@@ -51,6 +53,7 @@ export function turnFailure(error) {
     message,
     ...(typeof error?.status === 'number' ? { status: error.status } : {}),
     ...(requestId === undefined ? {} : { requestId }),
+    ...(Number.isFinite(error?.providerRetryAfterMs) && error.providerRetryAfterMs >= 0 && { providerRetryAfterMs: error.providerRetryAfterMs }),
   }
 }
 
@@ -1343,7 +1346,7 @@ export function install(rt) {
         if (stoppedDispatch?.round.planNode) {
           const { room, card, round } = stoppedDispatch
           const why = failure ? [failure.code, failure.message].filter(Boolean).join(' · ') : 'The executing Bot was interrupted.'
-          void interruptProject(rt, room, card, round, failure ? 'failure' : 'interrupted', why, event.time)
+          void interruptProject(rt, room, card, round, failure ? 'failure' : 'interrupted', why, event.time, failure)
             .catch(error => rt.warn('ds-bot: recording a project interruption failed: %s', error))
         }
         if (failure !== undefined) {

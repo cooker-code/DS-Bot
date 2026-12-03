@@ -4,7 +4,7 @@ type: "module-design"
 title: "项目任务与专业角色"
 status: "draft"
 parent: "dsbot-docs-architecture"
-references: ["dsbot-task-roles","dsbot-project-task-dispatch","dsbot-group-roles-requirements","dsbot-design-task-lifecycle-role-plugins","dsbot-design-task-flow-reliability"]
+references: [dsbot-admin-task-cards, "dsbot-task-roles","dsbot-project-task-dispatch","dsbot-group-roles-requirements","dsbot-design-task-lifecycle-role-plugins","dsbot-design-task-flow-reliability"]
 tags: ["module","tasks"]
 ---
 
@@ -28,3 +28,5 @@ tags: ["module","tasks"]
 ## 目标与接口入口
 
 [本模块目标与范围](goal-and-requirements.md)说明使用者、能力、非目标和完成条件；当前接口、数据归属与依赖仍以[模块总览](../README.md)的本模块核验章节和源码为准。
+
+- [管理员任务卡取消与名称](2026-12-03-admin-task-cards.md)：管理员取消、看板取消和历史卡保护；与任务专用会话一同集成。

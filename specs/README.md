@@ -4,7 +4,7 @@ type: "navigation"
 status: draft
 title: "DS Bot 文档导航"
 tags: [specs, index]
-references: ["dsbot-project","dsbot-project-understanding","dsbot-node-state-interactions","dsbot-features","dsbot-implementation-comparison","dsbot-runtime-flows","dsbot-code-structure","dsbot-database-design","dsbot-database-tables","dsbot-tools","dsbot-task-roles","dsbot-thinkrail","dsbot-docs-architecture","dsbot-docs-tasks","dsbot-docs-standards","dsbot-adr","dsbot-ideas","dsbot-docs-index"]
+references: ["dsbot-admin-task-cards","dsbot-project","dsbot-project-understanding","dsbot-node-state-interactions","dsbot-features","dsbot-implementation-comparison","dsbot-runtime-flows","dsbot-code-structure","dsbot-database-design","dsbot-database-tables","dsbot-tools","dsbot-task-roles","dsbot-thinkrail","dsbot-docs-architecture","dsbot-docs-tasks","dsbot-docs-standards","dsbot-adr","dsbot-ideas","dsbot-docs-index"]
 ---
 
 # DS Bot 文档导航
