@@ -1,0 +1,16 @@
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (1.412375ms)
+✔ a failed directory preparation persists proof for that exact unsent attempt with the original node identity (1.124125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ffix-ae437c35-status-recovery/ds-bot/src/host/store.js:354:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ formal directory preparation failure releases both request identities before any handoff is delivered (205.921542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 385.15425

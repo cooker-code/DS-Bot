@@ -1,9 +1,9 @@
 ---
 id: dsbot-upstream
-type: module-design
+type: "policy"
 status: draft
 title: 上游检索与采用规范
-parent: dsbot-architecture
+parent: "dsbot-docs-standards"
 references: [dsbot-git-workflow]
 tags: [upstream, governance]
 ---

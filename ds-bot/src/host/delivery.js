@@ -83,7 +83,7 @@ export function install(rt) {
   // result that came back goes on with. `merged`: a request that takes in an earlier
   // one its recipient had not read, under that one's exchange. `fromPart`: the Session
   // of the sending Bot, which a reply comes back to when that is a background part.
-  async function deliver({ deduplicate = false, validateDestination, taskId, requirementVersion, retryOf, handoffText, parentExchangeId, workProtocol = false, silent = false, workQuestion, workAnswer = false, protocolReturn, protocolDeliveryId, controlNotice = false, groupHandoffSeqs, projectActorId, cardRound, dispatchInput, retryFailedAt, previousOutput, intakeId, intakeSeq, fromId, fromName: senderName, toId, sessionId, text, role, replyTo, roomId, audience, note, exchangeId = randomUUID(), steer = false, deferred = false, resumed = false, retried = false, resent = false, merged = false, abandoned = false, recordExchange = true, askedBy, fromRoomId, fromPart, images = [], files = [], length, work }) {
+  async function deliver({ deduplicate = false, validateDestination, taskId, requirementVersion, retryOf, handoffType, handoffText, parentExchangeId, workProtocol = false, silent = false, workQuestion, workAnswer = false, protocolReturn, protocolDeliveryId, controlNotice = false, groupHandoffSeqs, projectActorId, cardRound, dispatchInput, retryFailedAt, previousOutput, intakeId, intakeSeq, fromId, fromName: senderName, toId, sessionId, text, role, replyTo, roomId, audience, note, exchangeId = randomUUID(), steer = false, deferred = false, resumed = false, retried = false, resent = false, merged = false, abandoned = false, recordExchange = true, askedBy, fromRoomId, fromPart, images = [], files = [], length, work }) {
     if (!controlNotice && [exchangeId, work, replyTo, workQuestion].some(id => rt.protocolCancelled?.(id))) return exchangeId
     const key = taskId ?? intakeId
     const from = rt.botOf(fromId)
@@ -104,6 +104,8 @@ export function install(rt) {
       role,
       exchangeId,
       ...(silent ? { silent: true } : {}),
+      ...(controlNotice ? { controlNotice: true } : {}),
+      ...(handoffType ? { handoffType } : {}),
       ...(workProtocol || state.works?.[exchangeId]?.protocol || state.works?.[exchangeId]?.protocolInherited || state.works?.[work]?.protocol ? { workProtocol: true } : {}),
       senderName: fromName,
       ...(work ? { work } : {}),
@@ -125,8 +127,39 @@ export function install(rt) {
       ...(fromRoomId ? { senderRoomId: fromRoomId } : {}),
       ...(abandoned ? { abandoned: true } : {}),
     }
+    const saveFormalDeliveryReceipt = async (targetSessionId, basis = 'session_flush') => {
+      if (cardRound === undefined || dispatchInput === undefined) return
+      const receivedAt = Date.now()
+      try {
+        await rt.save({ required: true, mutate() {
+          const round = rt.roomOf(roomId)?.projectCards?.[taskId]?.rounds[cardRound - 1]
+          if (round?.dispatchId !== exchangeId || round.ownerId !== toId || round.planNode?.supersededBy)
+            throw new Error('The dispatched round changed after its message entered the execution session.')
+          if (round.executionSession && round.executionSession !== targetSessionId)
+            throw new Error('A different execution session already owns the dispatched round.')
+          const receipt = round.deliveryReceipt
+          if (receipt && (receipt.dispatchId !== exchangeId || receipt.sessionId !== targetSessionId))
+            throw new Error('A different delivery receipt already owns the dispatched round.')
+          const before = structuredClone(round)
+          round.executionSession ??= targetSessionId
+          round.deliveryReceipt ??= { dispatchId: exchangeId, sessionId: targetSessionId, receivedAt, basis, confirmedAt: receivedAt }
+          round.sentAt ??= receivedAt
+          round.dispatchInput ??= dispatchInput ?? text
+          if (Number.isSafeInteger(requirementVersion)) round.requirementVersion ??= requirementVersion
+          const names = [...images, ...files].map(file => file.name).filter(Boolean)
+          if (names.length) round.inputFiles ??= names
+          return () => { for (const key of Object.keys(round)) delete round[key]; Object.assign(round, before) }
+        } })
+      } catch (error) {
+        // The Session accepted the assignment.  A missing or conflicting task
+        // receipt must be reconciled before any caller attempts another delivery.
+        throw Object.assign(error, { deliveryUncertain: true })
+      }
+    }
     const member = rt.groupOwners.get(sessionId) ?? rt.pastOwners.get(sessionId)
     const destination = () => {
+      const taskSession = rt.taskSessionDestination?.(sessionId, key, toId)
+      if (taskSession !== undefined) return taskSession
       if (!member?.roomId || member.botId !== toId) return sessionId ?? rt.chatOf(toId)
       const current = rt.roomOf(member.roomId)?.sessions?.[toId]
       if (!current) throw new Error('The recipient no longer has a session in this group.')
@@ -137,7 +170,7 @@ export function install(rt) {
     // replaces it with its added text.
     const book = fromId !== undefined && from !== undefined && recordExchange && EXCHANGE_ROLES.has(role) && !deferred && !resumed && !retried ? pairBook(fromId, toId) : undefined
     if (book !== undefined && (merged || !rt.ledger.records(book).some(record => record.event === undefined && record.id === exchangeId))) {
-      rt.ledger.append(book, { id: exchangeId, ...scopeFields(key), from: fromId, to: toId, role, text, ...(handoffText !== undefined && { handoffText }), ...(parentExchangeId && { parentExchangeId }), time: Date.now(), ...(length !== undefined ? { length, files } : {}), ...(replyTo ? { replyTo } : {}), ...(audience === 'user' ? { audience } : {}), ...(roomId ? { roomId } : {}) })
+      rt.ledger.append(book, { id: exchangeId, ...scopeFields(key), from: fromId, to: toId, role, text, ...(handoffType ? { handoffType } : {}), ...(silent ? { silent: true } : {}), ...(controlNotice ? { controlNotice: true } : {}), ...(protocolReturn ? { protocolReturn } : {}), ...(handoffText !== undefined && { handoffText }), ...(parentExchangeId && { parentExchangeId }), time: Date.now(), ...(length !== undefined ? { length, files } : {}), ...(replyTo ? { replyTo } : {}), ...(audience === 'user' ? { audience } : {}), ...(roomId ? { roomId } : {}) })
       await rt.ledger.written(book)
     }
     let agent, targetSessionId
@@ -157,12 +190,29 @@ export function install(rt) {
       source,
     })
     if (!silent && (deduplicate || protocolDeliveryId || source.workProtocol || role === 'reply' && replyTo && rt.protocolClosed?.(replyTo))) {
-      const exists = [...(agent.inbox?.nextStep ?? []), ...(agent.inbox?.nextTurn ?? [])].some(item => (protocolDeliveryId ? item.source?.protocolDeliveryId === protocolDeliveryId : item.source?.exchangeId === exchangeId))
-      let logged = exists
-      if (!logged) for await (const event of rt.eventsBackwards(targetSessionId, AbortSignal.timeout(HISTORY_TIMEOUT_MS))) {
-        if (event.type === 'user/message' && (protocolDeliveryId ? event.data?.source?.protocolDeliveryId === protocolDeliveryId : event.data?.source?.exchangeId === exchangeId && !resumed)) { logged = true; break }
+      const matchesId = item => protocolDeliveryId ? item?.protocolDeliveryId === protocolDeliveryId : item?.exchangeId === exchangeId
+      const formal = dispatchInput !== undefined && cardRound !== undefined
+      const confirmSource = item => {
+        if (formal && !(item.kind === SOURCE_KIND && item.role === 'request' && item.taskId === taskId &&
+            item.roomId === roomId && item.senderSessionId === fromId && item.exchangeId === exchangeId))
+          throw Object.assign(new Error('The existing Session message does not match the original project handoff.'), { deliveryUncertain: true })
       }
-      if (logged) return exchangeId
+      const queued = [...(agent.inbox?.nextStep ?? []), ...(agent.inbox?.nextTurn ?? [])].find(item => matchesId(item.source))
+      let logged = queued?.source
+      if (!logged) for await (const event of rt.eventsBackwards(targetSessionId, AbortSignal.timeout(HISTORY_TIMEOUT_MS))) {
+        if (event.type === 'user/message' && matchesId(event.data?.source) && (protocolDeliveryId || !resumed)) {
+          logged = event.data.source
+          break
+        }
+      }
+      if (logged) {
+        confirmSource(logged)
+        if (queued && (formal || protocolDeliveryId)) {
+          try { await ctx.sessions.flush(agent.session) } catch (error) { throw Object.assign(error, { deliveryUncertain: true }) }
+        }
+        await saveFormalDeliveryReceipt(targetSessionId, queued ? 'session_flush' : 'session_history')
+        return exchangeId
+      }
     }
     if (silent) return rt.bufferProtocolNote(targetSessionId, message, book)
     const retryRoom = taskId && (retried || resumed || retryFailedAt !== undefined)
@@ -196,18 +246,7 @@ export function install(rt) {
       else if (merged) state.exchanges[earlier] = entry
       void rt.save().catch(() => {})
     }
-    if (cardRound !== undefined) {
-      // The group may have advanced to another session or round during delivery.
-      const round = rt.roomOf(roomId)?.projectCards?.[taskId]?.rounds[cardRound - 1]
-      if (round?.dispatchId !== exchangeId || round.ownerId !== toId) throw new Error('The dispatched round is no longer available.')
-      round.executionSession = targetSessionId
-      round.sentAt ??= Date.now()
-      round.dispatchInput ??= dispatchInput ?? text
-      if (Number.isSafeInteger(requirementVersion)) round.requirementVersion ??= requirementVersion
-      const names = [...images, ...files].map(file => file.name).filter(Boolean)
-      if (names.length) round.inputFiles ??= names
-      await rt.save({ required: true })
-    }
+    await saveFormalDeliveryReceipt(targetSessionId)
     if (retryRound) {
       const run = rt.roomOf(retryRoom.id)?.projectCards?.[taskId]?.rounds.find(r => r.dispatchId === exchangeId && r.ownerId === toId)
       if (run) {

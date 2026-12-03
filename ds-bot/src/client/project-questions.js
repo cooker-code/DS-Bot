@@ -19,9 +19,16 @@ export function ProjectQuestionDock({ sessionId, useRoster }) {
   const [saved, setSaved] = useState([])
   const lock = useRef(false)
   const panel = useRef(null)
+  const drafts = useRef(new Map())
+  const knownQuestions = useRef(new Set())
   const pending = (room?.projectCards ?? []).flatMap(card => (card.questions ?? []).filter(question => !question.answer && !question.withdrawnAt && !saved.includes(question.id)).map(question => ({ card, question })))
   const current = pending.find(item => item.card.taskId === selected) ?? pending[0]
-  useEffect(() => { select(null); hide(false); setSaved([]); setError('') }, [sessionId])
+  useEffect(() => { select(null); hide(false); setSaved([]); setError(''); drafts.current.clear(); knownQuestions.current.clear() }, [sessionId])
+  const pendingIds = pending.map(item => item.question.id).join(',')
+  useEffect(() => {
+    if (pending.some(item => !knownQuestions.current.has(item.question.id))) hide(false)
+    for (const item of pending) knownQuestions.current.add(item.question.id)
+  }, [pendingIds])
   useEffect(() => {
     if (!target || target.roomId !== room?.id) return
     select(target.taskId); hide(false); setError('')
@@ -31,10 +38,11 @@ export function ProjectQuestionDock({ sessionId, useRoster }) {
   if (!current) {
     const last = room.projectCards?.flatMap(card => card.questions ?? []).find(question => question.id === saved.at(-1))
     return last ? h('div', { className: 'bt-q-dock bt-project-question-head', role: 'status' },
-      h('span', null, t(last.answer?.deliveredAt ? 'Answer delivered to the task coordinator' : 'Answer saved; delivery pending')),
+      h('span', null, t(last.handling === 'applied' ? 'Answer applied to this task' : last.answer?.deliveredAt ? 'Answer delivered to the task coordinator' : 'Answer saved; delivery pending')),
       h('button', { type: 'button', className: 'bt-mini', onClick: () => setSaved([]) }, t('Close'))) : null
   }
   const { card, question } = current
+  const previousDraft = drafts.current.get(question.supersedesQuestionId)
   const ownQuestions = card.questions.filter(item => !item.withdrawnAt)
   const answer = async value => {
     if (lock.current) return
@@ -50,8 +58,9 @@ export function ProjectQuestionDock({ sessionId, useRoster }) {
       h('div', { className: 'bt-project-question-head' },
         h('span', { className: 'bt-project-question-title' }, card.title),
         h('span', null, t('Question {current} of {total}', { current: ownQuestions.findIndex(item => item.id === question.id) + 1, total: ownQuestions.length }))),
-      h(QuestionView, { key: question.id, question, onAnswer: answer, onDismiss: () => hide(true), busy, ownAnswer: true, raised: true, enterToSend: sendsOnEnter(roster.prefs) }),
-      h('p', { className: 'bt-project-question-head' }, t('Received by {name}; the task coordinator continues the work.', { name: roster.byId?.[room.admin]?.name ?? t('Group admin') })),
+      h(QuestionView, { key: question.id, question, onAnswer: answer, draft: drafts.current.get(question.id), onDraftChange: value => drafts.current.set(question.id, value), onDismiss: () => hide(true), busy, ownAnswer: true, raised: true, enterToSend: sendsOnEnter(roster.prefs) }),
+      previousDraft?.custom && h('details', null, h('summary', null, t('Draft for the previous question')), h('p', null, previousDraft.custom)),
+      h('p', { className: 'bt-project-question-head' }, t('Received by {name}; the task coordinator continues the work.', { name: roster.byId?.[room.projectAssistantId ?? room.admin]?.name ?? t('Group admin') })),
       error && h('p', { role: 'alert' }, error)))
 }
 
@@ -62,6 +71,7 @@ export function ProjectQuestionHistory({ questions = [], roster }) {
       h('strong', null, question.question),
       h('p', null, t('Asked by {name}', { name: roster.byId?.[question.askedBy]?.name ?? t('Not recorded') })),
       h('p', null, question.answer?.text ?? t(question.withdrawnAt ? 'Superseded question' : 'Waiting for your answer')),
-      question.answer && h('small', { role: 'status' }, t(question.answer.deliveredAt ? 'Answer delivered to the task coordinator' : 'Answer saved; delivery pending')),
+      question.answer && h('small', { role: 'status' }, question.waitingFor?.length ? t('Answer applied; waiting for {condition}', { condition: question.waitingFor.join('; ') }) : t(question.handling === 'applied' ? 'Answer applied to this task' : 'Answer saved; awaiting coordinator review')),
+      question.answer && question.handling !== 'applied' && !question.answer.deliveredAt && h('small', { role: 'status' }, t('Answer saved; delivery pending')),
       question.answer?.error && h('p', { role: 'alert' }, question.answer.error)))))
 }

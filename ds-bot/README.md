@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-ds-bot-readme"
+type: "guide"
+title: "ds-bot"
+status: "draft"
+parent: "dsbot-docs-index"
+---
 # ds-bot
 
 The DS Bot plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh). It turns dsh into a team of long-lived Bots that talk to you, to each other and in group chats. See the [project page](../README.md) for an overview, install steps and screenshots.

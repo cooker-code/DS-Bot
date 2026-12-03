@@ -906,7 +906,7 @@ export function install(rt) {
     await rt.load()
     const roomId = roomIdOf(agent.id)
     const bot = rt.botOf(rt.selfOf(agent.id))
-    if (bot === undefined) return decision
+    if (bot === undefined || rt.taskSessionOf?.(agent.id)) return decision
     await noteWindow(bot)
     const member = roomId !== undefined && rt.roomOf(roomId)?.members.includes(bot.id) === true
     const front = []

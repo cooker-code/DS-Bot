@@ -1,0 +1,9 @@
+{
+  "botId": "session-0dbbe924-c06b-4f23-84a3-7f722facb799",
+  "updated": true,
+  "fullTextMatches": true,
+  "previousSelfTestTextPreserved": true,
+  "localCommitPolicyPresent": true,
+  "sandboxPresetChanged": false,
+  "appliesOnNextPromptAssembly": true
+}

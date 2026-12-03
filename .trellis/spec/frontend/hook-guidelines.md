@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-frontend-hook-guidelines"
+type: "trellis-spec"
+title: "Hook 指南"
+status: "draft"
+parent: "trellis-spec-frontend"
+---
 # Hook 指南
 
 > 本项目如何使用 hook。

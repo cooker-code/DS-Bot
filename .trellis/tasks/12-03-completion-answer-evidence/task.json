@@ -1,0 +1,10 @@
+{
+  "id": "completion-answer-evidence-20261203",
+  "name": "已采用答复阻断结单修复",
+  "status": "in_progress",
+  "branch": "codex/fix-ae437c35-status-recovery",
+  "base": "39a9b0c1a98f590e3ad8864ce104f688a6b32324",
+  "candidate": "e11eaf4696354f7d64bceb9e48f05ea243e87369",
+  "version": "0.3.10-local.54",
+  "notes": "实现、独立验证及双profile安装完成；原卡实际自动结单待用户重载DSH核验。未改日用数据或重派执行。"
+}

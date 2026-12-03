@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
+import { assertQuestionAdoption, evaluateTaskReadiness, hasHistoricalAnswerCompletion, readinessError } from './project-question-state.js'
+import { taskInputError } from './task-action-contracts.js'
 
 // Lifecycle facts are kept on the task card.  Callers supply node views so this
 // module cannot introduce a project-plan import cycle or a second TODO store.
@@ -9,7 +11,7 @@ const issueStates = new Set(['open', 'decided', 'waiting', 'resolved'])
 const terminalKinds = new Set(['stopped', 'cancelled', 'deleted', 'parent_completed'])
 
 const text = (value, label, max = 4000) => {
-  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) throw new Error('Supply ' + label + ' (up to ' + max + ' characters).')
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) throw taskInputError('Supply ' + label + ' (up to ' + max + ' characters).')
   return value.trim()
 }
 const at = value => Number.isFinite(value) ? value : Date.now()
@@ -28,9 +30,9 @@ function blankLifecycle(now) {
 
 // Existing cards stay on their historical contract until an explicit migration.
 export function ensureLifecycle(card, { create = false, migration = false, now } = {}) {
-  if (!card || typeof card !== 'object') throw new Error('A task card is required.')
+  if (!card || typeof card !== 'object') throw taskInputError('A task card is required.')
   if (card.lifecycle?.schemaVersion === LIFECYCLE_SCHEMA_VERSION) return card.lifecycle
-  if (card.lifecycle) throw new Error('Unsupported lifecycle schema.')
+  if (card.lifecycle) throw taskInputError('Unsupported lifecycle schema.')
   if (!create && !migration) return undefined
   const lifecycle = blankLifecycle(at(now))
   if (migration) lifecycle.migratedAt = at(now)
@@ -38,18 +40,18 @@ export function ensureLifecycle(card, { create = false, migration = false, now }
   return lifecycle
 }
 function assertRevision(lifecycle, expectedRevision) {
-  if (expectedRevision != null && expectedRevision !== lifecycle.revision) throw new Error('Read the current lifecycle revision before changing this task.')
+  if (expectedRevision != null && expectedRevision !== lifecycle.revision) throw taskInputError('Read the current lifecycle revision before changing this task.', 'TASK_REVISION_CONFLICT')
 }
 function normalPolicy(raw) {
-  if (!raw || typeof raw !== 'object') throw new Error('Supply completionPolicy for development, testing and integration.')
+  if (!raw || typeof raw !== 'object') throw taskInputError('Supply completionPolicy for development, testing and integration.')
   const completionPolicy = {}
   for (const stage of ['development', 'testing', 'integration']) {
     const source = raw.completionPolicy?.[stage] ?? raw[stage]
-    if (!source || typeof source.required !== 'boolean') throw new Error('Supply completionPolicy.' + stage + '.required.')
+    if (!source || typeof source.required !== 'boolean') throw taskInputError('Supply completionPolicy.' + stage + '.required.')
     const item = { required: source.required }
     for (const key of ['reason', 'targetKind', 'targetRef', 'repository', 'authorizationId']) if (source[key] != null) item[key] = text(source[key], 'completionPolicy.' + stage + '.' + key, 2000)
     if (source.independent != null) item.independent = Boolean(source.independent)
-    if (!item.required && !item.reason) throw new Error('Explain why ' + stage + ' is not applicable.')
+    if (!item.required && !item.reason) throw taskInputError('Explain why ' + stage + ' is not applicable.')
     completionPolicy[stage] = item
   }
   return { completionPolicy, humanAcceptanceRequired: Boolean(raw.humanAcceptanceRequired), ...(raw.version != null ? { version: raw.version } : {}) }
@@ -63,29 +65,33 @@ function planReference(plan) {
 // completion policy under one optimistic lifecycle revision.
 export function publishRequirements(card, args = {}, actor, { now } = {}) {
   const lifecycle = ensureLifecycle(card, { create: args.create === true, migration: args.migration === true, now })
-  if (!lifecycle) throw new Error('This existing task has no lifecycle contract; migrate it explicitly first.')
-  if (lifecycle.terminal) throw new Error('A stopped task cannot publish new requirements.')
+  if (!lifecycle) throw taskInputError('This existing task has no lifecycle contract; migrate it explicitly first.')
+  if (lifecycle.terminal) throw taskInputError('A stopped task cannot publish new requirements.')
   assertRevision(lifecycle, args.expectedRevision)
   const changedAt = at(now)
   const requirementsV2 = args.requirementsV2 ?? args.requirements
   const acceptanceCriteria = args.acceptanceCriteria ?? args.acceptance
   const executionPlan = args.executionPlan ?? args.plan
-  if (requirementsV2 == null || acceptanceCriteria == null || executionPlan == null) throw new Error('Supply requirementsV2, acceptanceCriteria and executionPlan.')
+  if (requirementsV2 == null || acceptanceCriteria == null || executionPlan == null) throw taskInputError('Supply requirementsV2, acceptanceCriteria and executionPlan.')
   const version = args.requirementsVersion ?? args.version ?? 2
-  if (!Number.isSafeInteger(version) || version < 1) throw new Error('requirementsVersion must be a positive integer.')
+  if (!Number.isSafeInteger(version) || version < 1) throw taskInputError('requirementsVersion must be a positive integer.')
+  assertQuestionAdoption(card, args.questionIds ?? [])
   const requirements = { version, requirementsV2, acceptanceCriteria, executionPlan: planReference(executionPlan),
+    ...(args.questionIds?.length ? { questionIds: [...args.questionIds] } : {}),
     ...(args.analysisSources != null ? { analysisSources: args.analysisSources } : {}) }
+  const readiness = evaluateTaskReadiness(card, undefined, 'publish', { requirements, planVersion: executionPlan.version })
+  if (!readiness.ready) throw readinessError(readiness)
   const policy = normalPolicy(args.completionPolicy ?? args.policy)
   const previous = lifecycle.requirements
-  if (!previous && version !== 2) throw new Error('The first lifecycle requirements submission is v2.')
-  if (previous && version < previous.version) throw new Error('Requirements versions cannot move backwards.')
+  if (!previous && version !== 2) throw taskInputError('The first lifecycle requirements submission is v2.')
+  if (previous && version < previous.version) throw taskInputError('Requirements versions cannot move backwards.')
   if (previous && version === previous.version) {
     const sameRequirements = isDeepStrictEqual({ version: previous.version, requirementsV2: previous.requirementsV2, acceptanceCriteria: previous.acceptanceCriteria,
-      executionPlan: previous.executionPlan, ...(previous.analysisSources != null ? { analysisSources: previous.analysisSources } : {}) }, requirements)
-    if (!sameRequirements || !isDeepStrictEqual(lifecycle.policy, policy)) throw new Error('That requirements version already has different details.')
+      executionPlan: previous.executionPlan, ...(previous.questionIds?.length ? { questionIds: previous.questionIds } : {}), ...(previous.analysisSources != null ? { analysisSources: previous.analysisSources } : {}) }, requirements)
+    if (!sameRequirements || !isDeepStrictEqual(lifecycle.policy, policy)) throw taskInputError('That requirements version already has different details.')
     return lifecycleView(card, { now: changedAt })
   }
-  if (previous && version !== previous.version + 1) throw new Error('Requirements versions must advance one version at a time.')
+  if (previous && version !== previous.version + 1) throw taskInputError('Requirements versions must advance one version at a time.')
   lifecycle.requirements = { ...requirements, submittedAt: changedAt, submittedBy: actorId(actor) }
   lifecycle.policy = policy
   lifecycle.stages.requirements = { state: 'completed', completedAt: changedAt, completedBy: actorId(actor), requirementsVersion: version }
@@ -108,9 +114,9 @@ function mergeReceipts(lifecycle, receipts, now) {
   let changed = false
   for (const raw of receipts ?? []) {
     const stage = receiptStage(raw)
-    if (!stage) throw new Error('A lifecycle receipt must name development, testing, integration or acceptance.')
-    if (raw.effective !== true) throw new Error('Only an explicit effective receipt can advance a lifecycle.')
-    if (stage !== 'acceptance' && (!raw.itemId || !Number.isSafeInteger(raw.round))) throw new Error('A lifecycle receipt must name its work item and execution round.')
+    if (!stage) throw taskInputError('A lifecycle receipt must name development, testing, integration or acceptance.')
+    if (raw.effective !== true) throw taskInputError('Only an explicit effective receipt can advance a lifecycle.')
+    if (stage !== 'acceptance' && (!raw.itemId || !Number.isSafeInteger(raw.round))) throw taskInputError('A lifecycle receipt must name its work item and execution round.')
     const receipt = { ...raw, stage, at: raw.at ?? now, recordedAt: now }
     const previous = lifecycle.receipts.find(item => receiptKey(item) === receiptKey(receipt))
     if (previous) {
@@ -120,7 +126,7 @@ function mergeReceipts(lifecycle, receipts, now) {
         delete previousFacts[key]
         delete receiptFacts[key]
       }
-      if (!isDeepStrictEqual(previousFacts, receiptFacts)) throw new Error('A lifecycle receipt ID cannot be reused with different facts.')
+      if (!isDeepStrictEqual(previousFacts, receiptFacts)) throw taskInputError('A lifecycle receipt ID cannot be reused with different facts.')
       for (const key of ['supersededAt', 'voidedAt']) {
         if (previous[key] == null && raw[key] != null) { previous[key] = raw[key]; changed = true }
       }
@@ -177,7 +183,8 @@ function stageView(lifecycle, stage, nodes, issues) {
   }
   if (states.includes('failed')) return { state: 'failed' }
   if (states.includes('blocked')) return { state: 'blocked' }
-  if (states.some(state => ['assigned', 'running', 'submitted'].includes(state))) return { state: 'running' }
+  if (states.some(state => ['running', 'submitted'].includes(state))) return { state: 'running' }
+  if (states.includes('assigned')) return { state: 'pending', waitingFor: 'execution_start' }
   return { state: 'pending' }
 }
 function derive(card, { nodes = [], receipts, now } = {}) {
@@ -187,10 +194,11 @@ function derive(card, { nodes = [], receipts, now } = {}) {
   const stages = Object.fromEntries(['requirements', 'development', 'testing', 'integration'].map(stage => [stage, stageView(lifecycle, stage, nodes, issues)]))
   if (stopped) for (const stage of Object.keys(stages)) if (!['completed', 'not_applicable'].includes(stages[stage].state)) stages[stage] = { state: 'stale', terminal: stopped.kind }
   const open = issues.find(issue => issue.state !== 'resolved' && issue.blocksCompletion !== false)
+  const questionReadiness = evaluateTaskReadiness({ ...card, lifecycle }, undefined, 'dispatch', { checkIssues: false })
   const allRequired = ['requirements', 'development', 'testing', 'integration'].every(stage => ['completed', 'not_applicable'].includes(stages[stage].state))
   const accepted = !lifecycle.policy?.humanAcceptanceRequired || Boolean(latestReceipt(lifecycle, 'acceptance', version, lifecycle.requirements?.version))
   stages.overall = stopped ? { state: 'stale', terminal: stopped.kind } : open ? { state: 'blocked', waitingFor: 'assistant_resolution', issueId: open.id } :
-    allRequired && accepted ? { state: 'completed', completedAt: lifecycle.stages.overall?.state === 'completed' ? lifecycle.stages.overall.completedAt : at(now) } : { state: 'pending' }
+    allRequired && accepted && (questionReadiness.ready || hasHistoricalAnswerCompletion(card)) ? { state: 'completed', completedAt: lifecycle.stages.overall?.state === 'completed' ? lifecycle.stages.overall.completedAt : at(now) } : { state: 'pending' }
   const todos = nodes.map(node => {
     const related = issues.filter(issue => issue.itemId === node.itemId && issue.round === node.round && issue.state !== 'resolved')
     return { itemId: node.itemId, title: node.title, stage: node.stage ?? 'development', deliveryKind: node.deliveryKind ?? 'other', ownerId: node.ownerId,
@@ -200,11 +208,13 @@ function derive(card, { nodes = [], receipts, now } = {}) {
   })
   const complete = new Set(todos.filter(todo => todo.status === 'completed').map(todo => todo.itemId))
   const readyNodes = !stopped && stages.requirements.state === 'completed' ? todos.filter(todo => todo.status === 'pending' &&
-    !issues.some(issue => issue.state !== 'resolved' && issue.blocksCompletion !== false && issue.stage === todo.stage && (!issue.itemId || issue.itemId === todo.itemId)) &&
+    evaluateTaskReadiness(card, todo).ready &&
     nodes.find(node => node.itemId === todo.itemId)?.dependsOn?.every(dependency => complete.has(dependency) || complete.has(nodes.find(node => node.no === dependency)?.itemId))) : []
   const nextAction = stopped ? { kind: 'none', reason: stopped.kind } : open ? { kind: 'assistant_resolution', issueId: open.id } :
+    stages.overall.state === 'completed' ? { kind: 'complete' } :
+    !questionReadiness.ready ? { kind: questionReadiness.reasons.includes('AWAITING_INPUT') ? 'await_user_input' : 'apply_user_answer', ...questionReadiness } :
     stages.requirements.state !== 'completed' ? { kind: 'publish_requirements' } : readyNodes.length ? { kind: 'dispatch', itemIds: readyNodes.map(node => node.itemId) } :
-    stages.overall.state === 'completed' ? { kind: 'complete' } : allRequired && !accepted ? { kind: 'await_human_acceptance' } : { kind: 'await_receipt' }
+    allRequired && !accepted ? { kind: 'await_human_acceptance' } : { kind: 'await_receipt' }
   return { stages, todos, issues: issues.map(issue => ({ ...issue })), readyNodes, lifecycleRevision: lifecycle.revision, nextAction, ...(stopped ? { terminal: stopped } : {}) }
 }
 
@@ -218,7 +228,7 @@ export function lifecycleRequirementsVersion(card) { return card?.lifecycle?.req
 export function lifecyclePolicy(card) { return card?.lifecycle?.policy }
 export function advanceLifecycle(card, { nodes = [], receipts = [], expectedRevision, now } = {}) {
   const lifecycle = ensureLifecycle(card)
-  if (!lifecycle) throw new Error('This task has no lifecycle contract.')
+  if (!lifecycle) throw taskInputError('This task has no lifecycle contract.')
   assertRevision(lifecycle, expectedRevision)
   const changedAt = at(now)
   const receiptChanged = !terminal(card, lifecycle) && mergeReceipts(lifecycle, receipts, changedAt)
@@ -231,11 +241,12 @@ export function advanceLifecycle(card, { nodes = [], receipts = [], expectedRevi
 function fingerprint(args) { return args.dedupeKey ?? [args.stage ?? '', args.itemId ?? '', args.round ?? '', args.kind ?? 'issue', args.reason].join('|') }
 export function reportTaskIssue(card, args = {}, actor, { now } = {}) {
   const lifecycle = ensureLifecycle(card)
-  if (!lifecycle) throw new Error('This task has no lifecycle contract.')
-  if (terminal(card, lifecycle)) throw new Error('A stopped task cannot open a new issue.')
+  if (!lifecycle) throw taskInputError('This task has no lifecycle contract.')
+  if (terminal(card, lifecycle)) throw taskInputError('A stopped task cannot open a new issue.')
   assertRevision(lifecycle, args.expectedRevision)
   const changedAt = at(now), reason = text(args.reason, 'issue reason'), key = fingerprint({ ...args, reason })
   let issue = lifecycle.issues.find(item => item.fingerprint === key && item.state !== 'resolved')
+  const changedEvidence = Boolean(issue && args.evidence != null && !isDeepStrictEqual(issue.evidence, args.evidence))
   if (issue) { issue.lastReportedAt = changedAt; issue.reportCount = (issue.reportCount ?? 1) + 1; if (args.evidence != null) issue.evidence = args.evidence } else {
     issue = { id: args.id ?? 'issue-' + (lifecycle.issues.length + 1), fingerprint: key, state: 'open', reason,
       ...(args.stage ? { stage: args.stage } : {}), ...(args.itemId ? { itemId: args.itemId } : {}), ...(Number.isSafeInteger(args.round) ? { round: args.round } : {}),
@@ -244,19 +255,20 @@ export function reportTaskIssue(card, args = {}, actor, { now } = {}) {
     lifecycle.issues.push(issue)
   }
   bump(lifecycle, changedAt)
-  return { issue: { ...issue }, ...lifecycleView(card, { now: changedAt }) }
+  return { issue: { ...issue }, changedEvidence, ...lifecycleView(card, { now: changedAt }) }
 }
 // A coordination decision is not a completion receipt.  Resolve requires
 // evidence; otherwise the issue remains decided or waiting.
 export function resolveLifecycleIssue(card, args = {}, actor, { now } = {}) {
   const lifecycle = ensureLifecycle(card)
-  if (!lifecycle) throw new Error('This task has no lifecycle contract.')
+  if (!lifecycle) throw taskInputError('This task has no lifecycle contract.')
   assertRevision(lifecycle, args.expectedRevision)
   const issue = lifecycle.issues.find(item => item.id === args.issueId)
-  if (!issue) throw new Error('Read the current task issue before deciding it.')
+  if (!issue) throw taskInputError('Read the current task issue before deciding it.')
   const changedAt = at(now), decision = text(args.decision, 'issue decision')
-  issue.decisions ??= []; issue.decisions.push({ decision, at: changedAt, by: actorId(actor), ...(args.evidence != null ? { evidence: args.evidence } : {}) })
-  if (args.state != null && !issueStates.has(args.state)) throw new Error('Use open, decided, waiting or resolved for issue state.')
+  assertQuestionAdoption(card, args.questionIds ?? [], { issue })
+  issue.decisions ??= []; issue.decisions.push({ ...(args.questionIds?.length ? { questionIds: [...args.questionIds], requirementsVersion: lifecycle.requirements?.version, planVersion: card.plans?.at(-1)?.version } : {}), decision, at: changedAt, by: actorId(actor), ...(args.evidence != null ? { evidence: args.evidence } : {}) })
+  if (args.state != null && !issueStates.has(args.state)) throw taskInputError('Use open, decided, waiting or resolved for issue state.')
   if (args.resolved === true || args.state === 'resolved') { issue.resolutionEvidence = text(args.resolutionEvidence, 'resolution evidence'); issue.state = 'resolved'; issue.resolvedAt = changedAt; issue.resolvedBy = actorId(actor) }
   else if (args.waitingFor) { issue.state = 'waiting'; issue.waitingFor = text(args.waitingFor, 'waitingFor', 1000) } else issue.state = args.state ?? 'decided'
   bump(lifecycle, changedAt)
@@ -264,10 +276,10 @@ export function resolveLifecycleIssue(card, args = {}, actor, { now } = {}) {
 }
 export function stopLifecycle(card, args = {}, actor, { now } = {}) {
   const lifecycle = ensureLifecycle(card)
-  if (!lifecycle) throw new Error('This task has no lifecycle contract.')
+  if (!lifecycle) throw taskInputError('This task has no lifecycle contract.')
   assertRevision(lifecycle, args.expectedRevision)
   const kind = args.kind ?? 'stopped'
-  if (!terminalKinds.has(kind)) throw new Error('Use stopped, cancelled, deleted or parent_completed to terminate a task.')
+  if (!terminalKinds.has(kind)) throw taskInputError('Use stopped, cancelled, deleted or parent_completed to terminate a task.')
   lifecycle.terminal ??= { kind, reason: text(args.reason, 'stop reason'), at: at(now), by: actorId(actor) }
   bump(lifecycle, at(now))
   return lifecycleView(card, { now })
@@ -275,7 +287,7 @@ export function stopLifecycle(card, args = {}, actor, { now } = {}) {
 // Replanning can only stale an old fact; it cannot revive an old receipt.
 export function reconcileLifecycle(card, { nodes = [], staleReceipts = [], expectedRevision, now, migration = false } = {}) {
   const lifecycle = ensureLifecycle(card, { migration, now })
-  if (!lifecycle) throw new Error('This task has no lifecycle contract.')
+  if (!lifecycle) throw taskInputError('This task has no lifecycle contract.')
   assertRevision(lifecycle, expectedRevision)
   const live = new Set(nodes.map(node => node.itemId + ':' + node.round)), changedAt = at(now)
   for (const receipt of lifecycle.receipts) if (staleReceipts.includes(receipt.receiptId) || (receipt.itemId && receipt.round && !live.has(receipt.itemId + ':' + receipt.round))) receipt.supersededAt ??= changedAt

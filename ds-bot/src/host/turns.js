@@ -17,6 +17,7 @@ import { threadCurrentOfPart } from './threads.js'
 import { viaOf } from '../shared/im-platforms.js'
 import { reminderText } from './schedules.js'
 import { usageChunk } from './usage.js'
+import { isTransientModelFailure } from './project-model-retry.js'
 
 // Failures only the user can fix: a key, a sign-in, a balance. They block the Bot
 // until it is fixed (`bot.blocked`, for the repair card).
@@ -43,7 +44,8 @@ export function turnFailure(error) {
   const rawCode = typeof error?.code === 'string' && error.code !== '' ? error.code : 'UNKNOWN'
   const raw = typeof error?.message === 'string' ? error.message.trim() : ''
   const contentPolicy = rawCode === 'AUTH' && error?.status === 403 && CONTENT_POLICY.test(raw)
-  const code = contentPolicy ? 'CONTENT_POLICY' : rawCode
+  const transientLocal = rawCode === 'LOCAL_AGENT_ERROR' && isTransientModelFailure({ by: 'system', cause: 'failure' }, error)
+  const code = contentPolicy ? 'CONTENT_POLICY' : transientLocal ? 'LOCAL_AGENT_BUSY' : rawCode
   const message = code === 'AUTH' || raw === '' ? '' : cleanText(raw).slice(0, 500)
   const requestId = typeof error?.requestId === 'string' && error.requestId !== '' ? error.requestId : requestIdOf(raw)
   return {
@@ -51,6 +53,7 @@ export function turnFailure(error) {
     message,
     ...(typeof error?.status === 'number' ? { status: error.status } : {}),
     ...(requestId === undefined ? {} : { requestId }),
+    ...(Number.isFinite(error?.providerRetryAfterMs) && error.providerRetryAfterMs >= 0 && { providerRetryAfterMs: error.providerRetryAfterMs }),
   }
 }
 
@@ -932,7 +935,9 @@ export function install(rt) {
     const id = session?.id
     if (id === undefined) return
     const switchedEnd = event.type === 'turn/end' && live.get(id)?.switched === true && rt.pastOwners?.has(id)
-    if (!rt.isBotSession(id) && !rt.roomOf(id) && !switchedEnd) {
+    const taskOwner = rt.taskSessionOf?.(id)
+    const drainingTask = taskOwner?.binding.sessionId === id && live.get(id)?.turn !== undefined && event.type !== 'turn/start'
+    if (!rt.isBotSession(id) && !rt.roomOf(id) && !switchedEnd && !drainingTask) {
       // A deleted Bot's Session can still be ending its turn; nothing of it stays.
       if (live.delete(id)) setActivity(id, undefined)
       return
@@ -1110,6 +1115,7 @@ export function install(rt) {
             ...(source.batch ? { batch: source.batch } : {}),
             ...(source.batchEnd ? { batchEnd: true } : {}),
             ...(source.fromRoomId ? { fromRoomId: source.fromRoomId } : {}),
+            ...(source.fromPart ? { fromPart: source.fromPart } : {}),
             // A post written into a running round already carries its log seq, or true
             // when its event needed none; the relay must not write it again.
             ...(source.logged !== undefined ? { logged: source.logged } : {}),
@@ -1340,7 +1346,7 @@ export function install(rt) {
         if (stoppedDispatch?.round.planNode) {
           const { room, card, round } = stoppedDispatch
           const why = failure ? [failure.code, failure.message].filter(Boolean).join(' · ') : 'The executing Bot was interrupted.'
-          void interruptProject(rt, room, card, round, failure ? 'failure' : 'interrupted', why, event.time)
+          void interruptProject(rt, room, card, round, failure ? 'failure' : 'interrupted', why, event.time, failure)
             .catch(error => rt.warn('ds-bot: recording a project interruption failed: %s', error))
         }
         if (failure !== undefined) {

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-ds-bot-doc-references-operator"
+type: "guide"
+title: "在命令行调用设置 API"
+status: "draft"
+parent: "dsbot-skill-programmatic-settings"
+---
 # 在命令行调用设置 API
 
 ## 本机受限访问（Codex）

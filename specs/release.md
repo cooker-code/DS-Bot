@@ -1,9 +1,9 @@
 ---
 id: dsbot-release
-type: module-design
+type: "policy"
 status: draft
 title: 发布检查与本地交付规范
-parent: dsbot-architecture
+parent: "dsbot-docs-standards"
 references: [dsbot-development, dsbot-git-workflow]
 tags: [release, installation]
 ---

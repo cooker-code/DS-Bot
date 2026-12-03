@@ -1,8 +1,9 @@
+import { taskInputError } from './task-action-contracts.js'
 import { randomUUID } from 'node:crypto'
 import { REQUIRED_ROLE_TOOLS } from '../shared/task-roles.js'
 import { expandCapabilityNames } from '../shared/capability-names.js'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
-import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
+import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT, ROLE_DESCRIPTIONS } from './task-role-prompts.js'
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
@@ -23,8 +24,10 @@ const ACTIONS = Object.freeze({
 const needsChineseDefaults = state => TASK_ROLE_IDS.some(id => {
   const saved = state?.roleDefinitions?.[id]
   const prompt = activePrompt(state, id)
-  return saved && !has(saved, 'description') || prompt.source === 'builtin' && prompt.content === LEGACY_ROLE_PROMPTS[id]
+  return saved && !has(saved, 'description') || needsPromptUpgrade(id, prompt)
 })
+const needsPromptUpgrade = (id, prompt) => prompt.source === 'builtin' &&
+  (prompt.content === LEGACY_ROLE_PROMPTS[id] || id === 'development' && [PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT].includes(prompt.content))
 const protocolFor = (state, id) => definitions(state)[id]?.protocol ?? id
 const ordinaryIds = state => Object.keys(definitions(state)).filter(id => !['reception', 'coordination'].includes(id))
 const checkRoleName = (state, name, except) => {
@@ -104,7 +107,7 @@ function ensureCatalog(state) {
     if (!nextPrompts.some(item => item.roleId === id && item.version === 1)) nextPrompts.push(activePrompt(undefined, id))
     if (!nextBindings.some(item => item.roleId === id && item.version === 1)) nextBindings.push(activeApiBinding(undefined, id))
     const currentPrompt = activePrompt({ ...state, rolePromptVersions: nextPrompts }, id)
-    if (currentPrompt.source === 'builtin' && currentPrompt.content === LEGACY_ROLE_PROMPTS[id]) {
+    if (needsPromptUpgrade(id, currentPrompt)) {
       nextPrompts.push({ ...currentPrompt, version: currentPrompt.version + 1, content: BY_ROLE[id], createdAt: Date.now(), createdBy: 'system' })
       repaired = true
     }
@@ -310,7 +313,10 @@ export function install(rt) {
         const snapshot = round.roleSnapshots?.find(snapshot => snapshot.roleId === role && snapshot.botId === botId)
         return [{ role, description: snapshot ? snapshot.description ?? '' : definitions(rt.state)[role]?.description ?? '', apiBinding: snapshot ? { actions: frozenActions(snapshot, node) ?? activeApiBinding(rt.state, role).actions, version: snapshot.apiBindingVersion } : activeApiBinding(rt.state, role), body: snapshot?.promptBody ?? activePrompt(rt.state, role).content, tools: snapshot ? snapshot.tools ?? null : definitions(rt.state)[role]?.tools ?? null }]
       }
-      const roles = room.sessions?.[botId] === sessionId ? ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId)) : []
+      const taskOwner = rt.taskSessionOf?.(sessionId)
+      const roles = taskOwner ? taskOwner.binding.phase === 'ready' && taskOwner.binding.sessionId === sessionId &&
+        taskOwner.binding.purpose === 'coordination' && assistantId(room) === botId ? ['coordination'] : []
+        : room.sessions?.[botId] === sessionId ? ['reception', 'coordination'].filter(role => taskRoleAllows(bindings(room), role, botId)) : []
       return roles.map(role => ({ role, description: definitions(rt.state)[role]?.description ?? '', apiBinding: activeApiBinding(rt.state, role), body: activePrompt(rt.state, role).content, tools: definitions(rt.state)[role]?.tools ?? null }))
     },
     taskRolePrompt(sessionId) {
@@ -329,7 +335,7 @@ export function install(rt) {
       // Older rounds predate frozen interface actions and keep the established
       // stage protocol, including the legacy test-and-merge receipt workflow.
       const actions = frozenActions(adopted, node) ?? ACTIONS[taskRoleForNode({ ...node, roleId: undefined })] ?? []
-      if (!actions.includes(action)) throw new Error(`The assigned role work protocol does not allow project_task ${action}. Use its listed formal actions: ${actions.join(', ')}.`)
+      if (!actions.includes(action)) throw taskInputError(`The assigned role work protocol does not allow project_task ${action}. Use its listed formal actions: ${actions.join(', ')}.`)
     },
     taskRoleToolAllowed(sessionId, name) {
       const allowed = rt.taskRoleTools(sessionId)

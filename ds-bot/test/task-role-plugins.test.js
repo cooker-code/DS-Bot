@@ -1,11 +1,46 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { install, knowledgeSkillsFor, roleBindingsForRoom, snapshotTaskRoles, taskRoleAllows, taskRoleForNode } from '../src/host/task-role-plugins.js'
-import { P08_MISSING_FORMAL_RESULT, taskRoleEventContext, taskRolePromptText } from '../src/host/task-role-prompts.js'
+import { P08_MISSING_FORMAL_RESULT, taskRoleEventContext, taskRolePromptText, DEVELOPMENT_SELF_TEST_POLICY, DEVELOPMENT_GIT_POLICY, PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT } from '../src/host/task-role-prompts.js'
 
 const room = (overrides = {}) => ({ id: 'room', admin: 'admin', members: ['admin', 'assistant', 'dev', 'tester', 'git'], projectAssistantId: 'assistant', ...overrides })
 const policy = (overrides = {}) => ({
   development: { required: true }, testing: { required: false, reason: 'Not selected' }, integration: { required: false, reason: 'No Git' }, ...overrides,
+})
+
+test('development defaults upgrade only exact built-in prompts and retain user instructions and history', () => {
+  for (const content of [PREVIOUS_DEVELOPMENT_PROMPT, PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT]) for (const source of ['builtin', 'user']) {
+    const state = { roleDefinitions: {}, rolePromptVersions: [{ id: 'stable-development', roleId: 'development', version: 3,
+      source, content, active: true, createdAt: 1 }] }
+    const rt = { state, load: async () => {}, save: async ({ mutate }) => mutate() }
+    install(rt); rt.ensureTaskRoleCatalog()
+    assert.equal(state.rolePromptVersions.find(p => p.roleId === 'development' && p.version === 3).content, content)
+    const latest = state.rolePromptVersions.filter(p => p.roleId === 'development').sort((a, b) => a.version - b.version).at(-1)
+    assert.equal(latest.content.includes(DEVELOPMENT_GIT_POLICY), source === 'builtin')
+    assert.equal(latest.content.includes(DEVELOPMENT_SELF_TEST_POLICY), source === 'builtin' || content === PREVIOUS_DEVELOPMENT_SELF_TEST_PROMPT)
+    assert.equal(latest.version, source === 'builtin' ? 4 : 3)
+    assert.equal(latest.id, 'stable-development')
+    const length = state.rolePromptVersions.length
+    rt.ensureTaskRoleCatalog(); assert.equal(state.rolePromptVersions.length, length)
+  }
+})
+
+test('old development rounds receive current local-commit and self-test scope without changing their snapshots', () => {
+  const round = { roleSnapshots: [{ promptBody: PREVIOUS_DEVELOPMENT_PROMPT }] }
+  const original = structuredClone(round)
+  const context = taskRoleEventContext({ card: { id: 'current' }, role: 'development', round })
+  assert.match(context, /代码级检查/)
+  assert.match(context, /不为常规自测反复申请权限/)
+  assert.match(context, /独立验收交测试角色/)
+  assert.ok(context.includes(DEVELOPMENT_GIT_POLICY))
+  assert.deepEqual(round, original)
+  for (const role of ['testing', 'coordination', 'git-integration'])
+    assert.equal(taskRoleEventContext({ card: { id: 'current' }, role, round }).includes(DEVELOPMENT_GIT_POLICY), false)
+  const current = { roleSnapshots: [{ promptBody: taskRolePromptText(['development']) }] }
+  assert.equal(taskRoleEventContext({ card: { id: 'current' }, role: 'development', round: current }).includes(DEVELOPMENT_GIT_POLICY), false)
+  const custom = { roleSnapshots: [{ promptId: 'user-development', promptBody: '此任务的本地提交先交用户确认。' }] }
+  assert.equal(taskRoleEventContext({ card: { id: 'current' }, role: 'development', round: custom }).includes(DEVELOPMENT_GIT_POLICY), false)
+  assert.ok(taskRoleEventContext({ card: { id: 'legacy' }, role: 'development' }).includes(DEVELOPMENT_GIT_POLICY))
 })
 
 test('the known old testing snapshot retains its legacy merge receipt without widening arbitrary interfaces', () => {

@@ -1,3 +1,5 @@
+import { inspectStartedContinuation } from './project-started-continuation.js'
+import { taskInputError } from './task-action-contracts.js'
 // A recovery always consumes a particular blocked dispatch. The next dispatch
 // keeps its task and node, but gets a new round and exchange identity.
 import { createHash } from 'node:crypto'
@@ -8,6 +10,7 @@ import { promisify } from 'node:util'
 import { existingProjectDir, verifiedTree } from './project-branches.js'
 import { field, checkOwner, taskWorkspaceFor, pathsOverlap, nodeViews } from './project-plan.js'
 import { isInputProducer } from './project-producers.js'
+import { inspectUndeliveredDispatch } from './project-dispatch-recovery.js'
 
 const run = promisify(execFile)
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -21,6 +24,16 @@ export const recoveryParameters = Object.fromEntries(Object.entries({
   inspection: 'inspection from inspect_recovery, after reviewing its worktree observations.',
   expectedCommit: 'Full commit verified against the selected artifact when resuming in a Git worktree.',
 }).map(([key, description]) => [key, { type: 'string', description }]))
+
+recoveryParameters.replaceUnconfirmed = {
+  type: 'boolean',
+  description: 'Explicitly replace one inspected, never-started legacy dispatch whose saved delivery outcome remains unconfirmed.',
+}
+
+recoveryParameters.continueStarted = {
+  type: 'boolean',
+  description: 'Inspect or resume the same started execution after its current formally recorded blocker, using its original Session and saved checkpoint. It keeps the original dispatch, receipt and one start record.',
+}
 
 export function currentBinding(card, round) {
   const b = round?.planNode
@@ -44,15 +57,15 @@ export function recoveryOf(card, round) {
 }
 
 async function worktree(rt, directory, includePaths = false) {
-  if (!directory) throw new Error('The working folder could not be verified.')
+  if (!directory) throw taskInputError('The working folder could not be verified.')
   const dir = await existingProjectDir(directory)
-  if (await rt.inData(dir)) throw new Error('Choose a Bot working folder outside protected application data.')
+  if (await rt.inData(dir)) throw taskInputError('Choose a Bot working folder outside protected application data.')
   const git = async (...args) => (await run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', dir, ...args],
     { timeout: 5000, maxBuffer: 256 * 1024, env: { ...process.env, LC_ALL: 'C', GIT_TERMINAL_PROMPT: '0' } })).stdout.trimEnd()
   let root
   try { root = await git('rev-parse', '--show-toplevel') } catch (error) {
     if (error.code === 128 && /not a git repository/.test(error.stderr)) return { dir }
-    throw new Error('Could not inspect the Bot working folder with Git.')
+    throw taskInputError('Could not inspect the Bot working folder with Git.')
   }
   const [repo, commit, branch, changes] = await Promise.all([
     git('rev-parse', '--path-format=absolute', '--git-common-dir'), git('rev-parse', '--verify', 'HEAD'),
@@ -91,7 +104,7 @@ async function artifactCommits(tree, refs) {
     try {
       const { stdout } = await run('git', ['-C', tree.dir, 'rev-parse', '--verify', '--quiet', '--end-of-options', ref + '^{commit}'], { timeout: 5000 })
       Object.defineProperty(result, ref, { value: stdout.trim(), enumerable: true })
-    } catch (error) { if (error.code !== 1) throw new Error('Could not resolve the artifact in the candidate worktree.') }
+    } catch (error) { if (error.code !== 1) throw taskInputError('Could not resolve the artifact in the candidate worktree.') }
   }
   return result
 }
@@ -133,7 +146,7 @@ export async function inspectReplannedWriter(rt, card, node) {
     transfers.push(fresh => {
       const original = fresh.rounds[index]
       if (!idle() || fresh.plans.at(-1).version !== plan.version || original.dispatchId !== prior.dispatchId)
-        throw new Error('The original writer or plan changed before dispatch.')
+        throw taskInputError('The original writer or plan changed before dispatch.')
       original.ownershipTransfer = { version: plan.version, node: node.no, commit: tree.commit, ...(tree.changes && { retainedChanges: true }), ...(receipt && { integrationRound: card.rounds.indexOf(receipt) + 1 }) }
     })
   }
@@ -144,19 +157,26 @@ function checkTarget(card, args) {
   const round = Number.isSafeInteger(args.round) && card?.rounds[args.round - 1]
   const b = round?.planNode
   const selected = currentPlanNode(card, round) ?? (b?.supersededBy && nodeViews(card, card.plans.at(-1)).find(node => node.round === b.supersededBy))
-  if (!b?.block || selected?.no !== args.node || args.version !== card.plans.at(-1).version) throw new Error('Identify the blocked node in the current plan and its exact round.')
+  if (!b?.block || selected?.no !== args.node || args.version !== card.plans.at(-1).version) throw taskInputError('Identify the blocked node in the current plan and its exact round.')
   return round
 }
 
 const requirements = (card, node, round, owner) => {
-  if (node.fixedOwner && owner !== node.ownerId) throw new Error('This node requires its designated owner.')
-  if (node.independentReview && isInputProducer(card, round, owner)) throw new Error('Choose a reviewer independent of the upstream producer.')
+  if (node.fixedOwner && owner !== node.ownerId) throw taskInputError('This node requires its designated owner.')
+  if (node.independentReview && isInputProducer(card, round, owner)) throw taskInputError('Choose a reviewer independent of the upstream producer.')
 }
 
 export async function inspectRecovery(rt, room, card, args, actor) {
+  if (args.continueStarted === true) {
+    if (args.replaceUnconfirmed || !['inspect_recovery', 'resume'].includes(args.action))
+      throw taskInputError('Use either continued execution or replacement for the matching inspected round.')
+    return inspectStartedContinuation(rt, room, card, args, actor)
+  }
+  const undelivered = await inspectUndeliveredDispatch(rt, room, card, args)
+  if (undelivered) return undelivered
   const round = checkTarget(card, args)
   const b = round.planNode
-  if (b.supersededBy) throw new Error('This round has already been replaced.')
+  if (b.supersededBy) throw taskInputError('This round has already been replaced.')
   const node = currentPlanNode(card, round)
   checkOwner(room, actor, args.ownerId, { card, node })
   requirements(card, node, round, args.ownerId)
@@ -175,7 +195,7 @@ export async function inspectRecovery(rt, room, card, args, actor) {
     artifacts, commits,
     completed: b.completed, remaining: b.remaining, checkpointArtifact: b.checkpointArtifact }
   return { facts: { ...facts, inspection: digest(facts) }, validate() {
-    if (!stopped() || rt.roomOf(room.id)?.sessions?.[args.ownerId] !== nextSession || rt.sessionFolder(next.session) !== targetDir) throw new Error('The original execution or candidate folder changed. Inspect the worktrees again.')
+    if (!stopped() || rt.roomOf(room.id)?.sessions?.[args.ownerId] !== nextSession || rt.sessionFolder(next.session) !== targetDir) throw taskInputError('The original execution or candidate folder changed. Inspect the worktrees again.')
   } }
 }
 
@@ -186,24 +206,24 @@ export async function checkProjectStart(rt, card, round, session) {
   const agent = await rt.resolveAgent(session)
   const dir = rt.sessionFolder(agent.session)
   if (node.writePaths || round.workspace) {
-    if (await verifiedTree(rt, node.repository, node.workRef, dir) !== node.workDir) throw new Error('Enter the assigned working folder before starting this Git node.')
+    if (await verifiedTree(rt, node.repository, node.workRef, dir) !== node.workDir) throw taskInputError('Enter the assigned working folder before starting this Git node.')
     if (!decision) return
   }
   const actual = await worktree(rt, dir)
   if (decision) {
-    if (digest(actual) !== digest(decision.targetTree)) throw new Error('The working tree differs from the approved recovery.')
+    if (digest(actual) !== digest(decision.targetTree)) throw taskInputError('The working tree differs from the approved recovery.')
     const previous = card.rounds[round.planNode.previousRound - 1]
     const writerSession = previous.planNode.session ?? previous.executionSession ?? rt.chatOf(previous.ownerId)
     if (writerSession !== session && (actual.root ?? actual.dir) === (decision.sourceTree.root ?? decision.sourceTree.dir)) {
       const writer = await rt.resolveAgent(writerSession)
-      if (!idleWriter(rt, writer, writerSession, previous.dispatchId)) throw new Error('The original writer is not confirmed idle in the shared worktree.')
+      if (!idleWriter(rt, writer, writerSession, previous.dispatchId)) throw taskInputError('The original writer is not confirmed idle in the shared worktree.')
     }
   } else {
-    if (node.workDir && await existingProjectDir(node.workDir) !== actual.dir) throw new Error('The executing folder differs from the planned worktree.')
-    if ((node.repository || node.workRef) && !actual.commit) throw new Error('The executing folder is not a Git worktree.')
+    if (node.workDir && await existingProjectDir(node.workDir) !== actual.dir) throw taskInputError('The executing folder differs from the planned worktree.')
+    if ((node.repository || node.workRef) && !actual.commit) throw taskInputError('The executing folder is not a Git worktree.')
     if (node.workRef) {
       const revisions = await artifactCommits(actual, [node.workRef])
-      if (actual.commit !== revisions[node.workRef]) throw new Error('The checked-out commit differs from the planned working revision.')
+      if (actual.commit !== revisions[node.workRef]) throw taskInputError('The checked-out commit differs from the planned working revision.')
     }
   }
 }
@@ -212,7 +232,7 @@ export function recoverNode(room, card, args, actor, observation, assignment) {
   const old = checkTarget(card, args), b = old.planNode, block = b.block
   const reason = field(args.reason, 'the recovery decision reason', 2000)
   if (args.action === 'wait') {
-    if (b.supersededBy) throw new Error('That round has been replaced.')
+    if (b.supersededBy) throw taskInputError('That round has been replaced.')
     const condition = field(args.waitingFor, 'the recovery condition', 2000)
     const last = block.decisions.at(-1)
     if (last?.action !== 'wait' || last.reason !== reason || last.condition !== condition)
@@ -225,31 +245,31 @@ export function recoverNode(room, card, args, actor, observation, assignment) {
   const eligibility = field(args.eligibility, 'the eligibility review', 2000)
   const worktreeReview = field(args.worktreeReview, 'the worktree review and disposition of local changes', 2000)
   const action = ownerId === old.ownerId ? 'resume' : 'takeover'
-  if (action !== args.action) throw new Error('Use resume for the same owner and takeover for a replacement Bot.')
+  if (action !== args.action) throw taskInputError('Use resume for the same owner and takeover for a replacement Bot.')
   const details = { action, ownerId, artifact, reason, remaining, eligibility, worktreeReview }
   if (b.supersededBy) {
     const decision = block.decisions.at(-1)
-    if (Object.keys(details).some(k => decision[k] !== details[k]) || decision.inspection !== args.inspection || (decision.targetTree.commit ?? undefined) !== args.expectedCommit) throw new Error('This round already has a different recovery decision.')
+    if (Object.keys(details).some(k => decision[k] !== details[k]) || decision.inspection !== args.inspection || (decision.targetTree.commit ?? undefined) !== args.expectedCommit) throw taskInputError('This round already has a different recovery decision.')
     return b.supersededBy
   }
   observation?.validate()
   const facts = observation?.facts
-  if (!facts?.writerStopped || args.inspection !== facts.inspection) throw new Error('Inspect the stopped execution and current worktrees before recovery.')
+  if (!facts?.writerStopped || args.inspection !== facts.inspection) throw taskInputError('Inspect the stopped execution and current worktrees before recovery.')
   const { sourceTree, targetTree } = facts
   const step = currentPlanNode(card, old)
   const checkout = taskWorkspaceFor(card, step) ?? old.workspace
   const node = { ...step, ...checkout }
   checkOwner(room, actor, ownerId, { card, node })
   requirements(card, node, old, ownerId)
-  if ((node.writePaths || checkout) && (targetTree.branch !== node.workRef || targetTree.dir !== node.workDir)) throw new Error('Resume in the assigned working tree and branch, or revise the plan.')
+  if ((node.writePaths || checkout) && (targetTree.branch !== node.workRef || targetTree.dir !== node.workDir)) throw taskInputError('Resume in the assigned working tree and branch, or revise the plan.')
   const known = [...facts.artifacts, b.checkpointArtifact].filter(Boolean)
-  if (known.length && !known.includes(artifact)) throw new Error('Select a reviewed input or the saved checkpoint artifact.')
+  if (known.length && !known.includes(artifact)) throw taskInputError('Select a reviewed input or the saved checkpoint artifact.')
   if ((node.repository || node.workRef || node.baseRef || sourceTree.repo || targetTree.repo) &&
       (!targetTree.repo || sourceTree.repo !== targetTree.repo || targetTree.commit !== args.expectedCommit ||
        (Object.hasOwn(facts.commits, artifact) && targetTree.commit !== facts.commits[artifact]) ||
        (/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(artifact) && targetTree.commit !== artifact.toLowerCase())))
-    throw new Error('Verify the artifact commit and the target repository before recovery.')
-  if (sourceTree.root !== targetTree.root && sourceTree.changes) throw new Error('Preserve the original worktree changes before switching trees.')
+    throw taskInputError('Verify the artifact commit and the target repository before recovery.')
+  if (sourceTree.root !== targetTree.root && sourceTree.changes) throw taskInputError('Preserve the original worktree changes before switching trees.')
   const replacement = assignment(ownerId, old.plan)
   if (old.reviewBase) replacement.reviewBase = old.reviewBase
   if (checkout) replacement.workspace = checkout

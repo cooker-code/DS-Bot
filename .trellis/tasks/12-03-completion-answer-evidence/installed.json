@@ -1,0 +1,82 @@
+{
+  "observedAt": "2026-12-03T17:06:20.594513+08:00",
+  "candidate": "e11eaf4696354f7d64bceb9e48f05ea243e87369",
+  "profiles": [
+    {
+      "profile": "desktop",
+      "version": "0.3.10-local.54",
+      "filesCompared": 208,
+      "differences": []
+    },
+    {
+      "profile": "web",
+      "version": "0.3.10-local.54",
+      "filesCompared": 208,
+      "differences": []
+    }
+  ],
+  "runtimeLoading": "not_verified",
+  "taskAfterInstall": {
+    "status": "active",
+    "lifecycleRevision": 98,
+    "nextAction": {
+      "kind": "apply_user_answer",
+      "ready": false,
+      "reasons": [
+        "ANSWER_NOT_APPLIED"
+      ],
+      "questionIds": [
+        "472b4605-9074-4368-a2c4-5fbe2062ccd7"
+      ],
+      "issueIds": [],
+      "requirementsVersion": 2,
+      "planVersion": 1
+    },
+    "stages": {
+      "requirements": {
+        "state": "completed",
+        "completedAt": 1796193988580,
+        "completedBy": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+        "requirementsVersion": 2
+      },
+      "development": {
+        "state": "completed",
+        "completedAt": 1796283613429,
+        "receiptIds": [
+          "round:00b89d65-90ef-433e-b8ca-1d66aff04375"
+        ],
+        "itemIds": [
+          "1:1"
+        ]
+      },
+      "testing": {
+        "state": "completed",
+        "completedAt": 1796287314386,
+        "receiptIds": [
+          "round:137ce6f6-be78-4e45-9a62-6d016dd543a6"
+        ],
+        "itemIds": [
+          "1:2"
+        ]
+      },
+      "integration": {
+        "state": "not_applicable",
+        "reason": "本卡按功能分支固定候选交付，无合并、安装或发布范围，且没有已保存的Git集成授权。"
+      },
+      "overall": {
+        "state": "pending"
+      }
+    },
+    "validationProgress": [
+      {
+        "round": 3,
+        "checksComplete": true,
+        "cleaned": true,
+        "lastPassed": "验收3：任务卡同对象命名、展示筛选查询及定时/后台任务原义",
+        "passedCount": 3,
+        "submitted": true
+      }
+    ]
+  },
+  "restartByCodex": false
+}

@@ -1,0 +1,36 @@
+{
+  "version": "0.3.10-local.55",
+  "checks": {
+    "total": 50,
+    "passed": 48,
+    "failed": 2,
+    "upgradeRegressionPassed": 5,
+    "failures": "Existing schema publication mismatch / missing task_session_bindings in published design schema; same files and mismatch in parent360c06668, no schema modification in this patch"
+  },
+  "realBackupBefore": {
+    "read": "rejected",
+    "reason": "Project status conflicts with the saved rounds"
+  },
+  "realBackupAfter": {
+    "read": "ok",
+    "botCount": 14,
+    "groupCount": 3,
+    "targetStatus": "done",
+    "targetOverall": "completed",
+    "targetNextAction": "complete",
+    "originalBackupWrites": false
+  },
+  "disposableCopyStartupSaveReload": {
+    "passed": true,
+    "path": "read → advancePlanLifecycle(target) → write → read",
+    "temporaryPathRemoved": true
+  },
+  "staticChecks": {
+    "build": "passed, client.js/office.js unchanged",
+    "oxlint": "passed on records and final regression",
+    "diff": "passed",
+    "markdown": "required metadata present"
+  },
+  "dailyDatabaseWrites": false,
+  "runtimeReloadVerified": false
+}

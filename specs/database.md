@@ -1,15 +1,16 @@
 ---
 id: dsbot-database
-type: module-design
+type: "policy"
 status: draft
 title: 数据库、API 与持久化规范
-parent: dsbot-architecture
+parent: "dsbot-docs-standards"
+references: [dsbot-database-design, dsbot-database-tables]
 tags: [database, storage, api]
 ---
 
 # 数据库、API 与持久化规范
 
-本文维护团队持久化、数据库变更、业务 API 写入与离线维护的项目级规范。接口参数和逐动作字段表由 [ds-bot-doc](../.agents/skills/ds-bot-doc/SKILL.md) 维护；详细存储设计见[按群拆库](../docs/plans/2026-11-19-team-sqlite-storage.md)。
+本文维护团队持久化、数据库变更、业务 API 写入与离线维护的项目级规范。当前模型、ER 图、跨库逻辑关系和迁移边界见[数据库设计](database-design.md)，完整物理结构见[表与字段字典](database-tables.md)。接口参数和逐动作字段表由 [ds-bot-doc](../.agents/skills/ds-bot-doc/SKILL.md) 维护；原始存储取舍见[按群拆库设计](features/engineering/2026-11-19-team-sqlite-storage.md)。
 
 ## 存储实现与变更边界
 
@@ -37,7 +38,7 @@ tags: [database, storage, api]
 | 群、成员与项目 task | 通过目录中的 storage_key 打开 `state/rooms/<storage_key>/room.sqlite`，按 `rooms.room_id` 再核对。`room_members` 存成员次序；`room_member_settings` 存群内模型与目录覆盖。`tasks,task_rounds` 及计划、收件和恢复明细保存执行证据。群改名后使用原目录键。 |
 | SQLite 之外的内容 | 导入的技能和头像有实际文件；密钥由密钥存储管理；供应商模型配置、会话和定时任务分别使用 DSH 服务。群消息正文、附件、记忆正文、检索索引与统计有各自存储。数据库配置标记只证明已记录，操作者授权或实际运行要从相应服务核对。 |
 
-[字段映射](../ds-bot/src/host/team-storage/fields.js) · [建表及群库升级](../ds-bot/src/host/team-storage/split-schema.sql) · [按群拆库设计](../docs/plans/2026-11-19-team-sqlite-storage.md)
+[字段映射](../ds-bot/src/host/team-storage/fields.js) · [建表及群库升级](../ds-bot/src/host/team-storage/split-schema.sql) · [按群拆库设计](features/engineering/2026-11-19-team-sqlite-storage.md)
 
 ### 只读查询
 
@@ -94,6 +95,12 @@ def rehearse_intro(copy_root, bot_id, proposed_intro):
 ```
 
 
+## 生命周期状态索引升级兼容
+
+`tasks.status`的生命周期值是任务事实的派生索引，`shape_json.status`区分其投影版本。新写入的schemaVersion=1生命周期卡使用lifecyclePhase；其他项目卡保留reviewPhase及历史phase/derived的校验。读取不得把status列注入为生命周期完成事实。
+
+.53及之前的reviewPhase索引可能没有考虑已在已解决issue.decisions采用的答复。仅当旧列为active、当前有效事实派生done，且去掉已解决问题决定中questionIds的旧投影仍为active时，允许加载这一已知旧索引。采用事实、回执和人工验收要求保留不变；新lifecyclePhase索引及其他不一致仍拒绝。只读加载不改库，涉及该群事实变化的正常宿主required save才更新当前派生索引与标记；启动推进会更新完成阶段与修订号，无变化的空写不强制刷新所有群。跨版验证必须包含旧索引状态和真实只读快照读取，不能仅用新编码器生成夹具再往返。
+
 ## 任务解释的派生缓存
 
 插件 home 下 `task-explanations/<群与卡的 SHA-256>/<消息 key 与语言的 SHA-256>.json` 保存 `{messageKey,sourceHash,language,text,generatedAt}`。sourceHash 包含原文、说话人上下文、语言与规则版本；生成成功才原子替换，失败不保存。不参与任务状态、模型输入输出或 SQLite 修订。只读宿主可读有效缓存，生成受团队写锁约束。宿主停止后可仅删除此派生目录，下次点击重新生成，原消息不受影响。
@@ -108,3 +115,9 @@ def rehearse_intro(copy_root, bot_id, proposed_intro):
 发布分析、轮次与 delivery、交卷与 formalResults 都分别在同次保存中提交。投递和 Git 在事务外执行；成功后保存回执，重启恢复原义务并去重。存储失败必须恢复完整内存草稿，不能遗留已开工、已提交或已通知的假状态。历史卡只有 `reconcile_stage` 核实原 accepted round 与只读 Git 证明后才迁移，读取、父卡完成或旧 status=done 都不自动补齐阶段。
 
 角色目录库升级为 v2，群库升级为 v10，沿原事务升级。管理员仍以 rooms.admin_bot_id、任务助理仍以 projectAssistantId 为唯一任命；专业表不复制这两种身份。新群 memberRoles=[] 与未迁移的旧群须区分，显式空关系重启后不得回退全员专业权限。角色配置、问题和通知义务同次提交，Prompt 的 id/content 映射物理 prompt_id/body，协议 version 映射 protocol_version；跨库引用由业务层验证。旧阶段 receipt 不可改写，跨版本合法复用追加 adoption receipt；新需求不得自动 carry 旧轮次。
+
+## 正式任务会话的持久归属
+
+群库 v11 的 task_session_bindings 保存 task/Bot/purpose/work 与当前 Session、历史分段、来源、可信 checkpoint 和 transition。绑定预留、current 指针与相关 round/work 引用在原 required save/SQLite 事务下更新，网络创建与投递在事务外执行。创建结果不明保留 unknown 和可见问题，不以再次派工代替核实；旧在途工作按原持久路由继续。
+
+任务换段 marker 的 taskId/bindingId/operationId 与已领取输入 payload 在团队 state.switching 持久保存；清结前必须完成目标 flush。checkpoint 的公开覆盖按 surface-position 解释，operationSeqs 关联正式压缩事件；覆盖不代表消费。完整字段、唯一性及原形往返见 [task_session_bindings](database-tables.md#room-task_session_bindings)。当前没有安装或改写日用数据库。

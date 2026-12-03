@@ -11,6 +11,7 @@ import { memberSettings, setMemberSettings, teamSnapshot } from './team-storage/
 import { homeLock } from './home-lock.js'
 import { currentColor, headOf, normalize, unquote } from './text.js'
 import { AMBIGUOUS_OLD_ROUTES, legacyRoute } from './local-agents/engines.js'
+import { reconcileTaskSessions, taskSessionEntries } from './task-sessions.js'
 
 // A table read that sees only the keys the table holds itself. Ids that come from
 // outside (a request body, a tool argument, a name a model gives) go through this, so
@@ -493,18 +494,22 @@ export function install(rt) {
       // Apply a project command inside the existing writer queue. A failed
       // SQLite transaction must leave the same intake available for retry.
       const undo = mutate?.()
+      const undoBindings = reconcileTaskSessions(state)
       try {
         const next = snapshot ?? teamSnapshot(state)
+        reconcileTaskSessions(next)
         if (mutate) next.revision = state.revision + 1
         await storage.write(next, ensureLock)
         // Polling clients use the revision to skip unchanged reads. Publish it
         // only once the corresponding task changes have been applied and saved.
         if (mutate) state.revision = next.revision
       } catch (error) {
+        undoBindings()
         undo?.()
         throw error
       }
       seen = stamp()
+      indexSessions()
       rt.capabilitiesStateSaved?.()
       for (const listener of savedListeners) {
         try { listener() } catch (error) { warn('ds-bot: saved listener failed: %s', error) }
@@ -615,6 +620,19 @@ export function install(rt) {
         if (sid !== undefined) groupOwners.set(sid, { botId, roomId })
       }
     }
+    const taskOwners = new Map()
+    for (const { room, card, binding } of taskSessionEntries(state)) {
+      const owner = { botId: binding.botId, roomId: room.id, taskId: card.id, bindingId: binding.id }
+      const entries = [...(binding.parts ?? []).map(part => [part.sessionId, false]),
+        [binding.sessionId, binding.phase === 'ready'], [binding.transition?.toSessionId, false]]
+      for (const [sid, active] of entries) {
+        if (!sid) continue
+        if (taskOwners.has(sid) && taskOwners.get(sid) !== binding.id) throw new Error('Conflicting task session ownership.')
+        if (chatOwners.has(sid) || roomOwners.has(sid) || (pastOwners.has(sid) && pastOwners.get(sid).bindingId !== binding.id) || (groupOwners.has(sid) && groupOwners.get(sid).bindingId !== binding.id)) throw new Error('A task session cannot reuse an existing conversation.')
+        taskOwners.set(sid, binding.id)
+        ;(active ? groupOwners : pastOwners).set(sid, owner)
+      }
+    }
     // The agents module owns the DSH Agent session index, and tools.js re-syncs
     // the scoped tools with this ownership (drops Sessions that left, scopes
     // live Agents that joined); both install after this.
@@ -627,7 +645,7 @@ export function install(rt) {
   const selfOf = id => chatOwners.get(id) ?? groupOwners.get(id)?.botId ?? pastOwners.get(id)?.botId
   // A Session where the Bot speaks now, as opposed to an archived segment.
   const isBotSession = id => chatOwners.has(id) || groupOwners.has(id)
-  const groupSessionsOf = botId => Object.values(state.rooms).map(room => room.sessions?.[botId]).filter(Boolean)
+  const groupSessionsOf = botId => [...groupOwners].filter(([, owner]) => owner.botId === botId).map(([sessionId]) => sessionId)
   const dropGroupSession = (room, botId) => {
     if (room.memberDirs !== undefined) delete room.memberDirs[botId]
     const settings = { ...memberSettings(room) }

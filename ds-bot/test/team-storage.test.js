@@ -29,7 +29,7 @@ test('the installed schema and the proposed split schema both cover the legacy r
     assert.deepEqual(tables('main'), ['role_api_bindings', 'role_config_events', 'role_definitions', 'role_prompt_versions', 'room_catalog', 'team_state'])
     assert.deepEqual(tables('bot_base'), ['bots'])
     const groupTables = ['room_member_settings', 'room_members', 'room_todos', 'rooms', 'task_blocks', 'task_intakes', 'task_notes', 'task_rounds', 'tasks']
-    assert.deepEqual(tables('room'), [...groupTables, 'project_branches', 'project_inbox', 'task_plans', 'task_plan_nodes', 'task_plan_dependencies', 'task_round_plans', 'task_round_inputs', 'task_node_blocks', 'task_recovery_decisions', 'group_member_roles', 'role_config_events', 'task_role_snapshots'].sort())
+    assert.deepEqual(tables('room'), [...groupTables, 'project_branches', 'project_inbox', 'task_plans', 'task_plan_nodes', 'task_plan_dependencies', 'task_round_plans', 'task_round_inputs', 'task_node_blocks', 'task_recovery_decisions', 'group_member_roles', 'role_config_events', 'task_role_snapshots', 'task_session_bindings'].sort())
     assert.deepEqual(tables('installed'), ['bots', ...groupTables.filter(name => name !== 'room_member_settings'), 'team_state'])
 
     const knownKeys = schema => db.prepare(`SELECT entity, json_key FROM ${schema}.known_json_keys`).all().map(r => r.entity + '.' + r.json_key)

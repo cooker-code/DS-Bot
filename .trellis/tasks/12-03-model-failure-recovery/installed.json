@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-12-03T15:22:40.791425+08:00",
+  "profiles": [
+    {
+      "profile": "desktop",
+      "version": "0.3.10-local.53",
+      "filesCompared": 208,
+      "differences": []
+    },
+    {
+      "profile": "web",
+      "version": "0.3.10-local.53",
+      "filesCompared": 208,
+      "differences": []
+    }
+  ],
+  "runtime": {
+    "backendPid": 81774,
+    "startedAt": "Thu Dec  3 13:38:05 2026",
+    "version53Loaded": "not_verified",
+    "restartByCodex": false
+  }
+}

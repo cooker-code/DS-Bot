@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-guides-engineering-team"
+type: "trellis-spec"
+title: "工程团队的本地工具与交接"
+status: "draft"
+parent: "trellis-spec-guides"
+---
 # 工程团队的本地工具与交接
 
 先从群设置取得项目工作目录，再从 task 取得本次执行的工作树和候选版本。下列命令均在相应项目根目录执行。角色资料只描述岗位，目录、task 编号、索引和导览名称跟随项目。

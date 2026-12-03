@@ -1,0 +1,9 @@
+{
+  "id": "model-failure-recovery-20261203",
+  "name": "模型失败原轮续行与开发代码自测",
+  "status": "completed",
+  "completedAt": "2026-12-03",
+  "branch": "codex/fix-ae437c35-status-recovery",
+  "candidate": "272598996ff58022de29855455bbfab13fb63a14",
+  "notes": "实施、代码验证、独立审核及双profile安装已完成；运行加载待用户重启核实，原管理员功能验收仍未完成。"
+}

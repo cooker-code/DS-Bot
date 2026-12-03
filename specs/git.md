@@ -1,9 +1,9 @@
 ---
 id: dsbot-git-workflow
-type: module-design
+type: "policy"
 status: draft
 title: GIT：通用分支、工作树与合并规范
-parent: dsbot-architecture
+parent: "dsbot-docs-standards"
 tags: [git, workflow]
 ---
 
