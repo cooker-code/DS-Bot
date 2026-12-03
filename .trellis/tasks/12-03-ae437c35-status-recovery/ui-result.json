@@ -1,0 +1,4 @@
+{
+  "verified": "Real isolated DSH task detail shows lifecycle blocker and waiting condition",
+  "text": "阻塞\n需求输入到首次开工：0分4秒\nWrite lifecycle evidence\n\nSource logs require an authorized export\n\n等待条件: A read-only export"
+}

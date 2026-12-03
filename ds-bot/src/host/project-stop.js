@@ -20,6 +20,13 @@ async function activeExecutionSessions(rt, room, taskId) {
   // Session that may still be executing its old input.  Only a saved execution
   // binding is eligible; never infer a session from the owner or a queued round.
   const bindings = new Map()
+  const dedicated = new Set()
+  for (const binding of Object.values(card?.taskSessions ?? {})) {
+    for (const sessionId of [binding.sessionId, binding.transition?.toSessionId, ...(binding.parts ?? []).map(part => part.sessionId)].filter(Boolean)) {
+      dedicated.add(sessionId)
+      bindings.set(sessionId, new Set([binding.workId]))
+    }
+  }
   for (const round of card?.rounds ?? []) for (const sessionId of [round.executionSession, round.planNode?.session].filter(Boolean)) {
     const ids = bindings.get(sessionId) ?? new Set()
     if (round.dispatchId) ids.add(round.dispatchId)
@@ -38,6 +45,9 @@ async function activeExecutionSessions(rt, room, taskId) {
     // a live source explicitly shows it has moved to another task.
     if (agent && !liveForOtherTask && (!sharedRoomSessions.has(sessionId) || liveForThisRound)) {
       try {
+        if (dedicated.has(sessionId)) for (const list of [agent.inbox?.nextStep, agent.inbox?.nextTurn]) {
+          for (const message of [...(list ?? [])]) agent.inbox.remove(message.id)
+        }
         agent.cancel({ kind: 'hook', reason: 'ds-bot/project-task-stopped' })
         await agent.whenIdle?.()
       } catch { /* Re-resolve below; an unavailable session remains unconfirmed. */ }

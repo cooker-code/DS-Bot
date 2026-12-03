@@ -1,0 +1,121 @@
+{
+  "checked": [
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/prd.md",
+      "id": "dsbot-task-scoped-bot-sessions-20261202",
+      "links": 6,
+      "sha256": "ed477d3d847feb77cf18a98ea33ccf4a56fd0fc76dc63a5cad1871a9bf87e7dc"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/design.md",
+      "id": "dsbot-task-scoped-bot-sessions-design-20261202",
+      "links": 5,
+      "sha256": "625a65d44cfea203e1137cfee0c1903dcc3f339d692e604a5e927c11f4cc9de1"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/implement.md",
+      "id": "dsbot-task-scoped-bot-sessions-implementation-20261202",
+      "links": 5,
+      "sha256": "74683e5fd06e9d546ae3cf093dd3588b047a3eddda780bab8fb5eb0577a639d6"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/delivery-47.md",
+      "id": "dsbot-task-scoped-bot-sessions-delivery-47",
+      "links": 11,
+      "sha256": "6197e3070b498f9bfda7339cef6c210b3afd298018baf2debbf201b02239ea91"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/evidence/implementation-progress.md",
+      "id": "dsbot-task-sessions-implementation-progress-20261202",
+      "links": 3,
+      "sha256": "78cf410aa72df9b2536d1c5399f3d21cc34ec5b7f0247432a4506aaa9d5b5741"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/evidence/verification.md",
+      "id": "dsbot-task-sessions-verification-20261202",
+      "links": 1,
+      "sha256": "52205e453e5eeb126eb5379bfce835125cac6d1054a446409cd1588f6ae85195"
+    },
+    {
+      "file": ".trellis/tasks/12-02-task-scoped-bot-sessions/evidence/code-review.md",
+      "id": "dsbot-task-sessions-code-review-20261202",
+      "links": 0,
+      "sha256": "b623c30b4b3f2c9a394c3eef7a419ccce145e0b805e74b0e99dbe18e2e9bc1dd"
+    },
+    {
+      "file": "local-changelog.md",
+      "id": "dsbot-local-changelog",
+      "links": 16,
+      "sha256": "8441edef5e776fc52931ac02f36f4132b9d2e2bf677a810a4d59af0d171d33d5"
+    },
+    {
+      "file": "specs/features/tasks/2026-11-19-project-task-dispatch.md",
+      "id": "dsbot-project-task-dispatch",
+      "links": 19,
+      "sha256": "999af90adc68bdf065fa9ef820a2c6268135fb98e85970876f2dbeba03236cf6"
+    },
+    {
+      "file": "specs/features/context/2026-10-09-context-and-memory.md",
+      "id": "dsbot-design-context-and-memory",
+      "links": 13,
+      "sha256": "289288045acde7f44f25e93406a4f07846d6306ead1141d0eeceb3b2a6017c54"
+    },
+    {
+      "file": "specs/architecture.md",
+      "id": "dsbot-architecture",
+      "links": 24,
+      "sha256": "8c55d5e945390467784144b8d7a77def090261a9cb31b5b33ed65cf04f59bb71"
+    },
+    {
+      "file": "specs/code-structure.md",
+      "id": "dsbot-code-structure",
+      "links": 66,
+      "sha256": "f4a10be5486803411f72a87711ed3edbed0a4d352415227b2b2b041483ff2599"
+    },
+    {
+      "file": "specs/runtime-flows.md",
+      "id": "dsbot-runtime-flows",
+      "links": 32,
+      "sha256": "8e0ac9b92b01384b2844d816d8997178ef74a2ac62592e563d6c31e25155ce50"
+    },
+    {
+      "file": "specs/task-roles.md",
+      "id": "dsbot-task-roles",
+      "links": 17,
+      "sha256": "fe89ff0775375712fd84d5d0be126eed3f11d6e2fff605cafaff00a4b9e50c8a"
+    },
+    {
+      "file": "specs/database.md",
+      "id": "dsbot-database",
+      "links": 21,
+      "sha256": "f1ecc3f36579086a07a7399df5d66df4578f33ee63efec2b8a4098a06a8b4ded"
+    },
+    {
+      "file": "specs/database-tables.md",
+      "id": "dsbot-database-tables",
+      "links": 33,
+      "sha256": "fc9e362e817b9bea02f08ab8dd3756afb51034376c114ee200e930cc4335e1ec"
+    },
+    {
+      "file": ".agents/skills/ds-bot-doc/references/runtime-api.md",
+      "id": "dsbot-runtime-api",
+      "links": 13,
+      "sha256": "e8557061edc4301efd680f4dc6c59e6dac70231c79cf29c4687a6995d0d1b394"
+    },
+    {
+      "file": ".agents/skills/ds-bot-task-slicing/SKILL.md",
+      "id": "dsbot-source-agents-skills-ds-bot-task-slicing-skill",
+      "links": 0,
+      "sha256": "77cafa92225ad88ff41b96420d05d1aee64b97370bd310aa84c371bcae35169b"
+    },
+    {
+      "file": ".trellis/spec/backend/project-handoffs.md",
+      "id": "trellis-spec-project-handoffs",
+      "links": 6,
+      "sha256": "80564331fb6d48953a2aeaf91b271a896b9dcc37a4d70ac000f1e036b77f876b"
+    }
+  ],
+  "errors": [],
+  "existingLinkGaps": [],
+  "scope": "Real YAML parsing; changed-ID uniqueness, relation targets, parent cycles, local link targets and Markdown heading anchors. Historical long-form gaps are separately listed; semantics and diagram self-review remain separate."
+}

@@ -1,0 +1,327 @@
+[
+  {
+    "text": "DS Bot",
+    "label": "New session",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Open sidebar",
+    "title": ""
+  },
+  {
+    "text": "New Session⌥⌘N",
+    "label": "New session",
+    "title": ""
+  },
+  {
+    "text": "Plugins",
+    "label": "Plugins",
+    "title": ""
+  },
+  {
+    "text": "Automation tasks",
+    "label": "Automation tasks",
+    "title": ""
+  },
+  {
+    "text": "More",
+    "label": "More",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Account",
+    "title": ""
+  },
+  {
+    "text": "Task reliability smokeMemory updated",
+    "label": "View conversation details",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Search this group",
+    "title": "Search this group"
+  },
+  {
+    "text": "",
+    "label": "Copy",
+    "title": "Copy"
+  },
+  {
+    "text": "",
+    "label": "Reply",
+    "title": "Reply"
+  },
+  {
+    "text": "Called tools",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Edited final-regression.log+1-2,163Preview in sidebar",
+    "label": "View changes to ../../../.trellis/tasks/12-01-task-flow-reliability/evidence/final-regression.log",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Open Assistant's chat",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Add reaction",
+    "title": "Add reaction"
+  },
+  {
+    "text": "",
+    "label": "Reply",
+    "title": "Reply"
+  },
+  {
+    "text": "",
+    "label": "More message actions",
+    "title": "More"
+  },
+  {
+    "text": "Called tools",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Edited 2 files+2-0Preview in sidebar",
+    "label": "Review this turn’s changes in the sidebar",
+    "title": ""
+  },
+  {
+    "text": "../../../.trellis/tasks/12-01-task-flow-reliability/evidence/final-regression.log+2-0",
+    "label": "View changes to ../../../.trellis/tasks/12-01-task-flow-reliability/evidence/final-regression.log",
+    "title": ""
+  },
+  {
+    "text": "../../../.trellis/tasks/12-01-task-flow-reliability/evidence/ui/02-handoff-help.pngbinary",
+    "label": "View changes to ../../../.trellis/tasks/12-01-task-flow-reliability/evidence/ui/02-handoff-help.png",
+    "title": ""
+  },
+  {
+    "text": "Coder · On it… +1",
+    "label": "Coder · On it… +1",
+    "title": ""
+  },
+  {
+    "text": "Close",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Add files or run commands",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Add",
+    "title": "Add"
+  },
+  {
+    "text": "",
+    "label": "Dictate",
+    "title": "Dictate"
+  },
+  {
+    "text": "",
+    "label": "Start voice chat",
+    "title": "Voice chat"
+  },
+  {
+    "text": "",
+    "label": "Send message",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "New tab",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Split",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Exit fullscreen",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Collapse right sidebar",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Open sidebar",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Collapse sidebar",
+    "title": "Collapse sidebar"
+  },
+  {
+    "text": "",
+    "label": "Chief, Main Bot",
+    "title": "Chief"
+  },
+  {
+    "text": "",
+    "label": "Task reliability smoke",
+    "title": "Task reliability smoke"
+  },
+  {
+    "text": "",
+    "label": "Coder",
+    "title": "Coder"
+  },
+  {
+    "text": "",
+    "label": "Tester",
+    "title": "Tester"
+  },
+  {
+    "text": "",
+    "label": "Assistant",
+    "title": "Assistant"
+  },
+  {
+    "text": "",
+    "label": "New…",
+    "title": "New…"
+  },
+  {
+    "text": "",
+    "label": "Account",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Plugins",
+    "title": "Plugins"
+  },
+  {
+    "text": "",
+    "label": "Back to details",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Close details",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Copy task name",
+    "title": "Copy task name"
+  },
+  {
+    "text": "Raw text",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Markdown",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Copy",
+    "title": "Copy"
+  },
+  {
+    "text": "",
+    "label": "Search",
+    "title": "Search"
+  },
+  {
+    "text": "Raw text",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Markdown",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "Copy",
+    "title": "Copy"
+  },
+  {
+    "text": "",
+    "label": "Search",
+    "title": "Search"
+  },
+  {
+    "text": "",
+    "label": "About task handoffs",
+    "title": ""
+  },
+  {
+    "text": "",
+    "label": "1. User → Chief · User request",
+    "title": "1. User → Chief · User request"
+  },
+  {
+    "text": "",
+    "label": "2. Chief → Assistant · Management handoff",
+    "title": "2. Chief → Assistant · Management handoff"
+  },
+  {
+    "text": "",
+    "label": "3. Assistant → User · User question",
+    "title": "3. Assistant → User · User question"
+  },
+  {
+    "text": "",
+    "label": "4. User → Assistant · User answer",
+    "title": "4. User → Assistant · User answer"
+  },
+  {
+    "text": "",
+    "label": "5. Assistant → Coder · Dispatch",
+    "title": "5. Assistant → Coder · Dispatch"
+  },
+  {
+    "text": "",
+    "label": "6. Coder → Assistant · Result return · Submitted",
+    "title": "6. Coder → Assistant · Result return · Submitted"
+  },
+  {
+    "text": "",
+    "label": "Dispatch · Requirement v2 · Plan v1 · Node 1 Write lifecycle evidence · Round 1",
+    "title": ""
+  },
+  {
+    "text": "Stop task",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Edit",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Edit",
+    "label": null,
+    "title": ""
+  },
+  {
+    "text": "Start of reply",
+    "label": null,
+    "title": ""
+  }
+]

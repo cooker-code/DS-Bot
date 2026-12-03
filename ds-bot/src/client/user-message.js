@@ -248,6 +248,12 @@ export const USER_MESSAGE_CSS = `
    message width) through .bt-ustack, not the host's own cap. The fold control goes
    under the stack, at its right edge. */
 .bt-uhost{max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-end}
+/* The fold wrapper must give the host's percentage-sized quote previews a
+   definite width; shrink-to-fit lets a long quote push the bubble offscreen. */
+.bt-uhost>.bt-fold-body{align-self:stretch;min-width:0}
+.bt-uhost [data-message-bubble]{box-sizing:border-box}
+/* A native quote can stay a single line even when its source is long. */
+.bt-uhost[data-folded]>.bt-fold-body{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - min(40px,25%)),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - min(40px,25%)),transparent)}
 .bt-uhost [class*="_userStack"]{max-width:100%}
 .bt-uhost>.bt-fold{color:var(--bt-ink-3)}
 .bt-ucombined{max-width:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:7px 12px;background:var(--bt-user);color:var(--bt-user-ink);border-radius:18px}

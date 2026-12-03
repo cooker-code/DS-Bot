@@ -6,8 +6,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRuntime } from '../index.js'
 import { fakeContext } from './fake-ctx.js'
-import { setProjectQuestions, publicProjectQuestions, questionBlocksNode } from '../src/host/project-questions.js'
+import { setProjectQuestions as saveQuestions, publicProjectQuestions, questionBlocksNode } from '../src/host/project-questions.js'
 import { readSplitTeam } from '../src/host/team-storage/split.js'
+
+let requestSequence = 0
+const setProjectQuestions = (rt, room, card, args, actor) => saveQuestions(rt, room, card, { questionRequestId: 'fixture-question-' + ++requestSequence, ...args }, actor)
 
 const taskId = '192d54c8-8f7e-4a22-8b3a-6375dffed36b'
 const card = () => ({ id: taskId, title: 'Daily chat table', acceptance: 'Real table', intakes: [], rounds: [], plans: [{ version: 1, at: 1, by: 'b', nodes: [1, 2].map(no => ({ no, ownerId: 'c', title: 'Step ' + no, instructions: 'Inspect', deliverable: 'Evidence', acceptance: 'Checked', dependsOn: [] })) }] })
@@ -34,7 +37,7 @@ async function until(check) {
   assert.fail('Answer did not reach the original task coordinator')
 }
 
-test('focused questions persist individually, block only named nodes, and notify admin and assistant on the original card', async t => {
+test('focused questions persist individually, block only named nodes, and wake only the assistant on the original card', async t => {
   const { rt, room, home, received } = await start(t)
   const target = room.projectCards[taskId]
   setProjectQuestions(rt, room, target, { questions: [{ question: 'Which chat window?', options: [{ label: 'Course period' }, { label: 'All messages' }], nodes: [1] }, { question: 'History starts on which date?', nodes: [2] }] }, 'a')
@@ -47,7 +50,7 @@ test('focused questions persist individually, block only named nodes, and notify
   assert.equal(questionBlocksNode(target, 2), true)
   assert.ok(target.clarification)
   await until(() => { if (one.answer.error) assert.fail(one.answer.error); return one.answer.deliveredAt })
-  assert.deepEqual(received.map(item => item.id).sort(), ['ga', 'gb'])
+  assert.deepEqual(received.map(item => item.id).sort(), ['gb'])
   assert.ok(received.every(item => item.message.source.taskId === taskId))
   await rt.answerProjectQuestion({ roomId: 'r1', taskId, questionId: two.id, answer: { custom: '2026-01-01' } })
   await until(() => { if (two.answer.error) assert.fail(two.answer.error); return two.answer.deliveredAt })
@@ -65,13 +68,13 @@ test('duplicate, stale, cross-task and invalid answers cannot replace a saved de
   const args = { roomId: 'r1', taskId, questionId: target.questions[0].id, answer: { selected: ['A'] } }
   await Promise.all([rt.answerProjectQuestion(args), rt.answerProjectQuestion(args)])
   await until(() => target.questions[0].answer.deliveredAt)
-  assert.equal(received.length, 2)
+  assert.equal(received.length, 1)
   await assert.rejects(rt.answerProjectQuestion({ ...args, answer: { selected: ['B'] } }), /already answered/)
   await assert.rejects(rt.answerProjectQuestion({ ...args, taskId: 'another' }), /enabled task/)
   await assert.rejects(rt.answerProjectQuestion({ ...args, answer: { selected: ['Not offered'] } }), /listed answer/)
   setProjectQuestions(rt, room, target, { questions: [{ question: 'A new decision?' }] }, 'a')
   const old = target.questions.at(-1).id
-  setProjectQuestions(rt, room, target, { questions: [{ question: 'A replacement?' }] }, 'a')
+  setProjectQuestions(rt, room, target, { questionOperation: 'revise', questionId: old, reason: 'Correct the same question', questions: [{ question: 'A replacement?' }] }, 'a')
   await assert.rejects(rt.answerProjectQuestion({ ...args, questionId: old }), /no longer open/)
 })
 
@@ -88,7 +91,7 @@ test('an answer saved before shutdown is delivered after restart and private ori
   assert.ok(!JSON.stringify(publicProjectQuestions(target)).includes('private-chat'))
   const next = await open()
   await until(() => next.room.projectCards[taskId].questions[0].answer.deliveredAt)
-  assert.equal(received.length, 2)
+  assert.equal(received.length, 1)
   assert.equal(readSplitTeam(join(home, 'state')).rooms.r1.projectCards[taskId].questions[0].answer.text, 'A')
 })
 
@@ -122,7 +125,7 @@ test('coordinator changes to the card during delivery do not lose recipient rece
   let replaced = false
   rt.resolveAgent = async id => {
     const agent = await resolve(id)
-    if (id === 'ga' && !replaced) {
+    if (id === 'gb' && !replaced) {
       const followup = agent.followup
       agent.followup = message => { followup(message); room.projectCards[taskId] = structuredClone(room.projectCards[taskId]); replaced = true }
     }
@@ -130,6 +133,37 @@ test('coordinator changes to the card during delivery do not lose recipient rece
   }
   await rt.answerProjectQuestion({ roomId: 'r1', taskId, questionId: target.questions[0].id, answer: { custom: '2026-01-01' } })
   await until(() => room.projectCards[taskId].questions[0].answer.deliveredAt)
-  assert.equal(received.length, 2)
-  assert.equal(Object.keys(room.projectCards[taskId].questions[0].answer.deliveries).length, 2)
+  assert.equal(received.length, 1)
+  assert.equal(Object.keys(room.projectCards[taskId].questions[0].answer.deliveries).length, 1)
+})
+
+test('append, stable replay and explicit revision preserve other pending questions across storage', async t => {
+  const { rt, room, ctx, open } = await start(t)
+  let target = room.projectCards[taskId]
+  const environment = { questionRequestId: 'environment', questions: [{ question: 'Which environment?' }] }
+  setProjectQuestions(rt, room, target, environment, 'b')
+  setProjectQuestions(rt, room, target, { questionRequestId: 'contact', questions: [{ question: 'Who can export logs?' }] }, 'b')
+  assert.equal(target.questions.filter(question => !question.withdrawnAt).length, 2)
+  setProjectQuestions(rt, room, target, environment, 'b')
+  assert.equal(target.questions.length, 2)
+  const old = target.questions[0].id
+  setProjectQuestions(rt, room, target, { questionRequestId: 'revise-environment', questionOperation: 'revise', questionId: old, reason: 'Need the exact source instance', questions: [{ question: 'Which source instance?' }] }, 'b')
+  assert.equal(target.questions[1].withdrawnAt, undefined)
+  assert.equal(target.questions[2].supersedesQuestionId, old)
+  await rt.save({ required: true })
+  await ctx.dispose()
+  const next = await open()
+  target = next.room.projectCards[taskId]
+  setProjectQuestions(next.rt, next.room, target, environment, 'b')
+  assert.equal(target.questions.length, 3)
+  assert.throws(() => saveQuestions(next.rt, next.room, target, { questions: [{ question: 'No identity' }] }, 'b'), error => error.commitState === 'not_saved')
+  await assert.rejects(next.rt.answerProjectQuestion({ roomId: 'r1', taskId, questionId: old, answer: { custom: 'Late answer' } }), /no longer open/)
+})
+
+test('two independent appends inside the original transaction both survive', async t => {
+  const { rt, room } = await start(t)
+  await Promise.all(['environment', 'contact'].map(id => rt.save({ required: true, mutate() {
+    setProjectQuestions(rt, room, room.projectCards[taskId], { questionRequestId: id, questions: [{ question: id + '?' }] }, 'b')
+  } })))
+  assert.equal(room.projectCards[taskId].questions.filter(question => !question.withdrawnAt).length, 2)
 })

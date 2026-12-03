@@ -1,3 +1,5 @@
+import { resolveLifecycleIssue } from './project-lifecycle.js'
+import { formalResultNeedsCoordination } from './project-result-state.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { assistantId, requiresTaskAssistant } from './project-assistant.js'
 import { projectCardSummary, projectSources, projectImages, relatedTaskGuidance } from './project-tasks.js'
@@ -7,7 +9,9 @@ import { taskMessage } from '../shared/task-message.js'
 const RETRY_MS = 30_000
 
 function documentKey(card) {
-  return createHash('sha256').update(JSON.stringify([card.title, card.goal, card.acceptance])).digest('hex')
+  const values = [card.title, card.goal, card.acceptance]
+  if (card.contextRefs !== undefined) values.push(card.contextRefs)
+  return createHash('sha256').update(JSON.stringify(values)).digest('hex')
 }
 
 function sourceSequence(rt, room, card) {
@@ -80,7 +84,11 @@ export function install(rt) {
     if (inflight.has(record.id)) return inflight.get(record.id)
     const work = (async () => {
       if (rt.readOnly() !== undefined || stopped) throw new Error('This host cannot deliver project work.')
-      const sessionId = await rt.memberSession(room, record.toId)
+      const card = payload.taskId && room.projectCards?.[payload.taskId]
+      if (record.sessionRouting === 'task_binding' && !card?.taskSessions?.[record.sessionBindingId]) throw new Error('The saved task session binding is missing; inspect the original handoff.')
+      const sessionId = record.sessionRouting === 'task_binding'
+        ? await rt.taskCoordinationSession(room, card, record.toId, { create: true, workId: record.id })
+        : await rt.memberSession(room, record.toId)
       if (stopped) throw new Error('Project handoff recovery stopped.')
       const priorSessions = [...new Set([record.sessionId, sessionId, ...(room.segments?.[record.toId] ?? []).map(segment => typeof segment === 'string' ? segment : segment.sessionId)].filter(id => typeof id === 'string'))]
       let delivered = false
@@ -158,16 +166,19 @@ export function install(rt) {
         const previous = card.managementHandoff
         if (previous?.toId === toId && previous.sourceSeq === sourceSeq && previous.documentKey === key) { record = previous; return }
         card.managementHandoff = next
+        const undoBinding = rt.reserveTaskCoordination?.(room, card, toId, next)
         record = next
-        return () => { if (previous) card.managementHandoff = previous; else delete card.managementHandoff }
+        return () => { undoBinding?.(); if (previous) card.managementHandoff = previous; else delete card.managementHandoff }
       } })
     }
     const lines = projectSources(rt, room, card.intakes ?? [], card.id)
+    const related = rt.taskRelatedContext?.(room, card) ?? []
     const owners = room.members.filter(id => id !== room.admin && id !== toId).map(rt.botOf).filter(Boolean)
       .map(({ id, name, role }) => ({ id, name, role }))
     const text = [
       'The group admin delegated this existing card to you as its appointed task assistant. Read and continue this taskId in your session for this group. Do not create a new card or require routine user confirmation. If a plan or execution exists, preserve it and coordinate its continuation rather than dispatching it again.',
       relatedTaskGuidance,
+      ...(related.length ? ['Explicitly referenced related context (preserve these source identities): ' + JSON.stringify(related.map(({ seq, who, text }) => ({ roomId: room.id, seq, who, text })))] : []),
       'Requirement: ' + (card.goal ?? lines.map(line => taskMessage(line.text, room).body).join('\n\n')), 'Acceptance: ' + (card.acceptance ?? 'Not defined yet; the assistant must analyze v1 and publish v2 with acceptance criteria.'),
       'Eligible node owners: ' + JSON.stringify(owners),
       ...(card.lifecycle ? [
@@ -183,7 +194,7 @@ export function install(rt) {
     ].join('\n\n')
     try {
       await send(room, record, { taskId: card.id, projectActorId: room.admin, handoffText: [card.goal ?? lines.map(line => taskMessage(line.text, room).body).join('\n\n'), card.acceptance].join('\n\n'), role: 'request', audience: 'user',
-        text, images: projectImages(card, lines), files: lines.flatMap(line => line.files ?? []) })
+        text, images: projectImages(card, [...lines, ...related]), files: [...lines, ...related].flatMap(line => line.files ?? []) })
       return { delegated: true, taskId: card.id, assistantId: toId }
     } catch {
       return { delegated: false, taskId: card.id, ...handoffState(rt, room, card) }
@@ -195,6 +206,25 @@ export function install(rt) {
     for (const room of Object.values(rt.state.rooms)) {
       if (stopped) return
       if (!taskRoom(room) || !room.admin || !room.members.includes(room.admin)) continue
+      const coordinator = assistantId(room)
+      if (coordinator) for (const card of Object.values(room.projectCards ?? {})) {
+        if (!card.lifecycle || card.lifecycle.terminal) continue
+        if (card.lifecycle.issues.some(issue => issue.kind === 'assistant_missing' && issue.state !== 'resolved')) await rt.save({ required: true, mutate() {
+          if (rt.roomOf(room.id) !== room || assistantId(room) !== coordinator) return
+          const current = room.projectCards?.[card.id]
+          if (!current?.lifecycle) return
+          const before = structuredClone(current.lifecycle)
+          for (const issue of current.lifecycle.issues.filter(issue => issue.kind === 'assistant_missing' && issue.state !== 'resolved'))
+            resolveLifecycleIssue(current, { issueId: issue.id, decision: 'The saved group appointment now provides a legal coordinator.', resolved: true,
+              resolutionEvidence: 'Current group task assistant: ' + coordinator }, 'system')
+          return () => { current.lifecycle = before }
+        } })
+        const pendingIssue = card.lifecycle.issues.some(issue => issue.state !== 'resolved' && issue.notification && !issue.notification.viaFormalResultId &&
+          !issue.notification.deliveries?.[coordinator] && !(issue.notification.toId === coordinator && ['delivered', 'in_context'].includes(issue.notification.state)))
+        const pendingResult = Object.values(card.lifecycle.formalResults ?? {}).some(result => !result.coordinationDeliveries?.[coordinator] &&
+          formalResultNeedsCoordination(card, result, coordinator))
+        if (pendingIssue || pendingResult) rt.queueProjectAdvance?.(room.id, card.id)
+      }
       const rows = []
       for (const row of scanProjectHandoffs(rt, room)) {
         if (['delivered', 'clarify'].includes(row.status)) continue

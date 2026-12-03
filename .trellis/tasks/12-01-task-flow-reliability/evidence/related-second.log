@@ -1,0 +1,1646 @@
+
+> ds-bot@0.3.10-local.45 test
+> node scripts/test-files.mjs test/group-work.test.js test/project-handoffs.test.js test/project-progress.test.js test/project-execution.test.js test/project-lifecycle-receipts.test.js test/task-role-plugins.test.js test/local-agents.test.js
+
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1075:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ a message_bot dispatch can submit its original round after delegated evidence returns (406.055ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1075:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ a message_bot dispatch can block its original round after delegated evidence returns (153.216292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ formal submit wakes each coordinator once after the owner finishes (210.854125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ formal block wakes each coordinator once after the owner finishes (196.141458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ formal final wakes each coordinator once after the owner finishes (181.924542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: saved task action has pending delivery: Coordination notification was not enqueued
+at rt.deliver (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:205:67)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-assistant.js:33:60
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
+at async Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
+at async projectNotice (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-assistant.js:33:18)
+at async notify (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:841:20)
+at async notifyProjectChange (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:875:5)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:805:202)
+✖ formal notice-failure wakes each coordinator once after the owner finishes (183.848125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ work past the grace lets the round go on, and the member that asked answers the result (103.132125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ message_bot from a group to one of its members calls it there, as "@Name" would (91.831208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ a group Session made before the member's level applied gets it on the next sync (51.56175ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✔ a member's group Session runs on the member's model and thinking level (69.641209ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ message_bot from a member the round moved on from calls the other member in a round of its own (79.456333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ message_bot from a group does not reach a Bot outside it (40.885459ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ a Bot display post leaves message_bot available for an explicit delegation (51.100583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ read_group_chat shows a Bot named "User" apart from the user (42.513958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ read_group_chat reads textless events among messages and keeps seq reads consistent (41.359708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ late work whose result went out as a step line still tells the member that asked, which answers it (108.95375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ late work the user asked for directly ends without a post once its result is out (78.706ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ replies a post waits for are work handed on: the answer to the Bot that asked waits for them and carries them (101.236375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ replies that arrive after the wait for a group was given up come back marked late (100.822959ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: db needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a report-back post a Bot wrote from another group comes back to that conversation (86.455208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member called while still at earlier work lets the round go on at once (51.084083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ a steered group call keeps the later caller when the earlier work ends (76.617417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a quick team tool does not let the round go on (59.618167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a PTC program that runs only team tools does not let the round go on (54.8185ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ work inside a PTC program lets the round go on after the grace (52.252875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ work the user asked for is left for the user to read (66.175333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ late Bot results with @ remain display text and do not call members (66.841917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a display post during a running round is logged at once without calling its mentions (#663) (67.945917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ a post during a running round with report_back gets the replies of the members it called (79.047458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a late reply during a running round is logged as display and does not call its @ text (118.106042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ a member stopped during a running round is logged at once and not repeated (70.785334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a Main Bot outside the group display-posts into its running round without waking its admin (85.594125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ a long Bot display post keeps a mention past the preview without calling it (51.162375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a long Bot display post keeps an opening mention visible without calling it (68.356541ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ an ordinary member's long display post keeps the member it names past the preview (46.523083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ an ordinary member's long post that names nobody still calls nobody (51.925125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ an ordinary member's long @all past the preview still calls nobody (51.12875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a long post does not call a name that sits in code past the preview (47.28025ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a long Bot @all past the preview remains display text without calling members (51.974917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a Bot post between the preview and the file limit keeps mentions without calling them (64.102416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a plain Bot post between the preview and the file limit does not call members in turn (58.225083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a Bot display post with no round running keeps its mention visible without calling it (48.907166ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ an ordinary member posts into its group from its own chat; nobody answers (54.694708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a member display post that names a member does not call it (51.004208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a post from a Bot with brackets in its name reaches the group and its member unchanged (61.051416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a member post that names only itself calls nobody (55.294125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a member post with @all calls nobody (56.705334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ a member post that names nobody is rejected with report_back (45.082625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member post during a running round is logged at once and calls nobody next (66.090083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a member post that calls nobody does not pick the speakers over a user message (60.818ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ a member cannot post into a group it is not in (61.85275ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a reply to a message a group Session sent comes back there, and its turn posts in the group (50.003708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ the user stops a member's work in a group, and the group shows it (57.536583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ one press stops the group's round and every member at work there, and nothing elsewhere (73.365625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: stopping work in Ops failed: cancel failed
+at host.agentOf.cancel (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:1142:45)
+at stopMemberWork (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:2415:13)
+at async attempt (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:2436:16)
+at async Object.stopRoomWork (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:2446:50)
+at async handle (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:860:23)
+at async Object.fetch (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:1300:22)
+at async Object.call (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:96:46)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:1143:19)
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a member that cannot be stopped leaves the others stopped and reports the failure (44.892375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a subagent whose interrupt throws is still cancelled, and so is the member (46.517708ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ stopping a member stops its subagents and leaves Sessions forked from it alone (38.840375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: stopping a turn of the round in Ops failed: cancel failed
+at host.agentOf.cancel (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:1190:45)
+at Object.stopRoomTurn (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/turns.js:400:13)
+✔ a stopped round warns when a member turn cannot be stopped (52.362792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ members still at work show in the team view and in the prompts of the others (69.400583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group delivery to Writer failed: the session log could not be written
+at host.ctx.sessions.flush (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:1221:13)
+at deliver (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/delivery.js:178:30)
+at async rt.deliver (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/resume.js:193:14)
+at async roomTurn (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:954:7)
+at async memberTurn (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:1441:19)
+✔ a member whose delivery failed sees the round it missed in its next prompt (97.008041ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-56BzhA/ledger'
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ room-progress answers for any part of the group's own Session (53.487ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-NKX9e7/ledger'
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ what a member writes while it works shows in the round at once, and its @ calls members (83.311375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member whose every message went out while it worked counts as posted, not passed (66.169167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member's messages carry how long its turn ran (66.183042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ after the round went on, lines a member writes close together reach the group as one message; only the result is answered (84.628375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a stream step with @ after the round went on is displayed without starting work (57.542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ a step joins a round that is running in the group (62.557917ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a turn that a finished background job starts in a group Session posts to the group (50.132125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a fresh part's opening line stays out of the group (49.290792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ a private message to a group Session is answered privately, without steps in the group (50.365125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ the team view says what a member is doing in the call's own words (48.41825ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ the team view says when each Session's running turn began, for the clock at its tail (42.233084ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ deleting a working Bot clears its activity and tells the Bots waiting for its reply (52.193333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ in-round tool work that finishes before the grace without @Caller still wakes the caller (#619) (82.767167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a caller still in its own turn answers the batch result after that turn (#872) (84.516459ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member's reply to the user that asks for a confirmation does not call the admin (#872) (61.667834ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ parallel batch barrier posts each late reply at once and wakes the caller once when all finish (123.284833ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member that only promises to start working without calling a tool gets one continuation turn (#469) (74.43975ms)
+✔ done work is no promise, and a plan of several sentences still is (#872) (0.123833ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member that passes on the promise retry is posted once (#872) (120.483958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a late member that passes on the promise retry still hands the work back (#872) (88.55075ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ consecutive 0-tool ack ping-pong relays pause after 2 turns and go on only when the user writes (129.713375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a group member with a running DSH subagent stays working and stop-room-work interrupts the subagent (#701) (67.930333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a failed child reaches the group once on the open anchor without synthesizing a round when its notice comes first (#973) (81.9985ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a failed child reaches the group once on the open anchor without synthesizing a round when its notice comes last (#973) (84.390958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a failure known only from its settlement notice still shows in the group (error, #973) (79.987875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a failure known only from its settlement notice still shows in the group (max-tokens, #973) (90.836ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ a child that runs again after settling gets its own failure row, and read-only hosts stay untouched (#973) (62.564083ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a helper failure in a running round preserves the idle guard, does not mark the member failed, and stays one event (63.593041ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ approval keeps a member inside its parallel batch until all results arrive (104.387334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ stopping a group before its callee starts clears the pending batch (69.453125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member two Bots called wakes each of them for its own call when it finishes in the round (107.882375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a member two Bots called wakes each of them for its own call when it finishes after the round went on (160.615042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a late pass inside a parallel batch posts its change line quietly (106.780041ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-AWQKcW/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch wake names who finished and carries a result that rolled out of the lines before the round (222.490416ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-5zAg9y/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch wake does not repeat a result that its prompt shows anyway (128.087708ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-nl2DIr/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch wake reads a result that left the room's log from the group's own log (111.465292ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-pctq6C/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch wake names the message of a result it cannot read (114.599958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch wake brings the images and files of a result line along (112.440833ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-2hwFX8/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a member three Bots called answers each call in a turn of its own and wakes each caller once (157.677333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: a needs the team tools but its Agent cannot register them yet
+✔ a batch that takes over from an emptied one keeps its finished work (117.952333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch whose last member fails wakes the caller with the results of the others (114.620458ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-Cb3v53/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a result posted early is taken in after its batch finished, and the wake still carries it (110.968125ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-YNAY86/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a wake reads a long result that left the room's log whole (116.486209ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-1026CL/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ work a member does after it gave up its place in the round still counts for its batch (91.991709ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ tool work done for one Bot's call does not count as work for another Bot's call to the same member (118.415084ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a batch wake says which member finished with no closing message of its own (114.91675ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a reply announcing work with nothing running is marked, with its missing linked file (#977) (66.3705ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ work that did run, a peer handoff and an existing file in a spaced folder carry no marker (#977) (96.857125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a relative file link is checked in the group folder (#977) (62.948291ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a relative file link is checked in the member's own folder (#977) (59.089333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a late reply and post_to_group keep missing-file claims when opening a group round (53.748666ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a late pass that changed files posts its completion line (56.181583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a late pass that changed nothing posts nothing (41.97525ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ the first completed member of a parallel batch keeps its file claim (74.094417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a call batch is saved with the team while its member works (81.812291ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ after a restart a batch whose last member is gone wakes the caller with the results it has (63.609459ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ after a restart a batch nobody finished is dropped without waking anyone (45.818334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ the relay call returns at once and the round goes on without it (60.18275ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ a message sent while a round runs joins it, and the rows after it show under it (69.008542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a post waiting for the next round does not start one after the user stops the group (68.990666ms)
+[ds-bot] ds-bot: a record of group-r1 was not written: ENOENT: no such file or directory, mkdir '/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-work-jx2Bnb/ledger'
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ a message that comes in while a round finishes waits for it, and no two rounds run (70.866167ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ two calls that start at the same seq each show only their own rows (45.8305ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ the rows of the newest call say whether the group is still at work (59.746625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ after a restart a batch whose finished member was renamed still wakes the caller (54.610459ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ after a restart a member whose pick-up is still queued keeps its batch waiting (43.244292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ stopping a group while its round finishes starts nothing afterwards (72.249625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Save a changed requirement with a new plan version.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:965:17)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ clarified requirements retain user v1 and advance independently of plan-only revisions (123.418042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a late group member network failure is visible under its own task (42.647542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: c needs the team tools but its Agent cannot register them yet
+✔ a timeout from each assigned Bot is reported on its own card in the group (61.867333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a group manager failure exposes its sanitized cause once on the original group request (96.325375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+✔ only the dispatched owner turn exposes its failure on a card with no public reply yet (117.343125ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group-part-2 needs the team tools but its Agent cannot register them yet
+✔ Z site clarification creates one durable card and an explicit supplement reuses it (152.094791ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Pick a qualified executing Bot from this group; management and execution require separate contexts.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at checkOwner (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:20:129)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1051:9)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Use the manager chat handling the original group intake.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1030:96)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This intake was already assigned with different details. Read card 8ce2e30e-63ec-49e1-b82a-b4138cf51c2b.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1047:17)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Read the current card round.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1064:36)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ an in-flight phase-one manager assignment retains its original handoff, attachments and callbacks after upgrade (213.491334ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: da needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: db needs the team tools but its Agent cannot register them yet
+✔ the same worker receives each project dispatch in the assigning group (1003.306583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a user-appointed assistant handles one intake, dispatch and review while the admin stays available (273.405583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: lifecycle result reminder failed: The Bot team cannot be saved after this host stopped.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:458:51)
+at Object.lifecycleTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-progress.js:233:16)
+at lifecycleTurnEnd (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-execution.js:34:30)
+at Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/turns.js:1255:107)
+at process.processImmediate (node:internal/timers:574:21)
+✔ appointing an assistant automatically finds an accepted unassigned card and starts its original work (246.828ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ failed assistant delivery preserves the original document and the admin can retry without the original intake turn (137.326833ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ changing the assistant during capability loading cannot enqueue to the old recipient (84.14725ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: unassigned project notification failed: The group admin changed before recovery notification.
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-handoffs.js:106:74
+at async send (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-handoffs.js:132:18)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-handoffs.js:246:9
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3291:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ changing the admin during recovery capability loading does not notify the old admin (88.488833ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ a revised handoff supersedes the old document before it can enter the assistant inbox (74.132666ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: state write failed: Choose two existing project cards in this group.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:898:13)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Related tasks cannot form a cycle.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:901:32)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ the planner can relate existing cards without moving their history or execution (50.254583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ the admin can link two selected cards from the user message with an assistant appointed (65.687416ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ an unquoted instruction to associate two named cards consumes its receipt on the child (76.647209ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ mentioning a blocked project card continues its intake and delegates only to its assistant (161.550959ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Pick a qualified executing Bot from this group; management and execution require separate contexts.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at checkOwner (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:20:129)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:155:5
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+✔ a project manager answers the original group input once before planning, without waking the workers (106.395792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ a first answer to a drained intake reaches the group session without starting work or duplicating on retry (89.863792ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a manager can explain why a group question was answered as chat without attaching it to an unrelated card (138.851084ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a bare manager mention asks for the preceding user question without opening or changing a task (122.570458ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a manager mention with no previous question is a greeting, while an attachment is a new intake (100.493417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a reminder after upgrading skips an older bare mention and preserves the original chat decision (107.824417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a card-addressed question and a bare mention in one relay reach the admin in the same group round (91.447292ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ three bound image intakes reach the group manager while unrelated group work is still running (123.6915ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: could not read image undefined: no vision model is available
+at readImage (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/images.js:93:36)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/images.js:164:23
+at async Promise.all (index 0)
+at async appendToRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:1675:38)
+at async joinRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:1642:7)
+at async execute (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/groups.js:1988:41)
+✔ card A gets its quoted image while card B waits and a fresh intake reaches the group manager (154.338208ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: b needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+✔ project dispatch validates the card before sending and never merges unread different cards (49.618417ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: r1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a saved task queue resumes without mixing pending cards on startup (106.002042ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a card supplement can pass an unrelated buffered user message (108.520875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Each dependency must name a distinct earlier node in this plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:158:82
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: state write failed: Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:410:38)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1004:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:410:38)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1004:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: That round already has a different approved artifact.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:432:46)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1026:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1075:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Approve a submitted round of this node in the current plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:429:127)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1026:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Read the current plan version before dispatch.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:402:44)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1004:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:410:38)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1004:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ a picture intake releases two independent node rounds only after approval of their shared input (3564.393958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Nodes 1 and 2 have overlapping write paths. Add a dependency or divide the files.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at checkParallelScopes (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:109:68)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:235:3)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Use the same task worktree and branch for every Git step.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:234:11)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Supply workspaceReason to explain this Git workspace choice to the user.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:227:78)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This group requires workspaceMode=worktree for new Git plans.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:226:67)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Another dispatched node owns overlapping files in this working tree. Wait for its delivery, revise the paths, or use a separate worktree.
+at reserveNodePaths (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-branches.js:517:15)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1005:9)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ the Main Bot prepares Git assignments and reserves disjoint files across cards (8617.075875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The original execution or candidate folder changed. Inspect the worktrees again.
+at Object.validate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:178:139)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:235:16)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:939:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Inspect the stopped execution and current worktrees before recovery.
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:237:76)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:939:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Inspect the stopped execution and current worktrees before recovery.
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:237:76)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:939:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Verify the artifact commit and the target repository before recovery.
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:251:11)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:939:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This round already has a different recovery decision.
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:232:187)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:939:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1075:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Approve a submitted round of this node in the current plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:429:127)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1026:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ interrupted picture task hands its checkpoint to one successor; a delayed receipt stays with the retired round (1012.499625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ same-owner recovery keeps its checkpoint through another interruption and enforces the designated tester (199.429375ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Pick a qualified executing Bot from this group; management and execution require separate contexts.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at checkOwner (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:20:129)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:155:5
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✖ an intake has one phase through pickup, scoped clarification, dispatch and optional final acceptance (140.274958ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ loading a submitted plan finishes ordinary work and opens one decision for explicit sign-off (57.304542ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: state write failed: A task sequence cannot form a cycle.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at setPredecessor (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:33:33)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:541:13)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ withdrawing final sign-off completes the plan independently of its follow-up (53.8285ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ loading a completed primary task closes existing descendants and preserves completion after deleting it (51.675667ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: This artifact requires the requested human decision. Revise the plan for returned work.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1020:17)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This acceptance request is no longer current.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1157:65)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: This artifact requires the requested human decision. Revise the plan for returned work.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1020:17)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ returned acceptance goes to the manager and an old request cannot approve the revision (111.471583ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+✔ a task checkout selection binds future dispatches and preserves already dispatched work (1831.2855ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ a legacy task uses one dispatched checkout for pending steps, even if the plan omitted its branch (396.127625ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Supply the independently verifiable outcome for this new task (up to 4000 characters).
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at field (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:15:79)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:88:44)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: The plan changed. Reopen the task.
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:498:86)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Revise the plan to change constraints after dispatch.
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/channel.js:500:63)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ accepted work, plan controls and group task diagnostics share the durable card (114.970833ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+✔ an explicit group skip is distinguishable from a literal PASS message and records the called member (79.116875ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ legacy assistant migration respects explicit settings and never reinterprets later notices (64.072084ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Keep feature validation on the feature branch. Plan an independent read-only test and arrange integration separately.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:182:37
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Keep feature validation on the feature branch. Plan an independent read-only test and arrange integration separately.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:182:37
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:977:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ a delegated feature candidate returns with feedback then integrates the retested commit into dev (5469.973333ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Another dispatched node owns overlapping files in this working tree. Wait for its delivery, revise the paths, or use a separate worktree.
+at reserveNodePaths (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-branches.js:517:15)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1005:9)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Record the completed checks before submitting validation.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at recordCleanup (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:48:63)
+at validationReceipt (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:56:3)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1124:43)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: Supply the verified cleanup result (up to 2000 characters).
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at field (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:15:79)
+at recordCleanup (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:49:19)
+at validationReceipt (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:56:3)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1124:43)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: The test candidate is already bound to this round.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at validationReceipt (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:55:79)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1124:43)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This round already has a different cleanup result.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at recordCleanup (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:50:67)
+at validationReceipt (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-validation.js:56:3)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1124:43)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:736:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:54:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: delegated result remains queued: The Bot team cannot be saved after this host stopped.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:458:51)
+at send (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/work-protocol.js:82:14)
+at async drainOutbox (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/work-lifecycle.js:105:9)
+at async file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/work-lifecycle.js:135:7
+✔ editing an active project card wakes its coordinator and reclaims the stopped writer in the revised plan (2311.73225ms)
+[ds-bot] ds-bot: could not check group Session workspaces: TypeError: ctx.workspaceRegistry.list is not a function or its return value is not iterable
+at rt.repairGroupWorkspaces (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/folders.js:47:51)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
+✔ a bounded batch returns the same scoped history as individual reads and rejects malformed ranges (66.456ms)
+✔ session-title and compaction stay deterministic, no CLI is started (1.555125ms)
+✔ a first turn replays the conversation, a later one sends only the delta (45.327584ms)
+✔ each DS Bot Session maps to its own CLI session (39.358ms)
+✔ the MCP bridge suspends the turn and the next stream answers it (60.183625ms)
+✔ queued calls finish later streams (57.984584ms)
+✔ a permission prompt bridges to approve_agent_action and fails closed (34.923125ms)
+✔ a call to the dsbot server is allowed once without asking; other servers still ask (59.341125ms)
+✔ a permission answer that is not the structured allow fails closed (37.097417ms)
+✔ a denied answer rejects the agent's action (35.022417ms)
+✔ abort cancels the turn and the pending calls (302.950542ms)
+✔ acp: a stalled prompt fails instead of ending normally or being replayed (75.280541ms)
+✔ acp: tool output without a label or status change keeps the turn alive (47.702375ms)
+✔ acp: a stall after approval leaves the queued follow-up for explicit retry (92.114ms)
+✔ acp: a queued follow-up without instructions does not undo compaction invalidation (37.754875ms)
+✔ acp: a forgotten stalled prompt releases its RPC without closing a shared peer (47.119792ms)
+✔ acp: a stopped prompt cannot fail or finish the following turns (66.89175ms)
+▶ acp: a missing cancel acknowledgement cannot freeze subsequent turns
+  ✔ no reply (60.521334ms)
+  ✔ late reply is ignored (59.682542ms)
+✔ acp: a missing cancel acknowledgement cannot freeze subsequent turns (120.691083ms)
+✔ acp: Stop interrupts a new prompt waiting for a missing cancel acknowledgement (37.707458ms)
+▶ after Stop the next turn receives its first text or permission event
+  ✔ text (0.66975ms)
+  ✔ permission (0.328417ms)
+✔ after Stop the next turn receives its first text or permission event (1.1835ms)
+▶ acp: cancelled wire replies and notices are isolated until the next prompt
+  ✔ late success (0.968791ms)
+  ✔ late error (0.48775ms)
+✔ acp: cancelled wire replies and notices are isolated until the next prompt (1.6645ms)
+✔ env sanitization drops agent and key variables (0.267875ms)
+✔ env sanitization matches the explicit denylist and host prefixes case-insensitively (0.208333ms)
+✔ agent env PATH includes the folders CLIs are found in (0.566958ms)
+✔ custom agent validation (0.272958ms)
+✔ routes and modes (0.057541ms)
+✔ acp: a resumed session that lists no modes keeps the ones its CLI listed (42.307458ms)
+✔ acp: full access allows and read-only refuses a change without a card (78.43575ms)
+✔ devin: a call to the dsbot server is allowed once without asking; other servers still ask (84.012625ms)
+✔ acp: a dsbot call with no one-time allow still asks (50.692041ms)
+✔ acp: the preset picks among the modes the session lists (113.19475ms)
+✔ a changed permission preset reopens the local agent for the next turn (70.676291ms)
+✔ codex: a changed permission preset resumes the thread with the new sandbox and approval (71.047542ms)
+✔ probeModels reports the probe session's model options plus CLI default (34.336834ms)
+✔ codex app-server: thread per session, models from model/list (70.53575ms)
+✔ Codex summary chunks reach the adapter reasoning stream exactly once (34.944875ms)
+✔ Codex accepts only the selected copy of each team skill in the shared workspace (1.637666ms)
+✔ Codex skill changes start with a clean native catalog in the same DS Bot conversation (0.287459ms)
+✔ codex app-server: thread start and resume send the fields Codex reads (196.525417ms)
+✔ codex: a thread opens with the permission preset, instructions and tool server it reads (35.747625ms)
+✔ codex: the chosen thinking level reaches the turn (69.061041ms)
+✔ the catalog carries the thinking levels a codex model serves (36.547042ms)
+✔ an engine without levels reports none (0.146042ms)
+✔ codex app-server: approves tool calls on DS Bot's own MCP server, refuses others (103.578792ms)
+✔ claude stream-json: thinking, activity line, usage (33.29275ms)
+✔ a write to a CLI that has exited does not throw out of DS Bot (206.135375ms)
+✔ a CLI that cannot start fails its probe as a typed error, not the host (1.546583ms)
+✔ claude: another model restarts only that conversation's process, with its new tool server (100.795ms)
+✔ claude: a CLI that sends init only after the first prompt still starts (32.417458ms)
+✔ claude: the session id from init is saved and the next host resumes it (69.196792ms)
+✔ claude: a prompt written as the CLI dies becomes a typed error (32.12875ms)
+✔ claude: a failed resume keeps the saved session id (121.957833ms)
+✔ claude: a saved conversation the CLI no longer has starts over with the history (70.702584ms)
+✔ claude: print mode asks DS Bot for permission and lets team tools through (33.328792ms)
+✔ claude: a retry after a pre-init exit starts a new CLI (68.058875ms)
+✔ claude: the retry replays the input the dead CLI never read (73.228958ms)
+✔ claude: the retry flow replays the unanswered message (73.154333ms)
+✔ claude: an explicit retry includes the message from a pre-init stall (76.976417ms)
+✔ claude: a host restart after a failed start still replays the unread input (64.660667ms)
+✔ acp: a reopen after the process exits sends only the new input (124.044458ms)
+✔ codex: a resume after the process exits still delivers the reply text (122.754958ms)
+✔ MCP: bad token gets 401, tools/list flattens schemas (10.866792ms)
+✔ the adapter's MCP server lists the current turn's tools (#1061) (4.0295ms)
+✔ flattenSchema removes unions, refs and const (0.094417ms)
+✔ a running turn of a local-agent part is not checked before its steps (11.903791ms)
+✔ a manual local-agent session starts without sending earlier messages (0.621375ms)
+✔ an open-ended request outlives the default deadline (90.688625ms)
+✔ an aborted JSON-RPC request is removed and its late reply is ignored (0.219708ms)
+✔ codex app-server: an answer whose turn already ended starts a new turn (137.3395ms)
+✔ codex app-server: a steer refused while the turn ends still gets a turn of its own (35.894166ms)
+✔ codex app-server: text answering a bridged call after the turn ended starts one (34.194458ms)
+✔ codex app-server: a late notice for an earlier turn keeps the running turn steerable (33.12725ms)
+✔ codex app-server: the approval answer rides along with runtime context in the new turn (34.69375ms)
+✔ codex app-server: a steer names the turn it steers, and a finished turn cannot be steered (31.818667ms)
+✔ Codex completion in the same JSON-RPC batch cannot resurrect a live turn (0.143583ms)
+✔ a late ACP decision discards old output and drains a continuation that asks again (84.029208ms)
+✔ replacing a completed Codex turn retains another queued approval (90.358708ms)
+✔ antigravity route, badge, avatar, modes, sign-in hint, and env stripping (43.265459ms)
+✔ acp tries HTTP MCP when mcpCapabilities is omitted (#1073), bridges stdio MCP when HTTP is unsupported/rejected, and falls back to plain on total rejection (#1463) (418.177459ms)
+✔ LoopbackMcp answers JSON-RPC notifications with 202 and an empty body (3.889208ms)
+✔ acp exposes per-model thought_level efforts, maps Antigravity presets, and switches/restores them per turn (229.743291ms)
+✔ cwdPerProcess isolates ACP child cwd per folder, shares within a folder, and closes probe workers (120.975875ms)
+✔ every built-in CLI in ENGINES has valid metadata, badge, valid ink, avatar, and mode mapping (0.49075ms)
+✔ AcpEngine.ensure deduplicates concurrent startups and cleans up after failed initialize (66.220583ms)
+✔ ownToolCall auto-approves generic mcp__dsbot__ and dsbot: calls without leaking to unrelated names (62.98925ms)
+✔ ClaudeEngine can_use_tool deny sends required message string (#1539) (33.591125ms)
+✔ stdioBridgePath extracts .asar bridges into a private directory and leaves unpacked files alone (2.147625ms)
+✔ ACP session/load falls back to stdio or plain sessions without dropping cliSessionId (161.426083ms)
+✔ clearing reasoningEffort restores ACP thought_level after session/load and Host restart (224.005125ms)
+✔ legacy ACP agents switch models via session/set_model and fail on unknown models (103.541208ms)
+✔ switching ACP models resets effort tracking cleanly and ignores unapplied efforts (72.058208ms)
+✔ ACP compaction clears persisted effort so Host restart reapplies reasoningEffort cleanly (125.379959ms)
+✔ resuming an ACP session keeps its saved defaultEffort over another workspace default for the same model (82.047792ms)
+✔ codex receives image blocks on first replay turn, delta turn, and image-only turns (45.370333ms)
+✔ claude receives Anthropic base64 image blocks for text+image and image-only turns (37.075208ms)
+✔ ClaudeEngine.steer unwraps block arrays and strings without double-wrapping (83.53125ms)
+✔ acp receives {type:"image", mimeType, data} when promptCapabilities.image is true (42.85625ms)
+✔ acp without image capability degrades image to text and updates resolveModel inputModalities (49.338417ms)
+✔ offloaded or unreadable images degrade cleanly without calling readImage on offloaded blocks (49.951459ms)
+✔ replay drops images outside the replay window without reading their attachments (47.186917ms)
+✔ AcpEngine cwdPerProcess does not close a worker while another open is in-flight or a non-ephemeral session shared it (554.428417ms)
+✔ AcpEngine cwdPerProcess retires workers when concurrent opens fail after forget or ephemeral close (369.888291ms)
+▶ ACP upstream error data preserves code, detail and status (#1806)
+  ✔ upstream data case 1 (69.585042ms)
+  ✔ upstream data case 2 (60.7595ms)
+  ✔ upstream data case 3 (37.373708ms)
+  ✔ upstream data case 4 (35.223791ms)
+  ✔ upstream data case 5 (38.538541ms)
+  ✔ upstream data case 6 (38.562792ms)
+  ✔ upstream data case 7 (35.339333ms)
+  ✔ upstream data case 8 (35.40475ms)
+  ✔ upstream data case 9 (37.364958ms)
+  ✔ upstream data case 10 (38.539166ms)
+  ✔ upstream data case 11 (39.250375ms)
+  ✔ upstream data case 12 (41.362791ms)
+  ✔ upstream data case 13 (38.487458ms)
+  ✔ upstream data case 14 (37.925958ms)
+  ✔ upstream data case 15 (40.117167ms)
+  ✔ upstream data case 16 (39.317708ms)
+  ✔ upstream data case 17 (38.770208ms)
+  ✔ upstream data case 18 (36.485542ms)
+  ✔ upstream data case 19 (36.029625ms)
+  ✔ upstream data case 20 (37.763791ms)
+  ✔ upstream data case 21 (40.89025ms)
+  ✔ upstream data case 22 (36.780167ms)
+  ✔ upstream data case 23 (39.715667ms)
+  ✔ upstream data case 24 (41.933833ms)
+  ✔ upstream data case 25 (38.971334ms)
+  ✔ upstream data case 26 (36.777083ms)
+  ✔ upstream data case 27 (36.673792ms)
+  ✔ upstream data case 28 (37.653459ms)
+  ✔ upstream data case 29 (36.570709ms)
+  ✔ upstream data case 30 (38.307541ms)
+  ✔ upstream data case 31 (37.842708ms)
+  ✔ upstream data case 32 (37.4175ms)
+  ✔ upstream data case 33 (36.902083ms)
+  ✔ upstream data case 34 (34.627167ms)
+  ✔ upstream data case 35 (34.8545ms)
+  ✔ upstream data case 36 (35.525583ms)
+  ✔ upstream data case 37 (36.765041ms)
+  ✔ upstream data case 38 (34.105125ms)
+  ✔ upstream data case 39 (38.632667ms)
+  ✔ upstream data case 40 (34.297417ms)
+  ✔ upstream data case 41 (35.059875ms)
+  ✔ upstream data case 42 (33.93175ms)
+  ✔ upstream data case 43 (34.151ms)
+✔ ACP upstream error data preserves code, detail and status (#1806) (1664.945209ms)
+✔ ACP errors with numeric, empty or object codes keep their message and get a string code (#1777) (35.299333ms)
+✔ ACP persists team instructions only after sending the first prompt (#2113) (34.381834ms)
+✔ Codex conversations own separate processes through idle resume (#2208) (116.506334ms)
+✔ stream reports live thoughts, tool activities and end-of-stream idle to the turn tracker (90.804667ms)
+✔ stream reports idle in finally when a consumer terminates the generator early (38.020958ms)
+✔ Devin and Cursor recorded ACP team-MCP streams emit only team-marked activities (66.908458ms)
+✔ codex app-server ignores non-tool items and unwraps shell -lc wrappers (0.41475ms)
+✔ maintenance refuses a lost ACP session without replacing the saved conversation (#2113) (37.378125ms)
+✔ Codex resume-only never starts a replacement thread (#2113) (0.192541ms)
+✔ a direct answer in a reused session is included only in the model input for the task that asked (1.064834ms)
+✔ a compacted dispatch restores the screenshot and edited paths and retains only its later steps (0.809125ms)
+✔ reopening the same failed dispatch clears only in-progress todos and corrects its card once (0.454917ms)
+✔ a text-only copy of the same annotation recovers its original image without borrowing another card (0.2895ms)
+✔ reconciliation keeps the live dispatch across a plugin reload and blocks only unconfirmed work (0.645667ms)
+✔ a replacement for an independent reviewer cannot have produced the approved input (0.477ms)
+✔ scan explains why accepted work is unassigned and the admin retries the original card (6.478875ms)
+✔ a failed delivery preserves normalized content and can be safely retried (3.027459ms)
+✔ restart reconciles an interrupted receipt with durable delivery instead of sending twice (2.006167ms)
+✔ repeated and concurrent retries deliver once (1.438375ms)
+✔ appointment after acceptance wakes the admin on the original card and preserves active work (1.289583ms)
+✔ a busy admin is not interrupted, and receives the recovery after becoming idle (0.686584ms)
+✔ changing the appointed assistant delivers to the new target without creating execution rounds (1.14475ms)
+✔ waiting for user input and finished cards do not get retry notifications (0.560083ms)
+✔ a worker and a different card execution cannot use admin recovery (0.956709ms)
+✔ saved requirements can be handed off when the original history is unavailable (0.71975ms)
+✔ replacing the admin wakes the new admin even if the old notification was delivered (0.919584ms)
+✔ one scan notification covers several unassigned cards without queuing duplicate admin turns (0.630333ms)
+✔ an in-flight delivery does not produce a false unsent notification (0.59675ms)
+✔ missing original sources notify the admin with a non-retryable reason instead of being silently skipped (0.862666ms)
+✔ an invalid assistant binding remains diagnosable but cannot receive a retry (0.54125ms)
+✔ revised card content gets a new delivery while an identical retry reuses its receipt (0.728375ms)
+✔ normalizing and revising the original card preserves requirement versions through retries (0.743584ms)
+✔ new source images preserve their previous version with changed text: false (1.45ms)
+✔ new source images preserve their previous version with changed text: true (0.891708ms)
+✔ an exhausted old delivery does not suppress recovery of revised requirements (0.969917ms)
+✔ cleanup waits for a paused scan and prevents further recovery writes (0.871041ms)
+✔ A28 carries an accepted round through a separate immutable adoption receipt (2.768417ms)
+✔ A08 cross-requirements reuse requires explicit adoption but permits the same independent test contract (0.933458ms)
+✔ only an internal A08 retirement grant may remove a constrained old stage (0.497291ms)
+✔ receipt IDs are immutable while prior invalidation audit marks remain effective (0.205625ms)
+✔ formal dispatch persists one delivery obligation for the round and never creates a second one on recovery (0.849542ms)
+✔ a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery (0.135666ms)
+✔ a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending (0.193541ms)
+✔ a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both (0.154917ms)
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (0.57625ms)
+✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.628ms)
+✔ a restarted outbox settles a previously saved formal result exactly once (0.374667ms)
+✔ the known old testing snapshot retains its legacy merge receipt without widening arbitrary interfaces (0.8675ms)
+✔ default bindings put intake and coordination in their configured management roles (0.617042ms)
+✔ an explicit empty professional-role relation does not grant a new group default execution roles (0.129083ms)
+✔ snapshot validates stage owner, freezes required testing and rejects its producer (0.703458ms)
+✔ snapshot freezes a referenced user integration authorization but lets independent development start while authorization is pending (0.479791ms)
+✔ an invalid appointed assistant does not silently become an administrator coordinator (0.079167ms)
+✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (2.481625ms)
+✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.449167ms)
+✔ execution role prompt is resolved from its own card when two cards reuse a plan version (0.42125ms)
+✔ ordinary roles and default prompts are versioned independently from dispatched round snapshots (8.56675ms)
+✔ role tool lists validate, preserve mandatory workflow tools and adopt per dispatched round (1.472417ms)
+✔ legacy binding versions retain coordinator compatibility until an explicit role save (0.267083ms)
+✔ custom test roles satisfy independent testing, reject mismatched stages, and version their protocol (1.305125ms)
+ℹ tests 385
+ℹ suites 0
+ℹ pass 383
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48853.65325
+
+✖ failing tests:
+
+test at test/group-work.test.js:175:70
+✖ formal notice-failure wakes each coordinator once after the owner finishes (183.848125ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:208:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /not enqueued/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/group-work.test.js:4156:1
+✖ an intake has one phase through pickup, scoped clarification, dispatch and optional final acceptance (140.274958ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /project_task clarify/. Input:
+  
+  'Report execution blockers to the task coordinator. Only the legal coordinator or group admin saves user questions on this card.'
+  
+      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4182:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Report execution blockers to the task coordinator. Only the legal coordinator or group admin saves user questions on this card.',
+    expected: /project_task clarify/,
+    operator: 'match',
+    diff: 'simple'
+  }

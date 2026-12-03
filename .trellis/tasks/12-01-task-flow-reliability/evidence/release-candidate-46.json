@@ -1,0 +1,14 @@
+{
+  "functionalCandidate": "working-task-flow-reliability-4",
+  "functionalHashesMatch": true,
+  "npmVersion": "0.3.10-local.46",
+  "displayVersion": "0.3.10.46",
+  "changedForPackaging": [
+    "ds-bot/package.json",
+    "ds-bot/package-lock.json",
+    "local-changelog.md"
+  ],
+  "reusedRelevantRegression": "568/568",
+  "reusedIndependentReview": "passed",
+  "clientBuildCheck": "passed"
+}

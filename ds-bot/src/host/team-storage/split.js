@@ -20,6 +20,7 @@ import { memberSettings, setMemberSettings } from './member-settings.js'
 
 import { decodePlans, encodePlans, planTables } from './project-plans.js'
 import { decodeRoleCatalog, decodeRoomRoles, encodeRoleCatalog, encodeRoomRoles, roleCatalogTables, roleRoomTables } from './project-roles.js'
+import { decodeTaskSessions, encodeTaskSessions, taskSessionTables } from './task-sessions.js'
 
 const ddl = readFileSync(new URL('./split-schema.sql', import.meta.url), 'utf8')
   .split(/^-- @database \w+\r?$/m)
@@ -40,6 +41,7 @@ const roomTables = {
   task_blocks: tables.task_blocks,
   ...planTables,
   ...roleRoomTables,
+  ...taskSessionTables,
 }
 const ordering = {
   room_catalog: 'position',
@@ -80,6 +82,7 @@ function readRows(db, layout) {
       (version === 1 && name in planTables) ||
       (version === 2 && ['task_node_blocks', 'task_recovery_decisions'].includes(name)) ||
       (layout === roomTables && version < 10 && name in roleRoomTables) ||
+      (layout === roomTables && version < 11 && name in taskSessionTables) ||
       (layout === catalog && version < 2 && name in roleCatalogTables)
         ? [] : db.prepare('SELECT * FROM ' + name + ' ORDER BY ' + (ordering[name] ?? keys.join(','))).all(),
     ]),
@@ -99,6 +102,7 @@ function readRoom(dir, id) {
   check(rows.rooms.length === 1 && rows.rooms[0].room_id === id, 'Room database identity mismatch')
   decodePlans(rows)
   decodeRoomRoles(rows)
+  decodeTaskSessions(rows)
   const root = rows.rooms[0],
     shape = JSON.parse(root.shape_json),
     dirs = {},
@@ -181,6 +185,7 @@ function roomRows(id, room, previous = []) {
   const rows = encodeTeam({ rooms: { [id]: room } }, previous)
   encodePlans(rows)
   encodeRoomRoles(rows, id, room)
+  encodeTaskSessions(rows)
   const r = rows.rooms[0],
     shape = JSON.parse(r.shape_json)
   delete r.position

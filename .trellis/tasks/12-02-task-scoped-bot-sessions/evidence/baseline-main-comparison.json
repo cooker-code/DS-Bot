@@ -1,0 +1,36 @@
+{
+  "reviewer": "independent task_session_review agent; reported after isolated execution",
+  "mode": "Current mock/test fixtures, task-start host and index snapshot, real isolated DSH 0.2.2-rc.5",
+  "baselineIndexSha256": "b962a8d306da4791bfe9946b54b86998258cc1755ac99bc0565866803d0ceb2a",
+  "contextWindow": 100000,
+  "checkRatio": 0.45,
+  "ports": [
+    59363,
+    59364
+  ],
+  "sameFailures": 8,
+  "conclusion": "All 8 failures reproduced with the task-start host/index, so they are not newly introduced by this task.",
+  "causes": [
+    {
+      "failures": 1,
+      "reason": "Steward compact and checkpoint both ran, but existing prompt/summary input around 49970–50732 tokens exceeds C≈41400; switching is the existing legal fallback.",
+      "repair": "For this controlled current-profile main smoke, use window140000/checkRatio.45; product rules unchanged."
+    },
+    {
+      "failures": 7,
+      "reason": "Old mock parsed only Eligible node owners (id, name, role): while baseline and candidate emit Eligible node owners:. Null match crashed mock and cascaded into image/quote/capability failures.",
+      "repair": "Use existing flexible owner roster match, guard absent Coder, rerun main smoke."
+    }
+  ],
+  "cleanup": {
+    "temporaryCopy": "/private/tmp/dsbot-baseline-main.9tLeLs",
+    "copyRemoved": true,
+    "pids": [
+      40336,
+      40332
+    ],
+    "processesExited": true,
+    "portsReleased": true
+  },
+  "evidenceLimit": "Baseline stdout and cleanup were independently observed/reported by the reviewer; this JSON is the primary agent record of that report, not a stored raw baseline transcript."
+}

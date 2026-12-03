@@ -1,0 +1,155 @@
+
+> ds-bot@0.3.10-local.45 test
+> node scripts/test-files.mjs test/project-lifecycle-storage.test.js test/project-lifecycle-reconcile.test.js test/project-role-membership.test.js test/project-card-timing.test.js test/project-start-time.test.js test/task-lifecycle-git-flow.test.js test/project-stop.test.js test/project-lifecycle.test.js test/project-question-dock.test.js test/task-interactions.test.js test/styles.test.js
+
+✔ the project board counts saved cards, hiding unassigned intakes while keeping member entries visible (1.1805ms)
+✔ a task needing clarification opens its detail without showing the explanation in the list (0.56225ms)
+✔ the list identifies both ends of a sequence and omits review forms and validation prose (0.239ms)
+✔ a related card is nested under its primary card and still opens its own detail (0.1835ms)
+✔ status filtering updates the task list, card count and member history when the room changes (0.284042ms)
+✔ the caption shows the branch before the timing fields, including in edit mode and without a branch (0.320167ms)
+✔ a blocked card has one status and no clock until its round actually started (0.817917ms)
+✔ unstarted cards hide timing and handoffs retain the first confirmed start (0.302167ms)
+✔ an accepted plan retains its status before dispatch, even if the plan is blocked (0.236375ms)
+✔ replanning after a restart preserves the first start before and after the replacement starts (0.17325ms)
+✔ parallel rounds keep their clocks and completed cards hide Bot icons and freeze at the last submission (0.471125ms)
+✔ the question mark reveals the board statuses on hover or focus and dismisses on Escape or exit (0.405917ms)
+✔ the card distinguishes a recorded dev merge from completed post-merge checks (0.170167ms)
+✔ task detail shows results below the criteria and switches to a read-only requirement snapshot (49.132625ms)
+✔ only an accepted historical commit with read-only Git proof can be adopted on its original card (225.842417ms)
+✔ missing immutable Git evidence returns a problem and never creates a half-migrated lifecycle (212.643625ms)
+✔ legacy mergeToDev records testing and integration receipts from one verified historical round (292.416209ms)
+✔ adopting one old round keeps every unadopted canonical item pending (244.926875ms)
+✔ a partial migration accepts a new current-binding submission on the original migration plan (248.955542ms)
+✔ an A08 plan revision exits the legacy migration projection (231.202875ms)
+✔ storage diagnosis names each lifecycle extension that current fields encoding loses (214.529959ms)
+✔ split group storage round-trips lifecycle, role snapshot, deliveries and unmodelled node facts (34.1ms)
+✔ failed publication leaves persisted lifecycle TODO, issue and delivery facts unchanged; read-only DB rejects writes (34.918083ms)
+✔ only a new or explicitly migrated card receives lifecycle schema v1 (0.556875ms)
+✔ requirements save v2, acceptance, plan reference and policy with optimistic revision (1.230125ms)
+✔ only effective explicit receipts complete the independent stages and release ready nodes (0.704708ms)
+✔ a receipt for an old node or a mismatched completion policy cannot advance a stage (0.173791ms)
+✔ every required work item needs a matching receipt, and read-only receipt projection does not persist it (0.178666ms)
+✔ normalized TODO statuses and stable item dependencies do not redispatch active or completed work (0.17225ms)
+✔ legally absent testing is not forged as completed (0.091875ms)
+✔ issues deduplicate; a decision does not falsely complete or resolve the blocked work (0.301167ms)
+✔ a no-op advance keeps lifecycle revision and completion time stable (0.158625ms)
+✔ stopped, deleted, or stale work cannot be revived by later receipts (0.24675ms)
+✔ an unrelated or not-yet-indexed conversation has no question dock and no focus error (0.636834ms)
+✔ the dock reads the canonical room index and presents the next unanswered question (0.309833ms)
+✔ removing a member disables its professional roles in the same SQLite save, keeps required testing and routes the issue to the appointed assistant (48.103833ms)
+✔ a failed membership save restores members, role records, versions and lifecycle issues together (28.460917ms)
+✔ a combined member and folder request validates the folder before changing any membership (39.593708ms)
+✔ combined membership and other configuration is persisted with one atomic write (31.193625ms)
+[ds-bot] ds-bot: group r, Bot admin, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot assistant, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot developer, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot tester, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: group r, Bot admin, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot assistant, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot developer, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ the update-room API persists a lifecycle role removal and disabled membership across restart (3580.482959ms)
+✔ removing a member from a pre-role group preserves the remaining legacy execution roles across restart (38.055041ms)
+✔ ProjectCard start uses fixed month-day and seconds with the existing label (1.226083ms)
+✔ all single digit fields and midnight seconds are zero padded (0.084209ms)
+✔ start respects client local time including cross-day and cross-year offsets (6.610459ms)
+✔ missing or non-finite start keeps both timing labels hidden (0.1995ms)
+✔ elapsed behavior and other task time formatting remain unchanged (0.114667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 user stop cancels only its real work, records queued delivery cancellation, and re-verifies an active execution without an assistant (253.836583ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: A deleted task cannot be stopped or revived.
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-stop.js:65:87)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This task has already ended with a different terminal decision.
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-stop.js:69:78)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:495:28
+✔ A27 rejects deleted cards and a different terminal decision instead of reviving them (153.514417ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 user HTTP stop works while the appointed assistant is unavailable and returns the canonical task detail (147.948583ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 stops bound sessions even after their work closed or round was superseded, without cancelling a shared room session (156.655334ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 cancels a shared group session only when its live source proves this stopped task and formal round (157.351792ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:499:23
+✔ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (3413.169834ms)
+✔ message bodies skip offscreen content without containing overflowing tools (100.530542ms)
+✔ every DS Bot style is owned by the ds-bot client module (17.958541ms)
+✔ a compiled style removed from outside comes back, until its cleanup runs (19.096542ms)
+✔ mounting and unmounting compiled styles twice leaves no extra nodes (13.26475ms)
+✔ the chat-room rule is installed through installStyles, so it is owned too (0.608791ms)
+✔ message tools anchor to the bottom of a long reply in both layouts (0.478542ms)
+✔ the tools toolbar keeps its own stacking context for the hover bridge (0.361458ms)
+✔ the flat toolbar hangs below reactions instead of covering them (0.3415ms)
+✔ on touch, the message toolbar sits below the message and is shorter (0.420834ms)
+✔ an active message toolbar stacks above the next message (0.318584ms)
+✔ trigger menu descriptions stay beside their row labels (0.336875ms)
+✔ send and voice buttons tint background-color on hover, matching their transition (0.637084ms)
+✔ recovered assistant delivery keeps the saved requirement in the interaction audit (1.397333ms)
+✔ task history joins delivered exchanges, scoped posts and coordination with visible history gaps (0.673709ms)
+✔ a delivered group call uses the original post and keeps retries distinct across refreshes (0.374833ms)
+✔ legacy sender sessions link parallel sends and returned group results to their actual input (0.994084ms)
+✔ only the bound user intake delivered to the admin becomes the start of the handoff flow (0.179042ms)
+✔ saved plan dispatch failures retain their exact scoped receipt without becoming handoffs (0.475ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (2278.448ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ V03 drives requirements, code, independent test and authorized Git integration (custom role) (2044.89875ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 72
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15924.966625

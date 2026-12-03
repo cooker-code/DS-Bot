@@ -18,6 +18,12 @@ import { promisesWork } from '../src/host/turns.js'
 let rt
 
 // Chief, the admin of group 'r1', speaks there from 'ga'; Writer from 'gb'; Tester from 'gc'.
+const taskSession = (taskId, botId, purpose = 'execution', roomId = 'r1') => {
+  const room = rt.roomOf(roomId), card = room.projectCards[taskId]
+  const binding = Object.values(card.taskSessions ?? {}).findLast(binding => binding.botId === botId && binding.purpose === purpose)
+  return binding?.sessionId ?? room.sessions[botId]
+}
+
 const seed = (room = {}, extraRooms = {}, bots = {}, top = {}) => ({
   version: 1,
   mainBotIds: ['a'],
@@ -42,6 +48,8 @@ async function start(t, room, services, extraRooms, bots, llm, top, files = {}) 
   writeFileSync(join(home, 'state.json'), JSON.stringify(seed(room, extraRooms, bots, top)))
   for (const [name, value] of Object.entries(files)) writeFileSync(join(home, name), JSON.stringify(value))
   const selected = []
+  let createdSessions = 0
+  const workspaces = new Map()
   const ctx = fakeContext({ services })
   const agents = new Map()
   const agentOf = (sessionId) => {
@@ -53,6 +61,7 @@ async function start(t, room, services, extraRooms, bots, llm, top, files = {}) 
       const inbox = {
         nextStep,
         nextTurn: held,
+        prepend(target, message) { (target === 'next-step' ? nextStep : held).unshift(message) },
         remove(id) {
           for (const list of [nextStep, held]) {
             const at = list.findIndex(message => message.id === id)
@@ -62,14 +71,20 @@ async function start(t, room, services, extraRooms, bots, llm, top, files = {}) 
         },
       }
       const keep = list => message => { calls.push(message); list.push(message) }
-      agents.set(sessionId, { session: { id: sessionId }, calls, cancelled, inbox, followup: keep(held), steer: keep(nextStep), cancel(reason) { cancelled.push(reason) } })
+      agents.set(sessionId, { id: sessionId, session: { id: sessionId, requestHeader: () => undefined, deriveMessages: () => [] }, calls, cancelled, inbox, send(message, target) { calls.push(message); (target === 'next-step' ? nextStep : held).push(message) }, followup: keep(held), steer: keep(nextStep), cancel(reason) { cancelled.push(reason) } })
     }
     return agents.get(sessionId)
   }
   Object.assign(ctx, {
     llm: llm ?? { listProviders: () => [], listModels: async () => [], resolveModelInfo: async () => ({}) },
-    workspaceRegistry: { get: () => undefined, resolveByPath: async () => undefined, create: async path => ({ id: 'w1', path }), archiveSession: async () => {} },
-    sessionController: { create: async () => ({ sessionId: 's1' }), page: async () => ({ records: [], hasMore: false }), resolveAgent: async sessionId => ({ agent: agentOf(sessionId) }), selectModel: async (request) => { selected.push(request) } },
+    workspaceRegistry: { get: id => workspaces.get(id), list: () => [...workspaces.values()], resolveByPath: async path => [...workspaces.values()].find(workspace => workspace.path === path),
+      create: async path => { const workspace = { id: 'w' + (workspaces.size + 1), path }; workspaces.set(workspace.id, workspace); return workspace }, archiveSession: async () => {} },
+    sessionController: { create: async request => {
+      let sessionId
+      do { sessionId = 's' + ++createdSessions } while (rt.selfOf?.(sessionId))
+      agentOf(sessionId).session.header = request.cwd || workspaces.get(request.workspaceId)?.path ? { cwd: request.cwd ?? workspaces.get(request.workspaceId).path } : {}
+      return { sessionId }
+    }, page: async () => ({ records: [], hasMore: false }), resolveAgent: async sessionId => ({ agent: agentOf(sessionId) }), selectModel: async (request) => { selected.push(request) } },
     sessionTitle: { rename: async () => {} },
     sessions: { flush: async () => {} },
   })
@@ -149,20 +164,21 @@ for (const action of ['submit', 'block']) test(`a message_bot dispatch can ${act
   await project({ action: 'dispatch', taskId, version: 1, node: 1 })
   const request = { to: 'Writer', taskId, card_round: 1, reply_to: 'user', request_id: 'confirmed-inputs', message: 'Continue without repeating the investigation' }
   await host.tool('message_bot', request, 'ga')
-  const dispatch = host.begin('gb')
+  const writer = taskSession(taskId, 'b')
+  const dispatch = host.begin(writer)
   assert.ok(dispatch.source.parentExchangeId, 'the manager notification has its own identity')
-  await project({ action: 'start', taskId, round: 1 }, 'gb')
-  const work = await host.tool('delegate_work', { to: 'Tester', goal: 'Check the existing evidence without implementing' }, 'gb')
+  await project({ action: 'start', taskId, round: 1 }, writer)
+  const work = await host.tool('delegate_work', { to: 'Tester', goal: 'Check the existing evidence without implementing' }, writer)
   const childId = /work_id: ([\w-]+)/.exec(work)[1]
   assert.equal(rt.state.works[childId].dispatchId, dispatch.source.exchangeId)
-  host.finish('gb', 'Waiting for the technical evidence')
+  host.finish(writer, 'Waiting for the technical evidence')
   host.begin('gc')
   await assert.rejects(project({ action, taskId, round: 1, result: 'Helper result', reason: 'Helper blocker' }, 'gc'), /Only the owner/)
   host.finish('gc', 'Existing evidence checked; the exact platform capability remains unverified')
-  await until(() => host.agentOf('gb').calls.some(message => message.source?.protocolReturn === childId))
-  host.begin('gb')
+  await until(() => host.agentOf(writer).calls.some(message => message.source?.protocolReturn === childId))
+  host.begin(writer)
   const result = await project({ action, taskId, round: 1, result: 'Confirmed scope and the existing evidence',
-    reason: 'Platform capability needs a targeted check', waitingFor: 'An actual supported job entry point', evidence: 'No job creation or execution receipt exists' }, 'gb')
+    reason: 'Platform capability needs a targeted check', waitingFor: 'An actual supported job entry point', evidence: 'No job creation or execution receipt exists' }, writer)
   assert.equal(result.status, action === 'submit' ? 'review' : 'blocked')
   const saved = savedTeam(rt.home).rooms.r1.projectCards[taskId]
   assert.equal(saved.rounds.length, 1)
@@ -186,17 +202,19 @@ for (const action of ['submit', 'block', 'final', 'notice-failure']) test(`forma
   const legacyCard = Object.values(rt.roomOf('r1').projectCards)[0]
   delete legacyCard.lifecycle
   legacyCard.legacy = true
-  host.begin('gc')
+  const coordinator = taskSession(legacyCard.id, 'c', 'coordination')
+  host.begin(coordinator)
   const nodes = [{ title: 'Confirm inputs', ownerId: 'b', instructions: 'Reuse the investigation', deliverable: 'Inputs', acceptance: 'Evidence recorded' }]
   if (action !== 'final') nodes.push({ title: 'Implement', ownerId: 'b', dependsOn: [1], instructions: 'Use inputs', deliverable: 'Implementation', acceptance: 'Verified' })
-  const { taskId } = await project({ action: 'plan', version: 1, title: 'Original requirement', acceptance: 'Recorded', nodes }, 'gc')
-  await project({ action: 'dispatch', taskId, version: 1, node: 1 }, 'gc')
-  await host.tool('message_bot', { to: 'Writer', taskId, card_round: 1, reply_to: 'user', request_id: 'one-notice', message: 'Continue the existing work' }, 'gc')
-  host.finish('gc', 'Dispatched')
-  const dispatch = host.begin('gb')
+  const { taskId } = await project({ action: 'plan', version: 1, title: 'Original requirement', acceptance: 'Recorded', nodes }, coordinator)
+  await project({ action: 'dispatch', taskId, version: 1, node: 1 }, coordinator)
+  await host.tool('message_bot', { to: 'Writer', taskId, card_round: 1, reply_to: 'user', request_id: 'one-notice', message: 'Continue the existing work' }, coordinator)
+  host.finish(coordinator, 'Dispatched')
+  const writer = taskSession(taskId, 'b')
+  const dispatch = host.begin(writer)
   assert.doesNotMatch(text(dispatch), /then notify the manager with/)
-  await project({ action: 'start', taskId, round: 1 }, 'gb')
-  const before = host.agentOf('gc').calls.length
+  await project({ action: 'start', taskId, round: 1 }, writer)
+  const before = host.agentOf(coordinator).calls.length
   const receipt = { action: action === 'block' ? 'block' : 'submit', taskId, round: 1,
     result: 'The confirmed inputs are ready', reason: 'One platform capability is unverified', waitingFor: 'Supported job entry point', evidence: 'No runtime receipt' }
   if (action === 'notice-failure') {
@@ -205,17 +223,17 @@ for (const action of ['submit', 'block', 'final', 'notice-failure']) test(`forma
       if (args.toId === 'c' && args.projectActorId === 'b') throw new Error('Coordination notification was not enqueued')
       return deliver(args)
     }
-    try { await assert.rejects(project(receipt, 'gb'), /not enqueued/) }
+    try { const saved = await project(receipt, writer); assert.equal(saved.commitState, 'saved'); assert.equal(saved.delivery, 'failed') }
     finally { rt.deliver = deliver }
     assert.equal(rt.state.works[dispatch.source.exchangeId].projectNotice, undefined)
   } else {
-    await project(receipt, 'gb')
-    await project(receipt, 'gb')
+    await project(receipt, writer)
+    await project(receipt, writer)
   }
-  host.finish('gb', 'The existing evidence has been recorded')
+  host.finish(writer, 'The existing evidence has been recorded')
   await until(() => rt.state.works['closed:' + dispatch.source.exchangeId] && !Object.keys(rt.state.workOutbox ?? {}).length)
-  assert.equal(host.agentOf('gc').calls.length, before + 1)
-  const notices = host.agentOf('gc').calls.slice(before)
+  assert.equal(host.agentOf(coordinator).calls.length, before + 1)
+  const notices = host.agentOf(coordinator).calls.slice(before)
   if (action === 'final' || action === 'notice-failure') {
     assert.equal(notices[0].source.protocolReturn, dispatch.source.exchangeId)
     if (action === 'final') assert.equal(host.agentOf('ga').calls.filter(message => text(message).includes('Final delivery completed')).length, 1)
@@ -2946,7 +2964,7 @@ test('Z site clarification creates one durable card and an explicit supplement r
   await until(() => first() !== undefined)
   host.begin('ga')
   await host.tool('project_task', { action: 'reply', acceptWork: true, classificationReason: 'Deliver a site investigation', message: 'I will investigate Z site.' }, 'ga')
-  const clarify = () => host.tool('project_task', { action: 'clarify', reason: 'Which site URL?', title: 'Z site' }, 'ga').then(JSON.parse)
+  const clarify = () => host.tool('project_task', { action: 'clarify', questionRequestId: 'group-question-1', reason: 'Which site URL?', title: 'Z site' }, 'ga').then(JSON.parse)
   const [card, replay] = await Promise.all([clarify(), clarify()])
   assert.equal(card.status, 'blocked')
   assert.equal(card.issues.find(issue => issue.kind === 'assistant_missing')?.state, 'open')
@@ -3017,10 +3035,10 @@ test('an in-flight phase-one manager assignment retains its original handoff, at
   await assert.rejects(host.tool('message_bot', { ...args, to: 'Tester' }, 'ga'), /assigned owner/)
   const sent = await host.tool('message_bot', args, 'ga')
   assert.equal(await host.tool('message_bot', { ...args, request_id: 'duplicate' }, 'ga'), sent)
-  assert.equal(host.agentOf('gb').calls.length, 1)
+  assert.equal(host.agentOf(taskSession(id, 'b')).calls.length, 1)
   assert.ok(Object.values(rt.state.requests).every(record => !record.receipt?.includes('Inspect the unmarked request source')))
   assert.equal((await project({ action: 'read', taskId: id })).status, 'dispatching')
-  const work = host.begin('gb')
+  const work = host.begin(taskSession(id, 'b'))
   assert.equal(work.source.taskId, id)
   assert.deepEqual(work.content.find(block => block.type === 'image').attachment, receipt)
   const packet = JSON.parse(sent.split('\nCard handoff: ')[1])
@@ -3028,11 +3046,11 @@ test('an in-flight phase-one manager assignment retains its original handoff, at
   assert.ok(text(work).includes(packet.text))
   assert.match(packet.text, /Inspect the unmarked request source/)
   assert.match(packet.text, /Source is identified/)
-  assert.equal((await project({ action: 'start', taskId: id, round: 1 }, 'gb')).status, 'active')
+  assert.equal((await project({ action: 'start', taskId: id, round: 1 }, taskSession(id, 'b'))).status, 'active')
   const submit = { action: 'submit', taskId: id, round: 1, result: 'Verified the source in the record', resultFiles: ['result.md', 'screen.png'] }
-  assert.equal((await project(submit, 'gb')).status, 'review')
+  assert.equal((await project(submit, taskSession(id, 'b'))).status, 'review')
   rmSync(join(dir, 'result.md'))
-  assert.equal((await project(submit, 'gb')).status, 'review')
+  assert.equal((await project(submit, taskSession(id, 'b'))).status, 'review')
   const [doc, screen] = savedTeam(rt.home).rooms.r1.projectCards[id].rounds[0].resultFiles
   const readResult = extra => host.call('project-task-detail', { roomId: 'r1', taskId: id, ...extra })
   assert.equal((await readResult({ documentId: doc.ref.attachmentId })).value, markdown)
@@ -3040,16 +3058,16 @@ test('an in-flight phase-one manager assignment retains its original handoff, at
   assert.equal((await readResult({ documentId: screen.ref.attachmentId })).error.code, 'bot/not-found')
   assert.equal(savedTeam(rt.home).rooms.r1.projectCards[id].rounds[0].dispatchId, work.source.exchangeId)
   host.finish('ga', 'Waiting for confirmation')
-  host.finish('gb', 'Worktree verified. Started.')
+  host.finish(taskSession(id, 'b'), 'Worktree verified. Started.')
   await until(() => host.agentOf('ga').calls.some(message => message.source?.protocolReturn === work.source.exchangeId))
   assert.equal(host.begin('ga').source.taskId, id)
   assert.match(text(host.agentOf('ga').calls.at(-1)), /Worktree verified/)
   const handoff = await project({ action: 'handoff', taskId: id, round: 1, ownerId: 'c', plan: 'Independently verify the source' })
   assert.equal(handoff.round, 2)
-  await assert.rejects(project({ action: 'submit', taskId: id, round: 1, result: 'Late result' }, 'gb'), /current card round/)
+  await assert.rejects(project({ action: 'submit', taskId: id, round: 1, result: 'Late result' }, taskSession(id, 'b')), /current card round/)
   await assert.rejects(host.tool('message_bot', { ...args, to: 'Tester', card_round: 2 }, 'ga'), /different request/)
   await host.tool('message_bot', { ...args, to: 'Tester', card_round: 2, request_id: 'work-2' }, 'ga')
-  const review = host.begin('gc')
+  const review = host.begin(taskSession(id, 'c'))
   assert.match(text(review), /Previous delivery: Verified the source in the record/)
   assert.deepEqual(review.content.find(block => block.type === 'image').attachment, receipt)
   const view = (await host.call('state')).value.rooms.find(r => r.id === 'r1')
@@ -3091,7 +3109,7 @@ test('the same worker receives each project dispatch in the assigning group', as
   const design = { id: 'r2', name: 'Design', workDir: folders.r2, ...taskNotice, members: ['a', 'b'], mode: 'admin',
     admin: 'a', sessions: { a: 'da', b: 'db' }, log: [], seq: 0, seen: {} }
   const host = await start(t, { ...taskNotice, workDir: folders.r1 }, undefined, { r2: design }, { b: { workDir: folders.r2 } })
-  for (const [roomId, manager, worker] of [['r1', 'ga', 'gb'], ['r2', 'da', 'db']]) {
+  for (const [roomId, manager, oldWorker] of [['r1', 'ga', 'gb'], ['r2', 'da', 'db']]) {
     const goal = 'Inspect the architecture of ' + roomId
     const intake = host.round(roomId, host.say(goal), roomId)
     await until(() => intake() !== undefined)
@@ -3105,6 +3123,8 @@ test('the same worker receives each project dispatch in the assigning group', as
     const send = { taskId, card_round: 1, to: 'Writer', reply_to: 'user', request_id: taskId, message: goal }
     const receipt = await host.tool('message_bot', send, manager)
     assert.equal(await host.tool('message_bot', send, manager), receipt)
+    const worker = taskSession(taskId, 'b', 'execution', roomId)
+    assert.notEqual(worker, oldWorker)
     assert.equal(host.agentOf(worker).calls.length, 1)
     assert.equal(host.agentOf('b').calls.length, 0)
     assert.equal(savedTeam(rt.home).rooms[roomId].projectCards[taskId].rounds[0].executionSession, worker)
@@ -3141,7 +3161,7 @@ test('a user-appointed assistant handles one intake, dispatch and review while t
   assert.equal(accepted.requirementHistory, undefined, 'new intake keeps the raw v1 request instead of manufacturing v2 history')
   assert.equal(accepted.acceptance, undefined, 'intake stores raw v1; the assistant supplies acceptance in v2')
   assert.match(text(intake), /two separate, concise Markdown numbered lists/)
-  const delegated = host.begin('gc')
+  const delegated = host.begin(taskSession(accepted.id, 'c', 'coordination'))
   assert.equal(delegated.source.taskId, accepted.id)
   assert.match(text(delegated), /Change the empty label into a dash/)
   assert.match(text(delegated), /v1 management handoff/)
@@ -3150,24 +3170,24 @@ test('a user-appointed assistant handles one intake, dispatch and review while t
     completionPolicy: { development: { required: true }, testing: { required: false, reason: 'No independent tester is selected' }, integration: { required: false, reason: 'No Git integration' } },
     nodes: [{ ownerId: 'b', title: 'Fix label', instructions: 'Implement and test', deliverable: 'Verified display', acceptance: handoff.acceptance, stage: 'development', deliveryKind: 'other' }] }
   await assert.rejects(project('ga', plan), /original task/)
-  const { taskId } = await project('gc', plan)
+  const { taskId } = await project(taskSession(accepted.id, 'c', 'coordination'), plan)
   assert.equal(taskId, accepted.id)
   await project('ga', handoff)
-  assert.equal(host.agentOf('gc').calls.length, 1)
+  assert.equal(host.agentOf(taskSession(accepted.id, 'c', 'coordination')).calls.length, 1)
   assert.equal(room.projectCards[taskId].requirementHistory.length, 1)
   const key = { taskId, version: 1, node: 1 }
-  await project('gc', { action: 'dispatch', ...key })
+  await project(taskSession(accepted.id, 'c', 'coordination'), { action: 'dispatch', ...key })
   const send = { taskId, to: 'Writer', card_round: 1, reply_to: 'user', request_id: 'one', message: 'Check the label' }
   await assert.rejects(host.tool('message_bot', send, 'ga'), { code: 'TASK_ROLE_REQUIRED' })
   // Requirements publication owns the one durable dispatch delivery.
-  host.finish('gc', 'Dispatched')
-  host.begin('gb')
-  await project('gb', { action: 'start', taskId, round: 1 })
+  host.finish(taskSession(accepted.id, 'c', 'coordination'), 'Dispatched')
+  host.begin(taskSession(taskId, 'b'))
+  await project(taskSession(taskId, 'b'), { action: 'start', taskId, round: 1 })
   const submit = { action: 'submit', taskId, round: 1, result: 'Empty label verified.' }
   room.projectCards[cardB] = { id: cardB, parentTaskId: taskId, plans: [], rounds: [], intakes: [] }
-  assert.equal((await project('gb', submit)).status, 'done')
-  assert.equal((await project('gb', submit)).status, 'done')
-  assert.equal((await project('gc', { action: 'read', taskId: cardB })).status, 'planning')
+  assert.equal((await project(taskSession(taskId, 'b'), submit)).status, 'done')
+  assert.equal((await project(taskSession(taskId, 'b'), submit)).status, 'done')
+  assert.equal((await project(taskSession(accepted.id, 'c', 'coordination'), { action: 'read', taskId: cardB })).status, 'planning')
   await rt.waitForLifecycleIdle()
   assert.equal(host.agentOf('ga').calls.length, 2)
   host.begin('ga')
@@ -3203,25 +3223,25 @@ test('appointing an assistant automatically finds an accepted unassigned card an
   assert.equal(result.delegated, true)
   assert.equal(savedTeam(host.home).rooms.r1.projectCards[original.id].goal, 'Create a daily chat detail table.')
   host.finish('ga', 'Handed the original card to the appointed assistant.')
-  const assistant = host.begin('gc')
+  const assistant = host.begin(taskSession(original.id, 'c', 'coordination'))
   assert.equal(assistant.source.taskId, original.id)
   const plan = { action: 'submit_requirements', taskId: original.id, version: 1,
     expectedRevision: room.projectCards[original.id].lifecycle.revision, requirementsVersion: 2,
     plan: normalized.plan, acceptance: normalized.acceptance, analysisSources: ['task lifecycle regression fixture'],
     completionPolicy: { development: { required: true }, testing: { required: false, reason: 'No test stage in this investigation' }, integration: { required: false, reason: 'No Git integration' } },
     nodes: [{ ownerId: 'b', title: 'Read source assets', instructions: 'Inspect available source assets read-only.', deliverable: 'Source inventory', acceptance: 'Sources and missing business definitions are explicit.', stage: 'development', deliveryKind: 'investigation' }] }
-  await host.tool('project_task', plan, 'gc')
-  const dispatch = JSON.parse(await host.tool('project_task', { action: 'dispatch', taskId: original.id, version: 1, node: 1 }, 'gc'))
+  await host.tool('project_task', plan, taskSession(original.id, 'c', 'coordination'))
+  const dispatch = JSON.parse(await host.tool('project_task', { action: 'dispatch', taskId: original.id, version: 1, node: 1 }, taskSession(original.id, 'c', 'coordination')))
   // submit_requirements registered the durable dispatch and host delivery; do not
   // create a second message_bot request for the same formal assignment.
-  host.finish('gc', 'Dispatched the source inventory.')
-  host.begin('gb')
-  await host.tool('project_task', { action: 'start', taskId: original.id, round: dispatch.dispatchRound }, 'gb')
+  host.finish(taskSession(original.id, 'c', 'coordination'), 'Dispatched the source inventory.')
+  host.begin(taskSession(original.id, 'b'))
+  await host.tool('project_task', { action: 'start', taskId: original.id, round: dispatch.dispatchRound }, taskSession(original.id, 'b'))
   const stored = savedTeam(host.home).rooms.r1.projectCards
   assert.equal(Object.keys(stored).length, 1)
   assert.ok(stored[original.id].rounds[0].startedAt)
   assert.equal(stored[original.id].managementHandoff.status, 'delivered')
-  host.finish('gb', 'Source investigation started.')
+  host.finish(taskSession(original.id, 'b'), 'Source investigation started.')
 })
 
 test('failed assistant delivery preserves the original document and the admin can retry without the original intake turn', async t => {
@@ -3250,7 +3270,7 @@ test('failed assistant delivery preserves the original document and the admin ca
   assert.ok(recovery)
   host.begin('ga', recovery)
   assert.equal(JSON.parse(await host.tool('project_task', { action: 'retry_handoff', taskId: card.id }, 'ga')).delegated, true)
-  assert.equal(host.agentOf('gc').calls.length, 1)
+  assert.equal(host.agentOf(taskSession(card.id, 'c', 'coordination')).calls.length, 1)
   assert.equal(savedTeam(host.home).rooms.r1.projectCards[card.id].managementHandoff.status, 'delivered')
   host.finish('ga', 'Original card successfully delivered.')
 })
@@ -3272,7 +3292,7 @@ test('changing the assistant during capability loading cannot enqueue to the old
   assert.equal(host.agentOf('gc').calls.length, 0)
   rt.ensureCapabilities = ensure
   assert.equal(JSON.parse(await host.tool('project_task', { action: 'retry_handoff', taskId: cardA }, 'ga')).delegated, true)
-  assert.equal(host.agentOf('gb').calls.length, 1)
+  assert.equal(host.agentOf(taskSession(cardA, 'b', 'coordination')).calls.length, 1)
 })
 
 test('changing the admin during recovery capability loading does not notify the old admin', async t => {
@@ -3308,11 +3328,12 @@ test('a revised handoff supersedes the old document before it can enter the assi
   const old = rt.retryProjectHandoff(room, card)
   await ready
   card.goal = 'Create the revised daily table.'
-  assert.equal((await rt.retryProjectHandoff(room, card)).delegated, true)
+  const revised = rt.retryProjectHandoff(room, card)
   release()
+  assert.equal((await revised).delegated, true)
   assert.equal((await old).delegated, false)
-  assert.equal(host.agentOf('gc').calls.length, 1)
-  assert.match(text(host.agentOf('gc').calls[0]), /revised daily table/)
+  assert.equal(host.agentOf(taskSession(cardA, 'c', 'coordination')).calls.length, 1)
+  assert.match(text(host.agentOf(taskSession(cardA, 'c', 'coordination')).calls[0]), /revised daily table/)
   assert.equal(card.managementHandoff.status, 'delivered')
 })
 
@@ -3389,9 +3410,9 @@ test('mentioning a blocked project card continues its intake and delegates only 
   await until(() => group() !== undefined)
   assert.equal(host.begin('ga').source.taskId, cardA)
   await host.tool('project_task', { action: 'reply', acceptWork: true, message: 'Checking the original task.' }, 'ga')
-  assert.equal(host.agentOf('gc').calls.length, 0)
+  assert.equal(host.agentOf(taskSession(cardA, 'c', 'coordination')).calls.length, 0)
   await host.tool('project_task', { action: 'delegate', taskId: cardA, plan: 'Continue the label', acceptance: 'Verified label' }, 'ga')
-  assert.equal(host.begin('gc').source.taskId, cardA)
+  assert.equal(host.begin(taskSession(cardA, 'c', 'coordination')).source.taskId, cardA)
   assert.equal(host.agentOf('gb').calls.length, 0)
   assert.deepEqual(Object.keys(room.projectCards), [cardA])
   assert.deepEqual(room.projectInbox.map(item => item.id), [intakeId])
@@ -3400,19 +3421,19 @@ test('mentioning a blocked project card continues its intake and delegates only 
   await host.tool('post_to_group', update, 'ga')
   const status = host.round('status-without-assignment', host.takePost())
   await until(() => status() !== undefined)
-  assert.equal(host.agentOf('gc').calls.length, 1)
+  assert.equal(host.agentOf(taskSession(cardA, 'c', 'coordination')).calls.length, 1)
   assert.equal(host.agentOf('gb').calls.length, 0)
 
-  const coordinate = { action: 'clarify', taskId: cardA, reason: 'Coordinate independent validation before integration.' }
-  const response = JSON.parse(await host.tool('project_task', coordinate, 'gc'))
+  const coordinate = { action: 'clarify', questionRequestId: 'group-question-2', taskId: cardA, reason: 'Coordinate independent validation before integration.' }
+  const response = JSON.parse(await host.tool('project_task', coordinate, taskSession(cardA, 'c', 'coordination')))
   assert.equal(response.status, 'blocked')
   assert.equal(response.coordination.toId, 'a')
-  await host.tool('project_task', coordinate, 'gc')
+  await host.tool('project_task', coordinate, taskSession(cardA, 'c', 'coordination'))
   assert.equal(host.agentOf('ga').calls.length, 2)
   assert.equal(host.begin('ga').source.taskId, cardA)
   const decision = JSON.parse(await host.tool('project_task', { ...coordinate, reason: 'Verify the saved candidate in isolation.' }, 'ga'))
   assert.equal(decision.coordination.toId, 'c')
-  assert.equal(host.begin('gc').source.taskId, cardA)
+  assert.equal(host.begin(taskSession(cardA, 'c', 'coordination')).source.taskId, cardA)
   assert.equal(room.projectCards[cardA].clarification, undefined)
   const human = await host.tool('project_task', { ...coordinate, humanInput: 'requirement', reason: 'Which edition did you purchase?' }, 'ga')
   assert.equal(JSON.parse(human).status, 'clarify')
@@ -3427,7 +3448,7 @@ test('mentioning a blocked project card continues its intake and delegates only 
   assert.equal(room.projectCards[cardA].clarification, 'Which branch should be reviewed?')
   assert.equal(room.projectCards[cardA].rounds.length, 1)
   assert.deepEqual(Object.keys(room.projectCards), [cardA])
-  assert.equal(host.agentOf('gc').calls.length, 2)
+  assert.equal(host.agentOf(taskSession(cardA, 'c', 'coordination')).calls.length, 2)
 })
 
 test('a project manager answers the original group input once before planning, without waking the workers', async t => {
@@ -3549,7 +3570,7 @@ test('a bare manager mention asks for the preceding user question without openin
   assert.ok(text(host.begin('ga')).includes(question))
   assert.doesNotMatch(text(nudge), /Unrelated blocked card|Which checkout/)
   const project = args => host.tool('project_task', args, 'ga')
-  await assert.rejects(project({ action: 'clarify', reason: 'What do you need?' }), /group answer/)
+  await assert.rejects(project({ action: 'clarify', questionRequestId: 'group-question-3', reason: 'What do you need?' }), /group answer/)
   await assert.rejects(project({ action: 'attach', taskId: cardA }), /group answer/)
   await assert.rejects(project({ action: 'plan' }), /group answer/)
   await project({ action: 'reply', message: '职能说明可以直接在群里回答。' })
@@ -3820,11 +3841,11 @@ test('a picture intake releases two independent node rounds only after approval 
   assert.equal((await dispatch(1)).dispatchRound,1)
   const send = (to,round) => host.tool('message_bot',{to,taskId,card_round:round,reply_to:'user',request_id:taskId+'-'+round,message:'Execute the saved node'},'ga')
   await send('Writer',1)
-  host.begin('gb')
+  host.begin(taskSession(taskId, 'b'))
   const startRound = (round, session) => project({action:'start',round,taskId}, session)
   const submit = (round, session) => project({action:'submit',round,taskId,result:'Verified delivery'}, session)
-  await startRound(1,'gb')
-  await submit(1,'gb')
+  await startRound(1,taskSession(taskId, 'b'))
+  await submit(1,taskSession(taskId, 'b'))
   await assert.rejects(dispatch(3), /predecessor/)
   await approve(1,1,'candidate-v1')
   await assert.rejects(approve(1,1,'other'), /different approved artifact/)
@@ -3832,9 +3853,9 @@ test('a picture intake releases two independent node rounds only after approval 
   assert.notEqual(review.dispatchRound,tester.dispatchRound)
   await send('Reviewer',review.dispatchRound)
   await send('Tester',tester.dispatchRound)
-  assert.match(text(host.begin('gd')), /Approved input from node 1, round 1: candidate-v1/)
-  assert.match(text(host.begin('gc')), /Approved input from node 1, round 1: candidate-v1/)
-  const starts = await Promise.all([startRound(review.dispatchRound,'gd'),startRound(tester.dispatchRound,'gc')])
+  assert.match(text(host.begin(taskSession(taskId, 'd'))), /Approved input from node 1, round 1: candidate-v1/)
+  assert.match(text(host.begin(taskSession(taskId, 'c'))), /Approved input from node 1, round 1: candidate-v1/)
+  const starts = await Promise.all([startRound(review.dispatchRound,taskSession(taskId, 'd')),startRound(tester.dispatchRound,taskSession(taskId, 'c'))])
   assert.deepEqual(starts.map(s => s.execution), [
     { round:review.dispatchRound, version:1, node:2, status:'active' },
     { round:tester.dispatchRound, version:1, node:3, status:'active' },
@@ -3843,10 +3864,10 @@ test('a picture intake releases two independent node rounds only after approval 
   assert.deepEqual(running.plans[0].nodes.map(n=>n.status),['verified','active','active'])
   assert.deepEqual(new Set(running.owners),new Set(['d','c']))
   assert.equal(savedTeam(rt.home).rooms.r1.projectInbox.find(r=>r.id===intakeId).status, 'accepted')
-  await assert.rejects(submit(review.dispatchRound,'gc'),/owner/)
+  await assert.rejects(submit(review.dispatchRound,taskSession(taskId, 'c')),/owner/)
   const next = { ...spec, taskId, version:2, reason:'Add mobile verification', nodes:[{...nodes[0],reuseRound:1},nodes[1],{...nodes[2],contextGap:'Need mobile environment'}] }
   await project(next)
-  await submit(tester.dispatchRound,'gc')
+  await submit(tester.dispatchRound,taskSession(taskId, 'c'))
   await assert.rejects(approve(3,tester.dispatchRound,'old-test'),/current plan/)
   await assert.rejects(dispatch(2),/current plan version/)
   await assert.rejects(project({action:'dispatch', taskId, version:2,node:3}),/context gap/)
@@ -3970,56 +3991,57 @@ test('the Main Bot prepares Git assignments and reserves disjoint files across c
   const send = (id, round, to) => host.tool('message_bot', { taskId: id, card_round: round, to, reply_to: 'user',
     request_id: id + '-' + round, message: 'Carry out the assigned node.' }, 'ga')
   await send(taskId, isolated.dispatchRound, 'Writer')
-  assert.match(text(host.begin('gb')), /Edit only these files or subtrees/)
-  await assert.rejects(project({ action: 'start', taskId, round: isolated.dispatchRound }, 'gb'), /assigned repository and branch/)
+  host.agentOf(taskSession(taskId, 'b')).session.header = { cwd: repo }
+  assert.match(text(host.begin(taskSession(taskId, 'b'))), /Edit only these files or subtrees/)
+  await assert.rejects(project({ action: 'start', taskId, round: isolated.dispatchRound }, taskSession(taskId, 'b')), /assigned repository and branch/)
   assert.equal(savedTeam(rt.home).rooms.r1.projectCards[taskId].rounds[isolated.dispatchRound - 1].startedAt, undefined)
-  host.finish('gb', 'Wrong checkout, waiting for the manager')
-  host.agentOf('gb').session.header = { cwd: feature.workDir }
-  host.agentOf('gc').session.header = { cwd: feature.workDir }
+  host.finish(taskSession(taskId, 'b'), 'Wrong checkout, waiting for the manager')
+  host.agentOf(taskSession(taskId, 'b')).session.header = { cwd: feature.workDir }
+  host.agentOf(taskSession(taskId, 'c')).session.header = { cwd: feature.workDir }
   await send(taskId, rounds[0].dispatchRound, 'Writer')
-  host.begin('gb')
-  await project({ action: 'start', taskId, round: rounds[0].dispatchRound }, 'gb')
+  host.begin(taskSession(taskId, 'b'))
+  await project({ action: 'start', taskId, round: rounds[0].dispatchRound }, taskSession(taskId, 'b'))
   await send(taskId, rounds[1].dispatchRound, 'Tester')
-  host.begin('gc')
-  await project({ action: 'start', taskId, round: rounds[1].dispatchRound }, 'gc')
+  host.begin(taskSession(taskId, 'c'))
+  await project({ action: 'start', taskId, round: rounds[1].dispatchRound }, taskSession(taskId, 'c'))
   const active = await project({ action: 'read', taskId })
   assert.deepEqual(active.plans[0].nodes.slice(0, 2).map(n => n.status), ['active', 'active'])
   const secondDelivery = { action: 'submit', taskId, round: rounds[1].dispatchRound, result: 'Second file ready' }
-  await assert.rejects(project(secondDelivery, 'gc'), /full commit ID/)
+  await assert.rejects(project(secondDelivery, taskSession(taskId, 'c')), /full commit ID/)
   const base = git(repo, 'rev-parse', 'main')
-  await assert.rejects(project({ ...secondDelivery, commit: base }, 'gc'), /after the start/)
+  await assert.rejects(project({ ...secondDelivery, commit: base }, taskSession(taskId, 'c')), /after the start/)
   mkdirSync(join(feature.workDir, 'src'))
   writeFileSync(join(feature.workDir, 'src/b'), 'second file')
   git(feature.workDir, 'add', 'src/b')
   git(feature.workDir, 'commit', '-m', 'Change second file')
   const secondCommit = git(feature.workDir, 'rev-parse', 'HEAD')
   assert.equal(git(repo, 'rev-parse', 'main'), base)
-  await project({ ...secondDelivery, commit: secondCommit }, 'gc')
+  await project({ ...secondDelivery, commit: secondCommit }, taskSession(taskId, 'c'))
   const receipt = savedTeam(rt.home).rooms.r1.projectCards[taskId].rounds[rounds[1].dispatchRound - 1].mainReview
   assert.deepEqual(receipt, { repository: repo, branch: feature.branch, commit: secondCommit, tip: secondCommit })
-  await project({ ...secondDelivery, commit: secondCommit }, 'gc')
-  await assert.rejects(project({ ...secondDelivery, commit: base }, 'gc'), /different verified delivery/)
-  host.finish('gc', 'Second file ready')
+  await project({ ...secondDelivery, commit: secondCommit }, taskSession(taskId, 'c'))
+  await assert.rejects(project({ ...secondDelivery, commit: base }, taskSession(taskId, 'c')), /different verified delivery/)
+  host.finish(taskSession(taskId, 'c'), 'Second file ready')
   const readOnly = await dispatch(taskId, 4)
   await send(taskId, readOnly.dispatchRound, 'Tester')
-  host.agentOf('gc').session.header = { cwd: feature.workDir }
-  host.begin('gc')
-  await project({ action: 'start', taskId, round: readOnly.dispatchRound }, 'gc')
-  await project({ action: 'submit', taskId, round: readOnly.dispatchRound, result: 'Checked in assigned worktree' }, 'gc')
-  host.finish('gc', 'Read completed')
+  host.agentOf(taskSession(taskId, 'c')).session.header = { cwd: feature.workDir }
+  host.begin(taskSession(taskId, 'c'))
+  await project({ action: 'start', taskId, round: readOnly.dispatchRound }, taskSession(taskId, 'c'))
+  await project({ action: 'submit', taskId, round: readOnly.dispatchRound, result: 'Checked in assigned worktree' }, taskSession(taskId, 'c'))
+  host.finish(taskSession(taskId, 'c'), 'Read completed')
   host.finish('ga', 'Initial plan assigned')
   await intake('Change another label')
   await setPolicy('worktree')
   const next = await project({ ...plan, title: 'Change another label', nodes: [node('c', ['src/a'], 'worktree')] })
   await assert.rejects(dispatch(next.taskId, 1), /overlapping files/)
   const firstDelivery = { action: 'submit', taskId, round: rounds[0].dispatchRound, result: 'Owned file ready' }
-  await assert.rejects(project({ ...firstDelivery, commit: secondCommit }, 'gb'), /assigned files/)
+  await assert.rejects(project({ ...firstDelivery, commit: secondCommit }, taskSession(taskId, 'b')), /assigned files/)
   writeFileSync(join(feature.workDir, 'src/a'), 'first file')
   git(feature.workDir, 'add', 'src/a')
   git(feature.workDir, 'commit', '-m', 'Change first file')
   const firstCommit = git(feature.workDir, 'rev-parse', 'HEAD')
   git(repo, 'merge', '--ff-only', feature.branch)
-  await project({ ...firstDelivery, commit: firstCommit }, 'gb')
+  await project({ ...firstDelivery, commit: firstCommit }, taskSession(taskId, 'b'))
   assert.equal((await dispatch(next.taskId, 1)).dispatchRound, 1)
   git(feature.workDir, 'commit', '--allow-empty', '-m', 'Fix')
   assert.equal((await project({ action: 'branches' })).branches.find(b => b.branch === feature.branch).relation, 'unmerged')
@@ -4063,20 +4085,20 @@ test('interrupted picture task hands its checkpoint to one successor; a delayed 
   await project({...key,action:'dispatch'})
   const send=(to,round)=>host.tool('message_bot',{taskId,to,card_round:round,reply_to:'user',request_id:'dispatch-'+round,message:'Execute the node.'},'ga')
   await send('Writer',1)
-  const original=host.begin('gb')
-  await project({...key,action:'start',round:1},'gb')
-  await project({...key,action:'checkpoint',round:1,artifact:'candidate-v1',completed:'Empty source passed',remaining:'Check an existing source'},'gb')
-  host.emit('gb','turn/end',{turn:1,reason:{kind:'aborted',reason:{kind:'user'}}})
+  const original=host.begin(taskSession(taskId, 'b'))
+  await project({...key,action:'start',round:1},taskSession(taskId, 'b'))
+  await project({...key,action:'checkpoint',round:1,artifact:'candidate-v1',completed:'Empty source passed',remaining:'Check an existing source'},taskSession(taskId, 'b'))
+  host.emit(taskSession(taskId, 'b'),'turn/end',{turn:1,reason:{kind:'aborted',reason:{kind:'user'}}})
   const stored=()=>savedTeam(rt.home).rooms.r1.projectCards[taskId]
   await until(()=>stored().rounds[0].planNode.block?.cause==='interrupted')
   await project({...target,action:'wait',reason:'Environment under repair',waitingFor:'Lab is online'})
   const inspect=()=>project({...target,action:'inspect_recovery'})
-  host.agentOf('gb').status='running'
+  host.agentOf(taskSession(taskId, 'b')).status='running'
   const busy=await inspect()
   assert.equal(busy.writerStopped,false)
   const recover={...target,action:'takeover',reason:'Lab restored; alternate tester available',eligibility:'Same lab access',worktreeReview:'Changes reviewed with the original owner',artifact:'candidate-v1',expectedCommit:head}
   await assert.rejects(project({...recover,inspection:busy.inspection}),/stopped execution|execution or candidate/)
-  host.agentOf('gb').status='idle'
+  host.agentOf(taskSession(taskId, 'b')).status='idle'
   const initial=await inspect()
   writeFileSync(join(folder,'notes.txt'),'Keep this handoff note')
   await assert.rejects(project({...recover,inspection:initial.inspection}),/worktrees/)
@@ -4093,22 +4115,21 @@ test('interrupted picture task hands its checkpoint to one successor; a delayed 
   await assert.rejects(project({...decision,artifact:'another artifact'}),/different recovery/)
   await assert.rejects(send('Writer',1),/current round/)
   await send('Tester',2)
-  const packet=host.begin('gc')
+  const packet=host.begin(taskSession(taskId, 'c'))
   assert.deepEqual(packet.content.find(b=>b.type==='image').attachment,image)
   assert.match(text(packet),/Remaining checks: Check an existing source/)
   assert.match(text(packet),/Completed checks: Empty source passed/)
   assert.match(text(packet),new RegExp(head))
   assert.doesNotMatch(text(packet), /\nworkDir:|\nworkRef:/)
-  await project({...key,action:'start',round:2},'gc')
+  await project({...key,action:'start',round:2},taskSession(taskId, 'c'))
   // Deliver the old executor's exact original exchange, after the new owner started.
-  assert.equal(host.begin('gb').source.exchangeId,original.source.exchangeId)
-  const late=await project({...key,action:'submit',round:1,result:'Old delayed report'},'gb')
+  const late=JSON.parse(await host.tool('project_task',{...key,action:'submit',round:1,result:'Old delayed report'},taskSession(taskId, 'b'),{projectContext:original.source}))
   assert.equal(late.advanced,false)
-  await assert.rejects(project({...key,action:'submit',round:2,result:'Wrong exchange'},'gb'),/owner/)
+  await assert.rejects(project({...key,action:'submit',round:2,result:'Wrong exchange'},taskSession(taskId, 'b')),/owner/)
   await assert.rejects(project({...key,action:'approve',round:1,artifact:'stale'}),/current plan/)
   assert.equal(stored().rounds[0].planNode.lateResult,'Old delayed report')
   assert.equal(stored().rounds[1].result,undefined)
-  await project({...key,action:'submit',round:2,result:'Existing source passed'},'gc')
+  await project({...key,action:'submit',round:2,result:'Existing source passed'},taskSession(taskId, 'c'))
   assert.equal((await project({action:'read',taskId})).status,'done')
   const card=stored()
   assert.deepEqual(card.rounds[0].planNode.block.decisions.map(d=>d.action),['wait','takeover'])
@@ -4130,23 +4151,23 @@ test('same-owner recovery keeps its checkpoint through another interruption and 
   const key = { taskId, version: 1, node: 1 }
   await project({ ...key, action: 'dispatch' })
   await host.tool('message_bot', { to: 'Writer', taskId, card_round: 1, reply_to: 'user', request_id: 'first', message: 'Check' }, 'ga')
-  host.begin('gb')
-  await project({ ...key, round: 1, action: 'start' }, 'gb')
-  await project({ ...key, round: 1, action: 'checkpoint', artifact: 'report-v1', completed: 'Item one passed', remaining: 'Check item two' }, 'gb')
-  await project({ ...key, round: 1, action: 'block', reason: 'Test service unavailable', waitingFor: 'Service online', evidence: 'Service health returned 503' }, 'gb')
-  host.emit('gb', 'turn/end', { turn: 1, reason: { kind: 'aborted', reason: { kind: 'user' } } })
+  host.begin(taskSession(taskId, 'b'))
+  await project({ ...key, round: 1, action: 'start' }, taskSession(taskId, 'b'))
+  await project({ ...key, round: 1, action: 'checkpoint', artifact: 'report-v1', completed: 'Item one passed', remaining: 'Check item two' }, taskSession(taskId, 'b'))
+  await project({ ...key, round: 1, action: 'block', reason: 'Test service unavailable', waitingFor: 'Service online', evidence: 'Service health returned 503' }, taskSession(taskId, 'b'))
+  host.emit(taskSession(taskId, 'b'), 'turn/end', { turn: 1, reason: { kind: 'aborted', reason: { kind: 'user' } } })
   await assert.rejects(project({ ...key, round: 1, action: 'inspect_recovery', ownerId: 'c' }), /designated owner/)
   const inspect = round => project({ ...key, round, ownerId: 'b', action: 'inspect_recovery' })
-  host.agentOf('gb').status = 'idle'
+  host.agentOf(taskSession(taskId, 'b')).status = 'idle'
   const first = await inspect(1)
   assert.equal(first.writerStopped, true)
   const resumed = await project({ ...key, round: 1, ownerId: 'b', action: 'resume', artifact: 'report-v1',
     eligibility: 'Designated tester', reason: 'Service is online', worktreeReview: 'Verified report directory', inspection: first.inspection })
   assert.equal(resumed.dispatchRound, 2)
   await host.tool('message_bot', { to: 'Writer', taskId, card_round: 2, reply_to: 'user', request_id: 'second', message: 'Continue' }, 'ga')
-  host.begin('gb')
-  await project({ ...key, round: 2, action: 'start' }, 'gb')
-  await project({ ...key, round: 2, action: 'block', reason: 'Test service stopped again', waitingFor: 'Recovery', evidence: 'Health probe timed out' }, 'gb')
+  host.begin(taskSession(taskId, 'b'))
+  await project({ ...key, round: 2, action: 'start' }, taskSession(taskId, 'b'))
+  await project({ ...key, round: 2, action: 'block', reason: 'Test service stopped again', waitingFor: 'Recovery', evidence: 'Health probe timed out' }, taskSession(taskId, 'b'))
   const next = await inspect(2)
   assert.equal(next.completed, 'Item one passed')
   assert.equal(next.remaining, 'Check item two')
@@ -4175,20 +4196,20 @@ test('an intake has one phase through pickup, scoped clarification, dispatch and
   await host.call('set-task-human-acceptance', { roomId: 'r1', taskId, required: true })
   assert.equal((await project({ action: 'dispatch', taskId, version: 1, node: 1 })).status, 'dispatching')
   await host.tool('message_bot', { to: 'Writer', taskId, card_round: 1, request_id: 'lifecycle', message: 'Inspect', reply_to: 'user' }, 'ga')
-  host.begin('gb')
+  host.begin(taskSession(taskId, 'b'))
   assert.equal((await detail()).status, 'dispatching')
-  assert.equal((await project({ action: 'start', taskId, round: 1 }, 'gb')).status, 'active')
-  const guidance = await host.tool('ask_user', { question: 'Which edition?', options: [{ label: 'First' }] }, 'gb')
+  assert.equal((await project({ action: 'start', taskId, round: 1 }, taskSession(taskId, 'b'))).status, 'active')
+  const guidance = await host.tool('ask_user', { question: 'Which edition?', options: [{ label: 'First' }] }, taskSession(taskId, 'b'))
   assert.match(guidance, /project_task clarify/)
-  await project({ action: 'clarify', taskId, reason: 'Which edition?' }, 'gb')
+  await project({ action: 'clarify', questionRequestId: 'group-question-4', taskId, reason: 'Which edition?' }, taskSession(taskId, 'b'))
   assert.equal((await detail()).status, 'clarify')
   const edition = host.round('edition', host.say('First edition', taskId))
   await until(() => edition() !== undefined)
   assert.equal((await detail()).status, 'clarify')
   await host.call('answer-project-question', { roomId: 'r1', taskId, questionId: (await detail()).questions.at(-1).id, answer: { custom: 'First edition' } })
   assert.equal((await detail()).status, 'active')
-  assert.equal((await project({ action: 'submit', taskId, round: 1, result: 'First edition verified' }, 'gb')).status, 'human_review')
-  assert.equal((await project({ action: 'clarify', taskId, reason: 'Which final environment?' })).status, 'clarify')
+  assert.equal((await project({ action: 'submit', taskId, round: 1, result: 'First edition verified' }, taskSession(taskId, 'b'))).status, 'human_review')
+  assert.equal((await project({ action: 'clarify', questionRequestId: 'group-question-5', taskId, reason: 'Which final environment?' })).status, 'clarify')
   const response = host.round('clarification', host.say('Staging', taskId))
   await until(() => response() !== undefined)
   assert.equal((await detail()).status, 'clarify')
@@ -4289,9 +4310,9 @@ test('returned acceptance goes to the manager and an old request cannot approve 
   assert.equal((await host.call('project-acceptance', { ...decision, decision: 'approve' })).ok, false)
   await project({ action: 'dispatch', version: 2, node: 1 })
   await host.tool('message_bot', { to: 'Writer', taskId: cardA, card_round: 2, request_id: 'fix-review', message: 'Cover the empty case', reply_to: 'user' }, 'ga')
-  host.begin('gb')
-  await host.tool('project_task', { action: 'start', taskId: cardA, round: 2 }, 'gb')
-  await host.tool('project_task', { action: 'submit', taskId: cardA, round: 2, result: 'Empty case passes' }, 'gb')
+  host.begin(taskSession(cardA, 'b'))
+  await host.tool('project_task', { action: 'start', taskId: cardA, round: 2 }, taskSession(cardA, 'b'))
+  await host.tool('project_task', { action: 'submit', taskId: cardA, round: 2, result: 'Empty case passes' }, taskSession(cardA, 'b'))
   const revised = { version: 2, node: 1, round: 2, artifact: 'fixed candidate' }
   await assert.rejects(project({ action: 'approve', ...revised }), /human decision/)
   const request = await read()
@@ -4331,12 +4352,12 @@ test('a task checkout selection binds future dispatches and preserves already di
   assert.equal(before.effective.workRef, 'main')
   assert.match((await pick(null, topic)).error.message, /Finish the dispatched work/)
   await host.tool('message_bot', { taskId, card_round: 1, to: 'Writer', reply_to: 'user', request_id: 'first-tree', message: 'Do step one.' }, 'ga')
-  host.begin('gb')
-  await project({ action: 'start', taskId, round: 1 }, 'gb')
+  host.begin(taskSession(taskId, 'b'))
+  await project({ action: 'start', taskId, round: 1 }, taskSession(taskId, 'b'))
   writeFileSync(join(repo, 'one'), 'first')
   git('add', 'one')
   git('commit', '-m', 'Complete step one')
-  await project({ action: 'submit', taskId, round: 1, result: 'First step ready', commit: git('rev-parse', 'HEAD') }, 'gb')
+  await project({ action: 'submit', taskId, round: 1, result: 'First step ready', commit: git('rev-parse', 'HEAD') }, taskSession(taskId, 'b'))
   const selected = await pick(null, topic)
   assert.equal(selected.ok, true, selected.error?.message)
   const tree = selected.value
@@ -4356,14 +4377,14 @@ test('a task checkout selection binds future dispatches and preserves already di
   assert.deepEqual(savedTeam(rt.home).rooms.r1.projectCards[taskId].rounds[second.dispatchRound - 1].workspace, tree)
   await host.tool('message_bot', { taskId, card_round: second.dispatchRound, to: 'Tester', reply_to: 'user',
     request_id: 'selected-tree', message: 'Continue the assigned work.' }, 'ga')
-  assert.ok(text(host.begin('gc')).includes('workDir: ' + tree.workDir))
-  host.agentOf('gc').session.header = { cwd: tree.workDir }
-  await project({ action: 'start', taskId, round: second.dispatchRound }, 'gc')
+  assert.ok(text(host.begin(taskSession(taskId, 'c'))).includes('workDir: ' + tree.workDir))
+  host.agentOf(taskSession(taskId, 'c')).session.header = { cwd: tree.workDir }
+  await project({ action: 'start', taskId, round: second.dispatchRound }, taskSession(taskId, 'c'))
   writeFileSync(join(tree.workDir, 'two'), 'second')
   git('-C', tree.workDir, 'add', 'two')
   git('-C', tree.workDir, 'commit', '-m', 'Complete step two')
   git('merge', '--no-edit', 'topic')
-  await project({ action: 'submit', taskId, round: second.dispatchRound, result: 'Second step ready', commit: git('rev-parse', 'topic') }, 'gc')
+  await project({ action: 'submit', taskId, round: second.dispatchRound, result: 'Second step ready', commit: git('rev-parse', 'topic') }, taskSession(taskId, 'c'))
   const clear = await pick(tree, null)
   assert.equal(clear.ok, true)
   assert.equal((await view()).selected, null)
@@ -4504,8 +4525,8 @@ test('a delegated feature candidate returns with feedback then integrates the re
   const legacyFeature = Object.values(rt.roomOf('r1').projectCards)[0]
   delete legacyFeature.lifecycle
   legacyFeature.legacy = true
-  host.begin('gd')
-  const manager = args => act('gd', args)
+  host.begin(taskSession(legacyFeature.id, 'd', 'coordination'))
+  const manager = args => act(taskSession(legacyFeature.id, 'd', 'coordination'), args)
   const branch = 'feat/members-arrow'
   const inventory = await manager({ action: 'prepare_worktree', workRef: branch, baseRef: 'dev', reason: 'Feature candidate' })
   const dir = inventory.branches.find(b => b.branch === branch).workDir
@@ -4520,7 +4541,8 @@ test('a delegated feature candidate returns with feedback then integrates the re
   const { taskId } = await manager({ ...plan, nodes: [nodes[0], { ...nodes[1], mergeToDev: false }] })
   const dispatch = async (version, node, name, session) => {
     const { dispatchRound: round } = await manager({ action: 'dispatch', taskId, version, node })
-    await host.tool('message_bot', { taskId, card_round: round, to: name, request_id: 'arrow-' + round, reply_to: 'user', message: 'Execute node.' }, 'gd')
+    await host.tool('message_bot', { taskId, card_round: round, to: name, request_id: 'arrow-' + round, reply_to: 'user', message: 'Execute node.' }, taskSession(legacyFeature.id, 'd', 'coordination'))
+    session = taskSession(taskId, rt.selfOf(session))
     host.agentOf(session).session.header = { cwd: dir }
     host.begin(session)
     await act(session, { action: 'start', taskId, round })
@@ -4529,48 +4551,48 @@ test('a delegated feature candidate returns with feedback then integrates the re
   const approve = (version, node, round, artifact) => manager({ action: 'approve', taskId, version, node, round, artifact })
   const baseline = git(repo, 'rev-parse', 'dev')
   for (const version of [1, 2]) {
-    const round = await dispatch(version, 1, 'Writer', 'gb')
+    const round = await dispatch(version, 1, 'Writer', taskSession(taskId, 'b'))
     writeFileSync(join(dir, 'toggle.js'), version === 1 ? 'click' : 'click and keyboard')
     git(dir, 'add', 'toggle.js')
     git(dir, 'commit', '-m', 'Members arrow ' + version)
     const commit = git(dir, 'rev-parse', 'HEAD')
-    await act('gb', { action: 'submit', taskId, round, commit, result: 'Self-tested feature candidate' })
-    host.finish('gb', 'Candidate ready')
-    host.begin('gd')
+    await act(taskSession(taskId, 'b'), { action: 'submit', taskId, round, commit, result: 'Self-tested feature candidate' })
+    host.finish(taskSession(taskId, 'b'), 'Candidate ready')
+    host.begin(taskSession(legacyFeature.id, 'd', 'coordination'))
     await approve(version, 1, round, commit)
-    const testRound = await dispatch(version, 2, 'Tester', 'gc')
+    const testRound = await dispatch(version, 2, 'Tester', taskSession(taskId, 'c'))
     if (version === 1) {
       const reject = { action: 'return_for_changes', taskId, round: testRound, evidence: 'Space does not toggle the list' }
-      await assert.rejects(act('gc', reject), /corrective feedback/)
+      await assert.rejects(act(taskSession(taskId, 'c'), reject), /corrective feedback/)
       const feedback = 'Handle Space on the focused toggle.'
-      await act('gc', { ...reject, feedback })
+      await act(taskSession(taskId, 'c'), { ...reject, feedback })
       assert.equal(git(repo, 'rev-parse', 'dev'), baseline)
-      assert.match(text(host.begin('gd')), /Handle Space/)
+      assert.match(text(host.begin(taskSession(legacyFeature.id, 'd', 'coordination'))), /Handle Space/)
       assert.equal(savedTeam(rt.home).rooms.r1.projectCards[taskId].rounds[testRound - 1].planNode.feedback, feedback)
-      host.finish('gc', feedback)
+      host.finish(taskSession(taskId, 'c'), feedback)
       // An already persisted integration plan from the previous version can finish its receipt workflow.
       await assert.rejects(manager({ ...plan, taskId, version: 2, reason: feedback }), /arrange integration separately/)
       rt.roomOf('r1').projectCards[taskId].plans[0].nodes[1].mergeToDev = 1
       await manager({ ...plan, taskId, version: 2, reason: feedback, nodes: [{ ...nodes[0], instructions: feedback }, nodes[1], { ...nodes[0], title: 'Archive report', writePaths: ['report'], dependsOn: [2] }] })
     } else {
       const submit = { action: 'submit', taskId, round: testRound, commit, result: 'Click and keyboard pass' }
-      await assert.rejects(act('gc', { ...submit, commit: baseline }), /exact independently tested/)
+      await assert.rejects(act(taskSession(taskId, 'c'), { ...submit, commit: baseline }), /exact independently tested/)
       const receipt = { action: 'record_merge', taskId, round: testRound, commit, mergeCommit: commit }
-      await assert.rejects(act('gc', receipt), /outside local branch dev/)
+      await assert.rejects(act(taskSession(taskId, 'c'), receipt), /outside local branch dev/)
       assert.equal((await host.call('set-task-integration-finish', { roomId: 'r1', taskId, version, node: 2 })).ok, true)
       assert.equal((await manager({ action: 'read', taskId })).plans.at(-1).nodes[2].status, 'omitted')
       git(repo, 'merge', '--ff-only', commit)
-      await assert.rejects(act('gc', submit), /record_merge/)
-      await act('gc', receipt)
-      const calls = host.agentOf('gd').calls.length
-      await act('gc', receipt)
-      assert.equal(host.agentOf('gd').calls.length, calls)
-      assert.match(text(host.begin('gd')), /Merged into dev, validating/)
+      await assert.rejects(act(taskSession(taskId, 'c'), submit), /record_merge/)
+      await act(taskSession(taskId, 'c'), receipt)
+      const calls = host.agentOf(taskSession(legacyFeature.id, 'd', 'coordination')).calls.length
+      await act(taskSession(taskId, 'c'), receipt)
+      assert.equal(host.agentOf(taskSession(legacyFeature.id, 'd', 'coordination')).calls.length, calls)
+      assert.match(text(host.begin(taskSession(legacyFeature.id, 'd', 'coordination'))), /Merged into dev, validating/)
       assert.equal((await manager({ action: 'read', taskId })).validatingMerge.mergeCommit, commit)
-      await assert.rejects(act('gc', { ...submit, testedCommit: baseline }), /must contain the candidate/)
+      await assert.rejects(act(taskSession(taskId, 'c'), { ...submit, testedCommit: baseline }), /must contain the candidate/)
       git(repo, 'commit', '--allow-empty', '-m', 'Unrelated follow-up on dev')
-      await act('gc', { ...submit, testedCommit: commit })
-      host.begin('gd')
+      await act(taskSession(taskId, 'c'), { ...submit, testedCommit: commit })
+      host.begin(taskSession(legacyFeature.id, 'd', 'coordination'))
       assert.equal((await manager({ action: 'read', taskId })).status, 'done')
       const integrated = savedTeam(rt.home).rooms.r1.projectCards[taskId].rounds[testRound - 1].integration
       assert.equal(integrated.testedCommit, commit)
@@ -4631,8 +4653,8 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   const legacyActive = Object.values(rt.roomOf('r1').projectCards)[0]
   delete legacyActive.lifecycle
   legacyActive.legacy = true
-  host.begin('gd')
-  const manager = args => act('gd', args)
+  host.begin(taskSession(legacyActive.id, 'd', 'coordination'))
+  const manager = args => act(taskSession(legacyActive.id, 'd', 'coordination'), args)
   const branch = 'feat/members-arrow'
   const inventory = await manager({ action: 'prepare_worktree', workRef: branch, baseRef: 'dev', reason: 'Feature candidate' })
   const dir = inventory.branches.find(b => b.branch === branch).workDir
@@ -4646,31 +4668,32 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   const { taskId } = await manager(plan)
   const dispatch = async (version, node, name, session) => {
     const { dispatchRound: round } = await manager({ action: 'dispatch', taskId, version, node })
-    await host.tool('message_bot', { taskId, card_round: round, to: name, request_id: 'arrow-' + round, reply_to: 'user', message: 'Execute node.' }, 'gd')
+    await host.tool('message_bot', { taskId, card_round: round, to: name, request_id: 'arrow-' + round, reply_to: 'user', message: 'Execute node.' }, taskSession(legacyActive.id, 'd', 'coordination'))
+    session = taskSession(taskId, rt.selfOf(session))
     host.agentOf(session).session.header = { cwd: dir }
     host.begin(session)
     await act(session, { action: 'start', taskId, round })
     return round
   }
 
-  const first = await dispatch(1, 1, 'Writer', 'gb')
+  const first = await dispatch(1, 1, 'Writer', taskSession(taskId, 'b'))
   writeFileSync(join(dir, 'toggle.js'), 'in progress')
-  await act('gb', { action: 'block', taskId, round: first, reason: 'Need updated inputs', waitingFor: 'Revised scope', evidence: 'Partial toggle in checkout' })
-  host.finish('gb', 'Stopped before editing')
+  await act(taskSession(taskId, 'b'), { action: 'block', taskId, round: first, reason: 'Need updated inputs', waitingFor: 'Revised scope', evidence: 'Partial toggle in checkout' })
+  host.finish(taskSession(taskId, 'b'), 'Stopped before editing')
   await until(() => rt.state.works['closed:' + rt.roomOf('r1').projectCards[taskId].rounds[first - 1].dispatchId]?.protocolReceipt)
-  host.agentOf('gb').status = 'idle'
+  host.agentOf(taskSession(taskId, 'b')).status = 'idle'
   const edit = { roomId: 'r1', taskId, field: 'acceptance', previous: plan.acceptance, value: 'New acceptance' }
-  const calls = host.agentOf('gd').calls.length
+  const calls = host.agentOf(taskSession(legacyActive.id, 'd', 'coordination')).calls.length
   assert.equal((await host.call('update-project-task-text', edit)).ok, true)
   assert.equal((await host.call('update-project-task-text', edit)).ok, true)
-  assert.equal(host.agentOf('gd').calls.length, calls + 1)
-  host.begin('gd')
+  assert.equal(host.agentOf(taskSession(legacyActive.id, 'd', 'coordination')).calls.length, calls + 1)
+  host.begin(taskSession(legacyActive.id, 'd', 'coordination'))
   await manager({ ...plan, taskId, version: 2, reason: 'Revised inputs', acceptance: edit.value })
   await manager({ ...plan, taskId, version: 3, reason: 'Clarified verification', acceptance: edit.value })
   writeFileSync(join(dir, 'unrelated'), 'other work')
   await assert.rejects(manager({ action: 'dispatch', taskId, version: 3, node: 1 }), /overlapping files/)
   rmSync(join(dir, 'unrelated'))
-  const second = await dispatch(3, 1, 'Writer', 'gb')
+  const second = await dispatch(3, 1, 'Writer', taskSession(taskId, 'b'))
   const saved = savedTeam(rt.home).rooms.r1.projectCards[taskId]
   assert.equal(saved.rounds.length, 2)
   assert.equal(saved.rounds[first - 1].ownershipTransfer.retainedChanges, true)
@@ -4682,12 +4705,12 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   git(dir, 'add', 'toggle.js')
   git(dir, 'commit', '-m', 'Implement revised toggle')
   const commit = git(dir, 'rev-parse', 'HEAD')
-  await act('gb', { action: 'submit', taskId, round: second, commit, result: 'Implemented toggle' })
-  host.finish('gb', 'Candidate ready')
-  host.begin('gd')
+  await act(taskSession(taskId, 'b'), { action: 'submit', taskId, round: second, commit, result: 'Implemented toggle' })
+  host.finish(taskSession(taskId, 'b'), 'Candidate ready')
+  host.begin(taskSession(legacyActive.id, 'd', 'coordination'))
   await manager({ action: 'approve', taskId, version: 3, node: 1, round: second, artifact: commit })
-  const validation = await dispatch(3, 2, 'Tester', 'gc')
-  const update = args => act('gc', { taskId, round: validation, ...args })
+  const validation = await dispatch(3, 2, 'Tester', taskSession(taskId, 'c'))
+  const update = args => act(taskSession(taskId, 'c'), { taskId, round: validation, ...args })
   await update({ action: 'checkpoint', checking: 'Keyboard toggle' })
   const detail = () => manager({ action: 'read', taskId })
   assert.equal((await detail()).validationProgress[0].checking, 'Keyboard toggle')
@@ -4709,8 +4732,8 @@ test('editing an active project card wakes its coordinator and reclaims the stop
   assert.ok(receipt.result.includes(checked.evidence))
   assert.ok(receipt.result.includes(receipt.validation.cleanup))
   assert.equal(receipt.mergeReceipt, undefined)
-  host.finish('gc', 'Verified candidate')
-  host.begin('gd')
+  host.finish(taskSession(taskId, 'c'), 'Verified candidate')
+  host.begin(taskSession(legacyActive.id, 'd', 'coordination'))
   assert.equal((await manager({ action: 'read', taskId })).status, 'done')
   assert.equal(git(repo, 'rev-parse', 'dev'), base)
 })
@@ -4728,4 +4751,105 @@ test('a bounded batch returns the same scoped history as individual reads and re
     const result = await host.call('group-rows-batch', { roomId: 'r1', ranges })
     assert.equal(result.error.code, 'bot/invalid')
   }
+})
+
+for (const crash of ['marker-only', 'prepared', 'committed', 'finish-failure']) test(`restart task switch from ${crash} forwards claimed and queued input once to its own successor`, async t => {
+  const binding = { id: 'binding-a', botId: 'c', purpose: 'coordination', workId: 'appointment-a', sessionId: 'task-old', phase: 'ready', parts: [], createdAt: 1 }
+  const card = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', intakes: [], rounds: [], taskSessions: { 'binding-a': binding } }
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c', projectCards: { 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa': card } })
+  const pending = id => ({ id, content: [{ type: 'text', text: id }], source: { kind: 'user', taskId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' } })
+  const claimed = pending('claimed-input'), queued = pending('queued-input')
+  host.agentOf('task-old').session.deriveMessages = () => [{ role: 'user', content: [{ type: 'text', text: 'Historical investigation '.repeat(1000) }], source: { kind: 'user', taskId: card.id } }]
+  host.agentOf('task-old').followup(queued)
+  rt.state.switching['task-old'] = { botId: 'c', roomId: 'r1', taskId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', bindingId: 'binding-a', carry: [claimed] }
+  if (crash !== 'marker-only') await rt.beginTaskSessionSwitch('task-old', { carry: [claimed] })
+  const handoff = { content: [{ type: 'text', text: 'F1 verified; source read-1; next publish requirements' }], source: { kind: 'user', taskId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', originalInputId: 'handoff-a' } }
+  if (crash !== 'marker-only') await rt.prepareTaskSessionSuccessor('task-old', 'task-new', handoff, { sessionId: 'task-old', note: 'verified F1' })
+  if (crash === 'committed' || crash === 'finish-failure') await rt.commitTaskSessionSwitch('task-old', 'task-new', { sessionId: 'task-old', note: 'verified F1' })
+  const finish = rt.finishTaskSessionSwitch
+  if (crash === 'finish-failure') rt.finishTaskSessionSwitch = async () => { throw new Error('Simulated finish write rejection') }
+  await rt.heldBack()
+  if (crash === 'finish-failure') { assert.ok(rt.state.switching['task-old']); assert.ok(rt.taskSessionOf('task-new').binding.transition); rt.finishTaskSessionSwitch = finish }
+  await rt.heldBack()
+  const target = crash === 'marker-only' ? 'task-old' : 'task-new'
+  assert.equal(rt.taskSessionOf('task-old').binding.sessionId, target)
+  const actual = [...host.agentOf(target).inbox.nextStep, ...host.agentOf(target).inbox.nextTurn]
+  for (const id of ['claimed-input', 'queued-input', ...(crash === 'marker-only' ? [] : ['handoff-a'])]) assert.equal(actual.filter(message => (message.source?.originalInputId ?? message.id) === id).length, 1)
+  assert.equal(host.agentOf('gc').calls.length, 0)
+  assert.equal(rt.taskSessionOf(target).binding.transition, undefined)
+  assert.equal(rt.state.switching['task-old'], undefined)
+})
+
+test('a task execution report_back returns to its task Session instead of its daily group Session', async t => {
+  const binding = { id: 'execution-a', botId: 'c', purpose: 'execution', workId: 'dispatch-a', sessionId: 'execution-a', phase: 'ready', parts: [], createdAt: 1 }
+  const card = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', intakes: [], rounds: [{ dispatchId: 'dispatch-a', ownerId: 'c' }], taskSessions: { 'execution-a': binding } }
+  const host = await start(t, { ...taskNotice, projectCards: { 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa': card } })
+  await host.tool('post_to_group', { group: 'Ops', taskId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', message: '@Writer Discuss the observed evidence', report_back: true }, 'execution-a')
+  const done = host.round('task-discussion', host.takePost())
+  await settle(() => host.agentOf('gb').calls.length === 1)
+  host.begin('gb'); host.finish('gb', 'The evidence is consistent.')
+  await settle(() => done() !== undefined)
+  await settle(() => host.agentOf('execution-a').calls.length === 1)
+  assert.equal(host.agentOf('gc').calls.length, 0)
+  assert.equal(host.agentOf('c').calls.length, 0)
+  assert.equal(host.agentOf('execution-a').calls[0].source.taskId, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+})
+
+test('a closed task Session stays closed after reindex and retains a claimed pre-step input without waking', async t => {
+  const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const card = { id, intakes: [], rounds: [], taskSessions: { binding: { id: 'binding', botId: 'c', purpose: 'coordination', workId: 'appointment', sessionId: 'task-closed', phase: 'ready', parts: [], contextRefs: [], createdAt: 1 } } }
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c', projectCards: { [id]: card } })
+  await rt.save({ required: true, mutate() { rt.roomOf('r1').projectCards[id].cancelledAt = Date.now() } })
+  assert.equal(rt.groupOwners.has('task-closed'), false)
+  assert.equal(rt.pastOwners.get('task-closed').bindingId, 'binding')
+  const step = host.ctx.listeners.get('agent/pre-step').find(listener => String(listener).includes('keepTaskStep'))
+  assert.ok(step)
+  const message = { id: 'pending-closed', content: [{ type: 'text', text: 'Still pending, never execute' }], source: { kind: 'user', taskId: id } }
+  let providerCalls = 0
+  await step({ agent: host.agentOf('task-closed'), step: 1, messages: [message], signal: AbortSignal.timeout(3000) }, async () => { providerCalls++; return { kind: 'enter', messages: [message] } })
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(providerCalls, 0)
+  assert.equal(host.agentOf('task-closed').calls.length, 0)
+  assert.equal(host.agentOf('task-closed').inbox.nextTurn.filter(item => item.id === message.id).length, 1)
+})
+
+test('input claimed from an old task Session during finish reaches its current target once', async t => {
+  const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const card = { id, intakes: [], rounds: [], taskSessions: { binding: { id: 'binding', botId: 'c', purpose: 'coordination', workId: 'appointment', sessionId: 'task-old', phase: 'ready', parts: [], contextRefs: [], createdAt: 1 } } }
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c', projectCards: { [id]: card } })
+  const owner = { botId: 'c', roomId: 'r1', taskId: id, bindingId: 'binding', carry: [] }
+  rt.state.switching['task-old'] = owner
+  await rt.beginTaskSessionSwitch('task-old', { carry: [] })
+  await rt.prepareTaskSessionSuccessor('task-old', 'task-new', { content: [{ type: 'text', text: 'Verified F1 read-1 next action' }], source: { kind: 'user', taskId: id, originalInputId: 'handoff' } }, { sessionId: 'task-old' })
+  await rt.commitTaskSessionSwitch('task-old', 'task-new', { sessionId: 'task-old' })
+  let entered, release
+  const waiting = new Promise(resolve => { entered = resolve }), gate = new Promise(resolve => { release = resolve }), finish = rt.finishTaskSessionSwitch
+  rt.finishTaskSessionSwitch = async sessionId => { entered(); await gate; return finish(sessionId) }
+  const recovering = rt.heldBack()
+  await waiting
+  const step = host.ctx.listeners.get('agent/pre-step').find(listener => String(listener).includes('keepTaskStep'))
+  const late = { id: 'late-input', content: [{ type: 'text', text: 'Late input remains pending' }], source: { kind: 'user', taskId: id } }
+  let oldProviderCalls = 0
+  await step({ agent: host.agentOf('task-old'), step: 1, messages: [late], signal: AbortSignal.timeout(3000) }, async () => { oldProviderCalls++; return { kind: 'enter', messages: [late] } })
+  release(); await recovering
+  assert.equal(oldProviderCalls, 0)
+  assert.equal(host.agentOf('task-new').inbox.nextTurn.filter(message => message.source?.originalInputId === late.id).length, 1)
+  assert.equal(host.agentOf('gc').calls.length, 0)
+  assert.equal(rt.state.switching['task-old'], undefined)
+})
+
+test('task current, history and pending targets cannot claim any existing conversation', async t => {
+  const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const host = await start(t, { ...taskNotice, projectAssistantId: 'c', projectCards: { [id]: { id, intakes: [], rounds: [] } } })
+  const room = rt.roomOf('r1'), card = room.projectCards[id]
+  rt.botOf('c').segments = [{ sessionId: 'private-history' }]
+  for (const conflict of ['private-history', 'gc', 'c', 'r1']) {
+    card.taskSessions = { binding: { id: 'binding', purpose: 'coordination', botId: 'c', workId: 'appointment', phase: 'ready', sessionId: conflict, parts: [], createdAt: 1 } }
+    assert.throws(() => rt.indexSessions(), /reuse an existing conversation/)
+  }
+  card.taskSessions = { binding: { id: 'binding', purpose: 'coordination', botId: 'c', workId: 'appointment', phase: 'ready', sessionId: 'dedicated', parts: [], transition: { toSessionId: 'private-history' }, createdAt: 1 } }
+  assert.throws(() => rt.indexSessions(), /reuse an existing conversation/)
+  delete card.taskSessions
+  rt.indexSessions()
+  assert.equal(host.agentOf('gc').calls.length, 0)
 })

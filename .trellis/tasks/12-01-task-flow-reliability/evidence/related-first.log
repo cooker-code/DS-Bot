@@ -1,0 +1,6 @@
+
+> ds-bot@0.3.10-local.45 test
+> node scripts/test-files.mjs test/group-work.test.js test/project-handoffs.test.js test/project-progress.test.js test/project-execution.test.js test/project-recovery.test.js test/project-result-files.test.js test/task-lifecycle-receipts.test.js test/task-role-plugins.test.js test/local-agents.test.js
+
+Usage: npm test -- test/<name>.test.js [test/<name>.test.js ...]
+Full suite: npm run test:all

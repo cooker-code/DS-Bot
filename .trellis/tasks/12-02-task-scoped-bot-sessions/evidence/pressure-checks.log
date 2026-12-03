@@ -1,0 +1,28 @@
+
+> ds-bot@0.3.10-local.46 test
+> node scripts/test-files.mjs test/task-session-pressure.test.js
+
+✔ task end-of-turn check at 449 with C=450 (28.368209ms)
+✔ task end-of-turn check at 450 with C=450 (16.316583ms)
+✔ task pre-step check at 854 with H=855 (0.582667ms)
+✔ task pre-step check at 855 with H=855 (0.361083ms)
+✔ growth below C/4 defers another check, exact allowed growth permits it (48.2955ms)
+✔ a read-only task host does not compact or switch at pressure (16.84825ms)
+✔ failed compaction with no recoverable smaller task input blocks without repeated attempts (32.38925ms)
+✔ steward switch preserves an oversized/unrecoverable task instead of creating a blind successor (32.8475ms)
+✔ steward failed preserves an oversized/unrecoverable task instead of creating a blind successor (32.258709ms)
+✔ no compaction engine preserves an oversized/unrecoverable task instead of creating a blind successor (33.259209ms)
+✔ summary policy bypasses steward preserves an oversized/unrecoverable task instead of creating a blind successor (32.272959ms)
+✔ a checkpoint still at C is not counted as enough room (16.2705ms)
+✔ crossing H from below permits a check even before C/4 growth (34.10375ms)
+✔ explicit provider window rejection only enters task context recovery when appropriate (0.963625ms)
+✔ quota rejection only enters task context recovery when appropriate (1.9015ms)
+✔ connection failure only enters task context recovery when appropriate (0.310583ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 418.441667

@@ -1,3 +1,4 @@
+import { taskInputError } from './task-action-contracts.js'
 import { taskManagementEnabled, taskError } from '../shared/task-settings.js'
 import { decidesGitWorkspace } from './project-assistant.js'
 // The room owns its branch observations. Git owns the refs and checkouts.
@@ -19,7 +20,7 @@ async function git(dir, ...args) {
 
 async function checkedFolder(rt, path) {
   await rt.workFolder(path)
-  if (await rt.privateClash(path)) throw new Error('Choose a project outside private Bot folders.')
+  if (await rt.privateClash(path)) throw taskInputError('Choose a project outside private Bot folders.')
 }
 
 const projectFolder = (rt, room) => room.workDir ?? rt.workDirOf({ botId: room.admin }) ?? rt.teamFolder()
@@ -27,21 +28,21 @@ const projectFolder = (rt, room) => room.workDir ?? rt.workDirOf({ botId: room.a
 export async function projectRepository(rt, room, input, optional = false) {
   const configured = projectFolder(rt, room)
   if (!configured && optional && !input) return
-  if (!configured) throw new Error('Set the project group working folder before choosing a repository.')
-  const allowed = await realpath(configured).catch(() => { throw new Error('The configured project working folder is missing: ' + configured) })
-  if (input && !isAbsolute(input)) throw new Error('Supply the absolute path of a local project repository.')
+  if (!configured) throw taskInputError('Set the project group working folder before choosing a repository.')
+  const allowed = await realpath(configured).catch(() => { throw taskInputError('The configured project working folder is missing: ' + configured) })
+  if (input && !isAbsolute(input)) throw taskInputError('Supply the absolute path of a local project repository.')
   const dir = input ? await realpath(field(input, 'a local repository path', 2000)) : allowed
-  if (!within(dir, allowed)) throw new Error('Choose a repository inside the project working folder.')
+  if (!within(dir, allowed)) throw taskInputError('Choose a repository inside the project working folder.')
   await checkedFolder(rt, dir)
   let root
   try { root = await realpath((await git(dir, 'rev-parse', '--show-toplevel')).trimEnd()) }
   catch (error) {
     if (optional && error.code === 128 && /not a git repository/.test(error.stderr)) return
-    throw new Error('The project working folder must contain a Git checkout.')
+    throw taskInputError('The project working folder must contain a Git checkout.')
   }
   if (!within(root, allowed)) {
     if (optional) return
-    throw new Error('Set the project working folder to the repository root to manage its branches.')
+    throw taskInputError('Set the project working folder to the repository root to manage its branches.')
   }
   const common = await realpath((await git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir')).trimEnd())
   await checkedFolder(rt, common)
@@ -53,13 +54,13 @@ async function localBranch(repo, value) {
   try {
     if (name.startsWith('-') || name === 'HEAD' || name.startsWith('refs/')) throw Error()
     if ((await git(repo, 'check-ref-format', '--branch', name)).trimEnd() !== name) throw Error()
-  } catch { throw new Error('Supply a literal local Git branch name.') }
+  } catch { throw taskInputError('Supply a literal local Git branch name.') }
   return name
 }
 
 async function checkedBranch(repo) {
   try { return (await git(repo, 'symbolic-ref', '--quiet', 'HEAD')).trimEnd().slice('refs/heads/'.length) }
-  catch { throw new Error('The project checkout has detached HEAD. Select a local base branch.') }
+  catch { throw taskInputError('The project checkout has detached HEAD. Select a local base branch.') }
 }
 
 async function checkouts(repo) {
@@ -74,9 +75,9 @@ async function checkouts(repo) {
 }
 
 export async function existingProjectDir(path) {
-  if (!path) throw new Error('The branch has no working tree. The task assistant (or the Main Bot if unassigned) must prepare it before planning.')
-  const dir = await realpath(path).catch(() => { throw new Error('The planned working tree is missing at ' + path + '. Inspect the branch and its Git registration before dispatch.') })
-  if (!(await lstat(dir)).isDirectory()) throw new Error('The assigned working folder must be a directory: ' + path)
+  if (!path) throw taskInputError('The branch has no working tree. The task assistant (or the Main Bot if unassigned) must prepare it before planning.')
+  const dir = await realpath(path).catch(() => { throw taskInputError('The planned working tree is missing at ' + path + '. Inspect the branch and its Git registration before dispatch.') })
+  if (!(await lstat(dir)).isDirectory()) throw taskInputError('The assigned working folder must be a directory: ' + path)
   return dir
 }
 
@@ -88,7 +89,7 @@ export async function verifiedTree(rt, repo, branch, path) {
     git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'), git(dir, 'rev-parse', '--show-toplevel'),
   ])
   if (actual !== branch || await realpath(common.trimEnd()) !== await realpath(expected.trimEnd()) || await realpath(root.trimEnd()) !== dir)
-    throw new Error('The working tree no longer matches the assigned repository and branch.')
+    throw taskInputError('The working tree no longer matches the assigned repository and branch.')
   return dir
 }
 
@@ -105,27 +106,27 @@ async function mergeRelation(repo, branch, tip, target, targetCommit) {
 
 export async function verifyReviewCommit(rt, room, repository, value, { writePaths, base, branch } = {}) {
   if (typeof value !== 'string' || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(value))
-    throw new Error('Supply the full commit ID of this delivery to enter review.')
+    throw taskInputError('Supply the full commit ID of this delivery to enter review.')
   const repo = await projectRepository(rt, room, repository)
   const commit = value.toLowerCase()
   if ((await git(repo, 'cat-file', '-t', commit).catch(() => '')).trim() !== 'commit')
-    throw new Error('The delivery commit does not exist in the task repository.')
+    throw taskInputError('The delivery commit does not exist in the task repository.')
   if (base) {
     const alreadyPresent = await git(repo, 'merge-base', '--is-ancestor', commit, base).then(() => true, error => {
       if (error.code === 1) return false
       throw error
     })
-    if (alreadyPresent) throw new Error('Supply a delivery commit after the start of this task.')
+    if (alreadyPresent) throw taskInputError('Supply a delivery commit after the start of this task.')
   }
   if (writePaths?.length) {
     const touched = await git(repo, '--literal-pathspecs', 'diff-tree', '--root', '-m', '--no-commit-id', '-r', '--name-only', commit, '--', ...writePaths)
-    if (!touched.trim()) throw new Error('The delivery commit must include a change to the assigned files.')
+    if (!touched.trim()) throw taskInputError('The delivery commit must include a change to the assigned files.')
   }
   if (branch) {
     const tip = await reviewBaseline(rt, room, repo, branch)
     try { await git(repo, 'merge-base', '--is-ancestor', commit, tip) }
     catch (error) {
-      if (error.code === 1) throw new Error('The candidate is outside local branch ' + branch + '.')
+      if (error.code === 1) throw taskInputError('The candidate is outside local branch ' + branch + '.')
       throw error
     }
     return { repository: repo, branch, commit, tip }
@@ -136,7 +137,7 @@ export async function verifyReviewCommit(rt, room, repository, value, { writePat
     if (ref === 'refs/heads/main' || ref === 'refs/heads/master')
       return { repository: repo, branch: ref.slice('refs/heads/'.length), commit, tip }
   }
-  throw new Error('The delivery commit is not on local main or master. It cannot enter review yet.')
+  throw taskInputError('The delivery commit is not on local main or master. It cannot enter review yet.')
 }
 
 export async function verifyIntegration(rt, room, repository, candidate, snapshot) {
@@ -145,7 +146,7 @@ export async function verifyIntegration(rt, room, repository, candidate, snapsho
   const tested = await verifyReviewCommit(rt, room, repository, snapshot, { branch: 'dev' })
   try { await git(receipt.repository, 'merge-base', '--is-ancestor', candidate, tested.commit) }
   catch (error) {
-    if (error.code === 1) throw new Error('The tested integration snapshot must contain the candidate.')
+    if (error.code === 1) throw taskInputError('The tested integration snapshot must contain the candidate.')
     throw error
   }
   return { ...receipt, tip: tested.tip, testedCommit: tested.commit }
@@ -202,7 +203,7 @@ async function prepare(rt, repo, args, target, exec) {
     return false
   }
   const policy = exec && rt.ctx.get?.('sandboxPolicy')?.resolve({ session: exec.agent.session })
-  if (policy?.mode === 'read-only') throw new Error('A read-only session cannot create a Git working tree.')
+  if (policy?.mode === 'read-only') throw taskInputError('A read-only session cannot create a Git working tree.')
   const path = join(repo, '.worktrees', encodeURIComponent(branch))
   if (policy?.mode === 'workspace-write') {
     const folder = rt.sessionFolder(exec.agent.session)
@@ -210,14 +211,14 @@ async function prepare(rt, repo, args, target, exec) {
       await rt.approveFolder(exec, { path: repo, sessions: [exec.agent.id], who: { en: 'the Bot preparing the project worktree', zh: '准备项目工作树的 Bot' } })
     }
   }
-  if (await rt.realBeyond(path) !== path) throw new Error('Choose a worktree path without symbolic links.')
+  if (await rt.realBeyond(path) !== path) throw taskInputError('Choose a worktree path without symbolic links.')
   await checkedFolder(rt, path)
-  if (await lstat(path).catch(e => { if (e.code !== 'ENOENT') throw e })) throw new Error('The worktree destination already exists. Inspect it before proceeding.')
+  if (await lstat(path).catch(e => { if (e.code !== 'ENOENT') throw e })) throw taskInputError('The worktree destination already exists. Inspect it before proceeding.')
   const refs = (await git(repo, 'for-each-ref', '--format=%(refname)', 'refs/heads/' + branch)).split('\n')
   const exists = refs.includes('refs/heads/' + branch)
   if (exists) await git(repo, 'worktree', 'add', '--', path, branch)
   else {
-    if (!exec) throw new Error('Choose an existing local branch.')
+    if (!exec) throw taskInputError('Choose an existing local branch.')
     const base = (await git(repo, 'rev-parse', '--verify', 'refs/heads/' + target + '^{commit}')).trim()
     await git(repo, 'worktree', 'add', '-b', branch, '--', path, base)
   }
@@ -287,7 +288,7 @@ export async function selectTaskWorkspace(rt, args) {
       const assigned = round.workspace ?? node
       const dir = binding?.workDir ?? assigned?.workDir
       if ((dir && dir !== target?.workDir) || (assigned?.workRef && assigned.workRef !== target?.workRef))
-        throw new Error('Finish the dispatched work before changing the task worktree.')
+        throw taskInputError('Finish the dispatched work before changing the task worktree.')
     }
   }
   const assertCurrent = () => {
@@ -295,7 +296,7 @@ export async function selectTaskWorkspace(rt, args) {
     if (!taskManagementEnabled(current.room)) throw taskError('TASK_MANAGEMENT_DISABLED')
     if (current.room !== room || projectFolder(rt, room) !== folder || (!matches(current.card.workspace) && !isDeepStrictEqual(current.card.workspace ?? null, previous)) ||
         current.card.plans?.at(-1)?.version !== card.plans?.at(-1)?.version)
-      throw new Error('The task workspace changed. Reopen the selector.')
+      throw taskInputError('The task workspace changed. Reopen the selector.')
     if (!matches(current.card.workspace)) checkActiveRounds(current.card)
     return current.card
   }
@@ -305,14 +306,14 @@ export async function selectTaskWorkspace(rt, args) {
     const { choices, policy, effective, available } = await taskWorkspaceChoices(rt, roomId, taskId)
     if (!card.workspace && available) planned = effective
     const choice = choices.find(row => row.repository === selection?.repository && row.workRef === selection?.workRef && row.workDir === selection?.workDir)
-    if (!choice) throw new Error('This branch or worktree is no longer available.')
+    if (!choice) throw taskInputError('This branch or worktree is no longer available.')
     const previousOperation = pending.get(choice.repository) ?? Promise.resolve()
     const operation = previousOperation.catch(() => {}).then(async () => {
       assertCurrent()
-      if (workspacePolicyOf(room) !== policy) throw new Error('The task workspace changed. Reopen the selector.')
+      if (workspacePolicyOf(room) !== policy) throw taskInputError('The task workspace changed. Reopen the selector.')
       if (!choice.workDir) await prepare(rt, choice.repository, choice, undefined)
       const tree = (await checkouts(choice.repository)).get(choice.workRef)
-      if (!tree || (choice.workDir && choice.workDir !== tree.workDir)) throw new Error('This branch or worktree is no longer available.')
+      if (!tree || (choice.workDir && choice.workDir !== tree.workDir)) throw taskInputError('This branch or worktree is no longer available.')
       const workDir = await verifiedTree(rt, choice.repository, choice.workRef, tree.workDir)
       return { ...choice, workDir, workspaceMode: workDir === choice.repository ? 'current' : 'worktree' }
     })
@@ -323,7 +324,7 @@ export async function selectTaskWorkspace(rt, args) {
     const current = assertCurrent()
     if (matches(current.workspace)) return
     const policy = workspacePolicyOf(room)
-    if (selected && policy !== 'auto' && policy !== selected.workspaceMode) throw new Error('The task workspace changed. Reopen the selector.')
+    if (selected && policy !== 'auto' && policy !== selected.workspaceMode) throw taskInputError('The task workspace changed. Reopen the selector.')
     const next = { ...current, updatedAt: Math.max(Date.now(), (current.updatedAt ?? 0) + 1) }
     if (!next.plannedWorkspace && planned) next.plannedWorkspace = planned
     if (selected) next.workspace = selected
@@ -364,7 +365,7 @@ export function branchReport(room, repository) {
 }
 
 export async function setProjectWorkspacePolicy(rt, roomId, policy) {
-  if (typeof policy !== 'string' || !Object.hasOwn(workspacePolicies, policy)) throw new Error('Choose a supported Git workspace policy.')
+  if (typeof policy !== 'string' || !Object.hasOwn(workspacePolicies, policy)) throw taskInputError('Choose a supported Git workspace policy.')
   await rt.save({ required: true, mutate() {
     const room = rt.roomOf(roomId)
     if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
@@ -401,10 +402,11 @@ export function workspaceDecisions(card) {
 
 export async function manageBranches(rt, room, args, actor, exec) {
   const session = exec.agent.id
+  const taskId = args.taskId ?? rt.live.get(session)?.info?.taskId
   const check = () => {
-    if (rt.roomOf(room.id) !== room || !room.members.includes(actor) || !decidesGitWorkspace(rt, room, actor) || room.sessions?.[actor] !== session)
-      throw new Error('Manage project branches from the appointed task assistant’s group chat, or a Main Bot group chat if unassigned.')
-    if (rt.readOnly() !== undefined) throw new Error('This host cannot write the Bot team.')
+    if (rt.roomOf(room.id) !== room || !room.members.includes(actor) || !decidesGitWorkspace(rt, room, actor) || !(rt.taskManagerSession?.(session, room, taskId, actor) ?? room.sessions?.[actor] === session))
+      throw taskInputError('Manage project branches from the appointed task assistant’s group chat, or a Main Bot group chat if unassigned.')
+    if (rt.readOnly() !== undefined) throw taskInputError('This host cannot write the Bot team.')
   }
   check()
   const repo = await projectRepository(rt, room, args.repository)
@@ -413,14 +415,14 @@ export async function manageBranches(rt, room, args, actor, exec) {
     check()
     const target = await localBranch(repo, args.baseRef ?? await checkedBranch(repo))
     const preparing = args.action === 'prepare_worktree'
-    if (preparing && workspacePolicyOf(room) === 'current') throw new Error('This group uses the current branch. Plan in the project checkout.')
+    if (preparing && workspacePolicyOf(room) === 'current') throw taskInputError('This group uses the current branch. Plan in the project checkout.')
     const name = args.action === 'branches' ? undefined : await localBranch(repo, args.workRef)
     const purpose = name ? field(args.reason, 'the purpose of this branch', 2000) : undefined
     const created = preparing && await prepare(rt, repo, args, target, exec)
     const fresh = await inventory(repo, target, (room.projectBranches ?? []).filter(b => b.repository === repo))
     if (name) {
       const row = fresh.find(b => b.branch === name && !b.removed)
-      if (!row) throw new Error('Choose an existing local branch.')
+      if (!row) throw taskInputError('Choose an existing local branch.')
       if (created || (preparing && !row.preparedAt)) row.preparedAt = Date.now()
       row.purpose = purpose
     }
@@ -442,18 +444,18 @@ export async function resolveNodeWorkspace(rt, room, raw, selection) {
   const branch = await localBranch(repo, raw.workRef)
   const registered = room.projectBranches?.find(b => b.repository === repo && b.branch === branch && !b.removed)
   const record = selection ? { workDir: selection.workDir, target: registered?.target ?? branch } : registered
-  if (!record) throw new Error('Refresh branches or prepare_worktree before assigning a branch.')
+  if (!record) throw taskInputError('Refresh branches or prepare_worktree before assigning a branch.')
   const dir = await verifiedTree(rt, repo, branch, record.workDir)
-  if (raw.workDir && await realpath(raw.workDir).catch(() => null) !== dir) throw new Error('The supplied directory differs from the registered branch worktree.')
-  if ((raw.workspaceMode === 'current') !== (dir === repo)) throw new Error('Choose current for the project checkout or worktree for a separate checkout.')
-  if (!Array.isArray(raw.writePaths) || raw.writePaths.length > 200) throw new Error('List repository-relative writePaths, or [] for read-only work.')
+  if (raw.workDir && await realpath(raw.workDir).catch(() => null) !== dir) throw taskInputError('The supplied directory differs from the registered branch worktree.')
+  if ((raw.workspaceMode === 'current') !== (dir === repo)) throw taskInputError('Choose current for the project checkout or worktree for a separate checkout.')
+  if (!Array.isArray(raw.writePaths) || raw.writePaths.length > 200) throw taskInputError('List repository-relative writePaths, or [] for read-only work.')
   const baseRef = await localBranch(repo, raw.baseRef ?? record.target)
   await git(repo, 'rev-parse', '--verify', 'refs/heads/' + baseRef + '^{commit}')
   const paths = []
   for (const path of raw.writePaths) {
     if (typeof path !== 'string' || !path || path !== path.trim() || isAbsolute(path) || Array.from(path).some(c => c < ' ' || '\\:*?[]'.includes(c)) ||
         path.split('/').some(p => !p || ['.','..','.git','.worktrees'].includes(p.toLowerCase())) || await rt.realBeyond(resolve(dir, path)) !== resolve(dir, path))
-      throw new Error('Write paths must be literal relative files or directories inside the assigned working tree.')
+      throw taskInputError('Write paths must be literal relative files or directories inside the assigned working tree.')
     paths.push(path)
   }
   return { ...raw, repository: repo, workRef: branch, workDir: dir, baseRef, writePaths: [...new Set(paths)].sort() }
@@ -465,11 +467,11 @@ export async function resolvePlanWorkspaces(rt, room, args, actor, card) {
   const previous = card && taskCheckout(card)
   const shared = Object.fromEntries(['workspaceMode', 'workRef', 'repository', 'baseRef', 'workspaceReason']
     .filter(key => args[key] !== undefined).map(key => [key, args[key]]))
-  if (!nodes.length || nodes.length > 100) throw new Error('Provide a complete plan of 1 to 100 nodes.')
+  if (!nodes.length || nodes.length > 100) throw taskInputError('Provide a complete plan of 1 to 100 nodes.')
   let project
   const resolved = []
   for (const input of nodes) {
-    if (!input || typeof input !== 'object') throw new Error('Provide the details for each node.')
+    if (!input || typeof input !== 'object') throw taskInputError('Provide the details for each node.')
     let node = input
     if (input.workspaceMode !== 'none') {
       if (args.workspaceMode) node = { ...shared, ...input }
@@ -479,21 +481,21 @@ export async function resolvePlanWorkspaces(rt, room, args, actor, card) {
       }
     }
     if (args.workspaceMode && node.workspaceMode !== 'none' && ['workspaceMode','workRef','repository'].some(k => shared[k] && node[k] !== shared[k]))
-      throw new Error('Use the same task worktree and branch for every Git step.')
+      throw taskInputError('Use the same task worktree and branch for every Git step.')
     if (node.workspaceMode === 'none') {
       if (node.workDir || node.workRef || node.repository || node.baseRef ||
-          (node.writePaths !== undefined && (!Array.isArray(node.writePaths) || node.writePaths.length))) throw new Error('Remove Git assignment fields for non-repository work.')
+          (node.writePaths !== undefined && (!Array.isArray(node.writePaths) || node.writePaths.length))) throw taskInputError('Remove Git assignment fields for non-repository work. An investigation output folder is not a Git assignment.')
     } else if (['current', 'worktree'].includes(node.workspaceMode)) {
-      if (!decidesGitWorkspace(rt, room, actor)) throw new Error('Only the task assistant (or the Main Bot if unassigned) can plan Git assignments.')
+      if (!decidesGitWorkspace(rt, room, actor)) throw taskInputError('Only the task assistant (or the Main Bot if unassigned) can plan Git assignments.')
       const selected = previous?.repository && previous.workRef === node.workRef &&
         (!node.repository || previous.repository === node.repository) ? previous : undefined
       resolved.push(await resolveNodeWorkspace(rt, room, node, selected))
       continue
     } else if (!node.contextGap) {
       project ??= await projectRepository(rt, room, undefined, true) ?? false
-      if (project || node.repository || node.writePaths || node.workspaceMode || (!node.workDir && (node.workRef || node.baseRef))) throw new Error('Choose workspaceMode, workRef and writePaths for each Git node, or none for non-repository work.')
+      if (project || node.repository || node.writePaths || node.workspaceMode || (!node.workDir && (node.workRef || node.baseRef))) throw taskInputError('Choose workspaceMode, workRef and writePaths for each Git node, or none for non-repository work.')
       if (node.workDir) await existingProjectDir(node.workDir)
-    } else if (node.writePaths || node.workspaceMode) throw new Error('Resolve the working context before assigning file ownership.')
+    } else if (node.writePaths || node.workspaceMode) throw taskInputError('Resolve the working context before assigning file ownership.')
     resolved.push(node)
   }
   return resolved
@@ -513,7 +515,7 @@ export function reserveNodePaths(rt, roomId, card, round) {
       if (n?.workDir !== node.workDir) continue
       if (n.writePaths?.length === 0 || (!node.writePaths && !n.writePaths)) continue
       if (!n.writePaths || !node.writePaths || pathsOverlap(n.writePaths, node.writePaths))
-        throw new Error('Another dispatched node owns overlapping files in this working tree. Wait for its delivery, revise the paths, or use a separate worktree.')
+        throw taskInputError('Another dispatched node owns overlapping files in this working tree. Wait for its delivery, revise the paths, or use a separate worktree.')
     }
   }
 }

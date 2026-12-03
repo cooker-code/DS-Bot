@@ -2077,8 +2077,10 @@ export function install(rt) {
       const { room, error } = rt.pickRoom(args.group, self)
       if (error) return error
       ensureRoomLog(room)
-      const key = scopeOf(rt.live.get(exec.agent?.id)?.info)
-      const visible = line => !key || scopeOf(line) === key
+      const taskOwner = rt.taskSessionOf?.(exec.agent?.id)
+      const key = scopeOf(rt.live.get(exec.agent?.id)?.info) ?? taskOwner?.card.id
+      const references = new Set((taskOwner?.binding.contextRefs ?? []).filter(ref => ref.roomId === room.id).map(ref => ref.seq))
+      const visible = line => !key || scopeOf(line) === key || references.has(line.seq)
       if (args.seq !== undefined) {
         const line = room.log.find(entry => entry.seq === Number(args.seq))
         if (line !== undefined && visible(line)) return lineText(line, memberText(room)(line))
@@ -2163,7 +2165,7 @@ export function install(rt) {
     if (wake !== undefined) giveResults(round, extra.askedBy, wake)
     if (rt.isAdminOf(room, sender.id)) for (const peer of speakers) rt.goalTaskWorking?.(room.id, peer.id)
     if (extra.reportBack) {
-      (round.reports ??= []).push({ post: { botId: sender.id, name: sender.name, reportBack: true, ...(extra.sub ? { sub: extra.sub } : {}), ...(extra.fromRoomId ? { fromRoomId: extra.fromRoomId } : {}) }, ids: speakers.map(peer => peer.id), from: room.seq + 1 })
+      (round.reports ??= []).push({ post: { botId: sender.id, name: sender.name, reportBack: true, ...scopeFields(scopeOf(extra)), ...(extra.fromPart ? { fromPart: extra.fromPart } : {}), ...(extra.sub ? { sub: extra.sub } : {}), ...(extra.fromRoomId ? { fromRoomId: extra.fromRoomId } : {}) }, ids: speakers.map(peer => peer.id), from: room.seq + 1 })
     }
     return true
   }
@@ -2540,7 +2542,7 @@ export function install(rt) {
     const body = late === undefined ? text : LATE_ANSWER + text
     // The report goes back to the conversation the post was written from: its
     // Session in that group when the post came from one, else the own chat.
-    const back = rt.roomOf(post.fromRoomId)?.sessions?.[post.botId]
+    const back = post.fromPart ?? rt.roomOf(post.fromRoomId)?.sessions?.[post.botId]
     await rt.deliver({ toId: post.botId, ...(back ? { sessionId: back } : {}), ...scopeFields(scopeOf(post)), role: 'report', roomId: room.id, text: body, ...(work ? { work, replyTo: post.sub } : {}) })
       .catch(error => rt.warn('ds-bot: group report to %s failed: %s', post.name, error))
   }
@@ -2555,7 +2557,7 @@ export function install(rt) {
       await rt.load()
       const room = rt.roomOf(options.sessionId)
       if (room === undefined) {
-        const key = scopeOf(rt.live.get(options.sessionId)?.info)
+        const key = scopeOf(rt.live.get(options.sessionId)?.info) ?? rt.taskSessionOf?.(options.sessionId)?.card.id
         if (key && Array.isArray(options.messages)) {
           const messages = await scopedModelInput(rt, options.sessionId, options.messages, rt.live.get(options.sessionId))
           if (!messages.some(message => message.role === 'user' && scopeOf(message.source) === key)) {

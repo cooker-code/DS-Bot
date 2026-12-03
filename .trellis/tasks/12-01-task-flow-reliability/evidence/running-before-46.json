@@ -1,0 +1,14 @@
+{
+  "userDesktopProcesses": [],
+  "installationVersionsBefore": {
+    "desktop": "0.3.10-local.45",
+    "web": "0.3.10-local.45"
+  },
+  "dshRelatedProcessMetadata": [
+    {
+      "pid": 91122,
+      "command": "node",
+      "profile": "web"
+    }
+  ]
+}

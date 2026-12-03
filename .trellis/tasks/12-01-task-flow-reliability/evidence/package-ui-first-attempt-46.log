@@ -1,0 +1,21 @@
+file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/task-flow-reliability-smoke.mjs:126
+if (primaryError || cleanupErrors.length) throw new AggregateError([primaryError, ...cleanupErrors].filter(Boolean), 'UI verification or cleanup failed')
+                                                ^
+
+AggregateError: UI verification or cleanup failed
+    at file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/task-flow-reliability-smoke.mjs:126:49 {
+  [errors]: [
+    locator.click: Timeout 30000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.bt-task-name').filter({ hasText: 'Please produce lifecycle evidence. native-task-lifecycle-smoke clarify' }).first()[22m
+    
+        at /Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/task-flow-reliability-smoke.mjs:93:79 {
+      log: [
+        "  - waiting for locator('.bt-task-name').filter({ hasText: 'Please produce lifecycle evidence. native-task-lifecycle-smoke clarify' }).first()"
+      ],
+      name: 'TimeoutError'
+    }
+  ]
+}
+
+Node.js v24.21.0

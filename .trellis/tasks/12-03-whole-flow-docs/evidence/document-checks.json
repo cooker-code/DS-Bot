@@ -1,0 +1,98 @@
+{
+  "scope": [
+    "specs/README.md",
+    "specs/index.md",
+    "specs/project-understanding.md",
+    "specs/runtime-flows.md",
+    "specs/docs/node-state-interactions.md",
+    "specs/code-structure.md",
+    "specs/database-design.md",
+    "specs/database-tables.md",
+    "specs/architecture.md",
+    "specs/architecture/README.md",
+    "specs/thinkrail.md",
+    "specs/project-document-extraction.md",
+    "docs/README.md",
+    "docs/jiagou.md",
+    "docs/bot-task-workflow.zh.md",
+    "docs/group-task-routing.zh.md",
+    "docs/bot-role-handbook.zh.md",
+    "docs/bot-role-profiles.zh.md",
+    "docs/bot-and-group-writing.zh.md",
+    ".trellis/tasks/12-03-whole-flow-docs/prd.md",
+    ".trellis/tasks/12-03-whole-flow-docs/report.md"
+  ],
+  "indexed_identities": 431,
+  "links_checked": 564,
+  "inbound_links_checked": 91,
+  "diagrams": [
+    {
+      "file": "specs/project-understanding.md",
+      "count": 3
+    },
+    {
+      "file": "specs/runtime-flows.md",
+      "count": 8
+    },
+    {
+      "file": "specs/docs/node-state-interactions.md",
+      "count": 17
+    },
+    {
+      "file": "specs/code-structure.md",
+      "count": 3
+    },
+    {
+      "file": "specs/database-design.md",
+      "count": 5
+    },
+    {
+      "file": "docs/README.md",
+      "count": 1
+    },
+    {
+      "file": "docs/bot-task-workflow.zh.md",
+      "count": 1
+    },
+    {
+      "file": "docs/group-task-routing.zh.md",
+      "count": 1
+    }
+  ],
+  "root_children": [
+    {
+      "file": "specs/architecture/README.md",
+      "id": "dsbot-docs-architecture"
+    },
+    {
+      "file": "specs/skills/README.md",
+      "id": "dsbot-docs-skills"
+    },
+    {
+      "file": "specs/standards/README.md",
+      "id": "dsbot-docs-standards"
+    },
+    {
+      "file": "specs/tasks/README.md",
+      "id": "dsbot-docs-tasks"
+    },
+    {
+      "file": "AGENTS.md",
+      "id": "dsbot-agent-entry"
+    },
+    {
+      "file": "docs/README.md",
+      "id": "dsbot-docs-index"
+    },
+    {
+      "file": "specs/adr/README.md",
+      "id": "dsbot-adr"
+    },
+    {
+      "file": "specs/ideas/README.md",
+      "id": "dsbot-ideas"
+    }
+  ],
+  "failures": [],
+  "unrelated_yaml_issues": []
+}

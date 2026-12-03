@@ -1,0 +1,5 @@
+{
+  "pid": 36245,
+  "reason": "Stop the owned regression process after repeated waits; preserve failure output before fixing the new session path.",
+  "openTestPaths": []
+}

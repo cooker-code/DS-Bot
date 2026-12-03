@@ -1,0 +1,26 @@
+{
+  "version": "0.3.10-local.54",
+  "targetedChecks": {
+    "passed": 68,
+    "failed": 0,
+    "composition": "49 unchanged passing lifecycle/question/storage/flow checks reused; final completion regression 4/4; role defaults 15/15"
+  },
+  "baselineContract": {
+    "candidate": "39a9b0c1a98f590e3ad8864ce104f688a6b32324",
+    "tests": 38,
+    "passed": 19,
+    "failed": 19,
+    "firstFailure": "Use the appointed coordinator management session.",
+    "status": "same existing failures; not part of this patch"
+  },
+  "staticChecks": {
+    "oxlint": "passed on affected source and final regression",
+    "clientBuild": "passed; generated files unchanged",
+    "clientBuildCheck": "passed",
+    "diffCheck": "passed",
+    "markdown": "required metadata and body checked"
+  },
+  "testEnvironment": "code fixtures and temporary split SQLite only; no new DSH/browser runtime",
+  "cleanup": "test archive removed from original temporary location; no new browser or service started",
+  "runtimeStatus": "installed package will require DSH reload; no forced task mutation or restart"
+}

@@ -202,6 +202,8 @@ export async function inspectedTurn(rt, sessionId, turn, onlyLatest = false, exc
 }
 
 export async function scopedModelInput(rt, sessionId, input, entry) {
+  const taskInput = await rt.taskModelInput?.(sessionId, input)
+  if (taskInput !== undefined) return taskInput
   const source = entry.info, key = scopeOf(source)
   const replies = rt.roomOf?.(source.roomId)?.projectReplyScopes
   const replyScope = m => m?.source?.kind === REPLY_KIND ? scopeOf(m.source.projectSource)

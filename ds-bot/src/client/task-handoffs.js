@@ -1,3 +1,4 @@
+import { TASK_HANDOFF_TYPES } from '../shared/task-handoffs.js'
 import { createElement as h, Fragment, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { viewBottom } from './motion.js'
@@ -6,7 +7,7 @@ import { ProjectQuestionHistory } from './project-questions.js'
 import { TaskPlans, unsentPlanNotes } from './task-plans.js'
 import { TaskContent, CopyTaskText } from './task-content.js'
 import { TaskExecutionStatus } from './task-execution-status.js'
-import { InfoIcon } from './icons.js'
+import { HelpCircleIcon, InfoIcon } from './icons.js'
 import { colorOf } from './characters.js'
 import { paintCss } from './inks.js'
 import { language, t } from './i18n.js'
@@ -61,7 +62,7 @@ function contextLabel(edge) {
     edge.round && t('Round {number}', { number: edge.round })].filter(Boolean).join(' · ')
 }
 
-function HandoffContext({ edge, onPlan, note }) {
+function HandoffContext({ edge, onPlan, note, help = false }) {
   const id = useId()
   const trigger = useRef(null)
   const tooltip = useRef(null)
@@ -96,14 +97,14 @@ function HandoffContext({ edge, onPlan, note }) {
       window.removeEventListener('keydown', key, true)
     }
   }, [Boolean(place)])
-  if (!note && !edge?.planVersion && !edge?.requirementVersion && !edge?.node) return null
+  if (!help && !note && !edge?.planVersion && !edge?.requirementVersion && !edge?.node) return null
   const version = note?.version ?? edge?.planVersion
   const description = note?.description ?? [contextLabel(edge), edge.planReason && t('Plan change reason') + ' · ' + edge.planReason].filter(Boolean).join('\n')
   return h(Fragment, null,
-    h('button', { ref: trigger, type: 'button', className: 'bt-tool', 'aria-label': description, 'data-plan-note-version': note?.version,
+    h('button', { ref: trigger, type: 'button', className: 'bt-tool', 'aria-label': help ? t('About task handoffs') : description, 'aria-expanded': help ? Boolean(place) : undefined, 'data-plan-note-version': note?.version,
       'aria-describedby': place ? id : undefined, onMouseEnter: show, onMouseLeave: leave,
-      onFocus: show, onBlur: close,
-      onClick: event => { event.preventDefault(); event.stopPropagation(); close(); if (version) onPlan(version) } }, h(InfoIcon)),
+      onFocus: event => { if (!help || event.currentTarget.matches(':focus-visible')) show() }, onBlur: close,
+      onClick: event => { event.preventDefault(); event.stopPropagation(); if (help) { if (place) close(); else show() } else { close(); if (version) onPlan(version) } } }, h(help ? HelpCircleIcon : InfoIcon)),
     place && createPortal(h('div', { ref: tooltip, id, role: 'tooltip', className: 'bt-handoff-tooltip', style: place,
       onMouseEnter: cancelClose, onMouseLeave: leave }, description), document.body))
 }
@@ -142,7 +143,10 @@ function HandoffRow({ entry, children, onPlan, reveal, explain, explanationVersi
     text: item.text, control: h(HandoffContext, { edge: item, onPlan }),
   })) : undefined
   return h('details', { ref: row, id: entry.id, className: 'bt-handoff-row', onToggle: e => setOpen(e.currentTarget.open) },
-    children, open && h(TaskContent, { key: tab, header: h('div', { className: 'bt-handoff-content-tabs' },
+    children, open && h('dl', { className: 'bt-handoff-times' }, ['Sent', 'Delivered', 'Started'].map((label, index) => {
+      const value = [entry.incoming.sentAt, entry.incoming.deliveredAt, entry.incoming.startedAt][index]
+      return h(Fragment, { key: label }, h('dt', null, t(label)), h('dd', null, Number.isFinite(value) ? new Date(value).toLocaleString() : t('Not recorded')))
+    })), open && h(TaskContent, { key: tab, header: h('div', { className: 'bt-handoff-content-tabs' },
       tabBar, h(HandoffContext, { edge, onPlan })), panelId: id, selectedId: id + tab, text, sections,
       explanationVersion, explain: tab < 2 && (edge || sections?.length) ? block => explain(block.key ?? edge.key) : undefined }),
     open && [edge, ...(tab === 1 ? entry.outputs : [])].some(item => item?.partial) &&
@@ -153,13 +157,13 @@ export function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer
   const [planVersion, selectPlan] = useState(null)
   const [reveal, setReveal] = useState(null)
   const id = useId()
-  const name = id => roster?.byId?.[id]?.name ?? id
+  const name = id => id === 'user' ? t('User') : roster?.byId?.[id]?.name ?? id
   const messages = history?.messages.map(edge => ({ ...edge,
     nodeTitle: detail.plans?.find(plan => plan.version === edge.planVersion)?.nodes?.find(node => node.no === edge.node)?.title, route: (edge.sender === 'user' ? t('User') : name(edge.from)) + ' → ' + name(edge.to) }))
   const entries = handoffs(detail, history && { ...history, messages }).map((entry, index) => {
     const bot = roster?.byId?.[entry.owner]
     const label = [String(index + 1) + '. ' + (entry.incoming.sender === 'user' ? t('User') : name(entry.incoming.from)) + ' → ' + name(entry.incoming.to),
-      ['User request', 'Result return', 'Dispatch'].includes(entry.incoming.kind) && t(entry.incoming.kind), entry.reason && t('Retry')].filter(Boolean).join(' · ')
+      t(entry.incoming.handoffType ?? (entry.incoming.sender === 'user' ? 'User request' : ['User request', 'Result return', 'Dispatch'].includes(entry.incoming.kind) ? entry.incoming.kind : entry.incoming.kind === 'Bot reply' ? 'Ordinary reply' : 'Type not recorded')), entry.incoming.outcome && t(entry.incoming.outcome), entry.reason && t('Retry')].filter(Boolean).join(' · ')
     return { ...entry, id: id + '-' + index, label, background: paintCss(colorOf(bot ?? { id: entry.owner })) }
   })
   const notes = history ? unsentPlanNotes(detail.plans ?? [], detail.rounds ?? [], entries, history.planDispatchFailures ?? [], roster) : []
@@ -170,7 +174,7 @@ export function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer
     h(TaskExecutionStatus, { detail, onAnswer }),
     h(TaskPlans, { plans: detail.plans, roster, version: planVersion, onSelect: selectPlan }),
     h(ProjectQuestionHistory, { questions: detail.questions, roster }),
-    h('h3', { className: 'bt-section-title' }, t('Task handoffs')),
+    h('h3', { className: 'bt-section-title' }, t('Task handoffs'), h(HandoffContext, { help: true, note: { description: Object.entries(TASK_HANDOFF_TYPES).map(([label, description]) => t(label) + ': ' + t(description)).join('\n\n') + '\n\n' + t('Sent, delivered and started are different events. Missing timestamps are not inferred.') } })),
     notes.filter(note => !note.after).map(noteIcon),
     !history && h('small', { role: 'status' }, t('Loading message history…')),
     history?.incomplete && h('small', { role: 'status' }, t('Some session history is unavailable.')),
@@ -184,5 +188,5 @@ export function TaskHandoffs({ detail, roster, history, roomId, taskId, onAnswer
       explain: messageKey => call('task-explanation', { roomId, taskId, messageKey, language: language() }) },
       h('summary', null, h('span', { className: 'bt-handoff-dot', style: { background: entry.background } }), entry.label, h(HandoffContext, { edge: entry.incoming, onPlan: selectPlan }),
         notes.filter(note => note.after === entry.key).map(noteIcon),
-        Number.isFinite(entry.at) && h('time', null, new Date(entry.at).toLocaleString())))))
+        Number.isFinite(entry.at) && h('time', { title: [t('Sent') + ': ' + (Number.isFinite(entry.incoming.sentAt) ? new Date(entry.incoming.sentAt).toLocaleString() : t('Not recorded')), t('Delivered') + ': ' + (Number.isFinite(entry.incoming.deliveredAt) ? new Date(entry.incoming.deliveredAt).toLocaleString() : t('Not recorded')), t('Started') + ': ' + (Number.isFinite(entry.incoming.startedAt) ? new Date(entry.incoming.startedAt).toLocaleString() : t('Not recorded'))].join('\n') }, new Date(entry.at).toLocaleString())))))
 }

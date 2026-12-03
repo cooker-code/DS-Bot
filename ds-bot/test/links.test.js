@@ -1,12 +1,33 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { absoluteLinks, fileLinks } from '../src/host/links.js'
 
 const folder = resolve('/work/group folder')
 // The path DSH opens for a link, as its chat decodes the destination.
 const opened = text => decodeURIComponent(/\]\(([^)#]+)/.exec(text)[1])
 const full = path => resolve(folder, path).replace(/\\/g, '/')
+
+test('literal percent worktree links open the actual file, encoded links remain idempotent', t => {
+  const root = mkdtempSync(resolve(tmpdir(), 'ds-bot-link-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const directory = resolve(root, 'fix%2Fae437c35-working-directory')
+  mkdirSync(directory)
+  const path = resolve(directory, 'repair package.tgz')
+  writeFileSync(path, 'package evidence')
+  const raw = '[package](<' + path + '>)'
+  const normalized = absoluteLinks(raw, root)
+  assert.match(normalized, /fix%252Fae437c35/)
+  assert.equal(opened(normalized), path)
+  assert.ok(existsSync(opened(normalized)))
+  assert.deepEqual(fileLinks(raw), [path])
+  assert.equal(absoluteLinks(normalized, root), normalized)
+  assert.equal(opened(absoluteLinks('[line](<' + path + ':13>)', root)), path + ':13')
+  assert.equal(opened(absoluteLinks('[package](<fix%2Fae437c35-working-directory/repair package.tgz>)', root)), path)
+  assert.equal(absoluteLinks('`' + raw + '`', root), '`' + raw + '`')
+})
 
 test('a relative file link names the file in the folder it was written in', () => {
   assert.equal(opened(absoluteLinks('See [a.txt](sub/a.txt).', folder)), full('sub/a.txt'))

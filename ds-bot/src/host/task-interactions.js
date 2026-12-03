@@ -1,3 +1,4 @@
+import { recordedHandoffType } from '../shared/task-handoffs.js'
 // The detail reader only joins records explicitly scoped to this card or its intakes.
 import { SOURCE_KIND } from './constants.js'
 import { taskMessage } from '../shared/task-message.js'
@@ -113,7 +114,7 @@ export async function taskInteractions(rt, room, card, signal, taskId = card.id)
       }
       delivered.set(record.id, { key: 'exchange-' + record.id, exchangeId: record.id, at: record.time, sentAt: record.time, from: record.from, to: record.to,
         replyTo: record.parentExchangeId ?? record.replyTo,
-        kind: record.role === 'reply' ? 'Bot reply' : 'Bot message', text, partial: record.handoffText === undefined && !body.whole })
+        kind: record.role === 'reply' ? 'Bot reply' : 'Bot message', ...(record.protocolReturn && { outcome: card.rounds?.find(round => round.dispatchId === record.protocolReturn)?.planNode?.block ? 'Blocked' : card.rounds?.some(round => round.dispatchId === record.protocolReturn && round.result) ? 'Submitted' : undefined }), handoffType: recordedHandoffType(record), text, partial: record.handoffText === undefined && !body.whole })
     }
   }
   // Keep one open card's cursor per session. Refresh only reads events since the last visit.
@@ -154,10 +155,16 @@ export async function taskInteractions(rt, room, card, signal, taskId = card.id)
         }
         if (source.deferred) continue
         const body = textOf(event.data.content)
+        if (source.senderSessionId && source.role !== 'room') {
+          const existing = delivered.get(source.exchangeId)
+          if (existing) { existing.deliveredAt = event.time; existing.at = event.time; existing.handoffType ??= recordedHandoffType(source) }
+          else if (source.silent || source.controlNotice || source.handoffType) found.push({ key: 'exchange-' + source.exchangeId, exchangeId: source.exchangeId, at: event.time, deliveredAt: event.time,
+            from: source.senderSessionId, to, replyTo: source.parentExchangeId ?? source.replyTo, kind: 'Bot message', handoffType: recordedHandoffType(source), text: body.split('\n').slice(1).join('\n') })
+        }
         if (source.intakeSeq !== undefined && to === room.admin && !source.senderSessionId && !source.projectActorId) {
           const post = ledger.find(post => post.seq === source.intakeSeq && !post.botId && post.who === 'User' && !post.kind)
           if (post) found.push({ key: 'intake-' + post.seq, exchangeId: source.exchangeId, at: event.time,
-            sentAt: post.time, sender: 'user', to, postSeq: post.seq, kind: 'User request', text: taskMessage(post.text, room).body })
+            sentAt: post.time, sender: 'user', to, postSeq: post.seq, kind: 'User request', handoffType: 'User request', deliveredAt: event.time, text: taskMessage(post.text, room).body })
         }
         if (source.role === 'room') {
           const recipient = roster.find(bot => bot.id === to)
@@ -185,7 +192,7 @@ export async function taskInteractions(rt, room, card, signal, taskId = card.id)
             body.match(/\nIssue or decision: ([\s\S]+)$/)?.[1])
           if (!text) continue
           found.push({ key: 'exchange-' + source.exchangeId, exchangeId: source.exchangeId, at: event.time,
-            from: source.projectActorId, to, kind: 'Bot message', text })
+            from: source.projectActorId, to, kind: 'Bot message', handoffType: source.exchangeId === card.managementHandoff?.id ? 'Management handoff' : recordedHandoffType(source), text })
         }
       }
       if (seq >= (cache.parts.get(session)?.seq ?? -1)) cache.parts.set(session, { seq, bot: to, sessionId: session, events: [...(old?.events ?? []), ...events.reverse()], rows: [...(old?.rows ?? []), ...found.reverse()] })
@@ -210,9 +217,16 @@ export async function taskInteractions(rt, room, card, signal, taskId = card.id)
     if (index < 0) continue
     const round = card.rounds[index]
     const plan = card.plans?.find(plan => plan.version === round.planNode?.version)
-    Object.assign(row, { kind: 'Dispatch', round: index + 1, planVersion: round.planNode?.version,
+    Object.assign(row, { kind: 'Dispatch', handoffType: 'Dispatch', startedAt: round.startedAt, round: index + 1, planVersion: round.planNode?.version,
       node: round.planNode?.node, planReason: plan?.reason,
       requirementVersion: round.requirementVersion ?? (unchangedRequirement ? 1 : undefined) })
+  }
+  for (const question of card.questions ?? []) {
+    const coordinator = room.projectAssistantId ?? room.admin
+    if (question.askedBy && Number.isFinite(question.askedAt)) rows.push({ key: 'question-' + question.id, at: question.askedAt,
+      from: question.askedBy, to: 'user', kind: 'User question', handoffType: 'User question', questionId: question.id, text: question.question })
+    if (question.answer && coordinator && Number.isFinite(question.answer.at)) rows.push({ key: 'answer-' + question.id, at: question.answer.at,
+      sender: 'user', to: coordinator, kind: 'User answer', handoffType: 'User answer', questionId: question.id, text: question.answer.text })
   }
   return { messages: rows.sort((a, b) => a.at - b.at), incomplete,
     planDispatchFailures: dispatchFailures(cache.parts.values(), taskId, card.plans ?? []) }

@@ -1,0 +1,3717 @@
+[
+  {
+    "step": "bootstrap: Chief waits for a model",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": null,
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "user picks a model; Chief greets and asks in its reply",
+    "said": [
+      "text 嘿，我是 Chief。从今天起我来管你的 Bot 团队，需要拍板的事找我就行。",
+      "text 现在还只有我一个。我先摸清你每天用的工具，再决定先上谁。先让团队帮你做哪块？"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Chief creates Writer, who replies",
+    "said": [
+      "text Hi, I'm Writer. Where should I start?",
+      "text Writer 回话了：目标和截止时间都还没和你聊过，它没法凭空开工。",
+      "text Writer 已就位。",
+      "text {\"changes\":[]}",
+      "text 先建 Writer，建好再让它报一下打算。",
+      "text 我已经把需求转过去了，有结果我马上告诉你。",
+      "text 给 Chief 的回复：\n- 先做：把现有材料理一遍\n- 需要用户提供：目标和截止时间（尚未聊过）\n- 节奏：确认后每天",
+      "text 给 Chief 的回复：\n- 先做：把现有材料理一遍\n- 需要用户提供：目标和截止时间（尚未聊过）\n- 节奏：确认后每天",
+      "tool ask_user {\"question\":\"下一步怎么走？\",\"detail\":\"没有目标之前它只能空转。\",\"options\":[{\"l",
+      "tool create_bot {\"name\":\"Writer\",\"role\":\"er\",\"instructions\":\"负责Writer相关的一切工作",
+      "tool message_bot {\"to\":\"Writer\",\"message\":\"用户刚让我建了你。请用三条要点回我：你打算先做什么、需要用户提供什么"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "a Bot is not offered dsh's blocking question tool",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 收到：阻塞提问",
+      "text 还有别的要我盯的吗？"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Writer shows an options view",
+    "said": [
+      "text {\"changes\":[]}",
+      "tool show_view {\"title\":\"Pick a lane\",\"view\":{\"type\":\"options\",\"id\":\"lane\","
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "the view answer reaches Writer and clears the card",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 这些都是示例数据，换成你的数据我再画一次。"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Writer shows a view just under the byte limit",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 这些都是示例数据，换成你的数据我再画一次。",
+      "tool show_view {\"title\":\"A long note\",\"view\":{\"type\":\"stack\",\"children\":[{\""
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "the big view survives a re-read of the part",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "user creates Coder, who keeps the default model",
+    "said": [
+      "text Hi, I'm Coder. Where should I start?"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Chief creates a group",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 办好了：Created group \"研发群\" with Chief, Writer, Coder. You are i",
+      "text 我来建这个群。",
+      "tool create_group {\"name\":\"研发群\",\"members\":[\"Writer\",\"Coder\"]}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [],
+          "groupSessions": []
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "switch to ordinary group discussions",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [],
+          "groupSessions": []
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "user talks in the group",
+    "said": [
+      "text Chief：我是群管理员，需要拍板时找我。",
+      "text {\"changes\":[]}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say User: 大家好"
+          ],
+          "groupSessions": [
+            "Chief"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "admin calls everyone",
+    "said": [
+      "text @all 大家各说一句。",
+      "text {\"changes\":[]}",
+      "text 进度正常，今天能交。",
+      "text 进度正常，今天能交。"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Chief posts to the group",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 办好了：Posted in \"研发群\" as display text. @mentions are visible b",
+      "tool post_to_group {\"group\":\"研发群\",\"message\":\"今天下午开会\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Chief sets the group notice",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 办好了：Updated \"研发群\": updated the notice.",
+      "tool update_group {\"group\":\"研发群\",\"notice\":\"周五交付\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Chief reads the group",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 群里最近：\nLatest in \"研发群\" (oldest first):\nUser: 大家好\nChief: 我是群管理",
+      "tool read_group_chat {\"group\":\"研发群\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "the group keeps what the user asks it to remember, in the group memory only",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 记下了。",
+      "tool remember {\"text\":\"研发群的产物放在 out 目录\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "the group memory panel shows it",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "members recall it in the group",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 记忆里有：\nEntries with \"out\" in your memory, the group memory, a",
+      "tool recall {\"query\":\"out\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "a member's own chat does not read it",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 记忆里有：\nNothing in your memory and the team memory mentions \"o",
+      "tool recall {\"query\":\"out\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "a Bot outside the group does not read it",
+    "said": [
+      "text Hi, I'm Outsider. Where should I start?",
+      "text {\"changes\":[]}",
+      "text 记忆里有：\nNothing in your memory and the team memory mentions \"o",
+      "tool recall {\"query\":\"out\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Outsider",
+          "role": "Tester",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "delete Outsider",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer writes long reply 1",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）\n\n## Constraints and preferenc",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 2,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer writes long reply 2",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）（合并了上一份笔记）\n\n## Constraints and",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer writes long reply 3",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）（合并了上一份笔记）\n\n## Constraints and",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 4,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer searches its own chat across parts",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 我私聊里聊过 6 条：[part 3 #27 · MM-DD hh:mm] You: 长文第1段：这是一段用来撑长上下文",
+      "tool read_own_chat {\"query\":\"长文\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 4,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "earlier part pages load",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 4,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "the big view survives the switch to an earlier part",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 4,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer keeps working 1",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）\n\n## Constraints and preferenc",
+      "text - Writer（checkpoint 提示词）\n- User: [Handoff · part 4]\n- User: ",
+      "text {\"action\":\"compact\",\"reason\":\"mock: compact\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 5,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer keeps working 2",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）\n\n## Constraints and preferenc",
+      "text - Writer（checkpoint 提示词）（合并了上一个检查点）\n- User: [Handoff · part ",
+      "text {\"action\":\"compact\",\"reason\":\"mock: compact\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 6,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer keeps working 3",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）\n\n## Constraints and preferenc",
+      "text - Writer（checkpoint 提示词）（合并了上一个检查点）\n- User: [Handoff · part ",
+      "text {\"action\":\"compact\",\"reason\":\"mock: compact\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 7,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer condensed in place, not switched",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 7,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer finds a condensed message",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 我私聊里聊过 1 条：[part 4 #41 · MM-DD hh:mm] User: 长文 30 阶段未完 第1节（共",
+      "tool read_own_chat {\"query\":\"阶段未完 第1节\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 7,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer wraps up 1",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）（合并了上一份笔记）\n\n## Constraints and",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 8,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer wraps up 2",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）（合并了上一份笔记）\n\n## Constraints and",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 9,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer wraps up 3",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）（合并了上一份笔记）\n\n## Constraints and",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 10,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer wraps up 4",
+    "said": [
+      "text ## Goals\n- Writer（handoff 提示词）（合并了上一份笔记）\n\n## Constraints and",
+      "text {\"action\":\"switch\",\"reason\":\"mock: switch\"}",
+      "text {\"changes\":[]}",
+      "text 长文第1段：这是一段用来撑长上下文的测试文字。长文第2段：这是一段用来撑长上下文的测试文字。长文第3段：这是一段用来撑长"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "exchange log between Chief and Writer",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Writer waits for the work it handed on, then answers with it",
+    "said": [
+      "text Coder 交回了，我把结果交给 Chief。",
+      "text Writer 回话了：目标和截止时间都还没和你聊过，它没法凭空开工。",
+      "text {\"changes\":[]}",
+      "text 我已经把需求转过去了，有结果我马上告诉你。",
+      "text 我已经把需求转过去了，有结果我马上告诉你。",
+      "text 给 Writer 的回复：做完了，用了 3 秒。",
+      "tool ask_user {\"question\":\"下一步怎么走？\",\"detail\":\"没有目标之前它只能空转。\",\"options\":[{\"l",
+      "tool message_bot {\"to\":\"Coder\",\"message\":\"慢慢做 3\"}",
+      "tool message_bot {\"to\":\"Writer\",\"message\":\"转告 Coder: 慢慢做 3\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "er",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "update Writer",
+    "said": [
+      "text 收到：[Your profile was updated — follow the latest version]\nYo",
+      "text 还有别的要我盯的吗？"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Coder works in a folder of its own",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 2,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Coder answers from its folder",
+    "said": [
+      "text {\"changes\":[]}",
+      "text 收到：你好",
+      "text 还有别的要我盯的吗？"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 2,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Coder goes back to the team workspace",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "pin Coder",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "make Coder a Main Bot and back",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "duplicate Coder",
+    "said": [
+      "text Hi, I'm Coder copy. Where should I start?"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Coder copy",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "set prefs",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Coder copy",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "DS Bot dispatches a project card with the original image",
+    "said": [
+      "text Project task failed: Error: TASK_ROLE_REQUIRED: Use the grou",
+      "text {\"changes\":[]}",
+      "text 收到：Image sha256:d22719a108fff387844b2d75daedab4e19feb3426a56",
+      "text 还有别的要我盯的吗？",
+      "tool project_task {\"action\":\"plan\",\"version\":1,\"title\":\"Check the project atta",
+      "tool project_task {\"action\":\"reply\",\"message\":\"我会请 Coder 打开这张原图，核对派工后能否看到附件。\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Coder copy",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: [intake-992df65c-55bb-479a-ba88-37696e316851] 我会",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: [intake-992df65c-55bb-479a-ba88-37696e316851] 请确",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "a bare admin mention answers the previous group question without another intake or card",
+    "said": [
+      "text Submitted project evidence.",
+      "text {\"changes\":[]}",
+      "text {\"changes\":[]}",
+      "text 好了。",
+      "tool project_task {\"action\":\"chat\",\"reason\":\"An inquiry about team roles.\",\"me",
+      "tool project_task {\"action\":\"reply\",\"message\":\"接着回答分工问题：Chief 负责协调，Coder 负责开发。"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Coder copy",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "say Chief: @all 大家各说一句。",
+            "say Chief: [intake-668a3bfe-4d2b-4f49-9d7b-ad5c28657668] Ch",
+            "say Chief: [intake-992df65c-55bb-479a-ba88-37696e316851] 我会",
+            "say Chief: [intake-df5cec6e-6a45-4750-b026-baccd29dbd61] 接着",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: [intake-668a3bfe-4d2b-4f49-9d7b-ad5c28657668] 群里",
+            "say User: [intake-992df65c-55bb-479a-ba88-37696e316851] 请确",
+            "say User: [intake-df5cec6e-6a45-4750-b026-baccd29dbd61] @C",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "admin hands an image requirement to the assistant and reports its verified result",
+    "said": [
+      "tool project_task {\"action\":\"reply\",\"message\":\"我会请 Coder 打开这张原图，核对派工后能否看到附件。\"}"
+    ],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Coder copy",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "研发群",
+          "members": [
+            "Chief",
+            "Coder",
+            "Coder copy",
+            "Writer"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "周五交付",
+          "log": [
+            "notice DS Bot: undefined",
+            "say Chief: @all 大家各说一句。",
+            "say Chief: [intake-668a3bfe-4d2b-4f49-9d7b-ad5c28657668] Ch",
+            "say Chief: [intake-992df65c-55bb-479a-ba88-37696e316851] 我会",
+            "say Chief: [intake-df5cec6e-6a45-4750-b026-baccd29dbd61] 接着",
+            "say Chief: [intake-f5f60e40-e0c9-4b1d-a22e-1bb1f1b845ee] 我会",
+            "say Chief: 今天下午开会",
+            "say Chief: 我是群管理员，需要拍板时找我。",
+            "say Chief: 记下了。",
+            "say Chief: 记忆里有：\nEntries with \"out\" in your memory, the gro",
+            "say Coder: 进度正常，今天能交。",
+            "say User: [intake-668a3bfe-4d2b-4f49-9d7b-ad5c28657668] 群里",
+            "say User: [intake-992df65c-55bb-479a-ba88-37696e316851] 请确",
+            "say User: [intake-df5cec6e-6a45-4750-b026-baccd29dbd61] @C",
+            "say User: [intake-f5f60e40-e0c9-4b1d-a22e-1bb1f1b845ee] 请核",
+            "say User: 回忆 out",
+            "say User: 大家好",
+            "say User: 讨论",
+            "say User: 记住 研发群的产物放在 out 目录",
+            "say Writer: 进度正常，今天能交。"
+          ],
+          "groupSessions": [
+            "Chief",
+            "Coder",
+            "Writer"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "delete the group",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Coder copy",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "delete the copy",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": [
+        "Chief"
+      ]
+    }
+  },
+  {
+    "step": "Chief sees its attached MCP and skill",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Chief first group turn sees its attached MCP and skill",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Capability smoke",
+          "members": [
+            "Chief",
+            "Coder"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [
+            "notice DS Bot: undefined",
+            "say User: 查能力 smoke"
+          ],
+          "groupSessions": [
+            "Chief"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "Coder does not inherit Chief capabilities",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Capability smoke",
+          "members": [
+            "Chief",
+            "Coder"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [
+            "notice DS Bot: undefined",
+            "say User: 查能力 smoke"
+          ],
+          "groupSessions": [
+            "Chief"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  },
+  {
+    "step": "detached capabilities disappear from Chief",
+    "said": [],
+    "state": {
+      "bots": [
+        {
+          "name": "Chief",
+          "role": "Chief of Staff",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": true,
+          "pinned": false,
+          "hidden": false,
+          "parts": 1,
+          "createdBy": null
+        },
+        {
+          "name": "Coder",
+          "role": "Engineer",
+          "model": "deepseek-official/deepseek-flash",
+          "main": false,
+          "pinned": true,
+          "hidden": false,
+          "parts": 3,
+          "createdBy": null
+        },
+        {
+          "name": "Writer",
+          "role": "Copywriter",
+          "model": "deepseek-official/deepseek-v4-pro",
+          "main": false,
+          "pinned": false,
+          "hidden": false,
+          "parts": 11,
+          "createdBy": "Chief"
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Capability smoke",
+          "members": [
+            "Chief",
+            "Coder"
+          ],
+          "admin": "Chief",
+          "mode": "admin",
+          "notice": "",
+          "log": [
+            "notice DS Bot: undefined",
+            "say User: 查能力 smoke"
+          ],
+          "groupSessions": [
+            "Chief"
+          ]
+        }
+      ],
+      "exchanges": [],
+      "questions": []
+    }
+  }
+]

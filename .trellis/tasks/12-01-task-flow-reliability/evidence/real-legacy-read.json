@@ -1,0 +1,27 @@
+{
+  "base": "7e38a850",
+  "result": "passed",
+  "cards": [
+    {
+      "title": "Please produce lifecycle evidence. native-task-lifecycle-smoke na",
+      "stored": "completed",
+      "projected": "done",
+      "questionCount": 0,
+      "hasAdoption": false
+    },
+    {
+      "title": "Please produce lifecycle evidence. native-task-lifecycle-smoke clarify",
+      "stored": "completed",
+      "projected": "done",
+      "questionCount": 1,
+      "hasAdoption": false
+    },
+    {
+      "title": "Please produce lifecycle evidence. native-task-lifecycle-smoke block",
+      "stored": "blocked",
+      "projected": "blocked",
+      "questionCount": 0,
+      "hasAdoption": false
+    }
+  ]
+}

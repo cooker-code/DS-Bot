@@ -27,6 +27,7 @@ import { RESUME_DELAY_MS } from './resume.js'
 import { clip, createClock, escapeRegExp, estimateTokens, reminderPrompts, splitRef, textOf } from './text.js'
 import { pageThinkingMs } from './thinking.js'
 import { viaOf } from '../shared/im-platforms.js'
+import { scopeOf } from './task-routing.js'
 import { focusOpenPart, ownChatSessions, pushThreadPart, startOpenPart, successorOfMovedPart, threadCurrent, threadCurrentOfPart, threadOf, threadOfPart } from './threads.js'
 import { checkShownView, normalizeView, readViewReply, viewCardText, viewReply, viewReplyText } from 'deep-view/core'
 
@@ -236,17 +237,36 @@ export function install(rt) {
   // Undefined while the CLI has not said how full it is: such a part is not checked.
   const sizeOf = session => (localPart(session) ? rt.localAgentContext?.(session.id)?.used : tokensOf(session))
   const clock = createClock(config.timeZone)
+  const taskAttemptKey = (agent, messages = []) => JSON.stringify([agent.id, rt.taskContextVersion?.(agent.id),
+    agent.session.requestHeader?.()?.config?.provider, agent.session.requestHeader?.()?.config?.model, agent.session.requestHeader?.()?.config?.maxTokens,
+    rt.localAgentContext?.(agent.id)?.used, rt.localAgentContext?.(agent.id)?.size, rt.localAgentContext?.(agent.id)?.compactions,
+    agent.session.deriveMessages().filter(message => message.role === 'assistant' || message.role === 'tool' || (message.role === 'user' && ['user', SOURCE_KIND, 'compact-checkpoint'].includes(message.source?.kind))).map(message => message.id), messages.map(message => message.source?.originalInputId ?? message.id)])
+  const blockedTask = (agent, messages = []) => Boolean(rt.taskSessionOf?.(agent.id)?.binding.contextFailure && rt.taskSessionOf(agent.id).binding.contextFailure.attempt === taskAttemptKey(agent, messages))
+  async function blockTaskContext(agent, messages, reason) {
+    const entry = rt.taskSessionOf?.(agent.id)
+    if (!entry || blockedTask(agent, messages)) return
+    await rt.save({ required: true, mutate() {
+      const previous = entry.binding.contextFailure
+      entry.binding.contextFailure = { attempt: taskAttemptKey(agent, messages), reason, at: Date.now() }
+      return () => { if (previous === undefined) delete entry.binding.contextFailure; else entry.binding.contextFailure = previous }
+    } })
+    if (entry.card.lifecycle && !entry.card.lifecycle.issues?.some(issue => issue.kind === 'task_context' && issue.state !== 'resolved' && issue.evidence === entry.binding.id)) {
+      await rt.reportTaskIssue?.(entry.room.id, entry.card.id, { kind: 'task_context', reason, evidence: entry.binding.id,
+        waitingFor: 'Restore the task facts or reduce the required context before continuing the original work.' })
+    }
+  }
   // Replacing a handoff must shrink the request, not just create another Session.
   async function canMakeRoom(agent, carry = []) {
     const session = agent.session
     const messages = session.deriveMessages()
-    if (!messages.some(message => message.source?.handoff === true)) return true
+    const taskOwner = rt.taskSessionOf?.(agent.id)
+    if (!taskOwner && !messages.some(message => message.source?.handoff === true)) return true
     const place = placeOf(agent.id)
     const room = rt.roomOf(place.roomId)
     const bot = place.botId === undefined ? undefined : rt.botOf(place.botId)
     // A background part makes room within its own thread, like the foreground chat.
     const thread = bot === undefined || place.roomId !== undefined ? undefined : threadOf(bot, agent.id)
-    const parts = partsOf(place.botId, place.roomId, thread?.segments, thread === undefined ? undefined : agent.id)
+    const parts = taskOwner ? [...taskOwner.binding.parts, { sessionId: agent.id }] : partsOf(place.botId, place.roomId, thread?.segments, thread === undefined ? undefined : agent.id)
     const previous = parts.at(-2)
     const lines = await contextLines(session).catch(() => undefined)
     const budget = Math.min(RECENT_TOKENS, Math.floor((lines?.check ?? 4 * RECENT_TOKENS) / 4))
@@ -258,6 +278,17 @@ export function install(rt) {
       resume: true,
       overflow: true,
     })
+    const fits = handoffFits(agent, text, carry, lines)
+    if (taskOwner && !fits) await blockTaskContext(agent, carry, 'The task handoff cannot fit its required facts and pending input into a smaller context.')
+    return fits
+  }
+  function handoffFits(agent, text, carry, lines) {
+    const session = agent.session, messages = session.deriveMessages()
+    const taskOwner = rt.taskSessionOf?.(agent.id)
+    if (taskOwner) {
+      const pending = [...carry, ...agent.inbox.nextStep, ...agent.inbox.nextTurn]
+      carry = [...new Map(pending.map(message => [message.source?.originalInputId ?? message.id, message])).values()]
+    }
     const meter = ctx.get('tokenMeter')
     const size = message => meter?.estimateMessage(message) ?? estimateTokens(textOf(message.content))
     const measured = measureOf(session)
@@ -270,7 +301,12 @@ export function install(rt) {
     const tokens = measured?.totalTokens
     // A fresh CLI session holds only its own instructions besides the handoff.
     const used = localPart(session) ? rt.localAgentContext?.(session.id)?.used : undefined
-    if (used !== undefined) return replacement < used
+    if (used !== undefined) {
+      if (!taskOwner) return replacement < used
+      const window = rt.localAgentContext?.(session.id)?.size
+      const prefix = messages.filter(message => message.role === 'system' || message.role === 'developer').reduce((sum, message) => sum + size(message), 0)
+      return window !== undefined && prefix + replacement < used && prefix + replacement <= window
+    }
     // The system prompt and tool definitions stay; pending input is forwarded whole.
     return replacement < history + pending
       && (lines === undefined || tokens === undefined || tokens - history + replacement <= lines.usable)
@@ -404,6 +440,8 @@ export function install(rt) {
   // chat. A Session that is one of a thread's earlier parts reads that thread too. A
   // session outside any thread (a group Session) reads the current thread.
   function partsOfThread(botId, sessionId) {
+    const task = sessionId === undefined ? undefined : rt.taskSessionOf?.(sessionId)
+    if (task && task.binding.botId === botId) return [...task.binding.parts, { sessionId: task.binding.sessionId }]
     const bot = botId === undefined ? undefined : rt.botOf(botId)
     if (bot === undefined) return []
     const thread = sessionId === undefined ? undefined : threadOfPart(bot, sessionId)
@@ -417,6 +455,11 @@ export function install(rt) {
     // Read backwards, a Bot's answers come before the message they answer.
     let answers = []
     for await (const event of rt.eventsBackwards(sessionId, signal, pages)) {
+      const task = rt.taskSessionOf?.(sessionId)
+      if (task && event.type === 'user/message' && scopeOf(event.data.source) && scopeOf(event.data.source) !== task.card.id) {
+        answers = []
+        continue
+      }
       const entry = historyEntry(event, group)
       if (entry === undefined) continue
       if (entry.answer) {
@@ -628,6 +671,8 @@ export function install(rt) {
   // that from cache.
   async function writeCheckpoint(input, agent, signal) {
     const session = agent.session
+    const taskOwner = rt.taskSessionOf?.(session.id)
+    if (taskOwner) input = await rt.taskSummaryInput(session.id, input)
     const route = session.requestHeader()?.config
     if (!route?.provider || !route?.model) throw new Error('the Session has not called a model yet')
     // The results list grows with the work, so the checkpoint may write as much as one
@@ -644,8 +689,11 @@ export function install(rt) {
       ? nodes.slice(start, end + 1).reduce((total, node) => total + node.tokens, 0)
       : undefined
     const tail = checkpointTail(head, session.deriveMessages())
-    const prompt = tail.length === 0 ? CHECKPOINT_PROMPT : `${CHECKPOINT_PROMPT}\n\n${checkpointTailNote(tail)}`
+    if (taskOwner) rt.assertTaskSummaryScope(session.id, tail)
+    const taskPrompt = taskOwner ? `\n\nThis checkpoint belongs only to task ${taskOwner.card.id}, work ${taskOwner.binding.workId}, binding ${taskOwner.binding.id}. Preserve confirmed read/grep findings, their source and applicable version, user decisions, completed artifacts/checks, unresolved steps and the next action. Do not treat a received input as processed or completed. Keep pending inputs distinct. Do not include another task's history.` : ''
+    const prompt = (tail.length === 0 ? CHECKPOINT_PROMPT : `${CHECKPOINT_PROMPT}\n\n${checkpointTailNote(tail)}`) + taskPrompt
     const written = await summaryThrough(session, route, { input, head, tail, prompt, maxTokens, signal })
+    if (taskOwner && written === undefined) throw new Error('No valid task summary was generated; preserve the previous task facts.')
     const place = placeOf(session.id)
     const lines = await contextLines(session).catch(() => undefined)
     const number = place === undefined ? 1
@@ -660,7 +708,7 @@ export function install(rt) {
     let summary = written?.summary ?? NO_SUMMARY
     let text = checkpoint(summary, kept, more)
     const meter = ctx.get?.('tokenMeter')
-    if (switchRanges.has(session.id) && typeof meter?.estimateMessage === 'function') {
+    if (!taskOwner && switchRanges.has(session.id) && typeof meter?.estimateMessage === 'function') {
       // DSH prepends the system prompt to the summarizer input, but does not replace
       // it. Reserve 112 tokens for its three-block checkpoint framing and headroom.
       const replacedTokens = rangeTokens ?? input.messages.filter(message => message.role !== 'system')
@@ -681,6 +729,7 @@ export function install(rt) {
         text = cost(marked) <= budget ? marked : minimal
       }
     }
+    if (taskOwner) await rt.finishTaskSummary(session.id, text)
     return {
       summary: [{ type: 'text', text }],
       rawOutput: written?.rawOutput ?? [{ type: 'text', text: NO_SUMMARY }],
@@ -811,6 +860,7 @@ export function install(rt) {
         ? await engine.compactIfNeeded(agent, 'context-overflow', signal)
         : await engine.compactNow(agent, AbortSignal.timeout(NOTE_TIMEOUT_MS))
       if (result === null) return false
+      await rt.captureTaskCheckpoint?.(sessionId, result)
     } catch (error) {
       if (!inTurn && (error?.code === 'busy' || error?.code === 'cancelled')) return undefined
       rt.warn('ds-bot: condensing %s failed: %s', agent.id, error)
@@ -992,11 +1042,12 @@ export function install(rt) {
     const botId = rt.chatOwners.get(sessionId)
     if (botId !== undefined) return { botId, ...(rt.protocolRoomOf?.(sessionId) ? { workRoomId: rt.protocolRoomOf(sessionId).id } : {}) }
     const owner = rt.groupOwners.get(sessionId)
-    if (owner !== undefined) return { botId: owner.botId, roomId: owner.roomId }
+    if (owner !== undefined) return { ...owner }
     const roomId = rt.roomOwners.get(sessionId)
     return roomId === undefined ? undefined : { roomId }
   }
-  const currentOf = owner => (owner.roomId === undefined ? (owner.next ?? rt.chatOf(owner.botId))
+  const currentOf = owner => owner.bindingId ? Object.values(rt.roomOf(owner.roomId)?.projectCards?.[owner.taskId]?.taskSessions ?? {}).find(binding => binding.id === owner.bindingId && binding.phase === 'ready')?.sessionId
+    : (owner.roomId === undefined ? (owner.next ?? rt.chatOf(owner.botId))
     : owner.botId === undefined ? rt.sessionOfRoom(rt.roomOf(owner.roomId))
       : rt.roomOf(owner.roomId)?.sessions?.[owner.botId])
   // Where a kept input belongs: the current part of the thread the switch ran on, not
@@ -1032,17 +1083,34 @@ export function install(rt) {
     const agent = await rt.resolveAgent(target)
     // A retry after a forward that stopped halfway must not deliver the same input twice.
     const pending = [...agent.inbox.nextStep, ...agent.inbox.nextTurn]
+    const transferred = new Set(pending.map(message => message.source?.originalInputId ?? message.id).filter(Boolean))
+    const deferWake = owner.bindingId && rt.taskSessionOf?.(target)?.binding.transition
+    const deferred = []
+    if (owner.bindingId) for await (const event of rt.eventsBackwards(target, AbortSignal.timeout(HANDOFF_READ_MS))) {
+      if (event.type === 'user/message' && event.data.source?.originalInputId) transferred.add(event.data.source.originalInputId)
+    }
     for (const message of messages) {
       const kind = message.source?.kind
       // DSH's notice of a folder change is about the Session it was queued in; the part
       // that goes on has its own folder, which its handoff names.
       if (kind === 'working-directory') continue
       const exchangeId = message.source?.exchangeId
+      const originalInputId = message.source?.originalInputId ?? message.id
+      if (owner.bindingId && transferred.has(originalInputId)) continue
       if (exchangeId !== undefined && pending.some(queued => queued.source?.exchangeId === exchangeId)) continue
-      const copy = createUserMessage({ content: message.content, ...(message.source ? { source: message.source } : {}) })
-      if (kind === 'user' || kind === SOURCE_KIND || kind === REPLY_KIND) agent.followup(copy)
+      const source = owner.bindingId ? { ...message.source, taskId: owner.taskId, originalInputId } : message.source
+      const copy = createUserMessage({ content: message.content, ...(source ? { source } : {}) })
+      if (deferWake) deferred.push(copy)
+      else if (kind === 'user' || kind === SOURCE_KIND || kind === REPLY_KIND) agent.followup(copy)
       else agent.inject(copy)
       pending.push(copy)
+      if (owner.bindingId) transferred.add(originalInputId)
+    }
+    if (deferWake) for (const [name, target] of [['nextStep', 'next-step'], ['nextTurn', 'next-turn']]) {
+      const current = [...agent.inbox[name]]
+      for (const message of current) agent.inbox.remove(message.id)
+      const all = [...current, ...deferred.filter(message => inboxTargetOf(message) === target)]
+      for (const message of all.reverse()) agent.inbox.prepend(target, message)
     }
     await ctx.sessions.flush(agent.session)
   }
@@ -1064,7 +1132,7 @@ export function install(rt) {
     for (const message of [...messages].reverse()) {
       const exchangeId = message.source?.exchangeId
       const pending = [...agent.inbox.nextStep, ...agent.inbox.nextTurn]
-      if (pending.some(queued => queued.id === message.id || (exchangeId !== undefined && queued.source?.exchangeId === exchangeId))) continue
+      if (pending.some(queued => (queued.source?.originalInputId ?? queued.id) === (message.source?.originalInputId ?? message.id) || (exchangeId !== undefined && queued.source?.exchangeId === exchangeId))) continue
       agent.inbox.prepend(inboxTargetOf(message), message)
     }
   }
@@ -1077,6 +1145,25 @@ export function install(rt) {
     const pending = [...agent.inbox.nextStep, ...agent.inbox.nextTurn]
     for (const message of pending) agent.inbox.remove(message.id)
     pending.forEach((message, index) => agent.send(message, inboxTargetOf(message), index === 0))
+  }
+
+  async function rememberTaskCarry(sessionId, job, messages) {
+    job.carry.push(...messages)
+    if (!job.bindingId) return
+    try {
+      await rt.save({ required: true, mutate() {
+        const marker = state.switching[sessionId]
+        if (marker?.bindingId !== job.bindingId) throw new Error('The original task switch marker is unavailable.')
+        const before = marker.carry
+        marker.carry = [...before ?? [], ...structuredClone(messages)]
+        return () => { marker.carry = before }
+      } })
+    } catch (error) {
+      const agent = await rt.resolveAgent(sessionId)
+      restore(agent, messages)
+      await ctx.sessions.flush(agent.session).catch(() => {})
+      throw error
+    }
   }
 
   // A switch that lost its move or its input to a failure leaves its part marked in
@@ -1100,22 +1187,46 @@ export function install(rt) {
       try {
         const agent = await rt.resolveAgent(sessionId)
         const held = [...agent.inbox.nextStep, ...agent.inbox.nextTurn]
+        const savedTask = owner.bindingId && rt.taskSessionOf?.(sessionId)
+        const transition = savedTask?.binding.transition
+        if (transition?.toSessionId && savedTask.binding.sessionId === sessionId) {
+          if (!transition.segment || !transition.handoff) throw new Error('The prepared task successor has no verified handoff; inspect the original operation.')
+          const text = transition.handoff.content.filter(part => part.type === 'text').map(part => part.text).join('\n')
+          if (!handoffFits(agent, text, [...owner.carry ?? [], ...held], await contextLines(agent.session))) throw new Error('The prepared task handoff no longer fits with its pending input.')
+          const bot = rt.botOf(owner.botId), room = rt.roomOf(owner.roomId)
+          const picked = await freshRoute(bot, agent.session)
+          if (picked && !await selectRoute(bot, transition.toSessionId, picked)) throw new Error('The prepared task successor model could not be restored.')
+          await rt.applyPermission(bot, transition.toSessionId, room)
+          await rt.commitTaskSessionSwitch(sessionId, transition.toSessionId, transition.segment)
+        }
         const target = threadTargetOf(sessionId, owner)
         if (target !== sessionId) {
-          await forward(owner, held, target)
+          const task = owner.bindingId && rt.taskSessionOf?.(target)
+          const handoff = task?.binding.transition?.handoff
+          await forward(owner, [...(handoff ? [createUserMessage(handoff)] : []), ...owner.carry ?? [], ...held], target)
           for (const message of held) agent.inbox.remove(message.id)
+          if (task) { await rt.finishTaskSessionSwitch(target); wake(await rt.resolveAgent(target)) }
           // An interrupted switch may not have finished moving the tasks over; stop
           // the earlier part only after they sit on the part that replaced it.
           await rt.moveSchedules?.(sessionId, target)
           await ctx.workspaceRegistry.archiveSession(sessionId, { stopActivity: true })
             .catch(error => rt.warn('ds-bot: earlier part %s not archived: %s', sessionId, error))
         } else {
+          if (owner.bindingId && rt.taskSessionOf?.(sessionId)?.binding.transition) {
+            await blockTaskContext(agent, [...owner.carry ?? [], ...held], 'The original task session switch is uncertain; inspect its saved operation before continuing.')
+            throw new Error('The original task session switch is uncertain.')
+          }
+          if (owner.bindingId) await forward(owner, [...owner.carry ?? [], ...held], sessionId)
           try { wake(agent) } catch (error) { rt.warn('ds-bot: part %s could not be woken for its kept input: %s', sessionId, error) }
         }
         delete state.switching[sessionId]
         await rt.save()
       } catch (error) {
         rt.warn('ds-bot: input kept in part %s was not handed on: %s', sessionId, error)
+        if (owner.bindingId && rt.taskSessionOf?.(sessionId)?.binding.phase === 'ready') {
+          const agent = await rt.resolveAgent(sessionId).catch(() => undefined)
+          if (agent) await blockTaskContext(agent, [...owner.carry ?? [], ...agent.inbox.nextStep, ...agent.inbox.nextTurn], 'The saved task session switch requires recovery: ' + String(error.message ?? error)).catch(() => {})
+        }
       }
     }
   }
@@ -1132,17 +1243,18 @@ export function install(rt) {
     const job = { ...place, carry: [...carry], info, joined, resume, resumeOrigin, overflow, failed, bare, folder, engine, hard, manual, summary, cutoff, since: Date.now() }
     switches.set(agent.id, job)
     void runSwitch(agent, job)
-      .catch(error => {
+      .catch(async error => {
         const name = rt.botOf(job.botId)?.name ?? rt.roomOf(job.roomId)?.name ?? agent.id
         if (unloaded(error)) return noteInfo('ds-bot: plugin unloaded while %s switched parts; input kept in part %s', name, agent.id)
         rt.warn('ds-bot: %s did not move on to a fresh part: %s', name, error)
+        if (job.bindingId && rt.taskSessionOf?.(agent.id)?.binding.phase === 'ready') await blockTaskContext(agent, [...state.switching[agent.id]?.carry ?? [], ...job.carry], 'The task session switch could not finish: ' + String(error.message ?? error)).catch(() => {})
       })
       .finally(async () => {
         switches.delete(agent.id)
         if (job.moved) {
           if (!job.originSent) rt.dropImOrigin?.(job.resumeOrigin)
           // A move that had to put input back keeps the part marked for the restart pass.
-          if (job.kept !== true) {
+          if (job.kept !== true && (!job.bindingId || !rt.taskSessionOf?.(agent.id)?.binding.transition)) {
             delete state.switching[agent.id]
             await rt.save()
           }
@@ -1170,7 +1282,7 @@ export function install(rt) {
           }))
         }
         await forward(job, back, threadTargetOf(agent.id, job)).then(() => {
-          delete state.switching[agent.id]
+          if (!job.bindingId || !rt.taskSessionOf?.(agent.id)?.binding.transition) delete state.switching[agent.id]
         }).catch((error) => {
           job.kept = true
           try { restore(agent, back) } catch {}
@@ -1190,8 +1302,11 @@ export function install(rt) {
   async function runSwitch(agent, job) {
     // Marks the part while the switch runs; it stays marked whenever input was put
     // back, so a restart knows where to look without resolving every earlier part.
-    state.switching[agent.id] = job.roomId === undefined ? { botId: job.botId } : { botId: job.botId, roomId: job.roomId }
-    await rt.save()
+    state.switching[agent.id] = { botId: job.botId, ...(job.roomId && { roomId: job.roomId }), ...(job.bindingId && { taskId: job.taskId, bindingId: job.bindingId, carry: structuredClone(job.carry) }) }
+    try { await rt.save({ required: true }) } catch (error) {
+      if (job.bindingId) { restore(agent, job.carry); await ctx.sessions.flush(agent.session).catch(() => {}) }
+      throw error
+    }
     for (let attempt = 1; ; attempt += 1) {
       await agent.whenIdle()
       try {
@@ -1285,9 +1400,12 @@ export function install(rt) {
     job.engine ||= engineMoved(agent, job)
     const name = bot?.name ?? room?.name ?? agent.id
     const session = agent.session
+    const taskOwner = rt.taskSessionOf?.(agent.id)
+    const taskVersion = taskOwner && rt.taskContextVersion(agent.id)
+    let taskHandoffText
     const tokens = sizeOf(session)
     const lines = await contextLines(session).catch(() => undefined)
-    const parts = bot === undefined ? partsOf(undefined, room.id) : partsOf(bot.id, room?.id, thread?.segments, thread === undefined ? undefined : agent.id)
+    const parts = taskOwner ? [...taskOwner.binding.parts, { sessionId: agent.id }] : bot === undefined ? partsOf(undefined, room.id) : partsOf(bot.id, room?.id, thread?.segments, thread === undefined ? undefined : agent.id)
     const number = parts.length
     const budget = Math.min(RECENT_TOKENS, Math.floor((lines?.check ?? 4 * RECENT_TOKENS) / 4))
     const readLines = () => (job.bare ? { recent: [], earlier: [], unlisted: 0, complete: true } : handoffLines(agent.id, { budget, group: room !== undefined, number }))
@@ -1298,7 +1416,7 @@ export function install(rt) {
     let failure
     const local = localPart(session)
     // The group's own Session only relays; it has no route a note could be written with.
-    if (!job.engine && !job.overflow && !job.manual && job.cutoff !== true && job.failed === undefined && !whole && bot !== undefined) {
+    if ((!job.engine && !job.overflow && !job.manual && job.cutoff !== true && job.failed === undefined || taskOwner && !job.overflow && job.failed === undefined) && !whole && bot !== undefined) {
       try {
         const noteSignal = AbortSignal.any([signal, AbortSignal.timeout(NOTE_TIMEOUT_MS)])
         written = local ? await writeLocalNote(agent, noteSignal, { folder: job.folder }) : await writeNote(agent, noteSignal, { folder: job.folder })
@@ -1321,14 +1439,40 @@ export function install(rt) {
     if (failure !== undefined) rt.warn('ds-bot: handoff note for %s failed past the hard line; moving on with the earlier note: %s', name, failure)
     const previous = parts.at(-2)
     const earlierNote = previous?.note ? { note: previous.note, noteFrom: previous.noteFrom ?? previous.number } : {}
+    if (taskOwner && written === undefined && !whole) {
+      const checkpoint = taskOwner.binding.checkpoint
+      if (!checkpoint || checkpoint.versions !== rt.taskContextVersion(agent.id)) {
+        const reason = 'The task cannot move without recoverable task facts; preserve its current session and pending input.'
+        await blockTaskContext(agent, job.carry, reason)
+        throw new Error(reason)
+      }
+      written = { note: checkpoint.text }
+    }
     const noted = written !== undefined ? { note: written.note }
       : job.engine ? { fallback: 'engine', ...earlierNote }
       : { fallback: whole ? 'whole' : job.failed !== undefined ? 'failure' : job.overflow ? 'overflow' : job.cutoff === true ? 'cutoff' : job.manual && failure === undefined ? 'manual' : 'failed', ...earlierNote }
+    if (taskOwner) {
+      if (taskVersion !== rt.taskContextVersion(agent.id)) throw new Error('The task changed while its handoff note was being generated.')
+      carried ??= await readLines()
+      const proposed = handoffPackage({ room, segment: noted, lines: carried, number: number + 1, resume: true, overflow: job.overflow })
+      taskHandoffText = proposed
+      if (!handoffFits(agent, proposed, job.carry, lines)) {
+        const reason = 'The verified task note and pending input cannot fit in a smaller context.'
+        await blockTaskContext(agent, job.carry, reason)
+        throw new Error(reason)
+      }
+    }
     carried ??= await readLines()
     if (signal.aborted) throw signal.reason
     const dir = rt.workDirOf(job)
     const intended = dir !== undefined && await rt.isFolder(dir) ? dir : rt.teamFolder()
-    const freshId = await rt.createSession(room === undefined ? name : bot === undefined ? room.name : `${name} · ${room.name}`, { dir, groupMember: room !== undefined && bot !== undefined })
+    const segment = { sessionId: agent.id, ...(session.header?.createdAt ? { startedAt: session.header.createdAt } : {}), endedAt: Date.now(), ...(tokens !== undefined ? { tokens } : {}), ...noted }
+    const transition = taskOwner ? await rt.beginTaskSessionSwitch(agent.id, job) : undefined
+    const freshId = transition?.toSessionId ?? await rt.createSession(room === undefined ? name : bot === undefined ? room.name : `${name} · ${room.name}`, { dir, groupMember: room !== undefined && bot !== undefined })
+    if (taskOwner && !transition.toSessionId) await rt.prepareTaskSessionSuccessor(agent.id, freshId, {
+      content: [{ type: 'text', text: taskHandoffText }], source: { ...handoffSource(job, job.resume || job.overflow), taskId: taskOwner.card.id,
+        bindingId: taskOwner.binding.id, originalInputId: 'task-handoff:' + transition.operationId },
+    }, segment)
     // The group's own Session never asks the model, so it takes the team's default; the
     // earlier part's route may be one DSH no longer serves (#1310).
     if (bot === undefined) await rt.selectRoomSession(freshId)
@@ -1338,7 +1482,7 @@ export function install(rt) {
       .catch(error => rt.warn('ds-bot: permission for the fresh part of %s not applied: %s', name, error))
     // The fresh part took several awaits: a Bot or group deleted meanwhile, a member that
     // left, or a part that is no longer the current one gets no fresh part.
-    const current = bot === undefined ? rt.sessionOfRoom(room)
+    const current = taskOwner ? taskOwner.binding.sessionId : bot === undefined ? rt.sessionOfRoom(room)
       : room !== undefined ? room.sessions?.[bot.id]
         : thread === undefined ? rt.chatOf(bot.id) : threadCurrent(bot, agent.id)
     const gone = bot === undefined ? rt.roomOf(room.id) !== room
@@ -1348,11 +1492,12 @@ export function install(rt) {
         .catch(error => rt.warn('ds-bot: unused fresh part of %s not archived: %s', name, error))
       return
     }
-    const segment = { sessionId: agent.id, ...(session.header?.createdAt ? { startedAt: session.header.createdAt } : {}), endedAt: Date.now(), ...(tokens !== undefined ? { tokens } : {}), ...noted }
     if (bot === undefined) {
       ;(room.parts ??= []).push(segment)
       room.sessionId = freshId
       if (job.resumeOrigin !== undefined) rt.peekImOrigin?.(freshId, job.resumeOrigin)
+    } else if (taskOwner) {
+      await rt.commitTaskSessionSwitch(agent.id, freshId, segment)
     } else if (room !== undefined) {
       room.segments ??= {}
       ;(room.segments[bot.id] ??= []).push(segment)
@@ -1380,8 +1525,10 @@ export function install(rt) {
         delete state.views[agent.id]
       }
     }
-    rt.advanceProtocolPart?.(agent.id, freshId)
-    await rt.save()
+    if (!taskOwner) {
+      rt.advanceProtocolPart?.(agent.id, freshId)
+      await rt.save()
+    }
     // A model the user picked until now went to the earlier part, which was still the
     // Bot's; from here on a change goes to the fresh one.
     const now = bot === undefined ? undefined : await freshRoute(bot, session)
@@ -1407,10 +1554,13 @@ export function install(rt) {
       const engine = job.engine ? rt.engineNameOf?.(bot.model ?? bot.appliedModel) : undefined
       const text = handoffPackage({ room, self: bot === undefined, segment, lines: carried, number: number + 1, resume, overflow: job.overflow, cutoff: job.cutoff === true, failed: job.failed, bare: job.bare, folder, manual: job.manual, engine })
       freshParts.set(freshId, estimateTokens(text))
-      fresh.followup(createUserMessage({ content: [{ type: 'text', text }], source: handoffSource(job, resume) }))
-      await ctx.sessions.flush(fresh.session)
+      if (!taskOwner) {
+        fresh.followup(createUserMessage({ content: [{ type: 'text', text }], source: handoffSource(job, resume) }))
+        await ctx.sessions.flush(fresh.session)
+      }
       carry.push(...job.carry.splice(0))
-      await forward(job, [...carry, ...held], freshId)
+      const handoff = taskOwner?.binding.transition?.handoff
+      await forward(job, [...(handoff ? [createUserMessage(handoff)] : []), ...carry, ...held], freshId)
     } catch (error) {
       job.kept = true
       try { restore(agent, [...carry, ...job.carry.splice(0)]) } catch {}
@@ -1425,9 +1575,20 @@ export function install(rt) {
         throw error
       })
     }
+    if (taskOwner) {
+      job.forwardToCurrent = true
+      await rt.finishTaskSessionSwitch(freshId)
+      wake(await rt.resolveAgent(freshId))
+    }
     ctx.logger.info('ds-bot: %s%s moved on to part %d at %d tokens (check line %d, hard line %d); %s; %d latest and %d earlier messages carried%s', name, bot !== undefined && room !== undefined ? ` in ${room.name}` : '', number + 1, tokens ?? -1, lines?.check ?? -1, lines?.hard ?? -1,
       written !== undefined ? `note written in ${written.attempts} attempt(s)` : `note put together by DS Bot (${noted.fallback}${noted.note ? `, carries part ${noted.noteFrom}'s` : ', nothing to carry'})`,
       carried.recent.length, carried.earlier.length, folder === undefined ? '' : `; now works in ${folder}`)
+  }
+
+  async function keepTaskStep(agent, payload) {
+    restore(agent, payload.messages)
+    await ctx.sessions.flush(agent.session)
+    return takeOverStep(agent, payload)
   }
 
   // Ends a step DS Bot takes over. Before a turn's first step an empty batch ends the
@@ -1449,6 +1610,19 @@ export function install(rt) {
     if (route !== undefined && rt.isLocalAgentAvailable?.(route) === false) {
       throw new LlmError(`Local agent ${route} is unavailable: its route is owned by another adapter`, 'LOCAL_AGENT_MISSING')
     }
+    const task = rt.taskSessionOf?.(agent.id)
+    if (task && task.binding.phase !== 'ready') return keepTaskStep(agent, payload)
+    if (task && task.binding.sessionId !== agent.id) {
+      try {
+        rt.assertTaskSummaryScope?.(agent.id, payload.messages)
+        await forward({ botId: task.binding.botId, roomId: task.room.id, taskId: task.card.id, bindingId: task.binding.id }, payload.messages, task.binding.sessionId)
+      } catch (error) {
+        restore(agent, payload.messages)
+        await ctx.sessions.flush(agent.session).catch(() => {})
+        throw error
+      }
+      return takeOverStep(agent, payload)
+    }
     const past = rt.pastOwners.get(agent.id)
     if (past !== undefined && !rt.isBotSession(agent.id)) {
       await forward(past, payload.messages, threadTargetOf(agent.id, past)).catch(error => rt.warn('ds-bot: input for %s was not handed on: %s', agent.id, error))
@@ -1459,7 +1633,8 @@ export function install(rt) {
     adoptCompaction(agent)
     const job = switches.get(agent.id)
     if (job !== undefined) {
-      job.carry.push(...payload.messages)
+      if (job.forwardToCurrent) await forward(job, payload.messages, threadTargetOf(agent.id, job))
+      else await rememberTaskCarry(agent.id, job, payload.messages)
       return takeOverStep(agent, payload)
     }
     const fresh = freshParts.get(agent.id)
@@ -1471,26 +1646,29 @@ export function install(rt) {
     // The group's own Session moves only for its folder, never for its size: its turns
     // are synthesized relay calls, so the steward's lines do not apply to it.
     if (place.botId === undefined) return next()
+    if (place.bindingId && rt.taskSessionOf?.(agent.id)?.binding.transition && !switches.has(agent.id)) return keepTaskStep(agent, payload)
     if (!readOnly() && engineMoved(agent, place, payload.modelSelection)) return switchBeforeStep(agent, payload, { engine: true })
     if (offEngine(agent, place, payload.modelSelection)) return holdStep(agent, payload)
     // A local agent CLI condenses on its own inside a running turn, and DS Bot cannot
     // step in between its model calls: a part on one is checked when its turn ends.
     if (localPart(agent.session)) return next()
+    if (blockedTask(agent, payload.messages)) return keepTaskStep(agent, payload)
     const lines = await contextLines(agent.session).catch(() => undefined)
     const tokens = tokensOf(agent.session)
     if (fresh === undefined && tokens !== undefined && tokens > 0) lowerPartBase(agent.id, tokens)
     if (lines === undefined || tokens === undefined || tokens < lines.hard || !grown(agent.id, tokens, lines) || readOnly()) return next()
     if (await decide(agent, { midTurn: payload.step > 1 }) === 'compact' && await condense(agent, lines, { inTurn: true, signal: payload.signal })) return next()
-    if (!await canMakeRoom(agent, payload.messages)) return next()
+    if (!await canMakeRoom(agent, payload.messages)) return rt.taskSessionOf?.(agent.id) ? keepTaskStep(agent, payload) : next()
     return switchBeforeStep(agent, payload, { hard: true })
   }, { prepend: true })
 
   // `messages` left the inbox for this step, so the switch carries them along.
-  function switchBeforeStep(agent, payload, options) {
+  async function switchBeforeStep(agent, payload, options) {
     // A switch may have started while the checks above awaited.
     const running = switches.get(agent.id)
     if (running !== undefined) {
-      running.carry.push(...payload.messages)
+      if (running.forwardToCurrent) await forward(running, payload.messages, threadTargetOf(agent.id, running))
+      else await rememberTaskCarry(agent.id, running, payload.messages)
       return takeOverStep(agent, payload)
     }
     const entry = rt.liveOf(agent.id)
@@ -1649,6 +1827,7 @@ export function install(rt) {
   // past it.
   async function checkContext(agent) {
     if (switches.has(agent.id) || freshParts.has(agent.id) || checking.has(agent.id) || readOnly()) return
+    if (blockedTask(agent)) return
     if (lastTurnEnd(agent)?.data?.reason?.kind === 'error') return
     if (localPart(agent.session)) return checkLocal(agent)
     // Twice in a row stopped by the route's window (nothing written, or a short answer
@@ -2184,8 +2363,8 @@ export function install(rt) {
     return true
   }
 
-  async function makeBlankPart(bot, agent, room) {
-    const dir = rt.workDirOf({ botId: bot.id, roomId: room?.id }) ?? rt.sessionFolder(agent.session)
+  async function makeBlankPart(bot, agent, room, { dir: plannedDir } = {}) {
+    const dir = plannedDir ?? rt.workDirOf({ botId: bot.id, roomId: room?.id }) ?? rt.sessionFolder(agent.session)
     const freshId = await rt.createSession(bot.name, { dir, groupMember: room !== undefined })
     try {
       const picked = await freshRoute(bot, agent.session)
@@ -2251,5 +2430,16 @@ export function install(rt) {
   }
   const deleteParts = (bot, ids) => deleteChatSessions(rt, bot, ids, switches, makeBlankPart)
 
-  Object.assign(rt, { editSessionList, deleteParts, makeWorkPart: makeBlankPart, clock, partsOf, partsOfThread, historyEntry, partLines, noteText, earlierPage, chatPage, displayItems, applySteps, followFolder, followEngine, heldBack, newPart, switchPart, sessionTokens: session => tokensOf(session), switchJobs: () => switches.values() })
+  Object.assign(rt, { editSessionList, deleteParts, makeWorkPart: makeBlankPart, clock, partsOf, partsOfThread, historyEntry, partLines, noteText, earlierPage, chatPage, displayItems, applySteps, followFolder, followEngine, heldBack, newPart, switchPart, sessionTokens: session => tokensOf(session), switchJobs: () => switches.values(),
+    async taskInputFits(sessionId, input) {
+      const { session } = await rt.resolveAgent(sessionId)
+      const lines = await contextLines(session)
+      if (!lines) return false
+      const meter = ctx.get('tokenMeter')
+      const cost = message => meter?.estimateMessage(message) ?? estimateTokens(textOf(message.content))
+      const original = session.deriveMessages().reduce((total, message) => total + cost(message), 0)
+      const overhead = Math.max(0, (tokensOf(session) ?? original) - original)
+      return overhead + input.reduce((total, message) => total + cost(message), 0) <= lines.usable
+    },
+  })
 }

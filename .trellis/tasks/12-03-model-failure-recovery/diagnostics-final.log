@@ -1,0 +1,44 @@
+
+> ds-bot@0.3.10-local.53 test
+> node scripts/test-files.mjs test/diagnostics.test.js test/project-model-retry.test.js
+
+✔ temporary local model errors do not credential-block the Bot and retain a structured retry-after (1.753375ms)
+✔ cleanText hides keys, tokens and the home folder (0.143667ms)
+✔ cleanText hides standalone credentials it was never given (0.07225ms)
+✔ warnings are kept, cleaned, written to the log, and read back after a restart (6.086416ms)
+✔ warnings send only cleaned text to the logger and stderr (0.531625ms)
+✔ diagnostics append fallback redacts an error message (1.294042ms)
+✔ a stop waits for the log writes queued before it, and nothing is written after it (1.42675ms)
+✔ reportMarkdown says when nothing went wrong (0.080167ms)
+✔ errorCode tells refusals from DS Bot faults (0.163959ms)
+✔ turnFailure drops AUTH messages and keeps the facts (0.117ms)
+✔ a 403 content audit is not an AUTH failure, and keeps its body and request id (0.541ms)
+✔ a failed reply to message_bot tells the sender instead of leaving it waiting (1.880958ms)
+✔ a failed group turn fails its waiter; a stopped one counts as no answer (0.167417ms)
+✔ the failures that block a Bot are the ones only the user can fix (0.036167ms)
+✔ a local-agent error is reported and blocks the Bot (0.126833ms)
+✔ a failure only the user can fix blocks its Bot with the facts, never the message, until a turn completes (0.220125ms)
+✔ a greeting a key, a sign-in or a balance stopped is held again; one that failed otherwise is not (0.12875ms)
+✔ a completed turn the user opened, or a Retry, answers the message a greeting was held for (0.133125ms)
+✔ a key lifts the key failures of the providers that read it, a sign-in the account ones, nothing a balance (0.2475ms)
+✔ Retry adds no turn while a greeting is on its way or a turn runs in the Bot's chat (0.174375ms)
+✔ a turn refused for not being a model endpoint refuses that route (0.123833ms)
+✔ issueUrl fills the issue form, keeps the versions when the errors are too long, and falls back to the clipboard (18.936041ms)
+✔ a browser error is noted once, repeats are counted, and clear empties the list (0.167625ms)
+✔ local feedback and confirmed reports point to the same fork (0.142833ms)
+✔ only transient model failures are classified for automatic recovery (1.378541ms)
+✔ three durable same-round recoveries wait exactly 1, 2 and 5 minutes, then notify once (4.91425ms)
+✔ restart retains the persisted deadline and automatic attempt count (0.714667ms)
+✔ stopped or superseded work and non-transient failures never wake (0.739208ms)
+✔ busy, queued or child execution cannot consume an automatic attempt (0.59025ms)
+✔ a failed recovery save rolls back issues, delivery and retry budget (0.715458ms)
+✔ an unreadable original execution pauses recovery and notifies without spending an attempt (0.247084ms)
+✔ provider retry-after can extend but never shorten the user recovery delays, and disposal clears timers (0.1155ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.073042

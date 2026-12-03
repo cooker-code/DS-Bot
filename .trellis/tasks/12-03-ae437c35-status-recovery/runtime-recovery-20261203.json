@@ -1,0 +1,131 @@
+{
+  "observedAt": "2026-12-03T10:59:50.886576+08:00",
+  "runtime": {
+    "profile": "desktop",
+    "version": "0.3.10-local.49",
+    "writerPid": 9530,
+    "writerStartedAt": "2026-12-03T10:47:05+08:00",
+    "packageFilesCompared": 204,
+    "installedDifferences": [],
+    "loadedEvidence": [
+      "backend_started_after_install",
+      "new_recovery_projection_returned",
+      "new_inspect_recovery_kind_returned_by_live_coordinator"
+    ]
+  },
+  "operatorActions": {
+    "continueRequestId": "ae437c35-restart49-verify-and-resume-20261203",
+    "supplementRequestId": "ae437c35-original-delivery-evidence-20261203",
+    "accepted": true,
+    "newFormalDispatchCreatedByCodex": false,
+    "forcedStatusWrite": false,
+    "restartByCodex": false
+  },
+  "task": {
+    "taskId": "ae437c35-46e3-455b-8e88-7d197b60e6f8",
+    "title": "扩展管理员任务卡操作并统一任务卡名称",
+    "status": "blocked",
+    "lifecycleRevision": 58,
+    "recovery": {
+      "state": "working",
+      "issueIds": [
+        "issue-1",
+        "issue-2",
+        "issue-3",
+        "issue-4",
+        "issue-5"
+      ],
+      "functionStarted": false,
+      "workId": "5ddf5c7a-d2ce-430d-ae22-529b8bae3a13",
+      "workRef": "W25",
+      "ownerId": "session-0dbbe924-c06b-4f23-84a3-7f722facb799",
+      "waitingFor": "核实原dispatch的可信持久未发送证明，或已收件/活动执行事实；当前inspect_recovery=unconfirmed，禁止重发。旧W25仅待原派发上下文收尾，不再等待安装或用户重启。"
+    },
+    "nextAction": {
+      "kind": "assistant_resolution",
+      "issueId": "issue-1"
+    },
+    "questions": [
+      {
+        "id": "472b4605-9074-4368-a2c4-5fbe2062ccd7",
+        "handling": "applied"
+      }
+    ],
+    "issues": [
+      {
+        "id": "issue-1",
+        "state": "waiting",
+        "waitingFor": "核实原dispatch的可信持久未发送证明，或已收件/活动执行事实；当前inspect_recovery=unconfirmed，禁止重发。旧W25仅待原派发上下文收尾，不再等待安装或用户重启。",
+        "lastDecision": {
+          "decision": "采用群#327的安装和用户自行重启事实，并结合本轮真实inspect_recovery已返回0.3.10.49新增undelivered_dispatch结果，停止将安装/等待重启作为本卡下一步，不重复安装或重启。已读0.3.10.49固定候选558c3387577f69157acf69e7cd2464cd3645ff0e的交付及204文件安装核对记录；基础设施交付不替代原功能开发。原卡当前唯一恢复前置是同一原派工的送达事实：本轮inspection=485f57329237c83699409fd347c15874200463b70518b0ed14369c10ea96505f，deliveryState=unconfirmed，尚不允许resume。保留需求v2/计划v1/round1/原负责人和投递身份，不通过更名请求、重建轮次或message_bot绕过。旧W25仍被投影为关联工作；精确cancel_work仅为收尾已被后续安装满足的补充工作，但返回belongs to another dispatch round，故未声称它已结束，也不绕过该限制。已给开发工程师不唤醒便笺说明勿重复安装；原W25需由其原派发上下文或用户端原工作取消入口收尾，不影响本卡原功能轮次。",
+          "at": 1796266406508,
+          "by": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+          "evidence": "群#327报告Desktop PID9530于2026-12-03 10:47:05启动，晚于.49安装；desktop 0.3.10-local.49的204文件与交付包一致。已完整读取.trellis/tasks/12-03-ae437c35-status-recovery/delivery.md及installed.json；安装记录本身仍标runtimeLoaded=not_verified，本次加载判断同时依据用户重启事实和本轮运行工具新增恢复返回，而非单凭安装记录。本轮inspect_recovery精确version1/node1/round1/owner开发工程师，deliveryId保持lifecycle:ae437c35-46e3-455b-8e88-7d197b60e6f8:round:1:22d16f83-0db2-47e7-bc64-db69fcd38acb，checkedSessions三项，返回unconfirmed。当前契约runtime-api.md178-180明确只有持久attempt.state=not_sent且无收件反证才能原身份resume；空历史不构成证明。cancel_work(W25)明确拒绝This delegated work belongs to another dispatch round，未取消原功能卡。"
+        }
+      },
+      {
+        "id": "issue-2",
+        "state": "waiting",
+        "waitingFor": "旧原派工无持久attempt未发送证明，不能安全重发；需同一派工真实收件/活动执行证据，或可核验的未发送证明。已加载，不再等待安装、重启或重复inspect。",
+        "lastDecision": {
+          "decision": "采用群#327加载证据和本次已执行的.49新增恢复接口结果：workingDirectory基础设施修复已交付加载，不再等待安装或用户重启。采用群#331本机只读持久核查作为外部来源证据：原两个命名请求均uncertain，原delivery无attempt/sentAt。该历史派工缺持久未发送证明，.49不能追溯补证；不补写、不清请求、不重发，不反复运行相同unconfirmed检查。issue2保留原错误历史，当前只等待同一原派工可信收件或活动执行证据，或能支持安全恢复的真实未发送证明；不以加载完成宣称投递已解决。保留原合同、轮次、负责人及测试依赖。",
+          "at": 1796266681177,
+          "by": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+          "evidence": "群#331提供的本机只读核查（非本助理重跑SQL）：原room请求及project-dispatch:ae437c35-46e3-455b-8e88-7d197b60e6f8/1均outcome=uncertain，run=5556066c-5fe4-4067-8ba9-f52278ea657a；原delivery只有createdAt/state，无attempt、sentAt；task_rounds仅round1，无sent_at/started_at/submitted_at。本助理先前实际inspect_recovery同原dispatch22d16f83-0db2-47e7-bc64-db69fcd38acb返回unconfirmed；最新read revision51仍无执行会话及正式结果。"
+        }
+      },
+      {
+        "id": "issue-3",
+        "state": "waiting",
+        "waitingFor": "原旧dispatch缺持久not_sent证明，两个请求仍uncertain；等待真实送达/执行证据或可信未发送证明。现有公开resume不支持无证明历史派工，不重复检查、安装或重启。",
+        "lastDecision": {
+          "decision": "采用群#331只读持久核查，明确原投递unknown的证据缺口：同一run的两个命名请求均uncertain，旧delivery无attempt，因此没有可供.49安全恢复使用的持久not_sent证明。现有read也无开工/执行会话/提交，不把这些空记录当未发送证明。#327及已运行新增恢复接口证明基础设施加载前置已满足，撤下本issue过时的修复加载等待，不再要求安装或重启。保持原round1和投递身份，不重发、不补写历史、不再重复相同unconfirmed检查；只有新的真实收件/活动执行证据或可信未发送证明才重新判定。当前公开恢复契约不支持把这条无证明的历史uncertain安全转成可重发；这是能力/证据缺口，不是新用户授权问题。",
+          "at": 1796266702750,
+          "by": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+          "evidence": "群#331本机只读结果：room:<本群>/lifecycle:ae437c35-46e3-455b-8e88-7d197b60e6f8:round:1:22d16f83-0db2-47e7-bc64-db69fcd38acb与project-dispatch:ae437c35-46e3-455b-8e88-7d197b60e6f8/1均uncertain，run5556066c-5fe4-4067-8ba9-f52278ea657a；delivery无attempt/sentAt；round1无sent_at/started_at/submitted_at。来源为群补充核查，非本助理执行SQL；与先前真实inspect=unconfirmed和本轮read revision53无执行用途taskSession一致。"
+        }
+      },
+      {
+        "id": "issue-4",
+        "state": "waiting",
+        "waitingFor": "原dispatch无持久attempt/not_sent证明，需真实收件/活动执行事实或可信未发送证明方能恢复；现有API不能无证据安全恢复旧uncertain。W25另缺跨管理交接后在原委托作用域收尾的受支持入口；不再等待安装/重启。",
+        "lastDecision": {
+          "decision": "沿原问题采用群#331新增持久证据，收敛此前未明确的原因：旧原delivery无attempt，无法满足.49持久not_sent恢复条件；两个命名请求均uncertain，不能仅凭无startedAt认定未发送。保留已有applied授权；基础设施已加载，不再等待安装或重启。当前无新真实收件或活动执行回执，不重跑同一unconfirmed检查、不重发原轮。此前将W25建议交用户端取消入口的表述仅是可能路径，尚未验证该入口可用于本work，现明确不作为可执行承诺：当前cancel_work跨原派发轮次被拒，缺少允许本协调上下文按原work_id回原委托作用域收尾的受支持入口；保留W25未关闭事实，不改状态或新建辅助工作。",
+          "at": 1796266723552,
+          "by": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+          "evidence": "群#331本机只读核查提供两个outcome=uncertain、同run5556066c-5fe4-4067-8ba9-f52278ea657a、原delivery无attempt/sentAt、round1无发送/开工/提交时间；本助理未重跑SQL。先前真实inspect原dispatch=unconfirmed；本轮read revision55无startedAt/executionSession/formalResults，答复applied。先前精确cancel_work(work_id=5ddf5c7a-d2ce-430d-ae22-529b8bae3a13)返回This delegated work belongs to another dispatch round.，没有取消成功回执，不重试或换API绕过。"
+        }
+      },
+      {
+        "id": "issue-5",
+        "state": "waiting",
+        "waitingFor": "既有W25最小安装与内容核对回执；之后核实实际加载、原request_id送达状态和旧执行停止写入。",
+        "lastDecision": {
+          "decision": "issue-5是采用用户答复后，原卡仍有issue1-4未解除所触发的既有阻塞守卫，不是新的功能失败或新增授权需求。保留需求v2、计划v1、功能round1、原稳定投递身份及已采用用户答复；不重派、不新建问题、不另开补充安装工作。开发工程师现有W25继续作为唯一最小基础设施打包安装工作，等待其自动结果。取得安装回执后区分安装与实际加载；若须重启，由用户自行操作，不自动重启。实际加载、原投递送达状态及无旧执行写入均可核验后，才沿支持的原卡恢复入口解除关联问题。当前没有这些证据，issue-5保持waiting，不将保存本决定或包版本提交当作已安装、已加载或已恢复功能。相同守卫再次上报而无新证据时不重复决定或投递。",
+          "at": 1796266231842,
+          "by": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0"
+        }
+      }
+    ],
+    "rounds": [
+      {
+        "dispatchId": "22d16f83-0db2-47e7-bc64-db69fcd38acb",
+        "sentAt": null,
+        "startedAt": null,
+        "submittedAt": null,
+        "executionSession": null
+      }
+    ],
+    "taskSessions": [
+      {
+        "bindingId": "1192d642-86ff-4947-910b-9c137dd754ad",
+        "purpose": "coordination",
+        "workId": "ae295f0d-3ed0-42ac-b9d0-de15e564a18e",
+        "botId": "session-9f416372-c660-44a3-8c83-0a6276fe8ff0",
+        "phase": "ready",
+        "sessionId": "session-1159f801-a0ba-47a8-84d6-3491fd6e6e48",
+        "parts": []
+      }
+    ]
+  }
+}

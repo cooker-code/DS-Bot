@@ -39,3 +39,10 @@ test('parallel work can show a blocked node while other work stays active, and s
   assert.match(words(view), /Current impediment/)
   assert.doesNotMatch(words(view), /Historical interruption/)
 })
+
+test('lifecycle-only issues are visible even when no execution block exists', () => {
+  const view = TaskExecutionStatus({ detail: { status: 'blocked', rounds: [{}], plans: [{ nodes: [{ no: 1, status: 'assigned', round: 1 }] }],
+    issues: [{ id: 'issue-1', state: 'waiting', reason: 'The repair is installed.', waitingFor: 'Restart from Dock, verify runtime and inspect original delivery.' }] } })
+  assert.match(words(view), /repair is installed/)
+  assert.match(words(view), /verify runtime and inspect original delivery/)
+})

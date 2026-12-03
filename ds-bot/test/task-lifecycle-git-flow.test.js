@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { createRuntime } from '../index.js'
+import { taskSession } from './task-session-fixture.js'
 import { fakeContext } from './fake-ctx.js'
 import { splitTeamStorage } from '../src/host/team-storage/split.js'
 
@@ -28,19 +29,28 @@ const eventually = async (check, timeout = 1800) => {
 async function host(t) {
   const home = mkdtempSync(join(tmpdir(), 'ds-bot-lifecycle-git-flow-'))
   splitTeamStorage(home).import(seed(), () => {})
+  const workspaces = new Map()
+  let createdSessions = 0
   const agents = new Map(), cwd = new Map()
-  const agent = id => agents.get(id) ?? agents.set(id, { status: 'idle', session: { id, header: undefined, requestHeader() { return this.header } }, inbox: { nextStep: [], nextTurn: [], remove: () => false }, calls: [], followup(message) { this.calls.push(message) }, steer(message) { this.calls.push(message) }, cancel() {} }).get(id)
+  const agent = id => agents.get(id) ?? agents.set(id, { status: 'idle', session: { id, header: undefined, requestHeader() { return this.header }, deriveMessages() { return [] } }, inbox: { nextStep: [], nextTurn: [], remove: () => false }, calls: [], followup(message) { this.calls.push(message) }, steer(message) { this.calls.push(message) }, cancel() {} }).get(id)
   const ctx = fakeContext({ services: { workingDirectory: { async set(value, path) { cwd.set(value.id, path) }, get(value) { return cwd.get(value.id) } } } })
-  Object.assign(ctx, { workspaceRegistry: { get: () => undefined, list: () => [], resolveByPath: async () => undefined, create: async () => ({ id: 'w' }), archiveSession: async () => {} },
+  Object.assign(ctx, { workspaceRegistry: { get: id => workspaces.get(id), list: () => [...workspaces.values()], resolveByPath: async path => [...workspaces.values()].find(item => item.path === path), create: async path => { const item = { id: 'w' + workspaces.size, path }; workspaces.set(item.id, item); return item }, archiveSession: async () => {} },
     sessions: { flush: async () => {} }, sessionTitle: { rename: async () => {} }, llm: { listProviders: () => [], listModels: async () => [], resolveModelInfo: async () => ({}) },
-    sessionController: { resolveAgent: async id => ({ agent: agent(id) }), create: async () => ({ sessionId: 'background' }), page: async () => ({ records: [], hasMore: false }), selectModel: async () => {} } })
+    sessionController: { resolveAgent: async id => ({ agent: agent(id) }), create: async request => { const sessionId = 'task-' + ++createdSessions; agent(sessionId).session.header = { cwd: request.cwd ?? workspaces.get(request.workspaceId)?.path }; return { sessionId } }, page: async () => ({ records: [], hasMore: false }), selectModel: async () => {} } })
   let route
   const register = ctx.connection.fetch.register
   ctx.connection.fetch.register = options => { route = options; return register(options) }
   const rt = createRuntime(ctx, { home })
   rt.ledger.append('group-r', { seq: 1, who: 'User', intakeId: 'intake', text: 'Implement, independently test, and merge the reviewed change.' })
   await rt.teamTools.find(item => item.name === 'list_bots').execute({}, { agent: { id: 'a' } })
-  const tool = async (args, id, source) => JSON.parse(await rt.teamTools.find(item => item.name === 'project_task').execute(args, { agent: { id }, projectContext: source }))
+  const tool = async (args, id, source) => {
+    const result = JSON.parse(await rt.teamTools.find(item => item.name === 'project_task').execute(args, { agent: { id, session: agent(id).session }, projectContext: source }))
+    if (args.action === 'delegate' && result.taskId) {
+      const room = rt.state.rooms.r, card = room.projectCards[result.taskId]
+      await rt.taskCoordinationSession(room, card, room.projectAssistantId)
+    }
+    return result
+  }
   const call = async (endpoint, payload) => (await route.fetch(new Request('http://localhost/api/bot', { method: 'POST', body: JSON.stringify({ endpoint, payload }) }))).json()
   t.after(async () => { await rt.waitForLifecycleIdle?.(); await ctx.dispose(); rmSync(home, { recursive: true, force: true }) })
   return { rt, tool, call, agent, home }
@@ -85,28 +95,31 @@ for (const customIntegration of [false, true]) test(`V03 drives requirements, co
     { title: 'Merge approved candidate', ownerId: 'm', stage: 'integration', roleId: integrationRole, deliveryKind: 'other', instructions: 'Merge only the tested candidate using the saved user authorization.', deliverable: 'Actual local merge receipt', acceptance: 'The candidate becomes an ancestor of main', dependsOn: [2], workspaceMode: 'none' },
   ]
   await tool({ action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycle.revision, requirementsVersion: 2,
-    plan: 'Use the prepared feature worktree, independently test its fixed commit, then merge it into main under the user grant.', acceptance: 'All five lifecycle stages have receipts, the feature commit is merged into main, and the user accepts the actual merge result.', analysisSources: ['original group intake', 'prepared local Git repository'], completionPolicy: { development: { required: true, targetKind: 'commit' }, testing: { required: true, independent: true, targetKind: 'candidate' }, integration: { required: true, repository, targetKind: 'local', targetRef: 'main', authorizationId }, humanAcceptanceRequired: true }, nodes }, 'gm', manager)
+    plan: 'Use the prepared feature worktree, independently test its fixed commit, then merge it into main under the user grant.', acceptance: 'All five lifecycle stages have receipts, the feature commit is merged into main, and the user accepts the actual merge result.', analysisSources: ['original group intake', 'prepared local Git repository'], completionPolicy: { development: { required: true, targetKind: 'commit' }, testing: { required: true, independent: true, targetKind: 'candidate' }, integration: { required: true, repository, targetKind: 'local', targetRef: 'main', authorizationId }, humanAcceptanceRequired: true }, nodes }, taskSession(rt, taskId, 'm', 'coordination'), manager)
   const current = () => rt.state.rooms.r.projectCards[taskId]
   await eventually(() => current().rounds.length === 1)
   assert.equal(current().rounds[0].lifecycleBinding.stage, 'development')
   assert.equal(current().rounds[0].startedAt, undefined, 'dispatch alone cannot start development')
   await eventually(() => Object.values(current().lifecycle.deliveries).some(item => item.round === 1 && item.state === 'sent') && rt.state.works[current().rounds[0].dispatchId])
   const development = current().rounds[0], developmentSource = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: development.dispatchId }
-  await tool({ action: 'start', taskId, round: 1 }, 'gd', developmentSource)
+  await tool({ action: 'start', taskId, round: 1 }, taskSession(rt, taskId, 'd', 'execution'), developmentSource)
   writeFileSync(join(feature.workDir, 'report.txt'), 'candidate verified by V03\n'); git('-C', feature.workDir, 'add', 'report.txt'); git('-C', feature.workDir, 'commit', '-m', 'v03 candidate')
   const candidate = git('-C', feature.workDir, 'rev-parse', 'HEAD')
-  await tool({ action: 'submit', taskId, round: 1, result: 'The feature candidate is ready for independent testing.', commit: candidate }, 'gd', developmentSource)
+  await tool({ action: 'submit', taskId, round: 1, result: 'The feature candidate is ready for independent testing.', commit: candidate }, taskSession(rt, taskId, 'd', 'execution'), developmentSource)
 
   await eventually(() => current().rounds.length === 2)
   const testing = current().rounds[1], testingSource = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: testing.dispatchId }
   assert.equal(testing.ownerId, 't')
+  assert.deepEqual(testing.validation.candidates, [candidate], 'The validation contract is frozen before the first handoff')
+  const beforeStart = await tool({ action: 'read', taskId }, taskSession(rt, taskId, 't', 'execution'), testingSource)
+  assert.equal(beforeStart.toolContract.checkpoint.mode, 'independent_validation')
   await eventually(() => Object.values(current().lifecycle.deliveries).some(item => item.round === 2 && item.state === 'sent') && rt.state.works[testing.dispatchId])
-  await tool({ action: 'start', taskId, round: 2 }, 'gt', testingSource)
+  await tool({ action: 'start', taskId, round: 2 }, taskSession(rt, taskId, 't', 'execution'), testingSource)
   assert.deepEqual(current().rounds[1].validation.candidates, [candidate])
-  await tool({ action: 'checkpoint', taskId, round: 2, checking: 'candidate contains the reviewed report line' }, 'gt', testingSource)
-  await tool({ action: 'checkpoint', taskId, round: 2, passedCheck: 'candidate contains the reviewed report line', checksComplete: true, evidence: 'git show confirms report.txt contains the V03 candidate text.' }, 'gt', testingSource)
-  await tool({ action: 'checkpoint', taskId, round: 2, cleanupEvidence: 'The read-only tester created no resources and left the feature worktree clean.' }, 'gt', testingSource)
-  await tool({ action: 'submit', taskId, round: 2, cleanupEvidence: 'The read-only tester created no resources and left the feature worktree clean.' }, 'gt', testingSource)
+  await tool({ action: 'checkpoint', taskId, round: 2, checking: 'candidate contains the reviewed report line' }, taskSession(rt, taskId, 't', 'execution'), testingSource)
+  await tool({ action: 'checkpoint', taskId, round: 2, passedCheck: 'candidate contains the reviewed report line', checksComplete: true, evidence: 'git show confirms report.txt contains the V03 candidate text.' }, taskSession(rt, taskId, 't', 'execution'), testingSource)
+  await tool({ action: 'checkpoint', taskId, round: 2, cleanupEvidence: 'The read-only tester created no resources and left the feature worktree clean.' }, taskSession(rt, taskId, 't', 'execution'), testingSource)
+  await tool({ action: 'submit', taskId, round: 2, cleanupEvidence: 'The read-only tester created no resources and left the feature worktree clean.' }, taskSession(rt, taskId, 't', 'execution'), testingSource)
 
   await eventually(() => current().rounds.length === 3)
   const integration = current().rounds[2], integrationSource = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: integration.dispatchId }
@@ -121,9 +134,7 @@ for (const customIntegration of [false, true]) test(`V03 drives requirements, co
   await tool({ action: 'start', taskId, round: 3 }, integrationSession, integrationSource)
   await assert.rejects(tool({ action: 'checkpoint', taskId, round: 3, checkpoint: 'This is not a Git integration action.' }, integrationSession, integrationSource), /work protocol does not allow project_task checkpoint/)
   await rt.waitForLifecycleIdle()
-  const protocolIssue = current().lifecycle.issues.find(issue => issue.state !== 'resolved' && issue.reason.includes('work protocol'))
-  assert.ok(protocolIssue, 'The invalid execution action is reported to the coordinator')
-  await tool({ action: 'resolve_issue', taskId, expectedRevision: current().lifecycle.revision, issueId: protocolIssue.id, decision: 'The unsupported checkpoint did not execute; continue with the integration protocol.', resolved: true, resolutionEvidence: 'The rejected action is recorded; the existing integration round remains active.' }, 'gm', manager)
+  assert.equal(current().lifecycle.issues.some(issue => issue.state !== 'resolved' && issue.reason.includes('work protocol')), false, 'Rejected input remains local and does not block valid integration')
   await tool({ action: 'integrate', taskId, round: 3, expectedTargetCommit: base, authorized: true }, integrationSession, integrationSource)
   await rt.waitForLifecycleIdle()
   await new Promise(resolve => setTimeout(resolve, 100))
@@ -138,7 +149,7 @@ for (const customIntegration of [false, true]) test(`V03 drives requirements, co
   assert.equal(approved.ok, true)
   await eventually(() => current().lifecycle.stages.overall.state === 'completed')
 
-  const view = await tool({ action: 'read', taskId }, 'gm', manager)
+  const view = await tool({ action: 'read', taskId }, taskSession(rt, taskId, 'm', 'coordination'), manager)
   for (const name of ['requirements', 'development', 'testing', 'integration', 'overall']) assert.equal(view.stages[name].state, 'completed', name + ' is completed by the real chain')
   assert.equal(git('merge-base', '--is-ancestor', candidate, 'main'), '')
   assert.notEqual(git('rev-parse', 'main'), base)

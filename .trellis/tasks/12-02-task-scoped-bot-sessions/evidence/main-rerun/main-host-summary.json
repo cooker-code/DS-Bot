@@ -1,0 +1,25 @@
+{
+  "mode": "Real isolated DSH rc.5 host with scripted model",
+  "passed": false,
+  "home": "/Users/blank/wangliang/gitcode/DS-Bot/.dsh-test-task-main-1796208023900",
+  "ports": [
+    50052,
+    50053
+  ],
+  "checks": [
+    {
+      "label": "main-smoke",
+      "passed": false,
+      "error": "Command failed: /opt/homebrew/Cellar/node@24/24.21.0_2/bin/node dev/smoke.mjs task-main-1796208023900 50052"
+    }
+  ],
+  "cleanup": {
+    "pids": [
+      45731,
+      45607
+    ],
+    "processesExited": true,
+    "benchRemoved": false
+  },
+  "error": "Command failed: /opt/homebrew/Cellar/node@24/24.21.0_2/bin/node dev/smoke.mjs task-main-1796208023900 50052"
+}

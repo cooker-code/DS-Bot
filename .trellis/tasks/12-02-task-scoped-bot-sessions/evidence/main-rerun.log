@@ -1,0 +1,2 @@
+Running main-smoke
+Command failed: /opt/homebrew/Cellar/node@24/24.21.0_2/bin/node dev/smoke.mjs task-main-1796208023900 50052

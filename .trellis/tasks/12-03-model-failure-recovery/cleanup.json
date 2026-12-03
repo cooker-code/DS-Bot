@@ -1,0 +1,7 @@
+{
+  "ownedTestProcesses": [],
+  "browserStarted": false,
+  "testServerStarted": false,
+  "timerDisposeAssertions": "passed",
+  "fixtureCleanup": "t.after awaits runtime disposal and removes isolated SQLite directories"
+}

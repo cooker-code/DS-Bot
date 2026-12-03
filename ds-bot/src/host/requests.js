@@ -56,6 +56,7 @@ export function install(rt) {
     if (record === undefined) return undefined
     const seen = verdict(request, record)
     if (seen !== undefined) return seen
+    if (record.outcome === 'retryable') return undefined
     // Admitted, not settled: the call is still going in this run, or another run left it
     // in the air, and then its outcome is not known.
     if (record.run !== run) return { status: 'uncertain' }
@@ -74,7 +75,7 @@ export function install(rt) {
     // The receipt is looked for and written without an await in between, so that two
     // calls at once cannot both admit the same request.
     const record = rt.own(receipts(), request.key)
-    if (record !== undefined) {
+    if (record !== undefined && record.outcome !== 'retryable') {
       const seen = verdict(request, record)
       if (seen !== undefined) return seen
       if (record.run !== run) return { status: 'uncertain' }
@@ -86,16 +87,18 @@ export function install(rt) {
       if (rt.own(receipts(), request.key) === undefined) return admit(request, work)
       return known(request)
     }
+    if (record?.outcome === 'retryable' && record.fingerprint !== request.print) return { status: 'conflict' }
     // A receipt that cannot be saved cannot stop a second delivery later.
     if (rt.readOnly() !== undefined) return { status: 'readonly' }
-    const fresh = { fingerprint: request.print, outcome: 'pending', at: Date.now(), run }
+    const fresh = { fingerprint: request.print, outcome: 'pending', at: Date.now(), run, ...(record?.recoveryHistory && { recoveryHistory: record.recoveryHistory }) }
     receipts()[request.key] = fresh
     const promise = (async () => {
       try {
         // Ordinary saves may be skipped when this host closes or loses the lock.
         await rt.save({ required: true })
       } catch (error) {
-        delete receipts()[request.key]
+        if (record?.recoveryHistory) receipts()[request.key] = record
+        else delete receipts()[request.key]
         rt.warn('ds-bot: the receipt of the request was not saved: %s', error)
         throw error
       }
@@ -105,7 +108,8 @@ export function install(rt) {
           // The work decided before anything went out: it is not a delivered
           // receipt, so the request is free to be admitted again. The removal has
           // to be saved before that is true: a leftover pending record stays.
-          delete receipts()[request.key]
+          if (record?.recoveryHistory) receipts()[request.key] = record
+          else delete receipts()[request.key]
           try {
             await rt.save({ required: true })
           } catch (error) {
@@ -123,7 +127,8 @@ export function install(rt) {
         return receipt
       } catch (error) {
         if (request.unsent === true) {
-          delete receipts()[request.key]
+          if (record?.recoveryHistory) receipts()[request.key] = record
+          else delete receipts()[request.key]
           try { await rt.save({ required: true }) } catch {
             fresh.outcome = 'uncertain'
             receipts()[request.key] = fresh
