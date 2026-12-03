@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-12-03T12:41:47+08:00",
+  "sourceTip": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+  "firstParentPRs": 311,
+  "evaluatedPRs": 311,
+  "evaluatedDesigns": 27,
+  "newlyCapturedPRs": 188,
+  "totalPRs": 626,
+  "recommendations": {
+    "需产品决定": 22,
+    "建议优先适配": 73,
+    "建议成组适配": 154,
+    "建议跳过": 62
+  },
+  "batchStatuses": {
+    "需讨论": 22,
+    "暂缓": 227,
+    "跳过": 62
+  },
+  "unchangedAdopted": 96,
+  "preferences": [
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2028,
+      "wanted": 1,
+      "reason": "用户2026-11-26明确批准完整适配PR2028",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    },
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2039,
+      "wanted": 0,
+      "reason": "用户已确认保留同一Bot并行会话，跳过上游删除方案",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    },
+    {
+      "repo_id": 1409013846,
+      "pr_number": 2042,
+      "wanted": 0,
+      "reason": "用户已确认保留手动新建和切换会话，跳过上游删除方案",
+      "decided_at": "2026-11-26T12:50:49+08:00",
+      "revision": 1
+    }
+  ],
+  "historicalPendingReview": 215,
+  "newBatchPendingPRs": 0,
+  "pendingDesigns": 0,
+  "uncapturedCommits": 0,
+  "missingPRMetadata": 0,
+  "pendingExport": 0,
+  "pluginCodeChanged": false,
+  "pluginFunctionalTests": "未运行：本次只评估，未移植代码",
+  "browserVerification": {
+    "result": "通过",
+    "checked": [
+      "社区页显示626个PR、54项设计主题、完整评估覆盖至12月3日和215项历史待重审",
+      "建议优先适配筛选显示73项，状态与权重排序有效",
+      "PR2411详情显示功能、场景、本地差异、原因、解决方式与未实施说明",
+      "设计54显示用途、场景、上游阶段、公开API限制、固定版本原文和关联PR",
+      "PR2826显示删除方案的实际范围、不能直合的原因及本地并行会话的区别",
+      "页面显示审计记录无待导出变更，已保留社区页"
+    ],
+    "preferenceWriteTest": "未改写用户选择；通过备份与当前数据库对账确认保留",
+    "testBrowserResources": "复用Codex内置浏览器；没有创建外部浏览器进程或临时Chrome克隆；管理页保持开放供用户评审"
+  },
+  "devHeadAfter": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
+  "mainworkDiffPreserved": false,
+  "mainindexDiffPreserved": true,
+  "finalCoverage": {
+    "checkpoint": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+    "coveredAt": "2026-12-02T19:08:00-08:00",
+    "checkedAt": "2026-12-03T12:11:45+08:00",
+    "checkedTip": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+    "checkedTipAt": "2026-12-02T19:08:00-08:00",
+    "unseenPRs": 0,
+    "unseenDirectCommits": 0,
+    "unseenCommits": 0,
+    "capturedTip": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
+    "capturedAt": "2026-12-03T12:12:27+08:00",
+    "capturedTipAt": "2026-12-02T19:08:00-08:00",
+    "uncapturedPRs": 0,
+    "uncapturedDirectCommits": 0,
+    "uncapturedCommits": 0,
+    "captureVerified": true,
+    "missingPRMetadata": 0,
+    "pendingDirectCommits": 0,
+    "pendingAnalysis": 215,
+    "pendingDesigns": 0,
+    "error": null
+  },
+  "clarifications": [
+    "PR2584实际只有测试差异；正文中描述的产品修复不能当成该PR实际包含的代码。",
+    "完整批次建议跳过为62；搜索不含【】的建议跳过会匹配历史PR1892旧说明，页面返回63，使用【建议跳过】筛选本批。",
+    "dev HEAD、暂存区未改变；主目录有其他并行任务的在途修改，未在本批集成。"
+  ],
+  "ledgerUniquePRRows": 626,
+  "exactLabelFilterCountsVerified": true,
+  "ledgerDigestMatches": true,
+  "independentReview": {
+    "result": "通过，未发现重大问题",
+    "scope": "311个PR与27个设计的JSON结构及高风险抽检",
+    "samplePRs": [
+      2826,
+      2858,
+      2951,
+      2963,
+      2975
+    ],
+    "sampleDesigns": [
+      54
+    ],
+    "findings": "未把上游阶段冒充本地采用；任务退休、临时会话池、协作结算、跨边界防护与隐私差异规模的表述均与来源一致。仅只读复核。"
+  }
+}
