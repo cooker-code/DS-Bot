@@ -21,7 +21,7 @@ references: [dsbot-release, dsbot-git-workflow, dsbot-admin-task-cards]
 
 1. 集成任务派工恢复、模型失败同轮自动恢复、答复采用与自动结单、旧库状态兼容、管理员取消任务卡／名称统一、用户引用气泡宽度修复，以及文档、ThinkRail 和上游管理工具的现有工作。上游核查记录合并不表示采用其中仍需讨论或暂缓的上游功能。
 2. 解决任务专用协调会话与管理员 stop 权限的集成冲突；保留 cancellation、历史与证据保护、恢复身份、回执及业务输入错误分类。移除自动合并带回的重复结果身份函数，恢复 .46／.47 原始发布记录。独立只读复核通过上述业务代码、分支包含关系、规格归属和生成物。
-3. [任务相关回归](evidence/merge-56/tasks.log) 206/206、[客户端及样式](evidence/merge-56/client.log) 44/44、[上游工具](evidence/merge-56/upstream-tools.log) 55/55 通过；[lint](evidence/merge-56/lint.log) 退出 0，既有警告保留。构建和 client.js／office.js 与源码一致性检查通过。检查范围为此次集成需求及直接影响；未运行合并 main 前的全量回归，未代替用户验收。
+3. [任务相关回归](evidence/merge-56/tasks.log) 206/206、[客户端及样式](evidence/merge-56/client.log) 44/44、[上游工具](evidence/merge-56/upstream-tools.log) 55/55 通过；[lint](evidence/merge-56/lint.log) 退出 0，既有警告保留。构建和 client.js／office.js 与源码一致性检查通过。主目录最终构建将工作树依赖链接产生的 `../../../ds-bot/node_modules/` 模块路径标签还原为 `node_modules/`；逐字归一比较证明只有路径标签变化，执行逻辑一致，交付包与安装目录使用主目录最终产物。检查范围为此次集成需求及直接影响；未运行合并 main 前的全量回归，未代替用户验收。
 4. 隔离 DSH 0.2.2-rc.5 使用模拟模型验证正常派工、需求问答、阻塞回传三条真实宿主路径，全部通过，见[宿主结果](evidence/merge-56/host.json)。首次执行因脚本读取尚未创建的 mock.jsonl 前置失败；直接重试又遇同名测试群，均属测试前置问题。随后 reset 本次隔离环境、预建空日志并重跑通过，没有修改产品规则或降低断言。
 
 ## 分支与资源清理
