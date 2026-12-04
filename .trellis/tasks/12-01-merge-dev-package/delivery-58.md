@@ -25,6 +25,24 @@ references: [dsbot-release, dsbot-git-workflow, dsbot-group-intake-reliability-2
 
 # 验证与交付状态
 
-定向检查已覆盖首次全量失败的 12 个测试文件，最后执行协议文件 11/11 通过；扫描新增边界检查 3/3 通过。修正后的工作树材料扫描 must fix 为 0；正式发布以最终入库候选扫描、生成物检查、lint、接口文档检查和 GitHub Test result 为准。
+固定业务候选为 `7ec02bc72087cf0d3aeaddc00466942646b71a89`，后续仅追加本发布的证据、来源清单和本回执。正式远端候选为包含这些收尾记录的发布 PR head，实际检查及合并结果以 GitHub PR 的回执为准。本文件固化本地交付和发布准备结果，不把计划合并写成已经合并。
 
-最终全量测试、包文件和安装核对、需求文件来源清单、远端 dev SHA、PR 与合并回执将在实际完成后补入。本阶段未创建标签或 GitHub Release，未运行 npm publish；日用安装按规范执行且不主动重启 DSH。
+| 检查 | 实际结果与证据 |
+| --- | --- |
+| 完整 main 集成回归 | [test-all.log](evidence/release-58/test-all.log)：3986/3986 通过，0 失败、0 跳过、0 取消。首次 26 项失败未豁免；定向修正后使用声明的 rc.5 依赖完整重跑。 |
+| 静态、生成物与接口合同 | [lint](evidence/release-58/lint.log) 退出 0，既有 warning 保留；build 与 build-client --check 退出 0；199 个操作者接口恰好记录一次。 |
+| 扫描与文档结构 | [扫描边界测试](evidence/release-58/scan-tests.log) 3/3；[最终材料扫描摘要](evidence/release-58/scan-summary.json)；[文档身份／关系](evidence/release-58/document-validation.json)无缺失、重复、悬空目标或父级环。扫描摘要只记录计数，避免把完整扫描报告的原命中反复复制进后续扫描。 |
+| 包与双 profile 安装 | [包清单](evidence/release-58/pack.json)、[安装与源码核对](evidence/release-58/installed.json)：desktop/web 均为 .58，各 209 个普通文件与 tarball 逐字节一致，tarball 全部文件也与固定业务提交一致。已安装；未主动重启日用 DSH，运行实例待用户从 Dock 完全退出后重开加载。 |
+| 隔离真实宿主路径 | [宿主结果](evidence/release-58/host-smoke.json)：两卡 reception 与 coordination 分别独立、交接 delivered，催问未创建第三张卡；普通群连续两条用户消息均获回复，没有空 User 行或任务卡。使用真实 DSH 0.2.2-rc.5 与脚本模型，未调用真实供应商；未执行开发／测试模型轮次，也不证明真实模型自由分类全部正确。 |
+| 实际界面 | [浏览器结果](evidence/release-58/browser-check.json)：两条交接状态、两条完整受理回复及催问答复存在；浅／深色与 390px 窄屏通过，无页面脚本错误。截图为[浅色](evidence/release-58/intake-light.png)、[深色](evidence/release-58/intake-dark.png)、[窄屏](evidence/release-58/intake-narrow.png)，来自本候选的真实页面与隔离模拟任务。 |
+| 资源清理 | [清理结果](evidence/release-58/resource-cleanup.json)：本次 Web/mock 及浏览器进程退出，18658/18659 无监听，Chrome 临时 profile、隔离团队、临时 peer 链接与旧测试依赖备份清理；用户原有 DSH 和浏览器保留。 |
+
+宿主脚本首轮因读取尚未初始化的 log 字段失败，第二轮因 create-room 不接收普通群开关而超时。均为新验证脚本的前置错误，已改为允许空日志初始化并通过 update-room 设置普通群；重置本次隔离环境后完整通过，未修改产品规则或降低场景断言。历史路径脱敏范围归[清单](evidence/release-58/path-redaction.json)，测试结果与包文件保持原值，旧可执行证据使用本机占位符后需替换路径才能重跑。
+
+# 累计需求与文件来源
+
+本次发布涵盖 main 尚未包含的累计 dev 历史，不只包含最近的受理修复。[完整文件对应表](evidence/release-58/files.tsv)逐文件列出状态、相关任务记录 ID、已存在的功能 PR 和所有原始来源提交；[来源注册表](evidence/release-58/sources.json)保存提交标题、父节点、任务标题和原文路径。同一文件可对应多项来源，未登记独立任务 ID 的提交明确保留该缺口，不编造 Issue 或功能 PR。任务记录关联依据提交原有标签和同批证据，不声称自然语言需求已经按代码行自动归属。
+
+文件表包含本次证据本身，用“与本表同批提交”标明收尾记录以避免自引用 SHA；业务候选以上述固定提交为准，最终远端 SHA 由发布 PR 记录。合并方式为 merge commit，保留原始功能历史；已有功能 PR #8（执行计划与逐题补充）和 #9（本机受限访问）的原页面继续保留。讨论归档在后续 .42 已移除，历史材料保留不代表该功能重新启用；上游评估记录入库不等于采用其中暂缓项。
+
+本轮不创建标签或 GitHub Release，不运行 npm publish；用户验收及日用运行时加载与自动检查分别判断。
