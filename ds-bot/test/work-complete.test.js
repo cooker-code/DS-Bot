@@ -98,6 +98,12 @@ async function start(t, room, services, extraRooms, bots, llm, top, files = {}) 
     emit(sessionId, 'user/message', { content: message.content, source: message.source })
     return message
   }
+  // These protocol compatibility cases start with an imported v1 intake. Current
+  // v2 intake acceptance and its dedicated reception are covered in group-work.
+  const beginLegacyIntake = sessionId => {
+    const message = agentOf(sessionId).calls.at(-1)
+    return begin(sessionId, { ...message, source: { ...message.source, receptionContractVersion: 1 } })
+  }
   const finish = (sessionId, reply) => {
     emit(sessionId, 'assistant/message', { message: { content: [{ type: 'text', text: reply }] } })
     emit(sessionId, 'turn/end', { turn: turns.get(sessionId), reason: { kind: 'completed' } })
@@ -120,7 +126,7 @@ async function start(t, room, services, extraRooms, bots, llm, top, files = {}) 
     return { content: post.content, source: post.source }
   }
   await tool('list_bots', {}, 'a')
-  return { home, ctx, agentOf, emit, emitScoped, tool, call, begin, finish, round, say, takePost, selected }
+  return { home, ctx, agentOf, emit, emitScoped, tool, call, begin, beginLegacyIntake, finish, round, say, takePost, selected }
 }
 
 // The save before a group post runs on a timer; waiting with setImmediate starves it.
@@ -139,19 +145,22 @@ async function formal(t) {
   const host = await start(t, { taskManagementEnabled: true, notice: '', members:['a','b','c','d'], sessions:{a:'ga',b:'gb',c:'gc',d:'gd'} }, undefined, undefined, { d:{} })
   const ended = host.round('intake', host.say('Compare two release notes'))
   await until(() => ended() !== undefined)
-  host.begin('ga')
+  host.beginLegacyIntake('ga')
   const project = args => host.tool('project_task', args, 'ga').then(JSON.parse)
   const nodes = ['b','d','c'].map((ownerId,i) => ({ title:['Compare','Review','Verify'][i],ownerId,instructions:'Compare supplied text',deliverable:'Evidence',acceptance:'Differences explained',dependsOn:i?[1]:[] }))
   const card = await project({action:'plan',version:1,title:'Compare notes',acceptance:'Differences explained',nodes})
   const dispatch = await project({action:'dispatch',taskId:card.taskId,version:1,node:1})
   const args = {to:'Writer',goal:'Execute saved node',taskId:card.taskId,card_round:dispatch.dispatchRound,request_id:'formal'}
   await host.tool('delegate_work',args,'ga')
-  return {host,card,dispatch,args}
+  const execution = rt.state.rooms.r1.projectCards[card.taskId].rounds[dispatch.dispatchRound - 1].executionSession
+  assert.ok(execution)
+  assert.notEqual(execution, 'gb')
+  return {host,card,dispatch,args,execution}
 }
 
 test('formal project dispatch opens one protocol work; ask/answer/result keep its card and round', async t => {
-  const {host,card,dispatch,args} = await formal(t)
-  const source = host.begin('gb').source
+  const {host,card,dispatch,args,execution} = await formal(t)
+  const source = host.begin(execution).source
   assert.equal(source.taskId,card.taskId)
   assert.equal(source.exchangeId,rt.state.rooms.r1.projectCards[card.taskId].rounds[dispatch.dispatchRound-1].dispatchId)
   assert.equal(source.workProtocol,true)
@@ -159,16 +168,16 @@ test('formal project dispatch opens one protocol work; ask/answer/result keep it
   assert.equal(rt.state.works[id].dispatchId,id)
   await host.tool('delegate_work',args,'ga')
   assert.equal(Object.values(rt.state.works).filter(w=>w.protocol).length,1)
-  await host.tool('ask_back',{question:'Which baseline?'},'gb')
+  await host.tool('ask_back',{question:'Which baseline?'},execution)
   assert.equal(rt.state.works[id].state,'need_input')
-  host.finish('gb','Waiting for baseline')
+  host.finish(execution,'Waiting for baseline')
   const question=host.begin('ga')
   assert.equal(question.source.parentExchangeId,id)
   await host.tool('answer_work',{work_id:rt.state.works[id].ref,answer:'Use note A'},'ga')
-  const answer=host.begin('gb')
+  const answer=host.begin(execution)
   assert.equal(answer.source.taskId,card.taskId)
   assert.equal(answer.source.exchangeId,id)
-  host.finish('gb','Note B adds two changes.')
+  host.finish(execution,'Note B adds two changes.')
   await until(()=>host.agentOf('ga').calls.some(m=>m.source.replyTo===id))
   const reply=host.agentOf('ga').calls.find(m=>m.source.replyTo===id)
   assert.equal(reply.source.taskId,card.taskId)
@@ -255,23 +264,23 @@ test('active work inflight persists protocol, parent dispatch and original part'
 })
 
 test('two formal cards for one Bot execute in separate threads, answer their own questions and submit only their saved rounds', async t => {
-  const {host,card:first} = await formal(t)
-  const incoming1=host.begin('gb')
-  await host.tool('project_task',{action:'start',taskId:first.taskId,round:1},'gb')
-  await host.tool('ask_back',{question:'Baseline for first card?'},'gb')
-  host.finish('gb','Waiting for first baseline')
+  const {host,card:first,execution} = await formal(t)
+  const incoming1=host.begin(execution)
+  await host.tool('project_task',{action:'start',taskId:first.taskId,round:1},execution)
+  await host.tool('ask_back',{question:'Baseline for first card?'},execution)
+  host.finish(execution,'Waiting for first baseline')
   // A pending delegated work owns its original thread even while waiting, so a
   // second formal card gets a new thread and never reads the first card history.
   host.finish('ga','First card dispatched')
   const done=host.round('second-intake',host.say('Compare a separate set of release notes'))
   await until(()=>done()!==undefined)
-  host.begin('ga')
+  host.beginLegacyIntake('ga')
   const nodes=['b','d','c'].map((ownerId,i)=>({title:['Compare second','Review second','Verify second'][i],ownerId,instructions:'Compare other text',deliverable:'Second evidence',acceptance:'Explain second differences',dependsOn:i?[1]:[]}))
   const second=JSON.parse(await host.tool('project_task',{action:'plan',version:1,title:'Second notes',acceptance:'Explain second differences',nodes},'ga'))
   const d2=JSON.parse(await host.tool('project_task',{action:'dispatch',taskId:second.taskId,version:1,node:1},'ga'))
   await host.tool('delegate_work',{to:'Writer',goal:'Execute second card',taskId:second.taskId,card_round:d2.dispatchRound,request_id:'second-card'},'ga')
   const work2=Object.values(rt.state.works).find(work=>work.protocol&&work.taskId===second.taskId)
-  assert.notEqual(work2.toSession,'gb')
+  assert.notEqual(work2.toSession,execution)
   const incoming2=host.begin(work2.toSession)
   await host.tool('project_task',{action:'start',taskId:second.taskId,round:d2.dispatchRound},work2.toSession)
   await host.tool('ask_back',{question:'Baseline for second card?'},work2.toSession)
@@ -281,7 +290,7 @@ test('two formal cards for one Bot execute in separate threads, answer their own
   await assert.rejects(host.tool('answer_work',{work_id:incoming1.source.exchangeId,answer:'Wrong-card answer'},'ga'),/another project card/)
   await host.call('answer-work',{id:incoming1.source.exchangeId,answer:'First baseline only'})
   await host.call('answer-work',{id:incoming2.source.exchangeId,answer:'Second baseline only'})
-  const answer1=host.begin('gb')
+  const answer1=host.begin(execution)
   const answer2=host.begin(work2.toSession)
   assert.equal(answer1.source.taskId,first.taskId)
   assert.equal(answer2.source.taskId,second.taskId)
@@ -290,13 +299,13 @@ test('two formal cards for one Bot execute in separate threads, answer their own
   assert.match(text(answer2),/Second baseline only/)
   const all=[incoming1,answer1,incoming2,answer2].map(message=>({role:'user',...message}))
   const {scopedModelInput}=await import('../src/host/project-execution.js')
-  const model1=await scopedModelInput(rt,'gb',all,rt.live.get('gb'))
+  const model1=await scopedModelInput(rt,execution,all,rt.live.get(execution))
   const model2=await scopedModelInput(rt,work2.toSession,all,rt.live.get(work2.toSession))
   assert.ok(model1.every(message=>message.source.taskId===first.taskId))
   assert.ok(model2.every(message=>message.source.taskId===second.taskId))
-  await host.tool('project_task',{action:'submit',taskId:first.taskId,round:1,result:'First evidence'},'gb')
+  await host.tool('project_task',{action:'submit',taskId:first.taskId,round:1,result:'First evidence'},execution)
   await host.tool('project_task',{action:'submit',taskId:second.taskId,round:d2.dispatchRound,result:'Second evidence'},work2.toSession)
-  host.finish('gb','First evidence ready')
+  host.finish(execution,'First evidence ready')
   host.finish(work2.toSession,'Second evidence ready')
   await until(()=>!rt.state.works[incoming1.source.exchangeId]&&!rt.state.works[incoming2.source.exchangeId]&&!Object.keys(rt.state.workOutbox??{}).length)
   const cards=rt.state.rooms.r1.projectCards
@@ -308,15 +317,15 @@ test('two formal cards for one Bot execute in separate threads, answer their own
 })
 
 test('cancelling formal work rejects a late project submit and leaves a separate conversation running',async t=>{
-  const {host,card}=await formal(t)
-  const incoming=host.begin('gb')
-  await host.tool('project_task',{action:'start',taskId:card.taskId,round:1},'gb')
+  const {host,card,execution}=await formal(t)
+  const incoming=host.begin(execution)
+  await host.tool('project_task',{action:'start',taskId:card.taskId,round:1},execution)
   host.begin('b',host.say('An unrelated private conversation'))
   const result=await host.call('cancel-work',{id:incoming.source.exchangeId})
   assert.equal(result.ok,true)
   assert.equal(rt.live.get('b').turn,1)
   assert.equal(host.agentOf('b').cancelled.length,0)
-  await assert.rejects(host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Late result'},'gb'),/cancelled/)
+  await assert.rejects(host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Late result'},execution),/cancelled/)
   assert.equal(rt.state.rooms.r1.projectCards[card.taskId].rounds[0].result,undefined)
 })
 
@@ -362,45 +371,45 @@ test('real work breaks the ring and normal useful group answers finish without a
   assert.equal(rt.state.rooms.r1.idlePaused,undefined)
 })
 
-test('formal work keeps the same dispatch after its group member session rolls over',async t=>{
-  const {host,card}=await formal(t)
-  const original=host.begin('gb')
-  await host.tool('project_task',{action:'start',taskId:card.taskId,round:1},'gb')
-  await host.tool('ask_back',{question:'Original input?'},'gb')
-  host.finish('gb','Waiting')
+test('formal work keeps its dedicated dispatch when the ordinary group member session rolls over',async t=>{
+  const {host,card,execution}=await formal(t)
+  const original=host.begin(execution)
+  await host.tool('project_task',{action:'start',taskId:card.taskId,round:1},execution)
+  await host.tool('ask_back',{question:'Original input?'},execution)
+  host.finish(execution,'Waiting')
   const room=rt.state.rooms.r1
   room.segments={b:[{sessionId:'gb',endedAt:Date.now()}]}
   room.sessions.b='gb-next'
   rt.advanceProtocolPart('gb','gb-next')
   rt.indexSessions()
   await rt.save({required:true})
-  assert.equal(room.projectCards[card.taskId].rounds[0].executionSession,'gb-next')
-  assert.equal(room.projectCards[card.taskId].rounds[0].planNode.session,'gb-next')
+  assert.equal(room.projectCards[card.taskId].rounds[0].executionSession,execution)
+  assert.equal(room.projectCards[card.taskId].rounds[0].planNode.session,execution)
   await host.call('answer-work',{id:original.source.exchangeId,answer:'Same original input'})
-  const source=host.begin('gb-next').source
+  const source=host.begin(execution).source
   assert.equal(source.exchangeId,original.source.exchangeId)
   assert.equal(source.taskId,card.taskId)
-  await host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Rollover evidence'},'gb-next')
+  await host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Rollover evidence'},execution)
   assert.equal(room.projectCards[card.taskId].rounds[0].result,'Rollover evidence')
 })
 
 test('a formal owner can submit after a child result resumes its work; the child cannot submit that owner round',async t=>{
-  const {host,card}=await formal(t)
-  const original=host.begin('gb')
-  await host.tool('project_task',{action:'start',taskId:card.taskId,round:1},'gb')
-  const child=delegatedId(await host.tool('delegate_work',{to:'Tester',goal:'Check one comparison detail'},'gb'))
-  host.finish('gb','Waiting for the detail check')
+  const {host,card,execution}=await formal(t)
+  const original=host.begin(execution)
+  await host.tool('project_task',{action:'start',taskId:card.taskId,round:1},execution)
+  const child=delegatedId(await host.tool('delegate_work',{to:'Tester',goal:'Check one comparison detail'},execution))
+  host.finish(execution,'Waiting for the detail check')
   host.begin('gc')
   await assert.rejects(host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Child cannot own this round'},'gc'),/owner in the dispatched execution/)
   host.finish('gc','The detail was checked against the supplied records.')
-  await until(()=>host.agentOf('gb').calls.some(message=>message.source.replyTo===child))
-  const returned=host.begin('gb')
+  await until(()=>host.agentOf(execution).calls.some(message=>message.source.replyTo===child))
+  const returned=host.begin(execution)
   assert.equal(returned.source.work,original.source.exchangeId)
   assert.notEqual(returned.source.exchangeId,original.source.exchangeId)
   assert.equal(returned.source.parentExchangeId,original.source.exchangeId)
   assert.equal(returned.source.workProtocol,true)
-  await host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Parent evidence includes the checked detail'},'gb')
-  host.finish('gb','Final comparison with the checked detail.')
+  await host.tool('project_task',{action:'submit',taskId:card.taskId,round:1,result:'Parent evidence includes the checked detail'},execution)
+  host.finish(execution,'Final comparison with the checked detail.')
   await until(()=>!rt.state.works[original.source.exchangeId]&&!Object.keys(rt.state.workOutbox??{}).length)
   assert.equal(rt.state.rooms.r1.projectCards[card.taskId].rounds[0].result,'Parent evidence includes the checked detail')
   assert.equal(rt.state.rooms.r1.projectCards[card.taskId].acceptedAt,undefined)

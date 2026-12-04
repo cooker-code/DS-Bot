@@ -571,6 +571,7 @@ function stubCordisHost(ctx) {
     sessions: { list: async () => [], get: async () => null, load: async () => null, on: noop },
     sessionTitle: { register: noop, setSource: noop },
     workspaceRegistry: { list: () => [], get: () => null },
+    workingDirectory: { get: () => undefined, set: async () => {} },
     connection: { fetch: { register: noop }, ws: { register: noop } },
   }
   for (const [key, service] of Object.entries(services)) ctx.provide(key, service)

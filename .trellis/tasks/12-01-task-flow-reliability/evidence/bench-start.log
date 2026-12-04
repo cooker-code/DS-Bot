@@ -1,2 +1,2 @@
-dsh web did not start; see /Users/blank/wangliang/gitcode/DS-Bot/.dsh-test-flow-reliability-1201/web.log
-ds-bot/dev/bench.sh: line 119: cd: /Users/blank/wangliang/gitcode/DS-Bot/deepseek-harness: No such file or directory
+dsh web did not start; see <repo>/.dsh-test-flow-reliability-1201/web.log
+ds-bot/dev/bench.sh: line 119: cd: <repo>/deepseek-harness: No such file or directory

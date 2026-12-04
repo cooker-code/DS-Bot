@@ -324,12 +324,12 @@ at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/hos
 test at test/task-lifecycle-flow.test.js:663:1
 ✖ same recovery request replays its existing successor and changed recovery content is rejected (164.986417ms)
   Error: The working folder could not be verified.
-      at taskInputError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
-      at worktree (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:48:25)
-      at inspectRecovery (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:169:28)
-      at async execute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:607:119)
-      at async Object.tool (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:46:55)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:674:22)
+      at taskInputError (file://<repo>/ds-bot/src/host/task-action-contracts.js:2:24)
+      at worktree (file://<repo>/ds-bot/src/host/project-recovery.js:48:25)
+      at inspectRecovery (file://<repo>/ds-bot/src/host/project-recovery.js:169:28)
+      at async execute (file://<repo>/ds-bot/src/host/project-tasks.js:607:119)
+      at async Object.tool (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:46:55)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:674:22)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     code: 'TASK_INPUT_INVALID',

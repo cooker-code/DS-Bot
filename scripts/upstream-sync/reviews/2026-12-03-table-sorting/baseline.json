@@ -24,8 +24,8 @@
     },
     "branch": "codex/upstream-historical-review-1203",
     "canExport": true,
-    "repo": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-historical-review-1203",
-    "database": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/upstream.sqlite3",
+    "repo": "<repo>/.worktrees/codex%2Fupstream-historical-review-1203",
+    "database": "<repo>/scripts/upstream-sync/upstream.sqlite3",
     "coverage": {
       "checkpoint": "248016ffa118f68b3fd79dffe1495bbcbe33f13d",
       "coveredAt": "2026-12-02T19:08:00-08:00",

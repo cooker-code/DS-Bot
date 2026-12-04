@@ -38,7 +38,7 @@ Peer dependencies that should be installed:
   @deepseek-ai/dsh-web@"*"
 
 dependencies:
-+ ds-bot file:/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.46.tgz
++ ds-bot file:<repo>/ds-bot/ds-bot-0.3.10-local.46.tgz
 
 Packages: +66
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

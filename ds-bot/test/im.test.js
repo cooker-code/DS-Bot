@@ -2958,7 +2958,7 @@ test('project questions reach only the original IM requester, accept explicit fr
   const card = { id: taskId, title: 'Daily table', intakes: ['original'], rounds: [], plans: [] }
   room.projectCards = { [taskId]: card }
   room.projectIntakeOrigins = { original: s.rt.captureImOrigin('r1') }
-  setProjectQuestions(s.rt, room, card, { questions: [{ question: 'History starts on which date?' }, { question: 'Which range?', options: [{ label: 'Course period' }, { label: 'All chats' }] }] }, 'a')
+  setProjectQuestions(s.rt, room, card, { questionRequestId: 'im-history-range', questions: [{ question: 'History starts on which date?' }, { question: 'Which range?', options: [{ label: 'Course period' }, { label: 'All chats' }] }] }, 'a')
   await s.rt.save()
   for (let i = 0; i < 50 && !s.fake.sent.some(item => item.text.includes('History starts')); i++) await s.flush()
   const message = s.fake.sent.find(item => item.text.includes('History starts'))

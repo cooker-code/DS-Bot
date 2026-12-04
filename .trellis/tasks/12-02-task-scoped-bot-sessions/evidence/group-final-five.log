@@ -212,7 +212,7 @@ at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
 test at test/group-work.test.js:3895:1
 ✖ the Main Bot prepares Git assignments and reserves disjoint files across cards (6002.870875ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3994:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3994:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -226,17 +226,17 @@ test at test/group-work.test.js:3895:1
 test at test/group-work.test.js:4505:1
 ✖ a delegated feature candidate returns with feedback then integrates the retested commit into dev (816.522417ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:118:56)
-      at dispatch (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4544:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4551:19)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:118:56)
+      at dispatch (file://<repo>/ds-bot/test/group-work.test.js:4544:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4551:19)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/group-work.test.js:4632:1
 ✖ editing an active project card wakes its coordinator and reclaims the stopped writer in the revised plan (633.131375ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:118:56)
-      at dispatch (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4670:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4675:17)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:118:56)
+      at dispatch (file://<repo>/ds-bot/test/group-work.test.js:4670:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4675:17)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

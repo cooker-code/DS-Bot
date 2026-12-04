@@ -1805,7 +1805,7 @@ test at test/group-work.test.js:190:70
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:238:36)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:238:36)
       at runNextTicks (node:internal/process/task_queues:65:5)
       at process.processTimers (node:internal/timers:615:9)
       at async Test.run (node:internal/test_runner/test:1409:7)
@@ -1824,7 +1824,7 @@ test at test/group-work.test.js:3139:1
   
   'blocked' !== 'done'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3187:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3187:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1841,7 +1841,7 @@ test at test/group-work.test.js:3398:1
   
   1 !== 2
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3431:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3431:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1855,9 +1855,9 @@ test at test/group-work.test.js:3398:1
 test at test/project-stop.test.js:75:1
 ✖ A27 user stop cancels only its real work, records queued delivery cancellation, and re-verifies an active execution without an assistant (1376.030625ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:26:10)
-      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:71:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:77:31)
+      at eventually (file://<repo>/ds-bot/test/project-stop.test.js:26:10)
+      at async dispatchedCard (file://<repo>/ds-bot/test/project-stop.test.js:71:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/project-stop.test.js:77:31)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -1871,9 +1871,9 @@ test at test/project-stop.test.js:75:1
 test at test/project-stop.test.js:101:1
 ✖ A27 rejects deleted cards and a different terminal decision instead of reviving them (1343.627333ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:26:10)
-      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:71:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:103:31)
+      at eventually (file://<repo>/ds-bot/test/project-stop.test.js:26:10)
+      at async dispatchedCard (file://<repo>/ds-bot/test/project-stop.test.js:71:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/project-stop.test.js:103:31)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1887,9 +1887,9 @@ test at test/project-stop.test.js:101:1
 test at test/project-stop.test.js:111:1
 ✖ A27 user HTTP stop works while the appointed assistant is unavailable and returns the canonical task detail (1333.621875ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:26:10)
-      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:71:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:113:31)
+      at eventually (file://<repo>/ds-bot/test/project-stop.test.js:26:10)
+      at async dispatchedCard (file://<repo>/ds-bot/test/project-stop.test.js:71:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/project-stop.test.js:113:31)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1903,9 +1903,9 @@ test at test/project-stop.test.js:111:1
 test at test/project-stop.test.js:122:1
 ✖ A27 stops bound sessions even after their work closed or round was superseded, without cancelling a shared room session (1307.689542ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:26:10)
-      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:71:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:124:31)
+      at eventually (file://<repo>/ds-bot/test/project-stop.test.js:26:10)
+      at async dispatchedCard (file://<repo>/ds-bot/test/project-stop.test.js:71:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/project-stop.test.js:124:31)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1919,9 +1919,9 @@ test at test/project-stop.test.js:122:1
 test at test/project-stop.test.js:155:1
 ✖ A27 cancels a shared group session only when its live source proves this stopped task and formal round (1308.13125ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:26:10)
-      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:71:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:157:31)
+      at eventually (file://<repo>/ds-bot/test/project-stop.test.js:26:10)
+      at async dispatchedCard (file://<repo>/ds-bot/test/project-stop.test.js:71:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/project-stop.test.js:157:31)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1935,9 +1935,9 @@ test at test/project-stop.test.js:155:1
 test at test/project-stop.test.js:172:1
 ✖ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (1327.465791ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:26:10)
-      at async dispatchedCard (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:71:3)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-stop.test.js:174:31)
+      at eventually (file://<repo>/ds-bot/test/project-stop.test.js:26:10)
+      at async dispatchedCard (file://<repo>/ds-bot/test/project-stop.test.js:71:3)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/project-stop.test.js:174:31)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1951,220 +1951,220 @@ test at test/project-stop.test.js:172:1
 test at test/task-lifecycle-flow.test.js:80:1
 ✖ v1 reception delegates analysis; A08 publishes v2 and durable execution policy without pretending acceptance exists (197.338ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:89:118)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:89:118)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 
 test at test/task-lifecycle-flow.test.js:116:1
 ✖ a rejected execution input stays local without creating a coordinator issue (86.773666ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:122:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:122:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:139:1
 ✖ independent testing is a separate submitted TODO and only its own receipt completes testing (74.780166ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:145:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:145:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:173:1
 ✖ when testing is not applicable, development releases Git work but an unmerged task is not overall complete (72.935833ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:179:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:179:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:201:1
 ✖ a saved submit is recovered after restart before its formal root work can be settled (71.695333ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:208:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:208:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:229:1
 ✖ a coordinator who also develops receives lifecycle execution in an independent session even while its management session is idle (99.71675ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:238:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:238:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:264:1
 ✖ stop cancels the formal execution work and records verified terminal lifecycle state (78.478208ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:270:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:270:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:285:1
 ✖ A21 requires and records the user final-acceptance decision after execution receipts (75.92525ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:291:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:291:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:310:1
 ✖ A21 approval adds the acceptance receipt and completes the lifecycle (74.864958ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:316:100)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:316:100)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:335:1
 ✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (326.100917ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:357:341)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:357:341)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:436:1
 ✖ critical questions gate publication, native ask_user saves the original card, and adoption resumes once without a second user turn (78.6735ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:439:111)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:439:111)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:458:1
 ✖ one formal block combines its issue and result; a replacement assistant receives unresolved facts once (76.909417ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:459:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:459:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:483:1
 ✖ supplements target the original execution without opening another work or result obligation (79.102667ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:484:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:484:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:498:1
 ✖ a saved block with notification failure remains saved and only its delivery is recovered (85.295ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:499:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:499:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:513:1
 ✖ parallel execution reads are bound to their own round contract rather than the last round (70.3785ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:514:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:514:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:527:1
 ✖ replacement contract and old issue resolution are committed together without dispatching the old plan (74.069042ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:528:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:528:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:550:1
 ✖ queued blockers are discarded after resolution and cannot replay after a later outbox recovery (79.759459ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:551:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:551:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:570:1
 ✖ a result already in the inbox is not delivered twice when saving its coordination receipt fails (80.173834ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:571:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:571:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:594:1
 ✖ the actual CLI tools/list retains both checkpoint contracts and clarification identities (76.231291ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:595:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:595:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:608:1
 ✖ an executor can save a real block while the assistant is unavailable and the later appointee receives it once (78.15575ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:609:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:609:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:625:1
 ✖ a persisted result outbox survives restart and follows the new legal assistant once (74.401666ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:626:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:626:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:645:1
 ✖ a supplement cannot arrive after its original execution closes during attachment preparation (73.671917ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:646:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:646:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:664:1
 ✖ known context and configuration refusals are not_saved without creating internal-fault issues (73.817167ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:665:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:665:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:673:1
 ✖ same recovery request replays its existing successor and changed recovery content is rejected (79.678959ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:674:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:674:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:697:1
 ✖ a new assistant inherits a resolved blocker whose original round still needs recovery (86.94825ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:698:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:698:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:734:1
 ✖ a pre-upgrade pending formal result keeps its original caller return after restart (72.851375ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:735:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:735:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:758:1
 ✖ block snapshots readable evidence and rejects missing attachments before saving any blocker (69.408375ms)
   ReferenceError: taskSession is not defined
-      at investigation (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:429:24)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:759:13)
+      at investigation (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:429:24)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:759:13)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-flow.test.js:777:1
 ✖ a completed historical answer survives storage and a new assistant scan without adoption or a new wake (70.5885ms)
   ReferenceError: taskSession is not defined
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:779:11)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:779:11)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/task-lifecycle-git-flow.test.js:59:48
 ✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (2462.591ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:26:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:100:3)
+      at eventually (file://<repo>/ds-bot/test/task-lifecycle-git-flow.test.js:26:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-git-flow.test.js:100:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -2178,8 +2178,8 @@ test at test/task-lifecycle-git-flow.test.js:59:48
 test at test/task-lifecycle-git-flow.test.js:59:48
 ✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (2435.665292ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:26:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:100:3)
+      at eventually (file://<repo>/ds-bot/test/task-lifecycle-git-flow.test.js:26:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-git-flow.test.js:100:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

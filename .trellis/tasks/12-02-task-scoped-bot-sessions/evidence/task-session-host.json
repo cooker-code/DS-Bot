@@ -1,7 +1,7 @@
 {
   "mode": "Isolated public DSH rc.5 host, scripted provider; actual request capture",
   "passed": true,
-  "home": "/Users/blank/wangliang/gitcode/DS-Bot/.dsh-test-task-sessions-1796208783322",
+  "home": "<repo>/.dsh-test-task-sessions-1796208783322",
   "ports": {
     "webPort": 58261,
     "mockPort": 58262

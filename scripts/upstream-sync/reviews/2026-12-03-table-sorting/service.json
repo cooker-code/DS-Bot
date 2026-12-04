@@ -7,6 +7,6 @@
     12085
   ],
   "retiredExited": true,
-  "repo": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-table-sorting",
-  "database": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/upstream.sqlite3"
+  "repo": "<repo>/.worktrees/codex%2Fupstream-table-sorting",
+  "database": "<repo>/scripts/upstream-sync/upstream.sqlite3"
 }

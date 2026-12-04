@@ -413,8 +413,8 @@ Switched to a new branch 'feature/report'
 test at test/task-lifecycle-flow.test.js:104:1
 ✖ an execution API validation failure is persisted and delivered to the task assistant (1152.909667ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:65:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:120:3)
+      at eventually (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:65:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:120:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -428,9 +428,9 @@ test at test/task-lifecycle-flow.test.js:104:1
 test at test/task-lifecycle-flow.test.js:322:1
 ✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (2754.058042ms)
   Error: cleanupEvidence belongs to independent validation submit, not checkpoint. Current usage: {"mode":"independent_validation","fields":["checking","passedCheck","evidence","checksComplete"],"example":{"action":"checkpoint","checking":"Named acceptance check"}}
-      at taskInputError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
-      at validateTaskAction (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:28:49)
-      at execute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:452:9) {
+      at taskInputError (file://<repo>/ds-bot/src/host/task-action-contracts.js:2:24)
+      at validateTaskAction (file://<repo>/ds-bot/src/host/task-action-contracts.js:28:49)
+      at execute (file://<repo>/ds-bot/src/host/project-tasks.js:452:9) {
     code: 'TASK_INPUT_INVALID',
     phase: 'input',
     commitState: 'not_saved',

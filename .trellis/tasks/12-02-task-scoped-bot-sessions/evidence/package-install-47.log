@@ -15,7 +15,7 @@ Progress: resolved 64, reused 1, downloaded 0, added 0
 Packages: +66
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Packages are cloned from the content-addressable store to the virtual store.
-  Content-addressable store is at: /Users/blank/Library/pnpm/store/v11
+  Content-addressable store is at: <home>/Library/pnpm/store/v11
   Virtual store is at:             node_modules/.pnpm
 Progress: resolved 66, reused 63, downloaded 0, added 63
 Progress: resolved 66, reused 63, downloaded 3, added 66, done

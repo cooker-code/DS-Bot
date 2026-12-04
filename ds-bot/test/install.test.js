@@ -83,6 +83,7 @@ test('apply registers listeners and effects in a fixed order', (t) => {
     'effect ds-bot: command shield cleanup',
     'on agent/pre-step',
     'effect ds-bot: restore lifecycle outbox',
+    'effect ds-bot: model failure recovery',
     'effect ds-bot: project handoff recovery',
     'on approval/request (prepend)',
     'on agent/inbox/discarded',
@@ -145,6 +146,7 @@ test('apply registers listeners and effects in a fixed order', (t) => {
     'effect ds-bot: load state',
     'effect ds-bot: local agents',
     'effect ds-bot: local operator',
+    'effect ds-bot: recover administrator task transfers',
   ])
 })
 

@@ -1617,7 +1617,7 @@ at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:353:79
 test at test/group-work.test.js:175:70
 ✖ formal notice-failure wakes each coordinator once after the owner finishes (183.848125ms)
   AssertionError [ERR_ASSERTION]: Missing expected rejection.
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:208:11)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:208:11)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1634,7 +1634,7 @@ test at test/group-work.test.js:4156:1
   
   'Report execution blockers to the task coordinator. Only the legal coordinator or group admin saves user questions on this card.'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4182:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4182:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

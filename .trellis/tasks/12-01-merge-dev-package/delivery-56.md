@@ -13,7 +13,7 @@ references: [dsbot-release, dsbot-git-workflow, dsbot-admin-task-cards]
 
 - 显示版本：0.3.10.56；npm 包版本：0.3.10-local.56。
 - 集成提交：`ec5418d96f1075dc774471c38bd6882878d37b60`；独立复核通过的业务候选 `8804097af`，后续仅恢复历史发布记录、准备版本与交付证据。
-- 安装包：`/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.56.tgz`。
+- 安装包：`<repo>/ds-bot/ds-bot-0.3.10-local.56.tgz`。
 - desktop、web 均已安装 .56，各 208 个普通包文件与 tarball 逐字节一致，包含客户端与全部宿主文件，见[安装核对](evidence/merge-56/installed.json)、[包文件清单](evidence/merge-56/pack.json)。
 - 运行状态：已安装，待用户从 Dock 完全退出并重新打开 DSH 后加载；没有主动中断会话，未将安装成功当作运行实例已经加载。
 

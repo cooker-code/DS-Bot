@@ -38,7 +38,7 @@ parent: "task-role-definitions-ui-1201"
 
 产品版本为 **0.3.10.43**，npm 包版本为 **0.3.10-local.43**。产品候选为 `dev@29565dc197b93984c9dca15bc0c517de785a106d`，后续提交只补交付回执。已完成独立只读复核，未发现阻塞问题；审核者额外复验4项高风险用例，以及删除内置 testing 后三种阶段选择。见[独立回执](evidence-shared/independent-review.md)。
 
-安装包：[`ds-bot-0.3.10-local.43.tgz`](../../../ds-bot/ds-bot-0.3.10-local.43.tgz)，绝对路径 `/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.43.tgz`。从 dev 执行 npm pack，195个包内文件与候选源码逐字节一致，包大小1,816,653字节。见 evidence-shared/package.json。
+安装包：[`ds-bot-0.3.10-local.43.tgz`](../../../ds-bot/ds-bot-0.3.10-local.43.tgz)，绝对路径 `<repo>/ds-bot/ds-bot-0.3.10-local.43.tgz`。从 dev 执行 npm pack，195个包内文件与候选源码逐字节一致，包大小1,816,653字节。见 evidence-shared/package.json。
 
 经公开 DSH 0.2.2-rc.5 CLI 顺序安装，两个命令均退出0；每个profile将全部包文件与tarball逐字节比较，并检查多余文件：
 
@@ -47,6 +47,6 @@ parent: "task-role-definitions-ui-1201"
 | desktop | 0.3.10-local.43 | 195 | 0／0／0 |
 | web | 0.3.10-local.43 | 195 | 0／0／0 |
 
-安装目录为 `/Users/blank/.dsh/profiles/{desktop,web}/node_modules/ds-bot`，见 evidence-shared/install-commands.json、installed-files.json。**已安装，待用户重启加载**；本次未主动退出或重启日用DSH，未将运行实例记为已加载，也未操作日用团队的角色配置。
+安装目录为 `<home>/.dsh/profiles/{desktop,web}/node_modules/ds-bot`，见 evidence-shared/install-commands.json、installed-files.json。**已安装，待用户重启加载**；本次未主动退出或重启日用DSH，未将运行实例记为已加载，也未操作日用团队的角色配置。
 
 ThinkRail结构检查通过，未伪造规范面板审查记录；新增及更新说明继续保持真实draft状态。用户可按日常习惯完全退出DSH后从Dock重新打开，用户验收由用户判断。

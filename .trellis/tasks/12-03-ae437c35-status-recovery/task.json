@@ -14,7 +14,7 @@
   "completedAt": "2026-12-03",
   "branch": "codex/fix-ae437c35-status-recovery",
   "base_branch": "dev",
-  "worktree_path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-ae437c35-status-recovery",
+  "worktree_path": "<repo>/.worktrees/codex%2Ffix-ae437c35-status-recovery",
   "commit": "558c3387577f69157acf69e7cd2464cd3645ff0e",
   "pr_url": null,
   "subtasks": [],

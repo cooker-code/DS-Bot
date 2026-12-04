@@ -35,6 +35,7 @@ async function host(t, prepareSeed = value => value) {
   const home = mkdtempSync(join(tmpdir(), 'ds-bot-lifecycle-contract-'))
   splitTeamStorage(home).import(prepareSeed(seed()), () => {})
   const agents = new Map()
+  let createdSessions = 0
   const agent = id => agents.get(id) ?? agents.set(id, { status: 'idle', session: { id, requestHeader() {} }, inbox: { nextStep: [], nextTurn: [], remove: () => false }, calls: [], followup(message) { this.calls.push(message) }, steer(message) { this.calls.push(message) }, cancel() {} }).get(id)
   let ctx, rt, route
   const context = () => {
@@ -42,7 +43,7 @@ async function host(t, prepareSeed = value => value) {
     Object.assign(next, {
       workspaceRegistry: { get: () => undefined, list: () => [], resolveByPath: async () => undefined, create: async () => ({ id: 'w' }), archiveSession: async () => {} },
       sessions: { flush: async () => {} }, sessionTitle: { rename: async () => {} }, llm: { listProviders: () => [], listModels: async () => [], resolveModelInfo: async () => ({}) },
-      sessionController: { resolveAgent: async id => ({ agent: agent(id) }), create: async () => ({ sessionId: 'background' }), page: async () => ({ records: [], hasMore: false }), selectModel: async () => {} },
+      sessionController: { resolveAgent: async id => ({ agent: agent(id) }), create: async () => ({ sessionId: 'background-' + ++createdSessions }), page: async () => ({ records: [], hasMore: false }), selectModel: async () => {} },
     })
     const register = next.connection.fetch.register
     next.connection.fetch.register = options => { route = options; return register(options) }
@@ -77,6 +78,7 @@ async function newCard(fixture, policy, nodes) {
   const card = rt.state.rooms.r.projectCards[taskId]
   await tool({ action: 'submit_requirements', taskId, version: 1, expectedRevision: card.lifecycle.revision, requirementsVersion: 2,
     plan: 'Analyze the request, record its acceptance criteria, then perform the complete execution chain.', acceptance: 'Every required stage has a recorded result.', analysisSources: ['group intake #1'], completionPolicy: policy, nodes }, 'gm', manager)
+  await rt.waitForLifecycleIdle()
   return { taskId, manager, current: () => rt.state.rooms.r.projectCards[taskId] }
 }
 
@@ -205,8 +207,8 @@ test('user role APIs persist multiple roles, immutable prompt adoption, physical
   assert.equal(current().rounds[0].roleSnapshots[0].promptBody, initial.content)
   const round = current().rounds[0]
   const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
-  await fixture.tool({ action: 'start', taskId, round: 1 }, 'gd', execution)
-  await fixture.tool({ action: 'submit', taskId, round: 1, result: 'The first document is complete.' }, 'gd', execution)
+  await fixture.tool({ action: 'start', taskId, round: 1 }, round.executionSession, execution)
+  await fixture.tool({ action: 'submit', taskId, round: 1, result: 'The first document is complete.' }, round.executionSession, execution)
   await fixture.rt.waitForLifecycleIdle()
   await fixture.tool({ action: 'submit_requirements', taskId, version: 2, requirementsVersion: 3, expectedRevision: current().lifecycle.revision,
     plan: 'Add the requested follow-up evidence.', acceptance: 'The follow-up evidence is saved.', analysisSources: ['original task and follow-up'], reason: 'The next requirement adds follow-up evidence.',
@@ -444,8 +446,8 @@ test('Git integration remains unassigned until the user saves a matching grant, 
   await eventually(() => current().rounds.length === 1)
   const development = current().rounds[0]
   const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: development.dispatchId }
-  await tool({ action: 'start', taskId, round: 1 }, 'gd', execution)
-  await tool({ action: 'submit', taskId, round: 1, result: 'Development evidence is ready.' }, 'gd', execution)
+  await tool({ action: 'start', taskId, round: 1 }, development.executionSession, execution)
+  await tool({ action: 'submit', taskId, round: 1, result: 'Development evidence is ready.' }, development.executionSession, execution)
   await eventually(() => current().lifecycle.stages.development.state === 'completed')
   assert.equal(current().rounds.filter(round => round.lifecycleBinding?.stage === 'integration').length, 0)
   const issue = current().lifecycle.issues.find(item => item.kind === 'integration_permission')
@@ -495,8 +497,9 @@ test('a returned user review can re-enter analysis after every technical node wa
     await eventually(() => current().rounds.length === number)
     const round = current().rounds[number - 1]
     const execution = { kind: 'bot', role: 'request', roomId: 'r', taskId, exchangeId: round.dispatchId }
-    await fixture.tool({ action: 'start', taskId, round: number }, 'gd', execution)
-    await fixture.tool({ action: 'submit', taskId, round: number, result }, 'gd', execution)
+    await fixture.rt.waitForLifecycleIdle()
+    await fixture.tool({ action: 'start', taskId, round: number }, round.executionSession, execution)
+    await fixture.tool({ action: 'submit', taskId, round: number, result }, round.executionSession, execution)
     await eventually(() => current().humanReview?.version === number)
   }
   await submit(1, 'Original report is ready.')
@@ -506,6 +509,7 @@ test('a returned user review can re-enter analysis after every technical node wa
   const issue = current().lifecycle.issues.find(item => item.kind === 'human_return')
   await fixture.tool({ action: 'resolve_issue', taskId, expectedRevision: current().lifecycle.revision, issueId: issue.id, resolved: true,
     decision: 'Revise the original report to address source dates.', resolutionEvidence: 'The requested change is preserved in the user review.' }, 'gm', manager)
+  await fixture.rt.waitForLifecycleIdle()
   await fixture.tool({ action: 'submit_requirements', taskId, version: 2, requirementsVersion: 3, expectedRevision: current().lifecycle.revision,
     plan: 'The report must explain source dates.', acceptance: 'The user can find source dates in the report.', reason: 'The user returned the original report.', analysisSources: ['user review ' + reviewId],
     completionPolicy: policy, nodes: [{ ...developmentNode(), instructions: 'Add source dates to the report.' }] }, 'gm', manager)

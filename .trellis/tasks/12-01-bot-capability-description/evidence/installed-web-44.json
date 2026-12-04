@@ -1,6 +1,6 @@
 {
   "profile": "web",
-  "path": "/Users/blank/.dsh/profiles/web/node_modules/ds-bot",
+  "path": "<home>/.dsh/profiles/web/node_modules/ds-bot",
   "version": "0.3.10-local.44",
   "fileCount": 195,
   "missing": [],

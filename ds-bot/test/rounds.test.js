@@ -793,7 +793,7 @@ test('calls parked under the old relay limit run in the group\'s next round', as
 // #872: calls the idle guard parked wait for the user. A round a Bot's post opens
 // leaves them; the user's message that joins that round brings them in.
 test('calls the idle guard parked wait for the user\'s message after a Bot display post', async (t) => {
-  const { call, emit, compose, relay, answer, stop, sent, rt } = start()
+  const { call, emit, compose, relay, inboxOf, answer, stop, sent, rt } = start()
   t.after(stop)
   const room = await team(call, sent)
   await call('update-room', { id: room.id, taskManagementEnabled: false, mode: 'admin' })
@@ -818,6 +818,8 @@ test('calls the idle guard parked wait for the user\'s message after a Bot displ
   await answer(parked.sessionId, parked.message.source.exchangeId, 'On it.', 1)
   await answer(again.sessionId, again.message.source.exchangeId, 'Fine.', 2)
   await resumed
+  assert.equal(inboxOf(room.id).nextTurn.length, 0)
+  assert.deepEqual(state().log.filter(line => line.who === 'User').map(line => line.text), ['Go on, both of you'])
 })
 
 test('a member the reply timeout cut short is told to the group, not left as silence', async (t) => {

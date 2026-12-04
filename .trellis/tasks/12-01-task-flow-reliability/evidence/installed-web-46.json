@@ -1,7 +1,7 @@
 {
   "profile": "web",
   "version": "0.3.10-local.46",
-  "path": "/Users/blank/.dsh/profiles/web/node_modules/ds-bot",
+  "path": "<home>/.dsh/profiles/web/node_modules/ds-bot",
   "isLink": false,
   "fileCount": 200,
   "mismatches": [],

@@ -1,12 +1,12 @@
 [
   {
     "profile": "desktop",
-    "package": "/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.47.tgz",
+    "package": "<repo>/ds-bot/ds-bot-0.3.10-local.47.tgz",
     "exitCode": 0
   },
   {
     "profile": "web",
-    "package": "/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.47.tgz",
+    "package": "<repo>/ds-bot/ds-bot-0.3.10-local.47.tgz",
     "exitCode": 0
   }
 ]

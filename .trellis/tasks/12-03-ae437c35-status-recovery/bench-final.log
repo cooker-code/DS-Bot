@@ -1,3 +1,3 @@
 mock: running (pid 4556)
 web: running (pid 4559)
-home: /Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-ae437c35-status-recovery/.dsh-test-recovery1203  web: http://127.0.0.1:3176  mock: 8876
+home: <repo>/.worktrees/codex%2Ffix-ae437c35-status-recovery/.dsh-test-recovery1203  web: http://127.0.0.1:3176  mock: 8876

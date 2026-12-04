@@ -22,7 +22,7 @@ references: [dsbot-runtime-api]
 
 ## 验证方法与限制
 
-宿主测试使用公开开发依赖 DSH_HARNESS=/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/harness，隔离 fixture 与 SQLite，不操作日用团队。测试覆盖管理员会话及权限拒绝、旧绑定保留、生命周期/历史取消、停止保存回滚、未知执行、其他卡仍可派工、成员 live 归属及批量预校验。
+宿主测试使用公开开发依赖 DSH_HARNESS=<repo>/ds-bot/dev/harness，隔离 fixture 与 SQLite，不操作日用团队。测试覆盖管理员会话及权限拒绝、旧绑定保留、生命周期/历史取消、停止保存回滚、未知执行、其他卡仍可派工、成员 live 归属及批量预校验。
 
 隔离 UI 脚本运行真实 TaskBoard/i18n，采用内存 mock action，不连接日用 GUI。480px 下验证中文取消、完成项禁选、payload、历史打开、取消筛选往返、无水平溢出及无 pageerror。截图仅为隔离组件证据，不代表日用宿主完整样式验收。浏览器关闭、临时 profile 与测试浏览器进程清理均由脚本核对。
 

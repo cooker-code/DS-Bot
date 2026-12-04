@@ -1,15 +1,15 @@
 {
   "removedWorktrees": [
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-think-full-content",
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fmerge-all-package-1203",
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-historical-review-1203",
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-review-1203"
+    "<repo>/.worktrees/codex%2Ffix-think-full-content",
+    "<repo>/.worktrees/codex%2Fmerge-all-package-1203",
+    "<repo>/.worktrees/codex%2Fupstream-historical-review-1203",
+    "<repo>/.worktrees/codex%2Fupstream-review-1203"
   ],
   "preservedDetachedWorktrees": [
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-ae437c35-status-recovery",
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-table-sorting",
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/feat%2Fae437c35-admin-task-cards",
-    "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/fix%2Fae437c35-working-directory"
+    "<repo>/.worktrees/codex%2Ffix-ae437c35-status-recovery",
+    "<repo>/.worktrees/codex%2Fupstream-table-sorting",
+    "<repo>/.worktrees/feat%2Fae437c35-admin-task-cards",
+    "<repo>/.worktrees/fix%2Fae437c35-working-directory"
   ],
   "reason": "4179服务以及此前安装包和隔离测试资料保留；其分支引用已删除",
   "testPidsExited": [
@@ -23,7 +23,7 @@
   ],
   "preexistingDetachedWorktrees": [
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-capture-status-1129",
+      "path": "<repo>/.worktrees/codex%2Fupstream-capture-status-1129",
       "reason": "原有 detached 上游快照，非本次清理对象；保留原状态"
     }
   ]

@@ -10,7 +10,7 @@ parent: dsbot-model-failure-recovery-prd
 
 已实现、验证并打包0.3.10.53（npm 0.3.10-local.53）。固定代码候选272598996ff58022de29855455bbfab13fb63a14，经独立只读终审通过。通过DSH公开CLI更新desktop/web，两端各208个包文件与交付包逐字节一致。当前后端PID81774仍为13:38:05启动的旧进程，新版加载未核实；未主动重启DSH。用户从Dock完全退出并重开后，才核实实际加载及原卡恢复，不能把安装当成已唤起。
 
-安装包：`/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.53.tgz`，1,866,933字节。源码在codex/fix-ae437c35-status-recovery分支；主dev既有改动及原管理员功能树保留。本包不包含管理员取消/名称统一功能本身。
+安装包：`<repo>/ds-bot/ds-bot-0.3.10-local.53.tgz`，1,866,933字节。源码在codex/fix-ae437c35-status-recovery分支；主dev既有改动及原管理员功能树保留。本包不包含管理员取消/名称统一功能本身。
 
 ## 已完成的行为
 

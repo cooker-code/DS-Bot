@@ -34,7 +34,7 @@ parent: "dsbot-task-merge-dev-package-20261201"
 
 ## 日用安装与加载状态
 
-安装包绝对路径：`/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.45.tgz`，大小 1,818,128 字节。
+安装包绝对路径：`<repo>/ds-bot/ds-bot-0.3.10-local.45.tgz`，大小 1,818,128 字节。
 
 通过公开 DSH CLI 顺序安装日用 `desktop` 和 `web` profile，均退出 0；使用同一 tarball，没有重启或退出日用 DSH。每个 profile 已安装版本均为 `0.3.10-local.45`，196 个包自身文件与 tarball 逐字节一致，缺失、不同及额外包文件均为 0。见 [安装命令结果](evidence/install-commands-45.json)、[desktop 核对](evidence/installed-desktop-45.json)、[web 核对](evidence/installed-web-45.json)。
 

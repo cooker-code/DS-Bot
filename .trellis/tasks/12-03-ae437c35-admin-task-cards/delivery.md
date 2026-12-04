@@ -26,7 +26,7 @@ references: [task-ae437c35-admin-task-cards-research, dsbot-admin-task-cards]
 
 ## 复验入口
 
-使用已有依赖，不安装：可临时将 ds-bot/node_modules 链接到主仓已有 ds-bot/node_modules，并指定 DSH_HARNESS=/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/harness，运行 npm test -- test/project-stop.test.js test/tasks.test.js test/task-role-plugins.test.js test/task-plans.test.js test/task-lifecycle-flow.test.js test/task-mentions.test.js。运行 npm run lint。构建仅需核验 bundleClient，不应提交 office 生成差异。缺裸包时可用 dev/admin-task-cards-dependencies.mjs 与 DS_BOT_DEPENDENCIES 指向已有 package.json。
+使用已有依赖，不安装：可临时将 ds-bot/node_modules 链接到主仓已有 ds-bot/node_modules，并指定 DSH_HARNESS=<repo>/ds-bot/dev/harness，运行 npm test -- test/project-stop.test.js test/tasks.test.js test/task-role-plugins.test.js test/task-plans.test.js test/task-lifecycle-flow.test.js test/task-mentions.test.js。运行 npm run lint。构建仅需核验 bundleClient，不应提交 office 生成差异。缺裸包时可用 dev/admin-task-cards-dependencies.mjs 与 DS_BOT_DEPENDENCIES 指向已有 package.json。
 
 ## 清理及限制
 

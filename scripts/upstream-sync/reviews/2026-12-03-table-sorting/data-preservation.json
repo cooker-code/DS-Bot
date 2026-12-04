@@ -1,6 +1,6 @@
 {
   "recordedAt": "2026-12-03T14:15:19+08:00",
-  "backup": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/backups/2026-12-03-before-table-sorting-2026-12-03T14-15-19+08-00.sqlite3",
+  "backup": "<repo>/scripts/upstream-sync/backups/2026-12-03-before-table-sorting-2026-12-03T14-15-19+08-00.sqlite3",
   "before": {
     "stats": {
       "schemaVersion": 2,

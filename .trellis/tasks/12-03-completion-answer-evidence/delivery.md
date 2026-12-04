@@ -9,7 +9,7 @@ references: [dsbot-release, dsbot-design-task-lifecycle-role-plugins]
 
 # 结果
 
-0.3.10.54（npm 0.3.10-local.54）已构建并安装到Desktop及Web，两处各208个包内文件与交付包逐字一致。固定业务候选e11eaf4696354f7d64bceb9e48f05ea243e87369已通过独立只读终审。安装包：/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.54.tgz，1867612字节。
+0.3.10.54（npm 0.3.10-local.54）已构建并安装到Desktop及Web，两处各208个包内文件与交付包逐字一致。固定业务候选e11eaf4696354f7d64bceb9e48f05ea243e87369已通过独立只读终审。安装包：<repo>/ds-bot/ds-bot-0.3.10-local.54.tgz，1867612字节。
 
 ## 原卡事实与根因
 

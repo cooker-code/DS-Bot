@@ -1,5 +1,5 @@
 {
-  "workspace": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-table-sorting",
+  "workspace": "<repo>/.worktrees/codex%2Fupstream-table-sorting",
   "branch": "codex/upstream-table-sorting",
   "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
   "dev": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
@@ -56,7 +56,7 @@
   ],
   "worktrees": [
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot",
+      "path": "<repo>",
       "branch": "dev",
       "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
       "includedInDev": true,
@@ -508,28 +508,28 @@
       ]
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-ae437c35-status-recovery",
+      "path": "<repo>/.worktrees/codex%2Ffix-ae437c35-status-recovery",
       "branch": "codex/fix-ae437c35-status-recovery",
       "head": "88645754e1b5f19d75446a0ff086773686979979",
       "includedInDev": false,
       "changes": []
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Ffix-think-full-content",
+      "path": "<repo>/.worktrees/codex%2Ffix-think-full-content",
       "branch": "codex/fix-think-full-content",
       "head": "a2bfd168a907673f7d65273aa269e2e121b259db",
       "includedInDev": true,
       "changes": []
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-capture-status-1129",
+      "path": "<repo>/.worktrees/codex%2Fupstream-capture-status-1129",
       "branch": "detached",
       "head": "dd1ffd2156cf488c417edad1c9695253dc57271c",
       "includedInDev": true,
       "changes": []
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-historical-review-1203",
+      "path": "<repo>/.worktrees/codex%2Fupstream-historical-review-1203",
       "branch": "codex/upstream-historical-review-1203",
       "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
       "includedInDev": true,
@@ -540,7 +540,7 @@
       ]
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-review-1203",
+      "path": "<repo>/.worktrees/codex%2Fupstream-review-1203",
       "branch": "codex/upstream-review-1203",
       "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
       "includedInDev": true,
@@ -550,7 +550,7 @@
       ]
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-table-sorting",
+      "path": "<repo>/.worktrees/codex%2Fupstream-table-sorting",
       "branch": "codex/upstream-table-sorting",
       "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
       "includedInDev": true,
@@ -559,7 +559,7 @@
       ]
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/feat%2Fae437c35-admin-task-cards",
+      "path": "<repo>/.worktrees/feat%2Fae437c35-admin-task-cards",
       "branch": "feat/ae437c35-admin-task-cards",
       "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
       "includedInDev": true,
@@ -581,7 +581,7 @@
       ]
     },
     {
-      "path": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/fix%2Fae437c35-working-directory",
+      "path": "<repo>/.worktrees/fix%2Fae437c35-working-directory",
       "branch": "fix/ae437c35-working-directory",
       "head": "ff9b48d368650c66a442e547152c05513cb3123c",
       "includedInDev": false,

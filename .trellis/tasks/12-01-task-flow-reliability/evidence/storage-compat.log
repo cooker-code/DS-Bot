@@ -170,7 +170,7 @@ test at test/project-card-timing.test.js:257:1
   -   '4. a → b'
     ]
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/project-card-timing.test.js:299:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/project-card-timing.test.js:299:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -185,7 +185,7 @@ test at test/project-card-timing.test.js:257:1
 test at test/task-lifecycle-git-flow.test.js:49:48
 ✖ V03 drives requirements, code, independent test and authorized Git integration (built-in role) (1811.779458ms)
   AssertionError [ERR_ASSERTION]: The invalid execution action is reported to the coordinator
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:125:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-git-flow.test.js:125:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
@@ -199,7 +199,7 @@ test at test/task-lifecycle-git-flow.test.js:49:48
 test at test/task-lifecycle-git-flow.test.js:49:48
 ✖ V03 drives requirements, code, independent test and authorized Git integration (custom role) (1681.407208ms)
   AssertionError [ERR_ASSERTION]: The invalid execution action is reported to the coordinator
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-git-flow.test.js:125:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-git-flow.test.js:125:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

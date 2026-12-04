@@ -186,7 +186,7 @@ test('A27 rolls back both the in-memory card and SQLite transaction if its first
 })
 
 
-test('administrator stop uses the current group session, preserves saved bindings and does not grant planning', async t => {
+test('administrator stop uses its task reception session, preserves saved bindings and does not grant planning', async t => {
   const fixture = await host(t), { rt, tool } = fixture
   const { taskId, current } = await dispatchedCard(fixture)
   const source = { kind: 'request', role: 'request', roomId: 'r', taskId }
@@ -197,10 +197,11 @@ test('administrator stop uses the current group session, preserves saved binding
   const args = { action: 'stop', taskId, expectedRevision: current().lifecycle.revision, reason: 'Administrator cancelled this card.' }
   await assert.rejects(tool(args, 'gd', source), /administrator|coordinator|role|session/i)
   await assert.rejects(tool(args, 'a', source), /group|session|role/i)
+  await assert.rejects(tool(args, 'ga', source), /management session/i)
   await assert.rejects(tool(args, 'ga', { ...source, taskId: 'another-card' }), /task|card/i)
   await assert.rejects(tool({ action: 'submit_requirements', taskId }, 'ga', source), /coordinator|role|revision/i)
   room.projectAssistantId = 'missing'; room.unresolvedTaskAssistant = true
-  const stopped = await tool({ ...args, expectedRevision: current().lifecycle.revision }, 'ga', source)
+  const stopped = await tool({ ...args, expectedRevision: current().lifecycle.revision }, taskSession(rt, taskId, 'a', 'reception'), source)
   assert.equal(stopped.status, 'cancelled')
   assert.equal(current().lifecycle.terminal.by, 'a')
   assert.deepEqual(room.taskRoleBindings, binding)

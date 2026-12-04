@@ -138,7 +138,7 @@
   "service": {
     "pid": 99414,
     "url": "http://127.0.0.1:4179/",
-    "repo": "/Users/blank/wangliang/gitcode/DS-Bot/.worktrees/codex%2Fupstream-historical-review-1203",
+    "repo": "<repo>/.worktrees/codex%2Fupstream-historical-review-1203",
     "previousOwnedPID": 50094,
     "retainedForUser": true
   },

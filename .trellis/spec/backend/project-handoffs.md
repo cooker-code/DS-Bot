@@ -64,7 +64,7 @@ references: [dsbot-design-task-lifecycle-role-plugins, dsbot-design-task-flow-re
 
 `groupRowsView` 从收件及实际 active turn、精确范围的 failure、卡和交接事实派生 `kind=intake-status`，字段为 intakeId、taskId?、status、receivedAt、waiting、warning、mutable。原需求附近最多一个状态行。无法核实领取时用等待／待确认，其他工作的错误不标为本次失败。`intakePending=true` 的历史区仍随团队 revision 读取，不进入 settledRows 永久缓存；状态不写 ledger、不发送模型消息、不占 `replyToSeq` 首答位置。
 
-普通空群的首次显式 group_relay 可转为欢迎控制事件，不能写空 User 行；背景等待和任务群不得借此制造输入。群队列先选中真实 post，再取 scope；“没有选中 post”不能用 undefined scope 代替。没有匹配输入时仅保存等待，相关运行状态变化后接续；禁止用空文本 post 补批次。失败驱动 idle 只唤醒原排队消息一次，先区分 inbox move 与丢弃，再保持原 ID、目标队列和顺序。唤醒写入抛错时恢复原队列，不删除 unread 投递记录。
+普通空群的首次显式 group_relay 可转为欢迎控制事件，不能写空 User 行；背景等待和任务群不得借此制造输入。普通群前轮已结束、roomInbox 为空但 Session 收件箱有真实用户文本时，按已有 waitingLines 筛选和原队列顺序消费并启动；附件与会话引用仍留给宿主接管，不能靠补空消息触发消费。群队列先选中真实 post，再取 scope；“没有选中 post”不能用 undefined scope 代替。没有匹配输入时仅保存等待，相关运行状态变化后接续；禁止用空文本 post 补批次。失败驱动 idle 只唤醒原排队消息一次，先区分 inbox move 与丢弃，再保持原 ID、目标队列和顺序。唤醒写入抛错时恢复原队列，不删除 unread 投递记录。
 
 基线：原需求先保存唯一卡、进入本卡管理员会话，再 delegate 到助理会话；追问引用原来源时读取原卡并回复。错误做法：用 undefined scope 当成存在的输入；把“已入队”显示成“已领取”；或因交接回执未知另建 Session。正确做法：按真实输入/回执推进，未知时保留身份和事实。
 

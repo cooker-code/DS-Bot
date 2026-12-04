@@ -86,6 +86,6 @@
     "mockPort": 8890,
     "webProcessExited": true,
     "mockProcessExited": true,
-    "isolatedHome": "moved to /Users/blank/.Trash/ae437c35r50-isolated-smoke-20261203 after verification"
+    "isolatedHome": "moved to <home>/.Trash/ae437c35r50-isolated-smoke-20261203 after verification"
   }
 }

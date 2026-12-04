@@ -11,7 +11,7 @@ references: [dsbot-release, dsbot-task-flow-reliability-verification, dsbot-desi
 
 用户于 2026-12-01 在实现完成后要求「打包验证」。本次按发布规范完成本地版本、包校验、隔离安装与运行验证、日用 desktop／web 安装及回读；不推送远端，不退出或重启用户宿主。
 
-显示版本为 **0.3.10.46**，npm 包版本为 `0.3.10-local.46`。安装包绝对路径为 `/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.46.tgz`。
+显示版本为 **0.3.10.46**，npm 包版本为 `0.3.10-local.46`。安装包绝对路径为 `<repo>/ds-bot/ds-bot-0.3.10-local.46.tgz`。
 
 ## 包与源码
 

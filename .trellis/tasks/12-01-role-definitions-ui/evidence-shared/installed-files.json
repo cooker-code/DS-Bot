@@ -1,7 +1,7 @@
 [
   {
     "profile": "desktop",
-    "path": "/Users/blank/.dsh/profiles/desktop/node_modules/ds-bot",
+    "path": "<home>/.dsh/profiles/desktop/node_modules/ds-bot",
     "version": "0.3.10-local.43",
     "packageFiles": 195,
     "missing": [],
@@ -12,7 +12,7 @@
   },
   {
     "profile": "web",
-    "path": "/Users/blank/.dsh/profiles/web/node_modules/ds-bot",
+    "path": "<home>/.dsh/profiles/web/node_modules/ds-bot",
     "version": "0.3.10-local.43",
     "packageFiles": 195,
     "missing": [],

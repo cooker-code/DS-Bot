@@ -11,7 +11,7 @@ references: [dsbot-release, dsbot-task-sessions-verification-20261202, dsbot-tas
 
 用户于 2026-12-02 在功能实现与验证完成后要求“编译，打新包”。本次按本地交付规范完成构建、包验证和日用安装。任务保持 review，等待用户业务验收。
 
-显示版本为 **0.3.10.47**，npm 包版本为 `0.3.10-local.47`。安装包绝对路径为 `/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.47.tgz`，大小为 1,845,178 字节。
+显示版本为 **0.3.10.47**，npm 包版本为 `0.3.10-local.47`。安装包绝对路径为 `<repo>/ds-bot/ds-bot-0.3.10-local.47.tgz`，大小为 1,845,178 字节。
 
 SHA-256：`8532d1378bb0f7cc3016c86d39d7debdff8dca6db49e63005185ed43b260318e`。
 

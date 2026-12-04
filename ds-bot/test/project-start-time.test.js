@@ -10,6 +10,7 @@ const t = (label, values = {}) => label.replace(/\{(\w+)\}/g, (_, key) => values
 const { ProjectCard, projectStartLabel, projectElapsed } = runInNewContext(
   `${section.replace('export function', 'function')}; ({ ProjectCard, projectStartLabel, projectElapsed })`,
   { Date, Number, String, t, elapsedLabel: duration => `${duration / 1000}s`,
+    recoveryStatusLabel: () => undefined, TaskRecoveryProgress: () => null,
     TASK_STATUS: { done: 'Done' },
     h: (tag, props, ...children) => ({ tag, props, children }),
   },

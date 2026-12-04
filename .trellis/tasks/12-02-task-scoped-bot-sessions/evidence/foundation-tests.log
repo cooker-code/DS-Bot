@@ -946,110 +946,110 @@ at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:354:79
 test at test/group-work.test.js:139:43
 ✖ a message_bot dispatch can submit its original round after delegated evidence returns (210.321916ms)
   TypeError: session.requestHeader is not a function
-      at freshRoute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1245:27)
-      at async Object.makeBlankPart [as makeWorkPart] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:2221:22)
-      at async allocate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:74:23)
-      at async send (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:410:27)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:487:29
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:486:27
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
+      at freshRoute (file://<repo>/ds-bot/src/host/parts.js:1245:27)
+      at async Object.makeBlankPart [as makeWorkPart] (file://<repo>/ds-bot/src/host/parts.js:2221:22)
+      at async allocate (file://<repo>/ds-bot/src/host/task-sessions.js:74:23)
+      at async send (file://<repo>/ds-bot/src/host/tools.js:410:27)
+      at async file://<repo>/ds-bot/src/host/tools.js:487:29
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
+      at async file://<repo>/ds-bot/src/host/tools.js:486:27
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
 
 test at test/group-work.test.js:139:43
 ✖ a message_bot dispatch can block its original round after delegated evidence returns (99.95675ms)
   TypeError: session.requestHeader is not a function
-      at freshRoute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1245:27)
-      at async Object.makeBlankPart [as makeWorkPart] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:2221:22)
-      at async allocate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:74:23)
-      at async send (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:410:27)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:487:29
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:486:27
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
+      at freshRoute (file://<repo>/ds-bot/src/host/parts.js:1245:27)
+      at async Object.makeBlankPart [as makeWorkPart] (file://<repo>/ds-bot/src/host/parts.js:2221:22)
+      at async allocate (file://<repo>/ds-bot/src/host/task-sessions.js:74:23)
+      at async send (file://<repo>/ds-bot/src/host/tools.js:410:27)
+      at async file://<repo>/ds-bot/src/host/tools.js:487:29
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
+      at async file://<repo>/ds-bot/src/host/tools.js:486:27
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
 
 test at test/group-work.test.js:175:70
 ✖ formal submit wakes each coordinator once after the owner finishes (96.69325ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:104:56)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:189:8)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:104:56)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:189:8)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/group-work.test.js:175:70
 ✖ formal block wakes each coordinator once after the owner finishes (120.860416ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:104:56)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:189:8)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:104:56)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:189:8)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/group-work.test.js:175:70
 ✖ formal final wakes each coordinator once after the owner finishes (93.471917ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:104:56)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:189:8)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:104:56)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:189:8)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/group-work.test.js:175:70
 ✖ formal notice-failure wakes each coordinator once after the owner finishes (108.760625ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:104:56)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:189:8)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:104:56)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:189:8)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/group-work.test.js:2805:1
 ✖ clarified requirements retain user v1 and advance independently of plan-only revisions (114.079125ms)
   TypeError: session.requestHeader is not a function
-      at freshRoute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1245:27)
-      at async Object.makeBlankPart [as makeWorkPart] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:2221:22)
-      at async allocate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:74:23)
-      at async send (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:410:27)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:487:29
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:486:27
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
+      at freshRoute (file://<repo>/ds-bot/src/host/parts.js:1245:27)
+      at async Object.makeBlankPart [as makeWorkPart] (file://<repo>/ds-bot/src/host/parts.js:2221:22)
+      at async allocate (file://<repo>/ds-bot/src/host/task-sessions.js:74:23)
+      at async send (file://<repo>/ds-bot/src/host/tools.js:410:27)
+      at async file://<repo>/ds-bot/src/host/tools.js:487:29
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
+      at async file://<repo>/ds-bot/src/host/tools.js:486:27
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
 
 test at test/group-work.test.js:2979:1
 ✖ an in-flight phase-one manager assignment retains its original handoff, attachments and callbacks after upgrade (100.676459ms)
   TypeError: session.requestHeader is not a function
-      at freshRoute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1245:27)
-      at async Object.makeBlankPart [as makeWorkPart] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:2221:22)
-      at async allocate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:74:23)
-      at async send (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:410:27)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:487:29
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:486:27
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
+      at freshRoute (file://<repo>/ds-bot/src/host/parts.js:1245:27)
+      at async Object.makeBlankPart [as makeWorkPart] (file://<repo>/ds-bot/src/host/parts.js:2221:22)
+      at async allocate (file://<repo>/ds-bot/src/host/task-sessions.js:74:23)
+      at async send (file://<repo>/ds-bot/src/host/tools.js:410:27)
+      at async file://<repo>/ds-bot/src/host/tools.js:487:29
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
+      at async file://<repo>/ds-bot/src/host/tools.js:486:27
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
 
 test at test/group-work.test.js:3081:1
 ✖ the same worker receives each project dispatch in the assigning group (468.802958ms)
   TypeError: session.requestHeader is not a function
-      at freshRoute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:1245:27)
-      at async Object.makeBlankPart [as makeWorkPart] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/parts.js:2221:22)
-      at async allocate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:74:23)
-      at async send (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:410:27)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:487:29
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:486:27
-      at async file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:103:25
-      at async Object.admit [as admitRequest] (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/requests.js:142:41)
+      at freshRoute (file://<repo>/ds-bot/src/host/parts.js:1245:27)
+      at async Object.makeBlankPart [as makeWorkPart] (file://<repo>/ds-bot/src/host/parts.js:2221:22)
+      at async allocate (file://<repo>/ds-bot/src/host/task-sessions.js:74:23)
+      at async send (file://<repo>/ds-bot/src/host/tools.js:410:27)
+      at async file://<repo>/ds-bot/src/host/tools.js:487:29
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
+      at async file://<repo>/ds-bot/src/host/tools.js:486:27
+      at async file://<repo>/ds-bot/src/host/requests.js:103:25
+      at async Object.admit [as admitRequest] (file://<repo>/ds-bot/src/host/requests.js:142:41)
 
 test at test/group-work.test.js:3120:1
 ✖ a user-appointed assistant handles one intake, dispatch and review while the admin stays available (95.416916ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.begin (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:104:56)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3144:26)
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:104:56)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3144:26)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
@@ -1059,7 +1059,7 @@ test at test/group-work.test.js:3186:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3203:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3203:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1076,7 +1076,7 @@ test at test/group-work.test.js:3227:1
   
   'session.requestHeader is not a function'
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3243:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3243:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -1093,7 +1093,7 @@ test at test/group-work.test.js:3258:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:3274:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3274:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

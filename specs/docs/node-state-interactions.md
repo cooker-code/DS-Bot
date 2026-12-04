@@ -257,7 +257,7 @@ flowchart TD
     class START,END marker;
 ```
 
-这是**会话绑定真实 phase**，不等同于 DSH Bot 的运行中/空闲状态，也不等同于轮次状态。`unknown` 不是可自动重试的“暂时阻塞”，而是要求检查原始 allocation 的不确定结果。接续必须保持同一 `taskId`、binding 和可信 handoff 或可恢复的原始记录；checkpoint 用于 compact 的事实保存，并可在写 note 失败时作为 switch 的回退输入。若换段中断且交接无法确认，代码先保留输入并阻止继续，而非假设新会话已完成接管。源码：[task-sessions.js](../../ds-bot/src/host/task-sessions.js)、[task-checkpoints.js](../../ds-bot/src/host/task-checkpoints.js)、[parts.js](../../ds-bot/src/host/parts.js)。
+这是**会话绑定真实 phase**，不等同于 DSH 中的 Bot 的运行中/空闲状态，也不等同于轮次状态。`unknown` 不是可自动重试的“暂时阻塞”，而是要求检查原始 allocation 的不确定结果。接续必须保持同一 `taskId`、binding 和可信 handoff 或可恢复的原始记录；checkpoint 用于 compact 的事实保存，并可在写 note 失败时作为 switch 的回退输入。若换段中断且交接无法确认，代码先保留输入并阻止继续，而非假设新会话已完成接管。源码：[task-sessions.js](../../ds-bot/src/host/task-sessions.js)、[task-checkpoints.js](../../ds-bot/src/host/task-checkpoints.js)、[parts.js](../../ds-bot/src/host/parts.js)。
 
 ```mermaid
 sequenceDiagram

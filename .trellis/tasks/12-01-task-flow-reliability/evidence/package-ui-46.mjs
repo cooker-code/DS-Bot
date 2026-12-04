@@ -6,12 +6,12 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { modelsFor } from "/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/client/agent-routes.js"
-import { readSplitTeam } from "/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js"
+import { modelsFor } from "<repo>/ds-bot/src/client/agent-routes.js"
+import { readSplitTeam } from "<repo>/ds-bot/src/host/team-storage/split.js"
 
 const [name, port, output] = process.argv.slice(2)
 if (!/^[a-z0-9-]+$/.test(name ?? '') || !/^\d+$/.test(port ?? '') || !output) throw new Error('Provide an isolated bench name, port and evidence directory.')
-const root = "/Users/blank/wangliang/gitcode/DS-Bot"
+const root = "<repo>"
 const taskHome = join(root, '.dsh-test-' + name), evidence = resolve(output)
 mkdirSync(evidence, { recursive: true })
 const log = readFileSync(join(taskHome, 'web.log'), 'utf8')

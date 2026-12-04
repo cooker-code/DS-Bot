@@ -1,7 +1,7 @@
 {
   "mode": "Real isolated DSH rc.5 host with scripted model",
   "passed": false,
-  "home": "/Users/blank/wangliang/gitcode/DS-Bot/.dsh-test-task-main-1796208023900",
+  "home": "<repo>/.dsh-test-task-main-1796208023900",
   "ports": [
     50052,
     50053

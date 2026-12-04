@@ -1993,11 +1993,11 @@ at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 test at test/group-work.test.js:3399:1
 ✖ mentioning a blocked project card continues its intake and delegates only to its assistant (155.924958ms)
   Error: Use the manager chat or the assigned execution to request clarification.
-      at taskInputError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
-      at changeProject (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:928:98)
-      at Object.mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:745:18)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28 {
+      at taskInputError (file://<repo>/ds-bot/src/host/task-action-contracts.js:2:24)
+      at changeProject (file://<repo>/ds-bot/src/host/project-tasks.js:928:98)
+      at Object.mutate (file://<repo>/ds-bot/src/host/project-tasks.js:745:18)
+      at mutate (file://<repo>/ds-bot/src/host/task-action-contracts.js:58:28)
+      at file://<repo>/ds-bot/src/host/store.js:496:28 {
     code: 'TASK_INPUT_INVALID',
     phase: 'input',
     commitState: 'not_saved',
@@ -2012,7 +2012,7 @@ test at test/group-work.test.js:4288:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4302:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4302:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -2026,9 +2026,9 @@ test at test/group-work.test.js:4288:1
 test at test/group-work.test.js:4756:48
 ✖ restart task switch from prepared forwards claimed and queued input once to its own successor (57.4525ms)
   Error: The original task session switch is unavailable.
-      at fail (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
-      at Object.prepareTaskSessionSuccessor (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:217:83)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4766:12)
+      at fail (file://<repo>/ds-bot/src/host/task-sessions.js:18:47)
+      at Object.prepareTaskSessionSuccessor (file://<repo>/ds-bot/src/host/task-sessions.js:217:83)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4766:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     code: 'TASK_SESSION_UNAVAILABLE'
@@ -2037,9 +2037,9 @@ test at test/group-work.test.js:4756:48
 test at test/group-work.test.js:4756:48
 ✖ restart task switch from committed forwards claimed and queued input once to its own successor (54.148708ms)
   Error: The original task session switch is unavailable.
-      at fail (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:18:47)
-      at Object.prepareTaskSessionSuccessor (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-sessions.js:217:83)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4766:12)
+      at fail (file://<repo>/ds-bot/src/host/task-sessions.js:18:47)
+      at Object.prepareTaskSessionSuccessor (file://<repo>/ds-bot/src/host/task-sessions.js:217:83)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4766:12)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     code: 'TASK_SESSION_UNAVAILABLE'
@@ -2048,7 +2048,7 @@ test at test/group-work.test.js:4756:48
 test at test/group-work.test.js:4778:1
 ✖ a task execution report_back returns to its task Session instead of its daily group Session (50.393459ms)
   TypeError: Cannot read properties of undefined (reading 'content')
-      at Object.takePost (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:141:28)
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/group-work.test.js:4783:51)
+      at Object.takePost (file://<repo>/ds-bot/test/group-work.test.js:141:28)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4783:51)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

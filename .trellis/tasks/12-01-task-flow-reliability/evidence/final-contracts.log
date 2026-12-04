@@ -336,7 +336,7 @@ test at test/task-lifecycle-flow.test.js:598:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:611:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:611:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -350,6 +350,6 @@ test at test/task-lifecycle-flow.test.js:598:1
 test at test/task-lifecycle-flow.test.js:663:1
 ✖ same recovery request replays its existing successor and changed recovery content is rejected (105.286625ms)
   TypeError: Cannot read properties of undefined (reading 'set')
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:665:35)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:665:35)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

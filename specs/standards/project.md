@@ -11,7 +11,7 @@ references: ["dsbot-development","dsbot-database","dsbot-architecture"]
 
 ## 项目范围与开发约定
 
-本地分支只维护 macOS 上由 DSH Desktop/Web 加载的 JavaScript 插件；公开 DSH API 基线为 0.2.2-rc.5，主包声明版本为 0.3.10-local.47。主插件在 ds-bot，三个浏览器入口在 browser-plugins；它们复用主插件 browser 实现。没有证据表明项目有独立 Python、Rust、Go、Java 或 PHP 业务服务，Trellis 的 Python 仅为开发工具。
+本地分支只维护 macOS 上由 DSH Desktop/Web 加载的 JavaScript 插件；公开 DSH API 基线为 0.2.2-rc.5，主包声明版本为 0.3.10-local.58。主插件在 ds-bot，三个浏览器入口在 browser-plugins；它们复用主插件 browser 实现。没有证据表明项目有独立 Python、Rust、Go、Java 或 PHP 业务服务，Trellis 的 Python 仅为开发工具。
 
 客户端从 src/client 构建到 client.js，Office 从 src/office 构建到 office.js；不能手改生成文件。开发环境、测试选择与资源清理的唯一规则在[开发规范](../development.md)，UI、数据库、发布、Git 和上游约束分别沿[规范入口](README.md)读取，不在本页复制完整规则。
 

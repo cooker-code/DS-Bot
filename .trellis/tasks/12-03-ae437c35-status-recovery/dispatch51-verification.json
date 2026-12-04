@@ -1,6 +1,6 @@
 {
   "version": "0.3.10-local.51",
-  "artifact": "/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.51.tgz",
+  "artifact": "<repo>/ds-bot/ds-bot-0.3.10-local.51.tgz",
   "sha256": "5a74b670b08ec029b6cf0c40bcccd6f46b748459487f91198d421a4f6b09c0b8",
   "comparedFiles": 207,
   "verifiedTargets": [

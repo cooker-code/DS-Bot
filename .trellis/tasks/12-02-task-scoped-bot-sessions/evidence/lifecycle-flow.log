@@ -567,10 +567,10 @@ at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
 test at test/task-lifecycle-flow.test.js:437:1
 ✖ critical questions gate publication, native ask_user saves the original card, and adoption resumes once without a second user turn (129.670833ms)
   Error: The task or coordinator changed. Read the current card.
-      at taskInputError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
-      at Object.mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-lifecycle-actions.js:273:208)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28 {
+      at taskInputError (file://<repo>/ds-bot/src/host/task-action-contracts.js:2:24)
+      at Object.mutate (file://<repo>/ds-bot/src/host/project-lifecycle-actions.js:273:208)
+      at mutate (file://<repo>/ds-bot/src/host/task-action-contracts.js:58:28)
+      at file://<repo>/ds-bot/src/host/store.js:496:28 {
     code: 'TASK_REVISION_CONFLICT',
     phase: 'input',
     commitState: 'not_saved',
@@ -585,7 +585,7 @@ test at test/task-lifecycle-flow.test.js:484:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:496:10)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:496:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -599,8 +599,8 @@ test at test/task-lifecycle-flow.test.js:484:1
 test at test/task-lifecycle-flow.test.js:735:1
 ✖ a pre-upgrade pending formal result keeps its original caller return after restart (1196.747958ms)
   AssertionError [ERR_ASSERTION]: condition not reached
-      at eventually (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:78:10)
-      at async TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-lifecycle-flow.test.js:748:3)
+      at eventually (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:78:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/task-lifecycle-flow.test.js:748:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -614,10 +614,10 @@ test at test/task-lifecycle-flow.test.js:735:1
 test at test/task-lifecycle-flow.test.js:778:1
 ✖ a completed historical answer survives storage and a new assistant scan without adoption or a new wake (104.239125ms)
   Error: The task or coordinator changed. Read the current card.
-      at taskInputError (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
-      at Object.mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-lifecycle-actions.js:273:208)
-      at mutate (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
-      at file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28 {
+      at taskInputError (file://<repo>/ds-bot/src/host/task-action-contracts.js:2:24)
+      at Object.mutate (file://<repo>/ds-bot/src/host/project-lifecycle-actions.js:273:208)
+      at mutate (file://<repo>/ds-bot/src/host/task-action-contracts.js:58:28)
+      at file://<repo>/ds-bot/src/host/store.js:496:28 {
     code: 'TASK_REVISION_CONFLICT',
     phase: 'input',
     commitState: 'not_saved',

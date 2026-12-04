@@ -11,7 +11,7 @@ references: [dsbot-database, dsbot-completion-answer-evidence-prd]
 
 用户重启0.3.10.54后，整个团队因Project status conflicts with the saved rounds加载失败。原卡索引为active、shape.status=reviewPhase，任务事实仍为修订98；.54已采用答复修复将当前事实正确派生为done，旧索引校验没有升级兼容路径。这是.54交付遗漏，不能要求用户删除、移动或强改团队数据库。
 
-已通过引擎只读跨库事务备份完整5库，原库无写入，各库integrity_check为ok。备份目录/Users/blank/.dsh/bot/repair-backups/20261203-172246-status-index。hsql本机启动器失效，使用Python sqlite3 mode=ro完成，不修复无关工具安装。
+已通过引擎只读跨库事务备份完整5库，原库无写入，各库integrity_check为ok。备份目录<home>/.dsh/bot/repair-backups/20261203-172246-status-index。hsql本机启动器失效，使用Python sqlite3 mode=ro完成，不修复无关工具安装。
 
 ## 修复与验收
 

@@ -1,6 +1,6 @@
 {
   "localSha": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
-  "readFrom": "/Users/blank/wangliang/gitcode/DS-Bot",
+  "readFrom": "<repo>",
   "fileHashes": {
     "ds-bot/src/host/constants.js": "05e413d85791c9a314dd442f40ac5116d5379a0b8a30227a9817e232ebf3267d",
     "ds-bot/src/host/channel.js": "088e4bd7335922d1727f34eba49155a5d30303e7c54e6656f976be336e999d32",

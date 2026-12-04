@@ -20,10 +20,10 @@ references: [ae437c35-working-directory-prd]
 执行目录为本工作树的 `ds-bot/`：
 
 ```sh
-DSH_HARNESS=/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/harness node --import ./test/harness-resolve.mjs --test --test-timeout=10000 test/entry-working-directory.test.js
+DSH_HARNESS=<repo>/ds-bot/dev/harness node --import ./test/harness-resolve.mjs --test --test-timeout=10000 test/entry-working-directory.test.js
 node --check src/host/entry.js
 node --check test/entry-working-directory.test.js
-node /Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/harness/node_modules/oxlint/bin/oxlint -c .oxlintrc.json src/host/entry.js test/entry-working-directory.test.js
+node <repo>/ds-bot/dev/harness/node_modules/oxlint/bin/oxlint -c .oxlintrc.json src/host/entry.js test/entry-working-directory.test.js
 git diff --check
 ```
 

@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const repo = '/Users/blank/wangliang/gitcode/DS-Bot'
+const repo = '<repo>'
 const require = createRequire(join(repo, 'ds-bot/package.json'))
 const { chromium } = require('playwright-core')
 const evidence = import.meta.dirname

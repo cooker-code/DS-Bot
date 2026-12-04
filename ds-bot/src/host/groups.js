@@ -1978,6 +1978,12 @@ export function install(rt) {
       // Session folds into one turn are not lost.
       let queued = rt.roomInbox.get(room.id) ?? []
       rt.roomInbox.delete(room.id)
+      // A composer message can still be in the Session inbox after the preceding
+      // round ended. Start from that real input instead of an empty relay cue.
+      if (!queued.length && !taskRoom(room) && !rt.roomActive(room.id)) {
+        queued = waitingLines(exec.agent).filter(line => exec.agent.inbox.remove(line.id))
+          .map(({ id: _id, ...post }) => post)
+      }
       const errors = []
       if (taskRoom(room)) {
         const scoped = []

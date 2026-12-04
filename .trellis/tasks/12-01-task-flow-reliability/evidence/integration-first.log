@@ -166,7 +166,7 @@ at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 test at test/task-handoff-tooltip.test.js:17:1
 ✖ hover creates a real tooltip with the complete dispatch context and preserves the plan action (20.052625ms)
   AssertionError [ERR_ASSERTION]: Requirement v1
-      at TestContext.<anonymous> (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/test/task-handoff-tooltip.test.js:40:97)
+      at TestContext.<anonymous> (file://<repo>/ds-bot/test/task-handoff-tooltip.test.js:40:97)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -183,8 +183,8 @@ test at test/task-handoff-tooltip.test.js:17:1
 test at test/task-lifecycle-flow.test.js:424:1
 ✖ critical questions gate publication, native ask_user saves the original card, and adoption resumes once without a second user turn (78.433084ms)
   Error [ToolArgsError]: invalid arguments: "questions[0]" must be a lossless JSON object
-      at Object.execute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/dev/harness/node_modules/@deepseek-ai/dsh-tools/lib/index.js:340:37)
-      at execute (file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:982:72) {
+      at Object.execute (file://<repo>/ds-bot/dev/harness/node_modules/@deepseek-ai/dsh-tools/lib/index.js:340:37)
+      at execute (file://<repo>/ds-bot/src/host/tools.js:982:72) {
     code: 'INVALID_ARGS',
     violations: [ '"questions[0]" must be a lossless JSON object' ]
   }

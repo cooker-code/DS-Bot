@@ -2,7 +2,7 @@
 > ds-bot@0.3.10-local.45 test
 > node scripts/test-files.mjs test/project-questions.test.js test/task-lifecycle-contract.test.js test/task-lifecycle-flow.test.js test/task-interactions.test.js test/work-protocol.test.js
 
-file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:1010
+file://<repo>/ds-bot/src/host/tools.js:1010
       const source = rt.live?.get(id)?.info
             ^
 
@@ -20,7 +20,7 @@ SyntaxError: Identifier 'source' has already been declared
 
 Node.js v24.21.0
 ✖ test/project-questions.test.js (66.037584ms)
-file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:1010
+file://<repo>/ds-bot/src/host/tools.js:1010
       const source = rt.live?.get(id)?.info
             ^
 
@@ -38,7 +38,7 @@ SyntaxError: Identifier 'source' has already been declared
 
 Node.js v24.21.0
 ✖ test/task-interactions.test.js (53.50875ms)
-file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:1010
+file://<repo>/ds-bot/src/host/tools.js:1010
       const source = rt.live?.get(id)?.info
             ^
 
@@ -56,7 +56,7 @@ SyntaxError: Identifier 'source' has already been declared
 
 Node.js v24.21.0
 ✖ test/task-lifecycle-contract.test.js (65.211625ms)
-file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:1010
+file://<repo>/ds-bot/src/host/tools.js:1010
       const source = rt.live?.get(id)?.info
             ^
 
@@ -74,7 +74,7 @@ SyntaxError: Identifier 'source' has already been declared
 
 Node.js v24.21.0
 ✖ test/task-lifecycle-flow.test.js (64.498208ms)
-file:///Users/blank/wangliang/gitcode/DS-Bot/ds-bot/src/host/tools.js:1010
+file://<repo>/ds-bot/src/host/tools.js:1010
       const source = rt.live?.get(id)?.info
             ^
 

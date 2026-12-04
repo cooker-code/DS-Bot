@@ -9,7 +9,7 @@ references: [dsbot-release, dsbot-database]
 
 # 交付结果
 
-0.3.10.55（npm 0.3.10-local.55）已安装到Desktop和Web，两处各208个包内文件与交付包逐字一致。业务候选c978c275729c55aeec5ad6b37104340a7a95479a通过独立只读终审。安装包：/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.55.tgz，1867850字节。
+0.3.10.55（npm 0.3.10-local.55）已安装到Desktop和Web，两处各208个包内文件与交付包逐字一致。业务候选c978c275729c55aeec5ad6b37104340a7a95479a通过独立只读终审。安装包：<repo>/ds-bot/ds-bot-0.3.10-local.55.tgz，1867850字节。
 
 ## 原因与修复
 
@@ -19,7 +19,7 @@ references: [dsbot-release, dsbot-database]
 
 ## 数据与验证
 
-整套5库已通过SQLite只读跨库事务备份：/Users/blank/.dsh/bot/repair-backups/20261203-172246-status-index，各库integrity_check均为ok。原库无写入、无移动、无删除，保留备份也未写入。
+整套5库已通过SQLite只读跨库事务备份：<home>/.dsh/bot/repair-backups/20261203-172246-status-index，各库integrity_check均为ok。原库无写入、无移动、无删除，保留备份也未写入。
 
 修复前用.54读取真实备份可复现同一错误；修复后同一备份完整读入14个Bot、3个群，原卡投影为done/completed/complete。另在可丢弃私有副本完成read→advancePlanLifecycle(target)→write→read，保存与再次加载通过，保留备份未修改。临时副本原路径已移除至废纸篓，没有启动真实DSH/runtime或浏览器。
 

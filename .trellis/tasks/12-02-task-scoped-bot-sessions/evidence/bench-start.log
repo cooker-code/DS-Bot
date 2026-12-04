@@ -1,3 +1,3 @@
 mock: running (pid 14969)
 web: running (pid 15086)
-home: /Users/blank/wangliang/gitcode/DS-Bot/.dsh-test-task-sessions-1202  web: http://127.0.0.1:3147  mock: 8847
+home: <repo>/.dsh-test-task-sessions-1202  web: http://127.0.0.1:3147  mock: 8847

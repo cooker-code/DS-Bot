@@ -1,6 +1,6 @@
 {
   "profile": "web",
-  "installedAt": "/Users/blank/.dsh/profiles/web/node_modules/ds-bot",
+  "installedAt": "<home>/.dsh/profiles/web/node_modules/ds-bot",
   "version": "0.3.10-local.47",
   "checkedFiles": 203,
   "missing": [],

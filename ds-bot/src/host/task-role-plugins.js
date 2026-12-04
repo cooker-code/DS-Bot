@@ -7,7 +7,7 @@ import { P00, BY_ROLE, LEGACY_ROLE_PROMPTS, PREVIOUS_RECEPTION_PROMPT, PREVIOUS_
 import { stageTaskRoleIssues } from './task-role-issues.js'
 import { plannedDevelopmentProducers } from './project-producers.js'
 
-// Product roles share the ordinary DSH Bot runtime; they are not plugins.
+// Product roles share the ordinary Bot runtime in DSH; they are not plugins.
 export const TASK_ROLE_IDS = Object.freeze(['reception', 'coordination', 'development', 'testing', 'git-integration'])
 export const ORDINARY_TASK_ROLE_IDS = Object.freeze(['development', 'testing', 'git-integration'])
 const BUILTINS = Object.freeze({

@@ -4322,7 +4322,7 @@ test('withdrawing final sign-off completes the plan independently of its follow-
   assert.equal(next.status, 'planning')
 })
 
-test('loading a completed primary task closes existing descendants and preserves completion after deleting it', async t => {
+test('loading a completed primary task leaves descendants independent and cancelling preserves their links', async t => {
   const node = { no: 1, ownerId: 'b', title: 'Fix arrow', instructions: 'Update arrow', deliverable: 'Arrow', acceptance: 'Verified', dependsOn: [] }
   const parent = { id: cardA, plans: [{ version: 1, by: 'a', at: 1, nodes: [node] }],
     rounds: [{ ownerId: 'b', result: 'verified', planNode: { version: 1, node: 1, acceptedAt: 2, acceptedBy: 'a', artifact: 'Arrow', inputs: [] } }] }
@@ -4336,7 +4336,7 @@ test('loading a completed primary task closes existing descendants and preserves
   assert.equal(related.status, 'planning')
   assert.equal((await host.call('task-delete', { roomId: 'r1', items: [{ kind: 'project', id: cardA }] })).ok, true)
   const remaining = await read(cardB)
-  assert.equal(remaining.parentTaskId, undefined)
+  assert.equal(remaining.parentTaskId, cardA)
   assert.equal(remaining.status, 'planning')
   assert.deepEqual(remaining.rounds, [])
 })

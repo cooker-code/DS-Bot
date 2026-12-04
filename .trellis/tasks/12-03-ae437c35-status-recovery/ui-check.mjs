@@ -9,7 +9,7 @@ const processes = () => execFileSync('ps', ['-axo', 'pid=,args='], { encoding: '
 const before = processes()
 const login = readFileSync('.dsh-test-recovery1203/web.log', 'utf8').match(/http:\/\/127\.0\.0\.1:3176\/\?token=[^\s]+/)?.[0]
 assert.ok(login, 'isolated test login exists')
-const browser = await chromium.launch({ headless: true, executablePath: '/Users/blank/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell' })
+const browser = await chromium.launch({ headless: true, executablePath: '<home>/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell' })
 let context
 try {
   context = await browser.newContext({ viewport: { width: 1320, height: 980 }, locale: 'zh-CN', reducedMotion: 'reduce' })

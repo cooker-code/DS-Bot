@@ -14,7 +14,7 @@ parent: dsbot-ae437c35-status-recovery-prd
 
 - 四段显示版本：0.3.10.49；npm版本：0.3.10-local.49。
 - 固定代码候选：`558c3387577f69157acf69e7cd2464cd3645ff0e`；独立只读终审通过。后续提交仅追加本交付证据。
-- 安装包：`/Users/blank/wangliang/gitcode/DS-Bot/ds-bot/ds-bot-0.3.10-local.49.tgz`。
+- 安装包：`<repo>/ds-bot/ds-bot-0.3.10-local.49.tgz`。
 - 日用desktop与web均通过DSH公开CLI安装成功，各204个普通包文件与交付包逐字节一致，见[安装核对](installed.json)。
 - 安装时结论：已安装，待用户从Dock重新加载并核验运行生效。2026-12-03用户重启后的加载结果见下文；安装回执本身不能替代加载回执。
 - 主工作区只应用本次补丁及已部署的workingDirectory声明、版本记录；其他已有改动保留，无远端推送或主分支历史改写。

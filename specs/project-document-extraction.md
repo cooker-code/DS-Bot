@@ -11,7 +11,7 @@ references: [dsbot-reading-index, dsbot-specs-index, dsbot-project, dsbot-archit
 
 ## 2026-12-02：英文分类与 AGENTS.md 直属入口
 
-本节执行最新面板抽取合同，替代下方历史记录对现行分类名与入口直属数量的描述。项目绝对路径继续为 /Users/blank/wangliang/gitcode/DS-Bot，唯一导航仍是 [specs/README.md](README.md)（dsbot-specs-index）。本轮复用全部既有身份、模块目标、项目规范及类型说明，没有新建另一套总览、架构、分类或模块。
+本节执行最新面板抽取合同，替代下方历史记录对现行分类名与入口直属数量的描述。项目绝对路径继续为 <repo>，唯一导航仍是 [specs/README.md](README.md)（dsbot-specs-index）。本轮复用全部既有身份、模块目标、项目规范及类型说明，没有新建另一套总览、架构、分类或模块。
 
 ### 实际维护
 
@@ -123,7 +123,7 @@ ThinkRail 面板刷新后应依次显示 AGENTS.md、architecture、standards、
 
 以下保留当时的六类结构、文件数量、检查范围和未核实项，不表示本次仍使用六类结构。
 
-本记录对应用户于 2026-12-01 从 ThinkRail 面板明确发起的项目文档抽取，目标为 `/Users/blank/wangliang/gitcode/DS-Bot`。新读者从[项目阅读目录](index.md)开始；本页保存这次扫描、身份复用、来源、差异和验证范围，不承担系统或模块的长期正文。
+本记录对应用户于 2026-12-01 从 ThinkRail 面板明确发起的项目文档抽取，目标为 `<repo>`。新读者从[项目阅读目录](index.md)开始；本页保存这次扫描、身份复用、来源、差异和验证范围，不承担系统或模块的长期正文。
 
 ## 扫描范围与身份复用
 

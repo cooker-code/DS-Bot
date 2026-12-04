@@ -1,6 +1,6 @@
 {
   "pid": 28684,
-  "directory": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/backups/drawer-validation-3hxonjn0",
-  "database": "/Users/blank/wangliang/gitcode/DS-Bot/scripts/upstream-sync/backups/drawer-validation-3hxonjn0/fixture.sqlite3",
+  "directory": "<repo>/scripts/upstream-sync/backups/drawer-validation-3hxonjn0",
+  "database": "<repo>/scripts/upstream-sync/backups/drawer-validation-3hxonjn0/fixture.sqlite3",
   "url": "http://127.0.0.1:4182/"
 }
