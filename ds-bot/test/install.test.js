@@ -60,6 +60,7 @@ test('apply registers listeners and effects in a fixed order', (t) => {
     'effect ds-bot: identity section',
     'prompt bot-team-rules 640',
     'prompt bot-identity 10300',
+    'prompt task-role-protocol 10310',
     'on agent/pre-step (prepend)',
     'on tools/execute',
     'effect ds-bot: scoped team tools',
@@ -80,6 +81,9 @@ test('apply registers listeners and effects in a fixed order', (t) => {
     'on agent/disposed',
     'on commands/change',
     'effect ds-bot: command shield cleanup',
+    'on agent/pre-step',
+    'effect ds-bot: restore lifecycle outbox',
+    'effect ds-bot: model failure recovery',
     'effect ds-bot: project handoff recovery',
     'on approval/request (prepend)',
     'on agent/inbox/discarded',
@@ -136,10 +140,13 @@ test('apply registers listeners and effects in a fixed order', (t) => {
     'effect ds-bot: dsh update install',
     'on session/event',
     'effect ds-bot: im',
+    'effect ds-bot: project questions',
     'effect ds-bot: api route',
     'route POST /api/bot',
     'effect ds-bot: load state',
     'effect ds-bot: local agents',
+    'effect ds-bot: local operator',
+    'effect ds-bot: recover administrator task transfers',
   ])
 })
 

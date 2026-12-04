@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-platform-files-hooks-and-settings"
+type: "guide"
+title: "挂钩和设置"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 挂钩和设置
 
 挂钩/设置是将平台连接到 Trellis 的入口层。他们决定平台针对哪些事件运行哪些脚本、插件或扩展。

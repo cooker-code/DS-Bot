@@ -1,0 +1,48 @@
+Progress: resolved 0, reused 0, downloaded 1, added 0
+Progress: resolved 9, reused 0, downloaded 1, added 0
+Progress: resolved 10, reused 0, downloaded 1, added 0
+Progress: resolved 11, reused 0, downloaded 1, added 0
+Progress: resolved 26, reused 0, downloaded 1, added 0
+Progress: resolved 35, reused 0, downloaded 1, added 0
+Progress: resolved 39, reused 0, downloaded 1, added 0
+Progress: resolved 46, reused 0, downloaded 1, added 0
+Progress: resolved 47, reused 0, downloaded 1, added 0
+Progress: resolved 48, reused 0, downloaded 1, added 0
+Progress: resolved 54, reused 0, downloaded 1, added 0
+Progress: resolved 56, reused 0, downloaded 1, added 0
+Progress: resolved 57, reused 0, downloaded 1, added 0
+ WARN  Request took 12695ms: https://registry.npmjs.org/deepmerge-ts
+Progress: resolved 58, reused 0, downloaded 1, added 0
+Progress: resolved 59, reused 0, downloaded 1, added 0
+Progress: resolved 63, reused 0, downloaded 1, added 0
+Progress: resolved 65, reused 0, downloaded 1, added 0
+Progress: resolved 66, reused 0, downloaded 1, added 0
+ WARN  Issues with peer dependencies found
+.
+└─┬ ds-bot 0.3.10-local.46
+  ├── ✕ missing peer @deepseek-ai/cordis@"*"
+  ├── ✕ missing peer @deepseek-ai/dsh-llm@"*"
+  ├── ✕ missing peer @deepseek-ai/dsh-web@"*"
+  ├── ✕ missing peer @deepseek-ai/dsh-tools@"*"
+  ├── ✕ missing peer @deepseek-ai/dsh-scope@"*"
+  └─┬ deep-view 0.1.2
+    ├── ✕ missing peer @deepseek-ai/cordis@"*"
+    ├── ✕ missing peer @deepseek-ai/dsh-llm@"*"
+    ├── ✕ missing peer @deepseek-ai/dsh-web@"*"
+    └── ✕ missing peer @deepseek-ai/dsh-tools@"*"
+Peer dependencies that should be installed:
+  @deepseek-ai/cordis@"*"
+  @deepseek-ai/dsh-llm@"*"
+  @deepseek-ai/dsh-scope@"*"
+  @deepseek-ai/dsh-tools@"*"
+  @deepseek-ai/dsh-web@"*"
+
+dependencies:
++ ds-bot file:<repo>/ds-bot/ds-bot-0.3.10-local.46.tgz
+
+Packages: +66
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 66, reused 61, downloaded 2, added 63
+ WARN  Tarball download average speed 8 KiB/s (size 8 KiB) is below 50 KiB/s: https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz (GET)
+Progress: resolved 66, reused 61, downloaded 5, added 66, done
+Done in 24.2s using pnpm v10.24.0

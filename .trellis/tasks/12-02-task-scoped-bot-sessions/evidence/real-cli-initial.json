@@ -1,0 +1,61 @@
+{
+  "mode": "Real signed-in Codex CLI through LocalAgentAdapter/CodexEngine; no DSH web in this probe",
+  "passed": false,
+  "findings": [
+    {
+      "path": "G13-new-task",
+      "passed": true,
+      "sessionA": "task-a-37af36b8-9a9f-4143-8810-f58bf3c5f658",
+      "threadA": "01a23610-e60d-71a3-a8be-935de66e8a19",
+      "sessionB": "task-b-b94c8d0a-6473-457a-971c-a7f626cffaaa",
+      "threadB": "01a23611-09bd-7b23-a3ae-d29e0c3061b5",
+      "actualContextA": {
+        "used": 27716,
+        "size": 475000,
+        "compactions": 0
+      },
+      "actualContextB": {
+        "used": 27685,
+        "size": 475000,
+        "compactions": 0
+      }
+    },
+    {
+      "path": "G13-native-compaction",
+      "passed": true,
+      "compactions": 1,
+      "context": {
+        "used": 28897,
+        "size": 475000,
+        "compactions": 1
+      },
+      "factPreserved": true
+    },
+    {
+      "path": "G13-same-task-successor",
+      "passed": true,
+      "thread": "01a23611-5c04-7272-95e1-c72375dae3ab",
+      "factPreserved": true
+    },
+    {
+      "path": "G16-real-steward",
+      "sample": "unfinished",
+      "expected": "compact",
+      "actual": {
+        "action": "compact",
+        "reason": "Publishing the requirements remains unfinished, so the assistant is still working on the same task."
+      },
+      "passed": true
+    }
+  ],
+  "cleanup": {
+    "childPids": [
+      78351,
+      78514,
+      78710
+    ],
+    "processesExited": true,
+    "workspaceRemoved": true
+  },
+  "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'compact'\n- 'switch'\n"
+}

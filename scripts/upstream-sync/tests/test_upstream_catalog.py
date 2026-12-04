@@ -19,7 +19,7 @@ from upstream_catalog.web import server
 
 class CatalogTests(unittest.TestCase):
     def setUp(self):
-        self.metadata_mock = patch('upstream_catalog.source.github_metadata', side_effect=lambda numbers: {n:{'createdAt':'2026-11-20T01:02:03Z','githubMergedAt':'2026-11-21T04:05:06Z'} for n in numbers})
+        self.metadata_mock = patch('upstream_catalog.source.github_metadata', side_effect=lambda numbers: {n:{'createdAt':'2026-11-20T01:02:03Z','githubMergedAt':'2026-11-21T04:05:06Z','prTitle':f'PR {n}','prBody':''} for n in numbers})
         self.metadata_mock.start();self.addCleanup(self.metadata_mock.stop)
         self.tmp = tempfile.TemporaryDirectory(prefix='ds-upstream-catalog-test-')
         self.root = Path(self.tmp.name)
@@ -68,6 +68,18 @@ class CatalogTests(unittest.TestCase):
                 again=bootstrap_source(empty,self.repo,self.base)
                 self.assertEqual(again['metadata']['githubPRsRead'],0)
                 self.assertEqual(fetch.call_args.args[0],[])
+
+    def test_bootstrap_backfills_pr_body_when_cached_dates_already_exist(self):
+        complete_metadata(self.store,self.repo)
+        original=self.store.detail(1)
+        source=json.loads(original['upstream_json']);source.pop('prTitle');source.pop('prBody')
+        with self.store.db:self.store.db.execute('UPDATE prs SET upstream_json=? WHERE number=1',(json.dumps(source),))
+        result=bootstrap_source(self.store,self.repo,self.base)
+        self.assertEqual(result['metadata']['updatedPRs'],[1])
+        updated=self.store.detail(1)
+        self.assertIn('prBody',json.loads(updated['upstream_json']))
+        self.assertEqual(updated['status'],original['status'])
+        self.assertEqual(updated['weight'],original['weight'])
 
     def test_source_dates_are_persisted_and_not_refreshed_by_decisions(self):
         self.store.preference(2,0,'用户不要',0)
@@ -131,6 +143,7 @@ class CatalogTests(unittest.TestCase):
     def test_filters_sort_pagination_and_sql_input(self):
         self.store.preference(2, 0, '选择', 0)
         self.assertEqual([r['number'] for r in self.store.list({})['rows']], [1, 2])
+        self.assertEqual(self.store.list({'q':None,'sort':'number','direction':'desc'})['total'],2)
         self.assertEqual(self.store.list({'wanted': '0','min':'9'})['rows'][0]['number'], 2)
         self.assertEqual(self.store.list({'q': "' OR 1=1 --"})['total'], 0)
         self.assertEqual(self.store.list({'limit': '1','offset':'1'})['rows'][0]['number'], 2)
@@ -261,6 +274,40 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual([r['number'] for r in self.store.list({'sort':'created'})['rows']],[2,1])
         with self.assertRaises(CatalogError):self.store.list({'sort':'unrecognized'})
 
+    def test_every_pr_column_sorts_both_directions_before_pagination(self):
+        third = dict(self.store.db.execute('SELECT * FROM prs WHERE number=1').fetchone())
+        third['number'] = 3
+        with self.store.db:
+            self.store.db.execute('INSERT INTO prs('+','.join(third)+') VALUES('+','.join('?' for _ in third)+')',list(third.values()))
+            for number,title,status,weight,group,created,merged,synced,updated in [
+                (1,'Alpha','采用',8,'G16','2026-11-22T23:00:00-08:00','2026-11-24T00:00:00Z','2026-11-26T00:00:00Z','2026-11-26'),
+                (2,'beta','暂缓',9,'G01','2026-11-23T06:30:00Z','2026-11-25T00:00:00Z','2026-11-27T00:00:00Z','2026-11-25'),
+                (3,'gamma','需讨论',5,None,None,None,None,'2026-11-24'),
+            ]:
+                source = json.dumps(dict(createdAt=created,githubMergedAt=merged,sourceSyncedAt=synced))
+                self.store.db.execute('UPDATE prs SET title=?,status=?,weight=?,dependency_group=?,upstream_json=?,updated_at=? WHERE number=?',(title,status,weight,group,source,updated,number))
+        self.store.preference(1,1,'需要',0);self.store.preference(2,0,'不需要',0)
+        expected = {
+            'number':([1,2,3],[3,2,1]),'title':([1,2,3],[3,2,1]),
+            'status':([1,3,2],[2,3,1]),'wanted':([1,2,3],[3,2,1]),
+            'weight':([3,1,2],[2,1,3]),'group':([2,1,3],[1,2,3]),
+            'created':([2,1,3],[1,2,3]),'merged':([1,2,3],[2,1,3]),
+            'synced':([1,2,3],[2,1,3]),'time':([3,2,1],[1,2,3]),
+        }
+        before = self.store.detail(2)
+        for column,orders in expected.items():
+            for direction,numbers in zip(('asc','desc'),orders):
+                with self.subTest(column=column,direction=direction):
+                    args = dict(sort=column,direction=direction)
+                    self.assertEqual([r['number'] for r in self.store.list(args)['rows']],numbers)
+                    self.assertEqual(self.store.list({**args,'limit':'1','offset':'1'})['rows'][0]['number'],numbers[1])
+        self.assertEqual(self.store.list({'wanted':'0','sort':'number','direction':'desc'})['rows'][0]['number'],2)
+        self.assertEqual(self.store.detail(2),before)
+        with self.store.db:self.store.db.execute("UPDATE prs SET purpose='' WHERE number=3")
+        for direction in ('asc','desc'):
+            self.assertEqual(self.store.list({'sort':'weight','direction':direction})['rows'][-1]['number'],3)
+        with self.assertRaises(CatalogError):self.store.list({'sort':'number','direction':'desc; DROP TABLE prs'})
+
     def test_remote_observation_does_not_advance_reviewed_coverage(self):
         self.assertIsNone(coverage(self.store,self.repo)['unseenPRs'])
         (self.repo/'next.js').write_text('next')
@@ -368,6 +415,13 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(filtered['total'],1)
             self.assertEqual(filtered['rows'][0]['dependency_group'],'G16')
             self.assertEqual(json.loads(call('/api/prs?status='+urllib.parse.quote('暂缓'))[1])['total'],1)
+            for endpoint in ('prs','community'):
+                sort = 'number' if endpoint == 'prs' else 'title'
+                data = json.loads(call(f'/api/{endpoint}?sort={sort}&direction=desc&limit=1')[1])
+                self.assertEqual(data['total'],2)
+                self.assertEqual(len(data['rows']),1)
+                with self.assertRaises(urllib.error.HTTPError) as error:call(f'/api/{endpoint}?sort={sort}&direction=invalid')
+                self.assertEqual(error.exception.code,400);error.exception.close()
             with self.assertRaises(urllib.error.HTTPError) as error:call('/api/preference',{'number':2,'wanted':0,'revision':0})
             self.assertEqual(error.exception.code,403);error.exception.close()
             response = json.loads(call('/api/preference',{'number':2,'wanted':0,'revision':0},origin)[1])

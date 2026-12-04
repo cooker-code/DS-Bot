@@ -91,6 +91,71 @@ async function setup({ state = team(), secret, beforeLoad } = {}) {
   }
 }
 
+test('existing-text-only saves cannot create or change other capability kinds', async t => {
+  const initial = team()
+  initial.capabilities = { items: {
+    guide: { name: 'guide', kind: 'skill', description: 'Old guide', content: 'Old text', createdBy: 'worker', createdAt: 7 },
+    server: mcp('server'),
+    pack: { name: 'pack', kind: 'pack', items: [] },
+    folder: { name: 'folder', kind: 'skill', folderId: 'imported', content: 'Folder entry' },
+  } }
+  const env = await setup({ state: initial })
+  t.after(() => env.dispose())
+  const saved = structuredClone(env.rt.state.capabilities.items)
+  for (const [name, kind] of [['missing', 'skill'], ['server', 'skill'], ['pack', 'skill'], ['folder', 'skill'], ['guide', 'mcp']]) {
+    const result = await env.rt.channelCall('capability-save', { name, kind, description: 'New', content: 'New text', existingTextOnly: true })
+    assert.equal(result.ok, false, name + ':' + kind)
+    assert.deepEqual(env.rt.state.capabilities.items, saved)
+  }
+  env.rt.state.bots.worker.capabilities = ['guide']
+  const updated = await env.rt.channelCall('capability-save', { name: 'guide', kind: 'skill', description: ' New guide ', content: '\n中文正文\n', existingTextOnly: true })
+  assert.equal(updated.ok, true)
+  assert.equal(updated.value.content, '中文正文')
+  assert.equal(updated.value.description, 'New guide')
+  assert.equal(updated.value.createdBy, 'worker')
+  assert.equal(updated.value.createdAt, 7)
+  assert.deepEqual(env.rt.state.bots.worker.capabilities, ['guide'])
+  assert.equal(savedTeam(env.home).capabilities.items.guide.content, '中文正文')
+})
+
+test('failed skill persistence restores memory, disk and the previous revision', async t => {
+  const env = await setup()
+  t.after(() => env.dispose())
+  const payload = { name: 'guide', kind: 'skill', description: 'Old', content: 'Old text' }
+  await env.rt.capabilitySave(payload, { ui: true })
+  const before = structuredClone(env.rt.state.capabilities.items.guide)
+  const revision = env.rt.state.revision
+  const mock = t.mock.method(env.rt.teamStorage, 'write', async () => { throw new Error('synthetic disk failure') })
+  await assert.rejects(env.rt.capabilitySave({ ...payload, content: 'New text', existingTextOnly: true }, { ui: true }), /synthetic disk failure/)
+  assert.deepEqual(env.rt.state.capabilities.items.guide, before)
+  assert.deepEqual(savedTeam(env.home).capabilities.items.guide, before)
+  assert.equal(env.rt.state.revision, revision)
+  mock.mock.restore()
+  await env.rt.save({ required: true })
+  assert.deepEqual(savedTeam(env.home).capabilities.items.guide, before)
+})
+
+test('losing ownership between the skill write check and save cannot report success', async t => {
+  const env = await setup()
+  t.after(() => env.dispose())
+  const payload = { name: 'guide', kind: 'skill', description: 'Old', content: 'Old text' }
+  await env.rt.capabilitySave(payload, { ui: true })
+  const before = structuredClone(env.rt.state.capabilities.items.guide)
+  const save = env.rt.save
+  env.rt.save = options => {
+    const lock = join(env.home, 'state.lock')
+    const other = JSON.parse(readFileSync(lock, 'utf8'))
+    other.pid = process.ppid
+    other.token = 'other-test-writer'
+    writeFileSync(lock, JSON.stringify(other))
+    return save(options)
+  }
+  await assert.rejects(env.rt.capabilitySave({ ...payload, content: 'New text', existingTextOnly: true }, { ui: true }), /cannot save|lost the state lock/)
+  env.rt.save = save
+  assert.deepEqual(env.rt.state.capabilities.items.guide, before)
+  assert.deepEqual(savedTeam(env.home).capabilities.items.guide, before)
+})
+
 test('capability names use the MCP and skill validator intersection', () => {
   assert.equal(validateCapabilityName('a'), 'a')
   assert.equal(validateCapabilityName('web-search-1'), 'web-search-1')

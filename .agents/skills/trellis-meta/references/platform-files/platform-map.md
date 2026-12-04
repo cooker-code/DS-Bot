@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-platform-files-platform-map"
+type: "guide"
+title: "平台文件图"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 平台文件图
 
 此页面按平台列出了用户项目中常见的 Trellis 文件位置。实际项目中是否存在平台目录取决于用户运行的是哪个`trellis init --<platform>` commands。

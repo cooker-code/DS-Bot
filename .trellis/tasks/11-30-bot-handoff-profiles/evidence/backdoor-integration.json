@@ -1,0 +1,7 @@
+{
+  "isolatedBackdoorIntegration": "passed",
+  "runtimeAndDiskBodyMatch": true,
+  "creationMetadataAndBindingsPreserved": true,
+  "kindOverrideAndCreationRefused": true,
+  "probeDeletedAndGrantRevoked": true
+}

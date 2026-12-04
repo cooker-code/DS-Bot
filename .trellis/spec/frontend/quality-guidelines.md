@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-frontend-quality-guidelines"
+type: "trellis-spec"
+title: "质量指南"
+status: "draft"
+parent: "trellis-spec-frontend"
+---
 # 质量指南
 
 > Frontend 开发的代码质量标准。

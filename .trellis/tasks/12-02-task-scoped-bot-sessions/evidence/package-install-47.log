@@ -1,0 +1,26 @@
+dsh: initialized profile web at /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/dsbot-package47-FYCBwt/profiles/web
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 9, reused 1, downloaded 0, added 0
+Progress: resolved 10, reused 1, downloaded 0, added 0
+Progress: resolved 11, reused 1, downloaded 0, added 0
+Progress: resolved 25, reused 1, downloaded 0, added 0
+Progress: resolved 27, reused 1, downloaded 0, added 0
+Progress: resolved 28, reused 1, downloaded 0, added 0
+Progress: resolved 30, reused 1, downloaded 0, added 0
+Progress: resolved 37, reused 1, downloaded 0, added 0
+Progress: resolved 43, reused 1, downloaded 0, added 0
+Progress: resolved 51, reused 1, downloaded 0, added 0
+Progress: resolved 64, reused 1, downloaded 0, added 0
+[WARN] Issues with peer dependencies found. Run "pnpm peers check" to list them.
+Packages: +66
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: <home>/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 66, reused 63, downloaded 0, added 63
+Progress: resolved 66, reused 63, downloaded 3, added 66, done
+
+dependencies:
++ ds-bot 0.3.10-local.47
+
+Done in 18.6s using pnpm v11.28.5

@@ -1,0 +1,21 @@
+test_all_community_columns_have_bidirectional_sorting (test_community_designs.CommunityTests.test_all_community_columns_have_bidirectional_sorting) ... ok
+test_cached_pr_keys_without_matching_capture_marker_are_unverified (test_community_designs.CommunityTests.test_cached_pr_keys_without_matching_capture_marker_are_unverified) ... ok
+test_capture_all_sources_before_analysis_and_preserve_choices (test_community_designs.CommunityTests.test_capture_all_sources_before_analysis_and_preserve_choices) ... ok
+test_community_sort_covers_more_than_one_page_and_keeps_ties_stable (test_community_designs.CommunityTests.test_community_sort_covers_more_than_one_page_and_keeps_ties_stable) ... ok
+test_design_failure_rolls_back_pr_source_and_document (test_community_designs.CommunityTests.test_design_failure_rolls_back_pr_source_and_document) ... ok
+test_design_versions_repeat_and_local_decisions_remain_separate (test_community_designs.CommunityTests.test_design_versions_repeat_and_local_decisions_remain_separate) ... ok
+test_direct_design_commit_waits_for_both_reviews (test_community_designs.CommunityTests.test_direct_design_commit_waits_for_both_reviews) ... ok
+test_failed_schema_upgrade_rolls_back_without_changing_v1_data (test_community_designs.CommunityTests.test_failed_schema_upgrade_rolls_back_without_changing_v1_data) ... ok
+test_historical_hydration_is_repeatable (test_community_designs.CommunityTests.test_historical_hydration_is_repeatable) ... ok
+test_incremental_checkpoint_waits_for_pr_and_design_explanations (test_community_designs.CommunityTests.test_incremental_checkpoint_waits_for_pr_and_design_explanations) ... ok
+test_index_is_not_a_feature_and_doc_only_change_is_not_adoption (test_community_designs.CommunityTests.test_index_is_not_a_feature_and_doc_only_change_is_not_adoption) ... ok
+test_legacy_cached_dates_do_not_prevent_pr_body_backfill (test_community_designs.CommunityTests.test_legacy_cached_dates_do_not_prevent_pr_body_backfill) ... ok
+test_no_new_commits_still_repairs_legacy_pr_body_before_capture (test_community_designs.CommunityTests.test_no_new_commits_still_repairs_legacy_pr_body_before_capture) ... ok
+test_rename_delete_and_source_changes_preserve_identity (test_community_designs.CommunityTests.test_rename_delete_and_source_changes_preserve_identity) ... ok
+test_schema_v1_upgrade_preserves_existing_rows_and_choices (test_community_designs.CommunityTests.test_schema_v1_upgrade_preserves_existing_rows_and_choices) ... ok
+test_unchanged_blob_rename_keeps_every_fixed_source_link_valid (test_community_designs.CommunityTests.test_unchanged_blob_rename_keeps_every_fixed_source_link_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 9.775s
+
+OK

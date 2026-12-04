@@ -4,6 +4,11 @@ description: |
   Trellis Channel 运行时的代码实现专家。理解 Spec 与 Task 产物后实现功能，不允许提交 Git。
 provider: claude
 labels: [trellis, implement]
+id: "dsbot-source-trellis-agents-implement"
+type: "guide"
+title: "Implement Agent（Channel 运行时）"
+status: "draft"
+parent: "dsbot-docs-standards"
 ---
 
 # Implement Agent（Channel 运行时）

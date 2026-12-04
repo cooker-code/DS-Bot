@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "entry": "prototype/intake-status.svg",
+  "preview": "prototype/intake-status.png",
+  "status": "approved",
+  "assets": [
+    "prototype/brief.md"
+  ],
+  "artifact_digest": "sha256:65d77becd0a9761d034e1dae051151e1eaa61bb70a054e66c001d283310264be",
+  "approved_digest": "sha256:65d77becd0a9761d034e1dae051151e1eaa61bb70a054e66c001d283310264be",
+  "approval_evidence": "2026-12-03 用户在最终说明及状态原型展示后明确答复：将刚才的解释和图，补充prd中。批准执行。"
+}

@@ -11,7 +11,7 @@
 // Git). They hold markers that must not appear in this repository and must not be named in it
 // either, such as a maintainer's machine or account names.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const MUST = 'must fix'
@@ -27,6 +27,10 @@ const NOT_PUBLIC = /(^|[\s(`'"]|\.\.\/)(spec|research|backup|shots|attachments|w
 // Migration code and its tests must name the legacy ids (old package name, old theme and
 // color keys) to move saved data over; there, and on lines that say "legacy" (旧版), old names stay.
 const LEGACY_FILES = /(^|\/)(src\/client\/storage\.js|src\/legacy\.mjs|test\/legacy[\w-]*\.test\.(?:js|mjs))$/
+// Historical test/scan output and upstream assessments quote earlier names. Keep
+// those findings visible without treating a quotation as the current product name.
+const HISTORY_FILES = /^(?:\.trellis\/tasks\/[^/]+\/evidence(?:-[^/]+)?\/.*\.(?:log|json)|scripts\/upstream-sync\/reviews\/.*\.json)$/
+const FORMER_NAME_RULES = new Set(['old-package-name', 'old-project-name', 'retired-product-name'])
 
 const extra = extraPatterns()
 
@@ -95,6 +99,7 @@ for (const file of files) {
   if (file === SELF) continue
   const data = readFileSync(join(root, file))
   if (data.includes(0)) continue
+  const publicBodies = publicPrBodies(file, data)
   const lines = data.toString('utf8').split('\n')
   lines.forEach((line, index) => {
     for (const rule of TEXT_RULES) {
@@ -107,8 +112,19 @@ for (const file of files) {
       rule.re.lastIndex = 0
       for (const match of line.matchAll(rule.re)) {
         if (rule.secret && PLACEHOLDER.test(match[0])) continue
+        let level = rule.level
+        if (FORMER_NAME_RULES.has(rule.id) && HISTORY_FILES.test(file)) level = KEEP
+        if (rule.id === 'personal-email' && quotedPublicPrBody(line, publicBodies)) level = KEEP
+        if (rule.id === 'not-public-path-in-docs') {
+          // Documentation may describe an explicitly local output directory.
+          // Clickable local-only links still fail; tracked Trellis research links
+          // resolve inside their task and are legitimate public documentation.
+          const link = [...line.matchAll(/\[[^\]]*\]\(([^\s)]+)\)/g)]
+            .find(item => match.index >= item.index && match.index < item.index + item[0].length)
+          if (!link || trackedTaskLink(file, link[1])) level = KEEP
+        }
         const shown = rule.secret ? `${match[0].slice(0, 6)}… (${match[0].length} chars)` : snippet(line, match.index, match[0].length)
-        add(rule.level, rule.id, file, index + 1, shown, rule.summary)
+        add(level, rule.id, file, index + 1, shown, rule.summary)
       }
     }
   })
@@ -134,6 +150,27 @@ for (const name of ['README.md', 'README.zh.md', 'CONTRIBUTING.md', 'CHANGELOG.m
 }
 
 report()
+
+function trackedTaskLink(file, href) {
+  const target = resolve(dirname(join(root, file)), href.split('#')[0])
+  const path = relative(resolve(root), target).split('\\').join('/')
+  return /^\.trellis\/tasks\/[^/]+\//.test(path) && existsSync(target) && statSync(target).isFile()
+}
+
+function publicPrBodies(file, data) {
+  if (!/^scripts\/upstream-sync\/reviews\/.*\/pr-sources\.json$/.test(file)) return new Set()
+  try {
+    const rows = JSON.parse(data.toString('utf8'))
+    return new Set(Array.isArray(rows) ? rows.filter(row => /^https:\/\/github\.com\/(?:Fei-Craft|Fei2411)\/DS-Bot\/pull\/\d+$/.test(row.url))
+      .map(row => row.source?.prBody).filter(body => typeof body === 'string') : [])
+  } catch { return new Set() }
+}
+
+function quotedPublicPrBody(line, bodies) {
+  const value = /^\s*"prBody":\s*("(?:[^"\\]|\\.)*")\s*,?\s*$/.exec(line)
+  if (!value) return false
+  try { return bodies.has(JSON.parse(value[1])) } catch { return false }
+}
 
 function extraPatterns() {
   const local = join(dirname(fileURLToPath(import.meta.url)), '..', '.scan-extra')

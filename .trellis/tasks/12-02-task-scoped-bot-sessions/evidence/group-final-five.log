@@ -1,0 +1,242 @@
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Each dependency must name a distinct earlier node in this plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:158:82
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:992:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:351:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:448:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:501:23
+[ds-bot] ds-bot: state write failed: Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:410:38)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1019:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:410:38)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1019:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: That round already has a different approved artifact.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:432:46)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1041:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s3 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1090:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Approve a submitted round of this node in the current plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:429:127)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1041:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Read the current plan version before dispatch.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:402:44)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1019:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Dispatch requires all direct predecessor artifacts to be approved and the context gap to be resolved.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at dispatchNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:410:38)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1019:25)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✔ a picture intake releases two independent node rounds only after approval of their shared input (3789.654042ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:351:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/team-storage/split.js:448:14)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:501:23
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Nodes 1 and 2 have overlapping write paths. Add a dependency or divide the files.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at checkParallelScopes (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:109:68)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:235:3)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:992:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Use the same task worktree and branch for every Git step.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:234:11)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:992:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Supply workspaceReason to explain this Git workspace choice to the user.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:227:78)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:992:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: This group requires workspaceMode=worktree for new Git plans.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:226:67)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:992:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+✖ the Main Bot prepares Git assignments and reserves disjoint files across cards (6002.870875ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gc needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The original execution or candidate folder changed. Inspect the worktrees again.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at Object.validate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:179:139)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:236:16)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:954:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Inspect the stopped execution and current worktrees before recovery.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:238:76)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:954:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Inspect the stopped execution and current worktrees before recovery.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:238:76)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:954:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Verify the artifact commit and the target repository before recovery.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:252:11)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:954:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: This round already has a different recovery decision.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at recoverNode (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-recovery.js:233:187)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:954:21)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Only the owner in the dispatched execution can confirm or submit it.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1090:144)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: state write failed: Approve a submitted round of this node in the current plan.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at approveRound (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:429:127)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:1041:16)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+✔ interrupted picture task hands its checkpoint to one successor; a delayed receipt stays with the retired round (1081.976958ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot d, Session gd: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Keep feature validation on the feature branch. Plan an independent read-only test and arrange integration separately.
+at taskInputError (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:2:24)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:182:37
+at Array.map (<anonymous>)
+at savePlan (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-plan.js:153:28)
+at changeProject (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:992:7)
+at Object.mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/project-tasks.js:751:18)
+at mutate (file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/task-action-contracts.js:58:28)
+at file://~/wangliang/gitcode/DS-Bot/ds-bot/src/host/store.js:496:28
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✖ a delegated feature candidate returns with feedback then integrates the retested commit into dev (816.522417ms)
+[ds-bot] ds-bot: group r1, Bot a, Session ga: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot b, Session gb: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot c, Session gc: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: group r1, Bot d, Session gd: workspace association left as recorded: DSH cannot read stored session headers
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s1 needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gb needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: s2 needs the team tools but its Agent cannot register them yet
+✖ editing an active project card wakes its coordinator and reclaims the stopped writer in the revised plan (633.131375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12533.04325
+
+✖ failing tests:
+
+test at test/group-work.test.js:3895:1
+✖ the Main Bot prepares Git assignments and reserves disjoint files across cards (6002.870875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:3994:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /assigned repository and branch/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/group-work.test.js:4505:1
+✖ a delegated feature candidate returns with feedback then integrates the retested commit into dev (816.522417ms)
+  TypeError: Cannot read properties of undefined (reading 'content')
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:118:56)
+      at dispatch (file://<repo>/ds-bot/test/group-work.test.js:4544:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4551:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/group-work.test.js:4632:1
+✖ editing an active project card wakes its coordinator and reclaims the stopped writer in the revised plan (633.131375ms)
+  TypeError: Cannot read properties of undefined (reading 'content')
+      at Object.begin (file://<repo>/ds-bot/test/group-work.test.js:118:56)
+      at dispatch (file://<repo>/ds-bot/test/group-work.test.js:4670:10)
+      at async TestContext.<anonymous> (file://<repo>/ds-bot/test/group-work.test.js:4675:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

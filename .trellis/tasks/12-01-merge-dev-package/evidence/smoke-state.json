@@ -1,0 +1,18 @@
+{
+  "name": "merge-dev-1201",
+  "webPort": 59251,
+  "mockPort": 59252,
+  "results": {
+    "lifecycle-test": 0,
+    "lifecycle-na": 1,
+    "general": -15
+  },
+  "startExit": 0,
+  "stopExit": 0,
+  "ownedPids": [
+    41298,
+    41308
+  ],
+  "alivePids": [],
+  "openPorts": []
+}

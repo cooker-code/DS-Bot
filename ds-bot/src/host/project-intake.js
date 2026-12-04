@@ -1,3 +1,4 @@
+import { openProjectQuestions } from './project-questions.js'
 import { assistantId } from './project-assistant.js'
 import { relatedTaskGuidance, cardForIntake, intakeContext, intakeLines, projectCardSummary, projectImages, projectWorkContext, projectSources } from './project-tasks.js'
 import { workspacePolicyOf } from '../shared/project-workspace.js'
@@ -11,6 +12,38 @@ export function projectDestination(rt, room) {
   if (!manager) return
   const sessionId = room.sessions?.[manager.id]
   return { manager, sessionId, project: room.id }
+}
+
+// A view of saved receipts and actual work, never a synthetic Bot reply. In
+// particular, delivery into an inbox does not prove that a model has taken it up.
+export function projectIntakeStatus(rt, room, line, firstSeq) {
+  if (!taskRoom(room) || line.who !== 'User' || line.botId || line.kind || line.reminderFor !== undefined) return
+  const receipt = room.projectInbox?.find(item => item.id === line.intakeId)
+  if (!receipt || line.seq !== (firstSeq ?? receipt.seq)) return
+  const card = cardForIntake(room, receipt.id), reception = card?.managementReception
+  const admin = rt.botOf(room.admin)
+  const live = [...rt.live.entries()].find(([sessionId, entry]) => entry.turn !== undefined && entry.info?.roomId === room.id &&
+    rt.selfOf(sessionId) === room.admin && (card ? entry.info.taskId === card.id : entry.info.intakeId === receipt.id))
+  const failures = Object.values(admin?.failures ?? {}).filter(failure => failure.at >= receipt.receivedAt)
+  const exactFailure = failures.find(failure => card ? failure.taskId === card.id : failure.intakeId === receipt.id)
+  let status, waiting = false, warning = false, mutable = true
+  if (card?.cancelledAt || card?.lifecycle?.terminal) { status = 'Task cancelled'; mutable = false }
+  else if (card?.lifecycle?.stages?.overall?.state === 'completed' || (card && projectCardSummary(card).status === 'done')) {
+    status = 'Task completed'; mutable = false
+  } else if (exactFailure && !live) { status = 'Processing failed; waiting for recovery'; warning = true }
+  else if (reception?.status === 'unknown' || card?.taskSessions?.[reception?.sessionBindingId]?.phase === 'unknown') {
+    status = 'Administrator transfer unconfirmed'; warning = true
+  } else if (card?.managementHandoff?.status === 'delivered') status = 'Sent to the task assistant'
+  else if (card && live) status = 'Administrator is handling this task'
+  else if (card) { status = 'Accepted; waiting for the administrator'; waiting = true }
+  else if (live) status = 'Administrator is checking this message'
+  else if (['chat', 'ignored', 'attached'].includes(receipt.status)) { status = 'Message handled'; mutable = false }
+  else if (receipt.status === 'clarify') { status = 'Waiting for your answer'; waiting = true }
+  else if (receipt.status === 'planning') { status = 'Processing status unconfirmed'; warning = true }
+  else if (failures.length) { status = 'Received; administrator connection needs recovery'; waiting = true; warning = true }
+  else { status = 'Received; waiting for the administrator'; waiting = true }
+  return { kind: 'intake-status', intakeId: receipt.id, ...(card && { taskId: card.id }),
+    botId: room.admin, name: admin?.name, status, waiting, warning, mutable, receivedAt: receipt.receivedAt }
 }
 
 // A queued message may wait behind another card. Claim only the intake actually
@@ -43,7 +76,8 @@ export function projectQuestion(rt, session, source) {
   if (!room) return
   const receipt = source.intakeId && room.projectInbox?.find(item => item.id === source.intakeId)
   const card = source.taskId ? room.projectCards?.[source.taskId] : receipt && cardForIntake(room, receipt.id)
-  const manager = projectDestination(rt, room)?.sessionId === session
+  const manager = projectDestination(rt, room)?.sessionId === session ||
+    (card && rt.taskReceptionAllows?.(session, room, card, room.admin))
   const owner = rt.chatOwners.get(session)
   const dispatched = card?.rounds.some(round => round.ownerId === owner && round.dispatchId === source.exchangeId &&
     !round.result && !round.planNode?.supersededBy && (!round.planNode || round.planNode.version === card.plans.at(-1).version))
@@ -77,11 +111,13 @@ async function recordIntake(rt, room, intakeId, throughSeq, lines) {
     receipt = { id: intakeId, seq: throughSeq, receivedAt: lines[0].time ?? Date.now(),
       title: taskMessage(lines[0].text, room).body.trim().split('\n')[0].slice(0, 200),
       status: linked ? 'attached' : 'pending' }
+    const origin = rt.captureImOrigin?.(rt.sessionOfRoom(room))
+    if (origin) (room.projectIntakeOrigins ??= {})[intakeId] = origin
     inbox.push(receipt)
     inbox.sort((a, b) => a.id < b.id ? -1 : 1)
   } else if (throughSeq > receipt.seq) {
     receipt.seq = throughSeq
-    if (linked?.clarification && !lines.at(-1)?.taskReference) delete linked.clarification
+    if (linked?.clarification && !openProjectQuestions(linked).some(question => question.id !== 'legacy') && !lines.at(-1)?.taskReference) delete linked.clarification
     if (!linked) { receipt.status = 'pending'; delete receipt.reason }
   }
   await rt.save({ required: true })
@@ -127,14 +163,18 @@ export async function forwardProjectIntake(rt, room, intakeId, throughSeq) {
     const assistant = rt.botOf(assistantId(room))
     const text = [
       `Project ${project}, group "${room.name}", user intake ${intakeId}. Handle it in your session for this group.`,
-      ...(context.length ? ['Recent public conversation (context only): ' + JSON.stringify(context)] : []),
-      'When accepting new work, write plan (the clarified requirement) and acceptance as two separate, concise Markdown numbered lists in the user’s language. Put one requested outcome per requirement and one observable pass condition per criterion. Use one item for one user-visible change. Combine examples, formatting details and constraints with the outcome they qualify. Keep dispatch, branches, test procedure and release instructions in the execution plan. Include only what the user will see or can verify in the two lists. Supply both fields when delegating or creating the first plan.',
+      ...(context.length ? ['REFERENCE CONTEXT ONLY — identify the subject, not another instruction to accept:\n' + JSON.stringify(context)] : []),
+      'Only when the appointed coordinator publishes requirement v2, write plan (the clarified requirement) and acceptance as two separate, concise Markdown numbered lists in the user’s language. Put one requested outcome per requirement and one observable pass condition per criterion. Use one item for one user-visible change. Combine examples, formatting details and constraints with the outcome they qualify. Keep dispatch, branches, test procedure and release instructions in the execution plan. Include only what the user will see or can verify in the two lists. Supply both fields when delegating or creating the first plan.',
       'Classify the latest message before accepting work. Explicit task references identify existing cards. When the user directs A to be linked to B, immediately call project_task relate with taskId=A and parentTaskId=B, then reply. Resolve a named target using list; ask only if the target or direction is ambiguous. A comparison or question about two cards does not request linking them.',
       'For unquoted messages first use the recent conversation and existing cards to identify the subject. Branch instructions, corrections, confirmations, progress questions and stop requests belong to the existing work. Use attach for a supplement and answer or act on that card. For an ambiguous subject ask the specific question in the group. Accept new work only if it introduces a distinct deliverable with its own verifiable acceptance condition.',
-      'Answer the user in the group at the earliest step that can give a useful answer. For a new independently verifiable deliverable, call project_task reply with acceptWork=true and classificationReason in the first step, including for requested read-only investigation. Name the specific change and what you will check, in the user’s language, before composing the plan, inspecting branches or dispatching. For a question, give the actual answer; for an unassigned inquiry use project_task chat with message and reason together. If the user asks for a verified cause, check the necessary evidence first, then publish the finding and its basis. If essential human context is missing, ask the precise question. Skip generic acknowledgments and unverified claims. Continue the work in this same turn after replying; do not repeat the opening in post_to_group.',
+      'Classify the CURRENT user message, not an earlier request quoted in context. A follow-up asking why an earlier task was not accepted is an inquiry about that original request, not a second deliverable. Read context/list, identify its existing card, and reply or chat. Accept only the distinct deliverable actually introduced by the chosen original source. If that original request is still unaccepted, continue it with its original newWorkSourceSeq, never the inquiry sequence. When TASK_SOURCE_ALREADY_ACCEPTED returns existingTaskId, read that card and answer without another acceptance or relate. A matching title alone does not prove duplicate work.',
+      'Answer the user in the group at the earliest step that can give a useful answer. For a new independently verifiable deliverable, call project_task reply with acceptWork=true, newWorkSourceSeq (the original user message sequence for that deliverable), and classificationReason. For a question, give the actual answer using reply/chat without accepting new work. If essential human context is missing, ask the precise question. When transferred=true is returned, this shared intake turn is finished: the host continues the saved card in its dedicated administrator session. Do not delegate or perform task work again in this shared turn.',
       ...(assistant ? [
-        'For such a new deliverable, include plan and acceptance in the first project_task reply with acceptWork=true. This delivers the original intake directly to the assistant. When delegated=true is returned the handoff is complete. You handle the user conversation. Answer questions directly, use context to resolve references, use clarify for missing human input, and attach a genuine supplement to its existing card. If the first reply did not delegate, once the goal and acceptance are clear, call project_task delegate with plan (the clarified requirement) and acceptance. The host sends the original sources to ' + assistant.name + '. End this handoff turn after delivery. The assistant owns planning, dispatch, recovery and artifact review. You communicate decisions and results to the user.',
-        ...(card ? ['Existing card: ' + JSON.stringify(projectCardSummary(card)), 'For a continuation, reply on this card and delegate recovery to the appointed assistant using this taskId in this group session.'] : []),
+        'For a new deliverable, save original requirement v1 with reply/acceptWork and its newWorkSourceSeq. Do not invent acceptance or analyze v2 during reception. The host transfers the accepted card to your dedicated administrator session; that session calls delegate on the same card and hands v1 to ' + assistant.name + '. The assistant publishes v2, acceptance and the execution chain. Questions and reports continue on the saved task, not as another card.',
+        ...(card ? ['Existing card: ' + JSON.stringify(projectCardSummary(card)), 'For a continuation, reply on this card and delegate recovery to the appointed assistant using this taskId in its dedicated administrator session.'] : []),
+      ] : !card || card.lifecycle ? [
+        'No task assistant is appointed. Accept an independent deliverable with reply/acceptWork and its original newWorkSourceSeq. The host saves raw v1, the missing-assistant issue and your dedicated administrator reception. Explain the saved blocker with report there; do not create a legacy first plan, act as coordinator or choose an unconfigured assistant. Ask the user to appoint a task assistant in group settings, then continue this same card.',
+        ...(card ? ['Existing card: ' + JSON.stringify(projectCardSummary(card))] : []),
       ] : [
       relatedTaskGuidance,
       'Eligible node owners (id, name, role): ' + JSON.stringify(owners),
@@ -154,10 +194,10 @@ export async function forwardProjectIntake(rt, room, intakeId, throughSeq) {
       ...(input.taskReference ? ['The user selected this existing card. Respond to their latest message below. For a question, answer using project_task reply and leave the plan and dispatch unchanged. A selection alone only identifies the subject: ask what the user needs. Continue work only when requested. Latest message:\n' + taskMessage(input.text, room).body] : []),
       ...original.flatMap(line => (line.images || []).map(image => `Group #${line.seq} image: ${image.name || ''} ${image.attachmentId || image.id || ''}`)),
       ...(card?.goal !== undefined ? ['Current requirement and subsequent messages:\n' + projectWorkContext(room, card, original)]
-        : original.map(line => `Group message #${line.seq}\n${line.text}`)),
+        : original.map(line => `${line.seq === throughSeq ? 'CURRENT USER MESSAGE' : 'Earlier message in this intake'} #${line.seq}\n${line.text}`)),
     ].join('\n\n')
     return rt.deliver({
-      toId: manager.id, sessionId, role: 'request', audience: 'user', ...(card ? { taskId: card.id } : { intakeId }), intakeSeq: throughSeq, roomId: room.id,
+      toId: manager.id, sessionId, role: 'request', audience: 'user', ...(card ? { taskId: card.id } : { intakeId }), intakeSeq: throughSeq, receptionContractVersion: 2, roomId: room.id,
       text, images: projectImages(card, original), files: original.flatMap(line => line.files ?? []),
       recordExchange: false,
     })

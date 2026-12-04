@@ -1,0 +1,12 @@
+{
+  "desktop": {
+    "version": "0.3.10-local.49",
+    "filesMatched": 204,
+    "runtimeLoaded": "not_verified"
+  },
+  "web": {
+    "version": "0.3.10-local.49",
+    "filesMatched": 204,
+    "runtimeLoaded": "not_verified"
+  }
+}

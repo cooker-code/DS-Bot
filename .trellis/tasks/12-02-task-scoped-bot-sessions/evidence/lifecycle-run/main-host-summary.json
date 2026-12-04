@@ -1,0 +1,23 @@
+{
+  "mode": "Real isolated DSH rc.5 host with scripted model",
+  "passed": true,
+  "home": "<repo>/.dsh-test-task-main-1796207348745",
+  "ports": [
+    59010,
+    59011
+  ],
+  "checks": [
+    {
+      "label": "lifecycle-host",
+      "passed": true
+    }
+  ],
+  "cleanup": {
+    "pids": [
+      17411,
+      17196
+    ],
+    "processesExited": true,
+    "benchRemoved": true
+  }
+}

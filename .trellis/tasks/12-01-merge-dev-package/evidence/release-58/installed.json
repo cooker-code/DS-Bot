@@ -1,0 +1,20 @@
+[
+  {
+    "profile": "desktop",
+    "version": "0.3.10-local.58",
+    "files": 209,
+    "mismatches": [],
+    "runtimeReload": "not requested; user restarts from Dock",
+    "sourceCommit": "7ec02bc72087cf0d3aeaddc00466942646b71a89",
+    "sourceMismatches": []
+  },
+  {
+    "profile": "web",
+    "version": "0.3.10-local.58",
+    "files": 209,
+    "mismatches": [],
+    "runtimeReload": "not requested; user restarts from Dock",
+    "sourceCommit": "7ec02bc72087cf0d3aeaddc00466942646b71a89",
+    "sourceMismatches": []
+  }
+]

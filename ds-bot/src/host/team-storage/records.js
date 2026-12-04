@@ -1,10 +1,11 @@
 // Keep the host's object model at the boundary. Only the SQLite adapter deals
 // with row identities, null vs absent keys and ordered child collections.
 import { projectStatus, taskPhase } from '../project-status.js'
-import { nodeViews, plannedSummary, planStage } from '../project-plan.js'
+import { nodeViews, plannedSummary, planStage, lifecyclePlanView } from '../project-plan.js'
+import { lifecycleTaskStatus } from '../project-lifecycle.js'
 import { fields } from './fields.js'
 
-const cardStatus = card => card.plans?.length ? plannedSummary(card).status : taskPhase(card, projectStatus(card.rounds?.at(-1)))
+const cardStatus = card => lifecycleTaskStatus(card, lifecyclePlanView(card)) ?? (card.plans?.length ? plannedSummary(card).status : taskPhase(card, projectStatus(card.rounds?.at(-1))))
 
 const children = {
   team_state: { bots: 'object', rooms: 'object' },
@@ -43,9 +44,9 @@ function record(table, keys, obj) {
     shape[key] = value === null ? 'null' : type
     delete extra[key]
   }
-  if (table === 'tasks' && keys.source_kind === 'project' && !Object.hasOwn(obj, 'status')) {
+  if (table === 'tasks' && keys.source_kind === 'project' && (obj.lifecycle?.schemaVersion === 1 || !Object.hasOwn(obj, 'status'))) {
     row.status = cardStatus(obj)
-    shape.status = 'reviewPhase'
+    shape.status = obj.lifecycle?.schemaVersion === 1 ? 'lifecyclePhase' : 'reviewPhase'
   }
   return { ...row, shape_json: JSON.stringify(shape), extra_json: JSON.stringify(extra) }
 }
@@ -83,7 +84,7 @@ function unpack(table, row) {
   const shape = JSON.parse(row.shape_json)
   for (const [key, column, type] of fields[table]) {
     const value = row[column]
-    if (shape[key] === 'derived' || shape[key] === 'phase' || shape[key] === 'reviewPhase') continue
+    if (shape[key] === 'derived' || shape[key] === 'phase' || shape[key] === 'reviewPhase' || shape[key] === 'lifecyclePhase') continue
     if (value !== null) obj[key] = type === 'json' ? JSON.parse(value) : type === 'boolean' ? Boolean(value) : value
     else if (shape[key] === 'null') obj[key] = null
   }
@@ -107,6 +108,16 @@ function previousCardStatus(card) {
   return planStage(views)
 }
 
+// .53 indexed completed rounds without answer adoption through resolved issues.
+// Match that exact old projection; a normal write then emits lifecyclePhase.
+function previousAnswerAdoptionStatus(card) {
+  const lifecycle = card.lifecycle
+  const issues = (lifecycle.issues ?? []).map(issue => issue.state === 'resolved' ? { ...issue,
+    decisions: issue.decisions?.map(decision => ({ ...decision, questionIds: undefined })),
+  } : issue)
+  return cardStatus({ ...card, lifecycle: { ...lifecycle, issues } })
+}
+
 export function decodeTeam(rows) {
   const team = unpack('team_state', rows.team_state[0])
   const tasks = new Map()
@@ -127,11 +138,13 @@ export function decodeTeam(rows) {
   // Explicit SQL edits of a derived status must agree with the original rounds.
   for (const row of rows.tasks) {
     const shape = JSON.parse(row.shape_json).status
-    if (!['reviewPhase', 'phase', 'derived'].includes(shape)) continue
+    if (!['lifecyclePhase', 'reviewPhase', 'phase', 'derived'].includes(shape)) continue
     const card = tasks.get(row.task_pk)
     const expected = shape === 'derived' ? previousCardStatus(card) : cardStatus(card)
     // Pre-verification records could show review solely from a submitted result.
     if (shape === 'phase' && row.status === 'review' && expected === 'active' && previousCardStatus(card) === 'review') continue
+    if (shape === 'reviewPhase' && card.lifecycle?.schemaVersion === 1 && row.status === 'active' && expected === 'done' &&
+      previousAnswerAdoptionStatus(card) === 'active') continue
     if (row.status !== expected) throw new Error('Project status conflicts with the saved rounds')
   }
   return team

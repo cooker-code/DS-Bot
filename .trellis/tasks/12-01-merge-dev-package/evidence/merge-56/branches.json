@@ -1,0 +1,34 @@
+[
+  {
+    "branch": "codex/fix-ae437c35-status-recovery",
+    "sha": "536e72a4289c3f8e51186d8be3d01d607e409520"
+  },
+  {
+    "branch": "codex/fix-think-full-content",
+    "sha": "a2bfd168a907673f7d65273aa269e2e121b259db"
+  },
+  {
+    "branch": "codex/merge-all-package-1203",
+    "sha": "ceb516d7815d7cdb13e4bf77e54b4903c9759f02"
+  },
+  {
+    "branch": "codex/upstream-historical-review-1203",
+    "sha": "8bbc48bc3037bb586ef3a70bcb1bf983a6070c68"
+  },
+  {
+    "branch": "codex/upstream-review-1203",
+    "sha": "05288772411856804fd6eb7b309433598d4b3291"
+  },
+  {
+    "branch": "codex/upstream-table-sorting",
+    "sha": "3802389c128fa2cd6dc1f907f35efbd667f2c2c5"
+  },
+  {
+    "branch": "feat/ae437c35-admin-task-cards",
+    "sha": "92fc173c7429450154485974f6a4ed49b9e4b45e"
+  },
+  {
+    "branch": "fix/ae437c35-working-directory",
+    "sha": "ff9b48d368650c66a442e547152c05513cb3123c"
+  }
+]

@@ -1,0 +1,991 @@
+[
+  {
+    "id": "ds-bot@0.3.10-local.39",
+    "name": "ds-bot",
+    "version": "0.3.10-local.39",
+    "size": 1806641,
+    "unpackedSize": 6660106,
+    "shasum": "24ccab5c361c397240cb1bc43fbec0a7c5c1f81a",
+    "integrity": "sha512-qZk4MJy6Dr1JDdTio3+SZK/feShhm+gz/SMeMDtrg3/pnS2yCh8I1Chnb6NhJIcT3C7RAg6D1A/0hgH1JWU9Kw==",
+    "filename": "ds-bot-0.3.10-local.39.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 11357,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 33203,
+        "mode": 420
+      },
+      {
+        "path": "bin/ds-bot-doctor.mjs",
+        "size": 9383,
+        "mode": 493
+      },
+      {
+        "path": "client.js",
+        "size": 3187645,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 1121,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 5751,
+        "mode": 420
+      },
+      {
+        "path": "office.js",
+        "size": 317548,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 2284,
+        "mode": 420
+      },
+      {
+        "path": "plugin.js",
+        "size": 744,
+        "mode": 420
+      },
+      {
+        "path": "src/host/agent-commands.js",
+        "size": 8362,
+        "mode": 420
+      },
+      {
+        "path": "src/host/agents.js",
+        "size": 7783,
+        "mode": 420
+      },
+      {
+        "path": "src/host/approvals.js",
+        "size": 5043,
+        "mode": 420
+      },
+      {
+        "path": "src/host/avatar-library.js",
+        "size": 6684,
+        "mode": 420
+      },
+      {
+        "path": "src/host/avatar.js",
+        "size": 5853,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser-plugins.js",
+        "size": 6784,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser.js",
+        "size": 13723,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/gate.js",
+        "size": 103,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/loop.js",
+        "size": 3879,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/mount.js",
+        "size": 11933,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/refs.js",
+        "size": 5622,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/script-child.js",
+        "size": 6038,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/script-runner.js",
+        "size": 3291,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/script.js",
+        "size": 2692,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/session-model.js",
+        "size": 7601,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/session.js",
+        "size": 37484,
+        "mode": 420
+      },
+      {
+        "path": "src/host/browser/task.js",
+        "size": 2882,
+        "mode": 420
+      },
+      {
+        "path": "src/host/btw.js",
+        "size": 19871,
+        "mode": 420
+      },
+      {
+        "path": "src/host/capabilities.js",
+        "size": 26396,
+        "mode": 420
+      },
+      {
+        "path": "src/host/changes.js",
+        "size": 3680,
+        "mode": 420
+      },
+      {
+        "path": "src/host/channel.js",
+        "size": 73865,
+        "mode": 420
+      },
+      {
+        "path": "src/host/chat-index.js",
+        "size": 17202,
+        "mode": 420
+      },
+      {
+        "path": "src/host/claims.js",
+        "size": 4656,
+        "mode": 420
+      },
+      {
+        "path": "src/host/computer/catalog.js",
+        "size": 2350,
+        "mode": 420
+      },
+      {
+        "path": "src/host/computer/index.js",
+        "size": 57294,
+        "mode": 420
+      },
+      {
+        "path": "src/host/computer/leases.js",
+        "size": 2835,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/catalog.js",
+        "size": 8726,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/gateway.js",
+        "size": 14906,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/index.js",
+        "size": 45767,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/mail/index.js",
+        "size": 31908,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/mail/presets.js",
+        "size": 1707,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/mail/transport.js",
+        "size": 15038,
+        "mode": 420
+      },
+      {
+        "path": "src/host/connectors/oauth.js",
+        "size": 10174,
+        "mode": 420
+      },
+      {
+        "path": "src/host/constants.js",
+        "size": 9660,
+        "mode": 420
+      },
+      {
+        "path": "src/host/delivery.js",
+        "size": 19522,
+        "mode": 420
+      },
+      {
+        "path": "src/host/diagnostics.js",
+        "size": 10774,
+        "mode": 420
+      },
+      {
+        "path": "src/host/dsh-update.js",
+        "size": 7901,
+        "mode": 420
+      },
+      {
+        "path": "src/host/entry.js",
+        "size": 337,
+        "mode": 420
+      },
+      {
+        "path": "src/host/file-download.js",
+        "size": 7385,
+        "mode": 420
+      },
+      {
+        "path": "src/host/files.js",
+        "size": 57,
+        "mode": 420
+      },
+      {
+        "path": "src/host/folders.js",
+        "size": 16729,
+        "mode": 420
+      },
+      {
+        "path": "src/host/goal-skills.js",
+        "size": 1948,
+        "mode": 420
+      },
+      {
+        "path": "src/host/goals.js",
+        "size": 42371,
+        "mode": 420
+      },
+      {
+        "path": "src/host/group-archive.js",
+        "size": 5322,
+        "mode": 420
+      },
+      {
+        "path": "src/host/group-history-index.js",
+        "size": 1478,
+        "mode": 420
+      },
+      {
+        "path": "src/host/group-search.js",
+        "size": 2872,
+        "mode": 420
+      },
+      {
+        "path": "src/host/groups.js",
+        "size": 156529,
+        "mode": 420
+      },
+      {
+        "path": "src/host/handoffs.js",
+        "size": 25063,
+        "mode": 420
+      },
+      {
+        "path": "src/host/home-lock.js",
+        "size": 3858,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/document-delivery.js",
+        "size": 5246,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/format.js",
+        "size": 14036,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/index.js",
+        "size": 94761,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/dingtalk.js",
+        "size": 16193,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/discord.js",
+        "size": 12107,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/feishu.js",
+        "size": 26969,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/index.js",
+        "size": 517,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/media.js",
+        "size": 4594,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/qq.js",
+        "size": 15315,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/retry.js",
+        "size": 696,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/slack.js",
+        "size": 9063,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/telegram.js",
+        "size": 13409,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/wecom.js",
+        "size": 19955,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/platforms/weixin.js",
+        "size": 24570,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/qq-markdown.js",
+        "size": 7622,
+        "mode": 420
+      },
+      {
+        "path": "src/host/im/view-choices.js",
+        "size": 1519,
+        "mode": 420
+      },
+      {
+        "path": "src/host/images.js",
+        "size": 9952,
+        "mode": 420
+      },
+      {
+        "path": "src/host/issue-report.js",
+        "size": 6585,
+        "mode": 420
+      },
+      {
+        "path": "src/host/learning.js",
+        "size": 40453,
+        "mode": 420
+      },
+      {
+        "path": "src/host/ledger.js",
+        "size": 9396,
+        "mode": 420
+      },
+      {
+        "path": "src/host/legacy.mjs",
+        "size": 263,
+        "mode": 420
+      },
+      {
+        "path": "src/host/links.js",
+        "size": 3034,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/acp.js",
+        "size": 48589,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/adapter.js",
+        "size": 66559,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/claude.js",
+        "size": 13354,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/codex-skills.js",
+        "size": 2358,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/codex.js",
+        "size": 19718,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/discover.js",
+        "size": 21301,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/engines.js",
+        "size": 11153,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/index.js",
+        "size": 17722,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/jsonrpc.js",
+        "size": 4668,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/lines.js",
+        "size": 617,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/mcp-stdio.js",
+        "size": 3901,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-agents/mcp.js",
+        "size": 6213,
+        "mode": 420
+      },
+      {
+        "path": "src/host/local-operator.js",
+        "size": 10865,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory-copy.js",
+        "size": 18277,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory-entries.js",
+        "size": 15467,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory-pending.js",
+        "size": 4540,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory-review.js",
+        "size": 22349,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory-search.js",
+        "size": 1650,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory-tidy.js",
+        "size": 13402,
+        "mode": 420
+      },
+      {
+        "path": "src/host/memory.js",
+        "size": 103833,
+        "mode": 420
+      },
+      {
+        "path": "src/host/model-fast.js",
+        "size": 16010,
+        "mode": 420
+      },
+      {
+        "path": "src/host/models.js",
+        "size": 29693,
+        "mode": 420
+      },
+      {
+        "path": "src/host/office-skills.js",
+        "size": 3320,
+        "mode": 420
+      },
+      {
+        "path": "src/host/parts.js",
+        "size": 134154,
+        "mode": 420
+      },
+      {
+        "path": "src/host/permissions.js",
+        "size": 7190,
+        "mode": 420
+      },
+      {
+        "path": "src/host/privacy.js",
+        "size": 19833,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-assistant.js",
+        "size": 2505,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-branches.js",
+        "size": 30520,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-execution.js",
+        "size": 16311,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-handoffs.js",
+        "size": 17667,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-intake.js",
+        "size": 17080,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-integration.js",
+        "size": 27859,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-lifecycle-actions.js",
+        "size": 25108,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-lifecycle-reconcile.js",
+        "size": 13342,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-lifecycle.js",
+        "size": 21968,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-plan.js",
+        "size": 36031,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-producers.js",
+        "size": 2096,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-progress.js",
+        "size": 17861,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-questions.js",
+        "size": 11108,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-recovery.js",
+        "size": 16811,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-result-files.js",
+        "size": 2602,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-status.js",
+        "size": 2868,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-stop.js",
+        "size": 6136,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-tasks.js",
+        "size": 92221,
+        "mode": 420
+      },
+      {
+        "path": "src/host/project-validation.js",
+        "size": 3391,
+        "mode": 420
+      },
+      {
+        "path": "src/host/prompt.js",
+        "size": 13904,
+        "mode": 420
+      },
+      {
+        "path": "src/host/providers.js",
+        "size": 23553,
+        "mode": 420
+      },
+      {
+        "path": "src/host/requests.js",
+        "size": 6933,
+        "mode": 420
+      },
+      {
+        "path": "src/host/resume.js",
+        "size": 28101,
+        "mode": 420
+      },
+      {
+        "path": "src/host/roster.js",
+        "size": 70237,
+        "mode": 420
+      },
+      {
+        "path": "src/host/schedules.js",
+        "size": 13522,
+        "mode": 420
+      },
+      {
+        "path": "src/host/search-text.js",
+        "size": 796,
+        "mode": 420
+      },
+      {
+        "path": "src/host/secrets-crypto.js",
+        "size": 6691,
+        "mode": 420
+      },
+      {
+        "path": "src/host/secrets.js",
+        "size": 40317,
+        "mode": 420
+      },
+      {
+        "path": "src/host/services.js",
+        "size": 580,
+        "mode": 420
+      },
+      {
+        "path": "src/host/session-list.js",
+        "size": 4199,
+        "mode": 420
+      },
+      {
+        "path": "src/host/side.js",
+        "size": 17390,
+        "mode": 420
+      },
+      {
+        "path": "src/host/skill-folders.js",
+        "size": 2881,
+        "mode": 420
+      },
+      {
+        "path": "src/host/skills/goal-grill/SKILL.md",
+        "size": 2157,
+        "mode": 420
+      },
+      {
+        "path": "src/host/skills/report-ds-bot-issue/SKILL.md",
+        "size": 2166,
+        "mode": 420
+      },
+      {
+        "path": "src/host/steer.js",
+        "size": 12832,
+        "mode": 420
+      },
+      {
+        "path": "src/host/steward.js",
+        "size": 11274,
+        "mode": 420
+      },
+      {
+        "path": "src/host/store.js",
+        "size": 36001,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-explanations.js",
+        "size": 4594,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-interactions.js",
+        "size": 13681,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-reference.js",
+        "size": 3820,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-result-view.js",
+        "size": 6150,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-role-issues.js",
+        "size": 1967,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-role-plugins.js",
+        "size": 26063,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-role-prompts.js",
+        "size": 6097,
+        "mode": 420
+      },
+      {
+        "path": "src/host/task-routing.js",
+        "size": 3354,
+        "mode": 420
+      },
+      {
+        "path": "src/host/tasks.js",
+        "size": 16778,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/fields.js",
+        "size": 5530,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/member-settings.js",
+        "size": 907,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/project-plans.js",
+        "size": 8663,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/project-roles.js",
+        "size": 15216,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/records.js",
+        "size": 8001,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/schema.sql",
+        "size": 25769,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/split-schema.sql",
+        "size": 42342,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/split.js",
+        "size": 18376,
+        "mode": 420
+      },
+      {
+        "path": "src/host/team-storage/sqlite.js",
+        "size": 6059,
+        "mode": 420
+      },
+      {
+        "path": "src/host/text.js",
+        "size": 3136,
+        "mode": 420
+      },
+      {
+        "path": "src/host/thinking.js",
+        "size": 6131,
+        "mode": 420
+      },
+      {
+        "path": "src/host/threads.js",
+        "size": 5500,
+        "mode": 420
+      },
+      {
+        "path": "src/host/time-context.js",
+        "size": 3392,
+        "mode": 420
+      },
+      {
+        "path": "src/host/tool-schema.js",
+        "size": 2683,
+        "mode": 420
+      },
+      {
+        "path": "src/host/tools.js",
+        "size": 101984,
+        "mode": 420
+      },
+      {
+        "path": "src/host/turns.js",
+        "size": 90740,
+        "mode": 420
+      },
+      {
+        "path": "src/host/update.js",
+        "size": 17166,
+        "mode": 420
+      },
+      {
+        "path": "src/host/usage.js",
+        "size": 32240,
+        "mode": 420
+      },
+      {
+        "path": "src/host/work-lifecycle.js",
+        "size": 14938,
+        "mode": 420
+      },
+      {
+        "path": "src/host/work-protocol.js",
+        "size": 23916,
+        "mode": 420
+      },
+      {
+        "path": "src/office/check.js",
+        "size": 16310,
+        "mode": 420
+      },
+      {
+        "path": "src/office/cli.js",
+        "size": 8735,
+        "mode": 420
+      },
+      {
+        "path": "src/office/docx.js",
+        "size": 28583,
+        "mode": 420
+      },
+      {
+        "path": "src/office/package.js",
+        "size": 10622,
+        "mode": 420
+      },
+      {
+        "path": "src/office/png.js",
+        "size": 7790,
+        "mode": 420
+      },
+      {
+        "path": "src/office/pptx.js",
+        "size": 20157,
+        "mode": 420
+      },
+      {
+        "path": "src/office/skills/office-tools/SKILL.md",
+        "size": 4947,
+        "mode": 420
+      },
+      {
+        "path": "src/office/skills/office/SKILL.md",
+        "size": 2845,
+        "mode": 420
+      },
+      {
+        "path": "src/office/xlsx.js",
+        "size": 6498,
+        "mode": 420
+      },
+      {
+        "path": "src/office/xml.js",
+        "size": 4088,
+        "mode": 420
+      },
+      {
+        "path": "src/office/zip.js",
+        "size": 6553,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/capability-names.js",
+        "size": 909,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/file-chunks.js",
+        "size": 979,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/group-replies.js",
+        "size": 5662,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/im-platforms.js",
+        "size": 2422,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/mentions.js",
+        "size": 4278,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/project-workspace.js",
+        "size": 427,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/redact-credentials.js",
+        "size": 1105,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/retry-prompts.js",
+        "size": 489,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/task-explanation-prompt.js",
+        "size": 2648,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/task-message.js",
+        "size": 1646,
+        "mode": 420
+      },
+      {
+        "path": "src/shared/task-settings.js",
+        "size": 1208,
+        "mode": 420
+      },
+      {
+        "path": "web-search.js",
+        "size": 43028,
+        "mode": 420
+      }
+    ],
+    "entryCount": 195,
+    "bundled": []
+  }
+]

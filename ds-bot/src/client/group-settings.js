@@ -10,6 +10,7 @@ import { MarkdownSetting } from './markdown-field.js'
 import { Segmented } from './motion.js'
 import { FolderMenu } from './folder-menu.js'
 import { PermissionPicker } from './permission-picker.js'
+import { MemberRoleMenu, useMemberRoles, TASK_ROLE_SETTINGS_CSS } from './task-role-settings.js'
 import { t } from './i18n.js'
 
 export const ROOM_MODES = [
@@ -82,25 +83,11 @@ function ProjectWorkspacePolicy({ room, roster, actions, run, disabled }) {
 
 const memberViews = [['role', 'Role'], ['workspace', 'Member workspace'], ['model', 'Model']]
 
-function MemberControl({ view, member, room, roster, actions, run, update }) {
+function MemberControl({ view, member, room, roster, actions, run, update, roleState }) {
   const setting = Object.hasOwn(room.memberSettings ?? {}, member.id) ? room.memberSettings[member.id] : {}
   const change = patch => update({ memberSetting: { botId: member.id, ...patch } })
   const disabled = !!roster.readOnly
-  if (view === 'role') {
-    const admin = room.admin === member.id
-    const assistant = room.projectAssistantId === member.id
-    function setRole(role) {
-      if (role === 'assistant') return update({ projectAssistantId: member.id })
-      if (role === 'admin') return update({ admin: member.id, ...(assistant && { projectAssistantId: null }) })
-      return update(admin ? { admin: null, projectAssistantId: null } : { projectAssistantId: null })
-    }
-    return h('select', { className: 'bt-select', disabled, 'aria-label': `${member.name} · ${t('Role')}`,
-      value: admin ? 'admin' : assistant ? 'assistant' : 'member',
-      onChange: e => setRole(e.target.value) },
-      h('option', { value: 'member' }, t('Member')),
-      h('option', { value: 'admin' }, t('Admin')),
-      h('option', { value: 'assistant', disabled: !roster.byId[room.admin] || admin }, t('Task assistant')))
-  }
+  if (view === 'role') return h(MemberRoleMenu, { member, room, roleState, disabled, hasAdmin: room.members.includes(room.admin) && !!roster.byId[room.admin], update })
   if (view === 'model') return h('select', { className: 'bt-select', disabled, 'aria-label': `${member.name} · ${t('Model')}`,
     value: setting.model ?? '', onChange: e => change({ model: e.target.value || null }) },
     h('option', { value: '' }, t('Use Bot default')),
@@ -118,6 +105,7 @@ function MemberControl({ view, member, room, roster, actions, run, update }) {
 // change all of it; the host enforces what Bots may change.
 export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
   const [memberView, setMemberView] = useState('role')
+  const roleState = useMemberRoles(room)
   const [adding, setAdding] = useState(false)
   const [confirming, setConfirming] = useState(false)
   useEffect(() => {
@@ -129,7 +117,13 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
   const outside = roster.bots.filter(bot => !room.members.includes(bot.id))
   const admin = roster.byId[room.admin]
   const enabled = taskManagementEnabled(room)
+  // New groups persist an explicit (possibly empty) ordinary-role relation.  That
+  // distinguishes them from legacy rooms, whose absent relation still follows the
+  // compatibility projection.  A new group must appoint its own, distinct task
+  // assistant instead of silently treating the administrator as coordinator.
+  const requiresTaskAssistant = Array.isArray(room.memberRoles) || roleState.bindings?.requiresTaskAssistant === true
   const assistantInvalid = room.unresolvedTaskAssistant ? 'The previous assistant name could not be matched to one member.'
+    : requiresTaskAssistant && !room.projectAssistantId ? 'Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.'
     : !room.projectAssistantId ? undefined
     : !members.some(member => member.id === room.projectAssistantId) ? 'The appointed assistant has left the group.'
     : !admin ? 'Choose a group admin to activate the assistant.'
@@ -175,11 +169,13 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
     h(Card, { title: t('Members · {count}', { count: members.length }),
       headerAction: h(Segmented, { label: t('Member settings'), value: memberView }, memberViews.map(([id, label]) =>
         h('button', { key: id, type: 'button', 'aria-pressed': memberView === id, onClick: () => setMemberView(id) }, t(label)))) },
-      assistantInvalid && memberView === 'role' ? h(Row, { label: t('Invalid binding'), hint: t(assistantInvalid) },
-        h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t('Invalid binding'),
+      memberView === 'role' ? h('p', { className: 'bt-set-hint' }, t('Roles use the shared definitions in Settings.')) : null,
+      assistantInvalid && memberView === 'role' ? h(Row, { label: t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'), hint: t(assistantInvalid) },
+        h('select', { className: 'bt-select', value: 'invalid', disabled: !!roster.readOnly, 'aria-label': t(requiresTaskAssistant && !room.projectAssistantId ? 'Task assistant required' : 'Invalid binding'),
           onChange: () => update({ projectAssistantId: null }) },
           h('option', { value: 'invalid', disabled: true }, t('Invalid binding')),
           h('option', { value: 'member' }, t('Member')))) : null,
+      memberView === 'role' && roleState.error ? h('div', { className: 'bt-role-error', role: 'alert' }, roleState.error, h('button', { type: 'button', className: 'bt-mini', onClick: roleState.retry }, t('Retry'))) : null,
       members.map((member) => {
         const leads = room.admin === member.id
         return h('div', { key: member.id, className: 'bt-set-row bt-bs-row bt-gs-member' },
@@ -187,7 +183,7 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
             h(BotAvatar, { bot: member, size: 26, main: isMainOf(roster, member.id), admin: leads, live: false }),
             h('span', { className: 'bt-row-title' }, member.name),
             memberView !== 'role' && !assistantInvalid && member.id === room.projectAssistantId ? h('span', { className: 'bt-tag' }, t('Task assistant')) : null),
-          h(MemberControl, { view: memberView, member, room, roster, actions, run, update }),
+          h(MemberControl, { view: memberView, member, room, roster, actions, run, update, roleState }),
           members.length > 2 ? h('button', { type: 'button', className: 'bt-x', 'aria-label': t('Remove {name} from the group', { name: member.name }), title: t('Remove from group'), onClick: () => update({ remove: [member.id] }) }, '×') : null)
       }),
       adding
@@ -202,15 +198,13 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
       h('div', { className: 'bt-set-row bt-gs-note' }, h('span', { className: 'bt-set-hint' },
         // The host checks for two members on every change, even a rename.
         members.length < 2 ? t('Add a Bot first: a group chat needs at least two.')
+          : requiresTaskAssistant && !room.projectAssistantId ? t('Choose a different task assistant in member roles. The administrator receives v1 requests and communicates results; it does not plan or coordinate task work.')
           : admin ? t('{name} leads this group: it can call members with @Name, change the group, and post here.', { name: admin.name })
             : t('No admin yet. An admin can call members with @Name, change the group, and post here.')))),
     h(Card, { title: t('Sidebar') },
       h(SwitchRow, { label: t('Pin'), hint: t('Kept above the other chats.'), on: room.pinned === true, onChange: pinned => run(actions.setFlags(room.id, { pinned })) }),
       h(SwitchRow, { label: t('Hide from sidebar'), hint: t('Search still finds it.'), on: room.hidden === true, onChange: hidden => run(actions.setFlags(room.id, { hidden })) })),
     h(Card, { title: t('Manage') },
-      h('button', { type: 'button', className: 'bt-set-row bt-bs-row', onClick: () => actions.openArchive(room.id, 'library') },
-        h('span', { className: 'bt-set-copy bt-bs-label' }, t('Archived discussions')),
-        h('span', { className: 'bt-chevron' }, h(ChevronRightIcon))),
       h(GroupContext, { key: room.id, room, members, actions, run, readOnly: roster.readOnly }),
       h('button', { type: 'button', className: 'bt-set-row bt-bs-row bt-bs-danger', 'data-confirm': confirming || undefined, onClick: remove },
         h('span', { className: 'bt-set-copy' },
@@ -293,4 +287,5 @@ export const GROUP_SETTINGS_CSS = `
 .bt-gt-row .bt-x{flex:none;margin-top:-3px}
 .bt-gt-empty{font-size:12px;line-height:16px;color:var(--bt-ink-3)}
 @media (prefers-reduced-motion:reduce){.bt-gs-pick{animation:none}}
+${TASK_ROLE_SETTINGS_CSS}
 `

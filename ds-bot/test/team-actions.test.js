@@ -62,6 +62,18 @@ test('openModels opens DS Bot settings on the Models page and closes the menus',
   assert.deepEqual(ui.getSnapshot().settings, { page: 'general', id: null })
 })
 
+test('closing an earlier task reply cannot dismiss a newly opened composer', () => {
+  const { actions, ui } = bench()
+  actions.composeTaskReply('group-a')
+  const earlier = ui.getSnapshot().taskReply
+  actions.composeTaskReply('group-b')
+  const current = ui.getSnapshot().taskReply
+  actions.closeTaskReply(earlier)
+  assert.equal(ui.getSnapshot().taskReply, current)
+  actions.closeTaskReply(current)
+  assert.equal(ui.getSnapshot().taskReply, null)
+})
+
 test('the details status line asks the host for one Bot\'s current part', async () => {
   const { actions, sent, pulls } = bench()
   await actions.runStats('chief')

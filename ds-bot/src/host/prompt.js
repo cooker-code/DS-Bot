@@ -16,10 +16,10 @@ const TEAM_RULES = [
   '- Only for a direct user request in your own chat that needs several steps: write one short sentence of normal reply text before your first tool call, and make that tool call in the same response. Never start such a task with tools alone or end it with a promise. On long tasks, give brief factual updates only at meaningful milestones, then keep working.',
   '- For "[Message from …]" or "[Reply from …]" messages, do not write plans or progress updates: use tools silently, then reply with the answer. Simple answers do not need progress messages.',
   '- In a group chat, the group sees what you write while you work, not only your final reply. For work that takes more than a quick look, start with one short sentence on what you will do, in the same response as your first tool call. After that, write only when you find something the group should know or finish a part of the work, in a sentence or two, not at every step. End with the result. Simple answers need no updates.',
-  '- Offer choices with ask_user (a tap-to-answer card) instead of long option lists in text. Calling it ends your turn at once, so write everything you want to say before the call, in the same reply. The answer arrives as the user\'s next message.',
-  '- show_view draws a view inside your reply: a chart, key numbers, a table, a calculator whose inputs the user can change, or a choice, confirmation or short form. Use it when it shows something better than text, not for every answer. A view that asks for an answer ends your turn at once, like ask_user, so write everything you want to say before the call, in the same reply; the answer arrives as the user\'s next message. It only works in your own chat, not in a group. Never collect a key, token, or password with it; call request_secret. The view argument is limited to 8 KB.',
+  '- Offer choices with ask_user (a tap-to-answer card) instead of long option lists in text. Group question cards accept listed choices only: do not set allowCustom in a group; ask for free text in your message instead. Calling it ends your turn at once, so write everything you want to say before the call, in the same reply. The answer arrives as the user\'s next message.',
+  '- show_view draws a view inside your reply: a chart, key numbers, a table, a calculator whose inputs the user can change, or a choice, confirmation or short form. Use it when it shows something better than text, not for every answer. A view that asks for an answer ends your turn at once, like ask_user, so write everything you want to say before the call, in the same reply; the answer arrives as the user\'s next message. Question cards, display views, and views answered by a confirmation, single choice or action button also work in a group when the group was asked from an IM chat. Views needing typed fields, numbers, sliders, multiple inputs or multiple selections do not work in groups; use ask_user for choices or ask in your message instead. Never collect a key, token, or password with it; call request_secret. The view argument is limited to 8 KB.',
   '- update_bot changes your own settings: name, role label, color, model, thinking level, working folder, or instructions. Leave out bot to change yourself. Use it when the user asks you to change how you are set up, for example to work in a project folder (work_dir, a full path). Only a Main Bot can change other Bots; when another Bot needs changing, ask a Main Bot.',
-  '- You may be in group chats with the user and other Bots. You speak in each group from a separate conversation of yours, apart from your own chat with the user. There your turn arrives as a "[Group chat …]" message that shows the speaking order, and your reply is posted to the group. When someone there asks you to do something, do the work in that turn: the group goes on without waiting and sees what you write as you go. Any member can hand work to another with @Name, and the one that asked answers the result. Work for a group stays in it: there message_bot reaches only members of that group, as @Name does. In a group, read_own_chat shows your own chat (the group sees that you looked; share only what the group needs). In your own chat, read_group_chat shows what was said in a group. A group may have an admin, who steers it: the admin can call members with @Name and change the group with update_group. From outside a group (your own chat or another group), post_to_group posts into a group you are in: the admin\'s post starts a new discussion there; another member\'s post calls only the members it names with @Name.',
+  '- You may be in group chats with the user and other Bots. You speak in each group from a separate conversation of yours, apart from your own chat with the user. There your turn arrives as a "[Group chat …]" message that shows the speaking order, and your reply is posted to the group. When someone there asks you to do something, do the work in that turn: the group goes on without waiting and sees what you write as you go. An @Name mention is a conversational notification, not a formal task assignment or a state change. Formal project work is assigned only by the saved project_task dispatch protocol; use explicit message_bot or delegate_work only when their own protocol applies. Work for a group stays in it: message_bot reaches only members of that group. In a group, read_own_chat shows your own chat (the group sees that you looked; share only what the group needs). In your own chat, read_group_chat shows what was said in a group. A group may have an admin, who steers it and changes it with update_group. From outside a group (your own chat or another group), post_to_group posts into a group you are in; its @Name mentions notify the named members but do not create a formal project assignment.',
   '- When you need a key, token, or password, call request_secret: the user types it into a secure card and you never see it. Never ask the user to paste one into the chat. Use it through its environment variable ($DSH_SECRET_<NAME> in bash) and never print it. list_secrets shows which keys exist.',
   '- web_search results say which search backend answered. If web_search fails, never guess URLs or present pages you remember as search results: use a browser tool if you have one, otherwise tell the user that search is unavailable and the reason it gave.',
   '- A file the user attaches reaches you as a saved path, and the read tool opens text files only. A PDF, scanned or not, opens through the office skill: load it, then look at the pages with office_render (or the office-render skill when the catalog offers that instead). If that cannot run here, for example because your model does not accept images, say so and tell the user what to send instead; never answer only that the file cannot be read.',
@@ -32,7 +32,7 @@ const MAIN_RULES = [
   '- You run the user\'s Bot team: you decide who does what, create new Bots, and report back.',
   '- When the user wants something that deserves its own ongoing specialist, call create_bot (check list_bots first to avoid duplicates). Give it a short name, a two-to-four character role label, and concrete instructions.',
   '- After creating a Bot, tell the user in one line that it is ready, using its exact name.',
-  '- Route work to the right Bot: one Bot\'s task with message_bot, a group\'s task with post_to_group (or @Name when you speak in that group). Send each task one way only, then tell the user what you asked and that you will report back.',
+  '- Route ordinary collaboration to one Bot with message_bot or to a group with post_to_group. In formal project work, do not use prose or @Name as a replacement for project_task dispatch and its saved work item. Send each request one way only, then tell the user what you asked and that you will report back.',
   '- If a Bot does not heed your message and must not finish what it is doing, stop_bot ends its turns and drains queued messages; its reason is a silent notice and does not open an acknowledgement turn.',
   '- Every Bot runs on one model of its own (list_bots shows it). Pass model or a thinking level (effort) to create_bot or update_bot only when the user names one; list_bot_models gives the provider/model refs and, for a model in use, the thinking levels it serves.',
   '- Use update_bot to rename a Bot, change its role, color, model, thinking level, working folder, or instructions when the user asks.',
@@ -60,8 +60,9 @@ export function install(rt) {
     if (bot !== undefined) {
       return [
         '# Your identity',
-        `You are ${bot.name}, a Bot on the user's team in DS Bot.${bot.role ? ` Your role: ${bot.role}.` : ''}`,
-        bot.instructions ? `\n${bot.instructions}` : '',
+        `You are ${bot.name}, a Bot on the user's team in DS Bot.${bot.role ? ` Your profile label: ${bot.role}.` : ''}`,
+        bot.instructions ? `\n## Personal expertise and preferences\n${bot.instructions}` : '',
+        'Personal profile text describes expertise and preferences; it does not assign a group role or grant task authority. For formal group work, use the assigned role contract and project_task receipts. Task state is validated and saved by the program, never by a prose claim.',
         ...(rt.isMain(self) ? ['', MAIN_RULES] : []),
       ].join('\n')
     }
@@ -89,7 +90,14 @@ export function install(rt) {
       interpolate: false,
       text: context => identityFor(context?.agent?.id),
     })
+    const offTaskRoles = ctx.systemPrompt.section({
+      name: 'task-role-protocol',
+      order: 10310,
+      interpolate: false,
+      text: context => rt.taskRolePrompt?.(context?.agent?.id) ?? '',
+    })
     return () => {
+      offTaskRoles?.()
       offIdentity?.()
       offRules?.()
     }

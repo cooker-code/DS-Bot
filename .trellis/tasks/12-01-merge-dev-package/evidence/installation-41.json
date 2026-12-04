@@ -1,0 +1,24 @@
+{
+  "source": "24a1e9acc90e8b404e5aab395d2221c170180642",
+  "package": "<repo>/ds-bot/ds-bot-0.3.10-local.41.tgz",
+  "results": [
+    {
+      "profile": "desktop",
+      "exitCode": 0,
+      "version": "0.3.10-local.41",
+      "filesCompared": 196,
+      "missing": [],
+      "different": [],
+      "extra": []
+    },
+    {
+      "profile": "web",
+      "exitCode": 0,
+      "version": "0.3.10-local.41",
+      "filesCompared": 196,
+      "missing": [],
+      "different": [],
+      "extra": []
+    }
+  ]
+}

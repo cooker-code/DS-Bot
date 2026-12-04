@@ -1,0 +1,124 @@
+
+> ds-bot@0.3.10-local.45 test
+> node scripts/test-files.mjs test/project-questions.test.js test/task-lifecycle-contract.test.js test/task-lifecycle-flow.test.js test/task-interactions.test.js test/work-protocol.test.js
+
+file://<repo>/ds-bot/src/host/tools.js:1010
+      const source = rt.live?.get(id)?.info
+            ^
+
+SyntaxError: Identifier 'source' has already been declared
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)
+
+Node.js v24.21.0
+✖ test/project-questions.test.js (66.037584ms)
+file://<repo>/ds-bot/src/host/tools.js:1010
+      const source = rt.live?.get(id)?.info
+            ^
+
+SyntaxError: Identifier 'source' has already been declared
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)
+
+Node.js v24.21.0
+✖ test/task-interactions.test.js (53.50875ms)
+file://<repo>/ds-bot/src/host/tools.js:1010
+      const source = rt.live?.get(id)?.info
+            ^
+
+SyntaxError: Identifier 'source' has already been declared
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)
+
+Node.js v24.21.0
+✖ test/task-lifecycle-contract.test.js (65.211625ms)
+file://<repo>/ds-bot/src/host/tools.js:1010
+      const source = rt.live?.get(id)?.info
+            ^
+
+SyntaxError: Identifier 'source' has already been declared
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)
+
+Node.js v24.21.0
+✖ test/task-lifecycle-flow.test.js (64.498208ms)
+file://<repo>/ds-bot/src/host/tools.js:1010
+      const source = rt.live?.get(id)?.info
+            ^
+
+SyntaxError: Identifier 'source' has already been declared
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17)
+
+Node.js v24.21.0
+✖ test/work-protocol.test.js (65.411083ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.205791
+
+✖ failing tests:
+
+test at test/project-questions.test.js:1:1
+✖ test/project-questions.test.js (66.037584ms)
+  'test failed'
+
+test at test/task-interactions.test.js:1:1
+✖ test/task-interactions.test.js (53.50875ms)
+  'test failed'
+
+test at test/task-lifecycle-contract.test.js:1:1
+✖ test/task-lifecycle-contract.test.js (65.211625ms)
+  'test failed'
+
+test at test/task-lifecycle-flow.test.js:1:1
+✖ test/task-lifecycle-flow.test.js (64.498208ms)
+  'test failed'
+
+test at test/work-protocol.test.js:1:1
+✖ test/work-protocol.test.js (65.411083ms)
+  'test failed'

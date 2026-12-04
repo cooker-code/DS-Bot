@@ -1,39 +1,23 @@
+---
+id: trellis-spec-backend
+type: "trellis-spec"
+status: draft
+title: Backend 开发指南
+parent: "dsbot-docs-standards"
+tags: [trellis, spec, backend]
+---
+
 # Backend 开发指南
 
-> 本项目 Backend 开发的最佳实践。
+宿主业务代码位于 `ds-bot/src/host/`，在 DSH 插件运行时中装配。开发前按下列入口定位状态拥有者、权限、持久化和测试；长期正文统一在 specs 维护。
 
----
+| 入口 | 负责的内容 |
+| --- | --- |
+| [目录与代码结构](directory-structure.md) | 文件放置、模块装配及修改入口。 |
+| [功能与源码对照](../../../specs/features/README.md) | 业务职责、状态、实际实现及测试位置。 |
+| [数据库指南](database-guidelines.md) | 当前 ER、字段、业务 API 写入、锁与迁移。 |
+| [开发与验收](../../../specs/development.md) | 代码风格、验证选择、隔离冒烟与资源清理。 |
+| [项目卡交接](project-handoffs.md) | 原卡交接、管理扫描与正式执行的专项约定；新卡自动投递还需对照运行流程。 |
+| [运行流程与新旧卡分界](../../../specs/runtime-flows.md) | 投递、开工、提交、恢复及阶段完成。 |
 
-## 概览
-
-本目录包含 Backend 开发指南。请按照项目的具体约定填写每个文件。
-
----
-
-## 指南索引
-
-| 指南 | 说明 | 状态 |
-|------|------|------|
-| [目录结构](./directory-structure.md) | 模块组织与文件布局 | 待填写 |
-| [数据库指南](./database-guidelines.md) | ORM 模式、查询、migration | 待填写 |
-| [错误处理](./error-handling.md) | 错误类型、处理策略 | 待填写 |
-| [质量指南](./quality-guidelines.md) | 代码标准、禁止模式 | 待填写 |
-| [日志指南](./logging-guidelines.md) | 结构化日志、日志级别 | 待填写 |
-| [项目卡交接](./project-handoffs.md) | 接单持久化、管理员扫描、原卡重试及正式开工证据 | 已核实 |
-
----
-
-## 如何填写这些指南
-
-对于每个指南文件：
-
-1. 记录项目的**实际约定**（而不是理想状态）
-2. 包含代码库中的**代码示例**
-3. 列出**禁止模式**并说明原因
-4. 补充团队遇到过的**常见错误**
-
-目标是帮助 AI assistant 和新成员理解你的项目如何运作。
-
----
-
-**语言**：所有文档都应使用**中文**编写。
+本目录尚存未填充的历史模板，不作为已确认的项目规则，也不覆盖上述源码核验正文。需要固化具体实现约定时，在拥有该事实的 specs 中更新并接入本页。

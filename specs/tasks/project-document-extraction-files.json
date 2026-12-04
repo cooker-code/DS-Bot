@@ -1,0 +1,2788 @@
+{
+  "projectRoot": "<repo>",
+  "date": "2026-12-02",
+  "purpose": "本次七类文档抽取的实际变更清单；复用此固定路径，不复制源正文",
+  "summary": {
+    "newMarkdown": 17,
+    "updatedMarkdown": 273,
+    "indexedMarkdown": 420,
+    "protectedSkills": 27,
+    "components": 25,
+    "metadataOnly": 251
+  },
+  "markdown": [
+    {
+      "path": ".agents/skills/analyze-task-progress/SKILL.md",
+      "id": "dsbot-source-agents-skills-analyze-task-progress-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/ds-bot-doc/SKILL.md",
+      "id": "dsbot-skill-programmatic-settings",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/ds-bot-doc/references/integration-api.md",
+      "id": "dsbot-source-agents-skills-ds-bot-doc-references-integration-api",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/ds-bot-doc/references/operator.md",
+      "id": "dsbot-source-agents-skills-ds-bot-doc-references-operator",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/ds-bot-doc/references/storage.md",
+      "id": "dsbot-source-agents-skills-ds-bot-doc-references-storage",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/ds-bot-doc/references/team-api.md",
+      "id": "dsbot-source-agents-skills-ds-bot-doc-references-team-api",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/ds-bot-task-slicing/SKILL.md",
+      "id": "dsbot-source-agents-skills-ds-bot-task-slicing-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/issue-triage/SKILL.md",
+      "id": "dsbot-source-agents-skills-issue-triage-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/issue-triage/references/gh-gotchas.md",
+      "id": "dsbot-source-agents-skills-issue-triage-references-gh-gotchas",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/record-browser-gif/SKILL.md",
+      "id": "dsbot-source-agents-skills-record-browser-gif-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/sync-upstream/SKILL.md",
+      "id": "dsbot-source-agents-skills-sync-upstream-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-before-dev/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-before-dev-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-brainstorm/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-brainstorm-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-break-loop/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-break-loop-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-channel/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-channel-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-channel/references/command-reference.md",
+      "id": "dsbot-source-agents-skills-trellis-channel-references-command-reference",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-channel/references/forum.md",
+      "id": "dsbot-source-agents-skills-trellis-channel-references-forum",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-channel/references/progress-debugging.md",
+      "id": "dsbot-source-agents-skills-trellis-channel-references-progress-debugging",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-channel/references/workers.md",
+      "id": "dsbot-source-agents-skills-trellis-channel-references-workers",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-channel/references/workflows.md",
+      "id": "dsbot-source-agents-skills-trellis-channel-references-workflows",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-check/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-check-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-meta/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/add-project-local-conventions.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-add-project-local-conventions",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-agents.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-agents",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-context-loading.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-context-loading",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-hooks.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-hooks",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-skills-or-commands.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-skills-or-commands",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-spec-structure.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-spec-structure",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-task-lifecycle.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-task-lifecycle",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/change-workflow.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-workflow",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/customize-local/overview.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-customize-local-overview",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/bundled-skills.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-bundled-skills",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/context-injection.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-context-injection",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/generated-files.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-generated-files",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/multi-agent-channel.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-multi-agent-channel",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/overview.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-overview",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/spec-system.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-spec-system",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/task-system.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-task-system",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/workflow.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-workflow",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/local-architecture/workspace-memory.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-local-architecture-workspace-memory",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/platform-files/agents.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-platform-files-agents",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/platform-files/hooks-and-settings.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-platform-files-hooks-and-settings",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/platform-files/overview.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-platform-files-overview",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/platform-files/platform-map.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-platform-files-platform-map",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-meta/references/platform-files/skills-and-commands.md",
+      "id": "dsbot-source-agents-skills-trellis-meta-references-platform-files-skills-and-commands",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-session-insight/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-session-insight-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-session-insight/references/cli-quick-reference.md",
+      "id": "dsbot-source-agents-skills-trellis-session-insight-references-cli-quick-reference",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-session-insight/references/triggering-patterns.md",
+      "id": "dsbot-source-agents-skills-trellis-session-insight-references-triggering-patterns",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-spec-bootstrap/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-spec-bootstrap-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/trellis-spec-bootstrap/references/mcp-setup.md",
+      "id": "dsbot-source-agents-skills-trellis-spec-bootstrap-references-mcp-setup",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-spec-bootstrap/references/repository-analysis.md",
+      "id": "dsbot-source-agents-skills-trellis-spec-bootstrap-references-repository-analysis",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-spec-bootstrap/references/spec-task-planning.md",
+      "id": "dsbot-source-agents-skills-trellis-spec-bootstrap-references-spec-task-planning",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-spec-bootstrap/references/spec-writing.md",
+      "id": "dsbot-source-agents-skills-trellis-spec-bootstrap-references-spec-writing",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".agents/skills/trellis-update-spec/SKILL.md",
+      "id": "dsbot-source-agents-skills-trellis-update-spec-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/verify-gitnexus-context/SKILL.md",
+      "id": "dsbot-source-agents-skills-verify-gitnexus-context-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".agents/skills/write-design-note/SKILL.md",
+      "id": "dsbot-skill-write-design-note",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".diffmap/specs/project-task/README.md",
+      "id": "dsbot-source-diffmap-specs-project-task-readme",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".dsh/DSH.md",
+      "id": "dsbot-source-dsh-dsh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".dsh/skills/trellis-agent-check/SKILL.md",
+      "id": "dsbot-source-dsh-skills-trellis-agent-check-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".dsh/skills/trellis-agent-implement/SKILL.md",
+      "id": "dsbot-source-dsh-skills-trellis-agent-implement-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".dsh/skills/trellis-agent-research/SKILL.md",
+      "id": "dsbot-source-dsh-skills-trellis-agent-research-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".dsh/skills/trellis-continue/SKILL.md",
+      "id": "dsbot-source-dsh-skills-trellis-continue-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".dsh/skills/trellis-finish-work/SKILL.md",
+      "id": "dsbot-source-dsh-skills-trellis-finish-work-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".dsh/skills/trellis-start/SKILL.md",
+      "id": "dsbot-source-dsh-skills-trellis-start-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "id": "dsbot-source-github-pull-request-template",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/agents/check.md",
+      "id": "dsbot-source-trellis-agents-check",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/agents/implement.md",
+      "id": "dsbot-source-trellis-agents-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/backend/error-handling.md",
+      "id": "dsbot-source-trellis-spec-backend-error-handling",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/backend/logging-guidelines.md",
+      "id": "dsbot-source-trellis-spec-backend-logging-guidelines",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/backend/quality-guidelines.md",
+      "id": "dsbot-source-trellis-spec-backend-quality-guidelines",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/frontend/component-guidelines.md",
+      "id": "dsbot-source-trellis-spec-frontend-component-guidelines",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/frontend/hook-guidelines.md",
+      "id": "dsbot-source-trellis-spec-frontend-hook-guidelines",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/frontend/quality-guidelines.md",
+      "id": "dsbot-source-trellis-spec-frontend-quality-guidelines",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/frontend/state-management.md",
+      "id": "dsbot-source-trellis-spec-frontend-state-management",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/frontend/type-safety.md",
+      "id": "dsbot-source-trellis-spec-frontend-type-safety",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/guides/code-reuse-thinking-guide.md",
+      "id": "dsbot-source-trellis-spec-guides-code-reuse-thinking-guide",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/guides/cross-layer-thinking-guide.md",
+      "id": "dsbot-source-trellis-spec-guides-cross-layer-thinking-guide",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/spec/guides/engineering-team.md",
+      "id": "dsbot-source-trellis-spec-guides-engineering-team",
+      "type": "trellis-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/00-bootstrap-guidelines/implement.md",
+      "id": "dsbot-source-trellis-tasks-00-bootstrap-guidelines-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/00-bootstrap-guidelines/prd.md",
+      "id": "dsbot-source-trellis-tasks-00-bootstrap-guidelines-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-20-group-member-context/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-20-group-member-context-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-20-group-members-collapse/evidence/self-test.md",
+      "id": "dsbot-source-trellis-tasks-11-20-group-members-collapse-evidence-self-test",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-20-group-members-collapse/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-20-group-members-collapse-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-21-task-detail-resize/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-21-task-detail-resize-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-21-task-detail-resize/report.md",
+      "id": "dsbot-source-trellis-tasks-11-21-task-detail-resize-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-21-task-result-presentation/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-21-task-result-presentation-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-21-task-start-time-format/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-21-task-start-time-format-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-21-task-start-time-format/report.md",
+      "id": "dsbot-source-trellis-tasks-11-21-task-start-time-format-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-23-wecom-dm-room/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-23-wecom-dm-room-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-bot-only-handoffs/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-24-bot-only-handoffs-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-handoff-plain-language/design.md",
+      "id": "dsbot-source-trellis-tasks-11-24-handoff-plain-language-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-handoff-plain-language/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-24-handoff-plain-language-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-handoff-plain-language/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-handoff-plain-language/research/verification.md",
+      "id": "dsbot-source-trellis-tasks-11-24-handoff-plain-language-research-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-task-blocked-artifacts/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-task-blocked-artifacts/report.md",
+      "id": "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-task-handoffs/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-24-task-handoffs-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-24-task-interaction-flow/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-24-task-interaction-flow-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-codex-local-access/design.md",
+      "id": "dsbot-source-trellis-tasks-11-26-codex-local-access-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-codex-local-access/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-26-codex-local-access-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-codex-local-access/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-26-codex-local-access-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-codex-local-access/report.md",
+      "id": "dsbot-source-trellis-tasks-11-26-codex-local-access-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-gpt-fast-mode/design.md",
+      "id": "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-gpt-fast-mode/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-gpt-fast-mode/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-gpt-fast-mode/verification.md",
+      "id": "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-assistant-handoff/design.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-assistant-handoff/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-assistant-handoff/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-plan-questions/acceptance.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-plan-questions-acceptance",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-plan-questions/design.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-plan-questions-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-plan-questions/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-plan-questions-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-plan-questions/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-requirement-status/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-requirement-status-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-26-task-requirement-status/verification.md",
+      "id": "dsbot-source-trellis-tasks-11-26-task-requirement-status-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-agent-spec-governance/architecture-api-review.md",
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-api-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-agent-spec-governance/architecture-diagram-review.md",
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-diagram-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-agent-spec-governance/architecture-modules-review.md",
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-modules-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-agent-spec-governance/architecture-review.md",
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-architecture-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-agent-spec-governance/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-agent-spec-governance/report.md",
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-execution-handoff/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-27-execution-handoff-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-execution-handoff/report.md",
+      "id": "dsbot-source-trellis-tasks-11-27-execution-handoff-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-group-member-directory-constraint/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-group-member-directory-constraint/report.md",
+      "id": "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-task-reply-composer/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-27-task-reply-composer/report.md",
+      "id": "dsbot-source-trellis-tasks-11-27-task-reply-composer-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-bot-handoff-profiles/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-bot-handoff-profiles/report.md",
+      "id": "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-history-first-paint/design.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-history-first-paint/evidence/package-delivery.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-evidence-package-delivery",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-history-first-paint/evidence/review.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-evidence-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-history-first-paint/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-history-first-paint/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-history-first-paint/report.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/delivery-42.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-delivery-42",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/design.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/implementation-2026-12-01.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-implementation-2026-12-01",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/report.md",
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-resume-blocked-tasks/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-resume-blocked-tasks/report.md",
+      "id": "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-role-definitions-settings/evidence/review.md",
+      "id": "dsbot-source-trellis-tasks-11-30-role-definitions-settings-evidence-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-role-definitions-settings/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-role-definitions-settings/report.md",
+      "id": "dsbot-source-trellis-tasks-11-30-role-definitions-settings-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/design.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/assignment-history.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-assignment-history",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/checks.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-checks",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/diagram-check.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-diagram-check",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/final-smoke.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-final-smoke",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/i1-baseline.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-i1-baseline",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/independent-review.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-independent-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/package-delivery.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-package-delivery",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/release-review-request.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-release-review-request",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/resource-cleanup.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-resource-cleanup",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/verification.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-evidence-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/implement.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/lifecycle-detail-adjustment.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-lifecycle-detail-adjustment",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/prd.md",
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-bot-capability-description/prd.md",
+      "id": "dsbot-task-bot-capability-description-20261201",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-merge-dev-package/delivery-41.md",
+      "id": "dsbot-source-trellis-tasks-12-01-merge-dev-package-delivery-41",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-merge-dev-package/evidence/independent-review.md",
+      "id": "dsbot-source-trellis-tasks-12-01-merge-dev-package-evidence-independent-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-merge-dev-package/evidence/setup-notes.md",
+      "id": "dsbot-source-trellis-tasks-12-01-merge-dev-package-evidence-setup-notes",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-merge-dev-package/prd.md",
+      "id": "dsbot-task-merge-dev-package-20261201",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-merge-dev-package/report.md",
+      "id": "dsbot-source-trellis-tasks-12-01-merge-dev-package-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-project-documentation-audit/prd.md",
+      "id": "dsbot-task-project-documentation-audit",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-project-question-heading/prd.md",
+      "id": "task-project-question-heading",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-requirement-version-content/prd.md",
+      "id": "dsbot-task-requirement-version-content-20261201",
+      "type": "trellis-prd",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-role-definitions-ui/evidence/independent-review.md",
+      "id": "dsbot-source-trellis-tasks-12-01-role-definitions-ui-evidence-independent-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-role-definitions-ui/prd.md",
+      "id": "task-role-definitions-ui-1201",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-role-definitions-ui/report.md",
+      "id": "dsbot-source-trellis-tasks-12-01-role-definitions-ui-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-01-task-flow-reliability/prd.md",
+      "id": "dsbot-task-flow-reliability-implementation",
+      "type": "trellis-prd",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/12-02-task-scoped-bot-sessions/prd.md",
+      "id": "dsbot-task-scoped-bot-sessions-20261202",
+      "type": "trellis-prd",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-11/11-20-ds-bot-operator-doc/design.md",
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-11/11-20-ds-bot-operator-doc/implement.md",
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-11/11-20-ds-bot-operator-doc/prd.md",
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-11/11-20-ds-bot-operator-doc/report.md",
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-11/11-20-engineering-team-onboarding/prd.md",
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-11/11-20-engineering-team-onboarding/report.md",
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/tasks/archive/2026-12/12-01-thinkrail-document-hierarchy/README.md",
+      "id": "dsbot-task-thinkrail-hierarchy-index",
+      "type": "navigation",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/workflow.md",
+      "id": "dsbot-source-trellis-workflow",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/workspace/index.md",
+      "id": "dsbot-source-trellis-workspace-index",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/workspace/wangliangbj01/index.md",
+      "id": "dsbot-source-trellis-workspace-wangliangbj01-index",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": ".trellis/workspace/wangliangbj01/journal-1.md",
+      "id": "dsbot-source-trellis-workspace-wangliangbj01-journal-1",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "AGENTS.md",
+      "id": "dsbot-agent-entry",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "managed-document-block",
+      "protectedSkill": false
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "id": "dsbot-source-contributing",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "CONTRIBUTING.zh.md",
+      "id": "dsbot-source-contributing-zh",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "PRODUCT.md",
+      "id": "dsbot-source-product",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "README.md",
+      "id": "dsbot-source-readme",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "README.zh.md",
+      "id": "dsbot-source-readme-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "SECURITY_MODEL.md",
+      "id": "dsbot-source-security-model",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "browser-plugins/README.md",
+      "id": "dsbot-source-browser-plugins-readme",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/bot-and-group-writing.zh.md",
+      "id": "dsbot-source-docs-bot-and-group-writing-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/bot-role-handbook.zh.md",
+      "id": "dsbot-source-docs-bot-role-handbook-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/bot-role-profiles.zh.md",
+      "id": "dsbot-source-docs-bot-role-profiles-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/bot-task-workflow.zh.md",
+      "id": "dsbot-source-docs-bot-task-workflow-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/design/ui-standard.md",
+      "id": "dsbot-source-docs-design-ui-standard",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/dev/release-checklist.md",
+      "id": "dsbot-source-docs-dev-release-checklist",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/group-task-routing.zh.md",
+      "id": "dsbot-source-docs-group-task-routing-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/known-issues.md",
+      "id": "dsbot-source-docs-known-issues",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/known-issues.zh.md",
+      "id": "dsbot-source-docs-known-issues-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "docs/vision.zh.md",
+      "id": "dsbot-source-docs-vision-zh",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "ds-bot/README.md",
+      "id": "dsbot-source-ds-bot-readme",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "ds-bot/src/host/skills/goal-grill/SKILL.md",
+      "id": "dsbot-source-ds-bot-src-host-skills-goal-grill-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": "ds-bot/src/host/skills/report-ds-bot-issue/SKILL.md",
+      "id": "dsbot-source-ds-bot-src-host-skills-report-ds-bot-issue-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": "ds-bot/src/office/skills/office/SKILL.md",
+      "id": "dsbot-source-ds-bot-src-office-skills-office-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": "ds-bot/src/office/skills/office-tools/SKILL.md",
+      "id": "dsbot-source-ds-bot-src-office-skills-office-tools-skill",
+      "type": "skill",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": true
+    },
+    {
+      "path": "scripts/upstream-sync/README.md",
+      "id": "dsbot-source-scripts-upstream-sync-readme",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/docs/upstream-remaining-review.md",
+      "id": "dsbot-source-scripts-upstream-sync-docs-upstream-remaining-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/plans/2026-11-25-local-upstream-decisions.md",
+      "id": "dsbot-source-scripts-upstream-sync-plans-2026-11-25-local-upstream-decisions",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/plans/2026-11-26-upstream-catalog.md",
+      "id": "dsbot-source-scripts-upstream-sync-plans-2026-11-26-upstream-catalog",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/references/community-designs.md",
+      "id": "dsbot-source-scripts-upstream-sync-references-community-designs",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/references/verification.md",
+      "id": "dsbot-source-scripts-upstream-sync-references-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-project-questions-2014.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-project-questions-2014",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-2028-implementation.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-2028-implementation",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-2028-review.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-2028-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-2130-complete-flow.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-2130-complete-flow",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-2130-implementation.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-2130-implementation",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-catalog-times.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-catalog-times",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-community-implementation.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-community-implementation",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-directory.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-directory",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-incremental.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-incremental",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-tools-dev.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-tools-dev",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-26-upstream-weight-help.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-weight-help",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-29-upstream-capture.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-29-upstream-capture",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/reviews/2026-11-29-upstream-review.md",
+      "id": "dsbot-source-scripts-upstream-sync-reviews-2026-11-29-upstream-review",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-24-sync-upstream-1124/prd.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-24-sync-upstream-1124/report.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-25-sync-upstream-1125/prd.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-25-sync-upstream-1125/report.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-25-upstream-local-decisions/acceptance.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-acceptance",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-25-upstream-local-decisions/prd.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/acceptance.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-acceptance",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/design.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/implement.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/prd.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/prototype/brief.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prototype-brief",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/verification.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2130-complete/acceptance.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-acceptance",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2130-complete/design.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2130-complete/implement.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2130-complete/prd.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/acceptance.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-acceptance",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/design.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-design",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/implement.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-implement",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/prd.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd",
+      "type": "task-spec",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/prototype/brief.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prototype-brief",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/verification.md",
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-verification",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/README.md",
+      "id": "dsbot-specs-index",
+      "type": "navigation",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/adr/README.md",
+      "id": "dsbot-adr",
+      "type": "navigation",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture/README.md",
+      "id": "dsbot-docs-architecture",
+      "type": "navigation",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture.md",
+      "id": "dsbot-architecture",
+      "type": "architecture-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/code-structure.md",
+      "id": "dsbot-code-structure",
+      "type": "architecture-design",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/database-design.md",
+      "id": "dsbot-database-design",
+      "type": "submodule-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/database-tables.md",
+      "id": "dsbot-database-tables",
+      "type": "api-contract",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/README.md",
+      "id": "dsbot-features",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/capabilities/README.md",
+      "id": "dsbot-module-capabilities",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/collaboration/README.md",
+      "id": "dsbot-module-collaboration",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/context/README.md",
+      "id": "dsbot-module-context",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/engineering/README.md",
+      "id": "dsbot-module-engineering",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/interface/README.md",
+      "id": "dsbot-module-interface",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/tasks/README.md",
+      "id": "dsbot-module-tasks",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/team/README.md",
+      "id": "dsbot-module-team",
+      "type": "module-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/goal-and-requirements.md",
+      "id": "dsbot-project",
+      "type": "goal-and-requirements",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/index.md",
+      "id": "dsbot-reading-index",
+      "type": "guide",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/project-document-extraction.md",
+      "id": "dsbot-document-extraction-report",
+      "type": "verification-report",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/runtime-flows.md",
+      "id": "dsbot-runtime-flows",
+      "type": "architecture-design",
+      "operation": "updated",
+      "scope": "metadata-only",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/standards/README.md",
+      "id": "dsbot-docs-standards",
+      "type": "navigation",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/task-roles.md",
+      "id": "dsbot-task-roles",
+      "type": "submodule-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/tasks/README.md",
+      "id": "dsbot-docs-tasks",
+      "type": "navigation",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/thinkrail.md",
+      "id": "dsbot-thinkrail",
+      "type": "policy",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/tools.md",
+      "id": "dsbot-tools",
+      "type": "submodule-design",
+      "operation": "updated",
+      "scope": "existing-spec-body-and-metadata",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/skills/README.md",
+      "id": "dsbot-docs-skills",
+      "type": "navigation",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/skills/trellis/README.md",
+      "id": "dsbot-skills-trellis",
+      "type": "navigation",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/tasks/trellis/README.md",
+      "id": "dsbot-tasks-trellis",
+      "type": "navigation",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/team/goal-and-requirements.md",
+      "id": "dsbot-module-team-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/collaboration/goal-and-requirements.md",
+      "id": "dsbot-module-collaboration-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/tasks/goal-and-requirements.md",
+      "id": "dsbot-module-tasks-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/context/goal-and-requirements.md",
+      "id": "dsbot-module-context-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/capabilities/goal-and-requirements.md",
+      "id": "dsbot-module-capabilities-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/interface/goal-and-requirements.md",
+      "id": "dsbot-module-interface-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/features/engineering/goal-and-requirements.md",
+      "id": "dsbot-module-engineering-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture/modules/storage-goals.md",
+      "id": "dsbot-storage-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture/modules/tool-scope-goals.md",
+      "id": "dsbot-tool-scope-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture/modules/task-role-goals.md",
+      "id": "dsbot-task-role-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture/modules/browser-backends.md",
+      "id": "dsbot-browser-backends",
+      "type": "submodule-design",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/architecture/modules/browser-backends-goals.md",
+      "id": "dsbot-browser-backends-goals",
+      "type": "goal-and-requirements",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/standards/project.md",
+      "id": "dsbot-project-policy",
+      "type": "policy",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    },
+    {
+      "path": "specs/standards/document-types.md",
+      "id": "dsbot-document-types",
+      "type": "policy",
+      "operation": "created",
+      "scope": "new-document",
+      "protectedSkill": false
+    }
+  ],
+  "configs": [
+    {
+      "path": ".thinkrail/types.json",
+      "operation": "updated"
+    },
+    {
+      "path": ".thinkrail/navigation.json",
+      "operation": "created"
+    }
+  ],
+  "report": {
+    "path": "specs/project-document-extraction.md",
+    "id": "dsbot-document-extraction-report"
+  },
+  "checks": {
+    "roots": 1,
+    "categories": [
+      "架构",
+      "规范",
+      "决策",
+      "资料",
+      "ideas",
+      "tasks",
+      "skills"
+    ],
+    "reachable": 420,
+    "mtimeGroupsChecked": 47,
+    "protectedSkillBytes": true,
+    "rawBodyBytes": true,
+    "missingFiles": [
+      {
+        "source": ".trellis/tasks/11-20-group-member-context/prd.md",
+        "target": "prototype/index.html",
+        "normalized": ".trellis/tasks/11-20-group-member-context/prototype/index.html"
+      },
+      {
+        "source": ".trellis/tasks/11-20-group-member-context/prd.md",
+        "target": "prototype/preview.png",
+        "normalized": ".trellis/tasks/11-20-group-member-context/prototype/preview.png"
+      }
+    ],
+    "missingAnchors": [
+      {
+        "source": "README.zh.md",
+        "target": "docs/known-issues.zh.md#关掉-web-search-auto-后所有会话的网页搜索都失败",
+        "normalized": "docs/known-issues.zh.md"
+      }
+    ]
+  },
+  "excluded": [
+    ".dsh-test-archive-removal-1201",
+    ".git",
+    ".playwright-mcp",
+    ".worktrees",
+    "ds-bot/dev/harness/node_modules",
+    "ds-bot/node_modules",
+    "scripts/upstream-sync/backups"
+  ],
+  "latestRun": {
+    "id": "english-navigation-agents-root-20261202",
+    "date": "2026-12-02",
+    "contract": "英文二级分类与根 AGENTS.md 普通文件直属入口",
+    "summary": {
+      "newMarkdown": 0,
+      "updatedMarkdown": 12,
+      "indexedMarkdown": 424,
+      "protectedSkillsUnchanged": 27
+    },
+    "markdown": [
+      {
+        "path": "AGENTS.md",
+        "id": "dsbot-agent-entry",
+        "type": "policy",
+        "operation": "updated"
+      },
+      {
+        "path": "docs/README.md",
+        "id": "dsbot-docs-index",
+        "type": "navigation",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/README.md",
+        "id": "dsbot-specs-index",
+        "type": "navigation",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/adr/README.md",
+        "id": "dsbot-adr",
+        "type": "navigation",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/architecture.md",
+        "id": "dsbot-architecture",
+        "type": "architecture-design",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/architecture/README.md",
+        "id": "dsbot-docs-architecture",
+        "type": "navigation",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/index.md",
+        "id": "dsbot-reading-index",
+        "type": "guide",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/project-document-extraction.md",
+        "id": "dsbot-document-extraction-report",
+        "type": "verification-report",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/standards/README.md",
+        "id": "dsbot-docs-standards",
+        "type": "navigation",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/standards/document-types.md",
+        "id": "dsbot-document-types",
+        "type": "policy",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/standards/project.md",
+        "id": "dsbot-project-policy",
+        "type": "policy",
+        "operation": "updated"
+      },
+      {
+        "path": "specs/thinkrail.md",
+        "id": "dsbot-thinkrail",
+        "type": "policy",
+        "operation": "updated"
+      }
+    ],
+    "configs": [
+      ".thinkrail/types.json",
+      ".thinkrail/navigation.json"
+    ],
+    "checks": {
+      "actual": true,
+      "documents": 424,
+      "changedMarkdown": 12,
+      "unchangedMarkdown": 412,
+      "roots": 1,
+      "directCount": 8,
+      "direct": [
+        {
+          "title": "AGENTS.md",
+          "type": "policy",
+          "path": "AGENTS.md",
+          "id": "dsbot-agent-entry"
+        },
+        {
+          "title": "architecture",
+          "type": "navigation",
+          "path": "specs/architecture/README.md",
+          "id": "dsbot-docs-architecture"
+        },
+        {
+          "title": "standards",
+          "type": "navigation",
+          "path": "specs/standards/README.md",
+          "id": "dsbot-docs-standards"
+        },
+        {
+          "title": "adr",
+          "type": "navigation",
+          "path": "specs/adr/README.md",
+          "id": "dsbot-adr"
+        },
+        {
+          "title": "docs",
+          "type": "navigation",
+          "path": "docs/README.md",
+          "id": "dsbot-docs-index"
+        },
+        {
+          "title": "ideas",
+          "type": "navigation",
+          "path": "specs/ideas/README.md",
+          "id": "dsbot-ideas"
+        },
+        {
+          "title": "tasks",
+          "type": "navigation",
+          "path": "specs/tasks/README.md",
+          "id": "dsbot-docs-tasks"
+        },
+        {
+          "title": "skills",
+          "type": "navigation",
+          "path": "specs/skills/README.md",
+          "id": "dsbot-docs-skills"
+        }
+      ],
+      "reachable": 424,
+      "graphIssues": [],
+      "skillsByteIdentical": 27,
+      "modules": 11,
+      "components": 25,
+      "typeCount": 22,
+      "mtimeGroups": 47,
+      "links": 2953,
+      "missingFiles": [
+        {
+          "source": ".trellis/tasks/11-20-group-member-context/prd.md",
+          "target": "prototype/index.html"
+        },
+        {
+          "source": ".trellis/tasks/11-20-group-member-context/prd.md",
+          "target": "prototype/preview.png"
+        }
+      ],
+      "missingAnchors": [
+        {
+          "source": "README.zh.md",
+          "target": "docs/known-issues.zh.md#关掉-web-search-auto-后所有会话的网页搜索都失败"
+        }
+      ],
+      "mainVersion": "0.3.10-local.47"
+    },
+    "protectedSkills": [
+      {
+        "path": ".agents/skills/analyze-task-progress/SKILL.md",
+        "id": "dsbot-source-agents-skills-analyze-task-progress-skill",
+        "beforeSha256": "6ec5ffa32cbf3627f3c745827efa6694771890dea9d52baca65222138cb5fbb2",
+        "afterSha256": "6ec5ffa32cbf3627f3c745827efa6694771890dea9d52baca65222138cb5fbb2",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/ds-bot-doc/SKILL.md",
+        "id": "dsbot-skill-programmatic-settings",
+        "beforeSha256": "e15d36c08d11dea10cc6547b08590b7c4a8c78eb309cd6b228c6ef74c799a88f",
+        "afterSha256": "e15d36c08d11dea10cc6547b08590b7c4a8c78eb309cd6b228c6ef74c799a88f",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/ds-bot-task-slicing/SKILL.md",
+        "id": "dsbot-source-agents-skills-ds-bot-task-slicing-skill",
+        "beforeSha256": "77cafa92225ad88ff41b96420d05d1aee64b97370bd310aa84c371bcae35169b",
+        "afterSha256": "77cafa92225ad88ff41b96420d05d1aee64b97370bd310aa84c371bcae35169b",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/issue-triage/SKILL.md",
+        "id": "dsbot-source-agents-skills-issue-triage-skill",
+        "beforeSha256": "fdf92d181ecb120b2120cf6290c8bf49e68149b13966a0037237cde87d3f7c89",
+        "afterSha256": "fdf92d181ecb120b2120cf6290c8bf49e68149b13966a0037237cde87d3f7c89",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/record-browser-gif/SKILL.md",
+        "id": "dsbot-source-agents-skills-record-browser-gif-skill",
+        "beforeSha256": "6054da96e1330253a4c94f1b9a1c1430797af3a0aced1c5d87bdbd4dd5a7c0b3",
+        "afterSha256": "6054da96e1330253a4c94f1b9a1c1430797af3a0aced1c5d87bdbd4dd5a7c0b3",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/sync-upstream/SKILL.md",
+        "id": "dsbot-source-agents-skills-sync-upstream-skill",
+        "beforeSha256": "fbd00fc2155e4a97e1454a940cc5d11db78402922baa5f2b6a459ddd0386bc4c",
+        "afterSha256": "fbd00fc2155e4a97e1454a940cc5d11db78402922baa5f2b6a459ddd0386bc4c",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-before-dev/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-before-dev-skill",
+        "beforeSha256": "a25f40b1944a187dde5b530a1f8e6c4ba25a864ebde2d76b9805925cba018740",
+        "afterSha256": "a25f40b1944a187dde5b530a1f8e6c4ba25a864ebde2d76b9805925cba018740",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-brainstorm/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-brainstorm-skill",
+        "beforeSha256": "b4b12cedfb7a9642e422ffef42a327fabe0b7f1e7ad1b7d2b67829766ab8ba29",
+        "afterSha256": "b4b12cedfb7a9642e422ffef42a327fabe0b7f1e7ad1b7d2b67829766ab8ba29",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-break-loop/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-break-loop-skill",
+        "beforeSha256": "d57528db7e40fffefa84b5cb0be05f1c187606d897f51e6f1a30906d3d0d435e",
+        "afterSha256": "d57528db7e40fffefa84b5cb0be05f1c187606d897f51e6f1a30906d3d0d435e",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-channel/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-channel-skill",
+        "beforeSha256": "a93f6bf75c3d52f367e9e52449310d297627b6244f2ef925b7432a768597b0cb",
+        "afterSha256": "a93f6bf75c3d52f367e9e52449310d297627b6244f2ef925b7432a768597b0cb",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-check/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-check-skill",
+        "beforeSha256": "c652dc0bd25dc9e6fc5bb0f187f95261ef5e59db32590b72984cf5d43e7ed573",
+        "afterSha256": "c652dc0bd25dc9e6fc5bb0f187f95261ef5e59db32590b72984cf5d43e7ed573",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-meta/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-meta-skill",
+        "beforeSha256": "482c45a7057e82326878ff35830d4aed0818787171198935706d5a8c384f1273",
+        "afterSha256": "482c45a7057e82326878ff35830d4aed0818787171198935706d5a8c384f1273",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-session-insight/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-session-insight-skill",
+        "beforeSha256": "3c0a277620cfcb157c2cbe67008518c817a080a547de1e2fa7e82f3544b04382",
+        "afterSha256": "3c0a277620cfcb157c2cbe67008518c817a080a547de1e2fa7e82f3544b04382",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-spec-bootstrap/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-spec-bootstrap-skill",
+        "beforeSha256": "1ba3dbb56c33e2949a163525fb97289122e7bb4d69268db60b33325b9f9e9af5",
+        "afterSha256": "1ba3dbb56c33e2949a163525fb97289122e7bb4d69268db60b33325b9f9e9af5",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/trellis-update-spec/SKILL.md",
+        "id": "dsbot-source-agents-skills-trellis-update-spec-skill",
+        "beforeSha256": "1681fa50590605bbadbcc43abee867e8a1c77202586bc79b925654257a9909f9",
+        "afterSha256": "1681fa50590605bbadbcc43abee867e8a1c77202586bc79b925654257a9909f9",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/verify-gitnexus-context/SKILL.md",
+        "id": "dsbot-source-agents-skills-verify-gitnexus-context-skill",
+        "beforeSha256": "8de69ab2b0d742eafaa67c9b35ecf7ed7298f4b945b144e2c1799ddb81411879",
+        "afterSha256": "8de69ab2b0d742eafaa67c9b35ecf7ed7298f4b945b144e2c1799ddb81411879",
+        "unchanged": true
+      },
+      {
+        "path": ".agents/skills/write-design-note/SKILL.md",
+        "id": "dsbot-skill-write-design-note",
+        "beforeSha256": "1ab27af4f03e4ed1e28563e760624c14bdaa63773da788e941d9731c7068323d",
+        "afterSha256": "1ab27af4f03e4ed1e28563e760624c14bdaa63773da788e941d9731c7068323d",
+        "unchanged": true
+      },
+      {
+        "path": ".dsh/skills/trellis-agent-check/SKILL.md",
+        "id": "dsbot-source-dsh-skills-trellis-agent-check-skill",
+        "beforeSha256": "52a0559744aa6206c4a5a2fdff11f9584cecd88ae0ed95234861c2a9a265385f",
+        "afterSha256": "52a0559744aa6206c4a5a2fdff11f9584cecd88ae0ed95234861c2a9a265385f",
+        "unchanged": true
+      },
+      {
+        "path": ".dsh/skills/trellis-agent-implement/SKILL.md",
+        "id": "dsbot-source-dsh-skills-trellis-agent-implement-skill",
+        "beforeSha256": "493a5d535c5b7ef38ea130008643824eea2826afe70903b072a36e72d12d9e1e",
+        "afterSha256": "493a5d535c5b7ef38ea130008643824eea2826afe70903b072a36e72d12d9e1e",
+        "unchanged": true
+      },
+      {
+        "path": ".dsh/skills/trellis-agent-research/SKILL.md",
+        "id": "dsbot-source-dsh-skills-trellis-agent-research-skill",
+        "beforeSha256": "84582fa42e89b1b86b1a90f999857c37000c899c765757a89b4391954611cef5",
+        "afterSha256": "84582fa42e89b1b86b1a90f999857c37000c899c765757a89b4391954611cef5",
+        "unchanged": true
+      },
+      {
+        "path": ".dsh/skills/trellis-continue/SKILL.md",
+        "id": "dsbot-source-dsh-skills-trellis-continue-skill",
+        "beforeSha256": "46e1b60678994eb15af014c6be6768996a96c34dd93f94ece838ccdfa2bfdfce",
+        "afterSha256": "46e1b60678994eb15af014c6be6768996a96c34dd93f94ece838ccdfa2bfdfce",
+        "unchanged": true
+      },
+      {
+        "path": ".dsh/skills/trellis-finish-work/SKILL.md",
+        "id": "dsbot-source-dsh-skills-trellis-finish-work-skill",
+        "beforeSha256": "23e80bd8cfe6afa2ab7266b19cd0c3fc72f0db8ef11a4ba23e7e50d63366f31e",
+        "afterSha256": "23e80bd8cfe6afa2ab7266b19cd0c3fc72f0db8ef11a4ba23e7e50d63366f31e",
+        "unchanged": true
+      },
+      {
+        "path": ".dsh/skills/trellis-start/SKILL.md",
+        "id": "dsbot-source-dsh-skills-trellis-start-skill",
+        "beforeSha256": "2e0178d0252a64a652e1caf35a6b6ed5e19d592c3a80ab3e017fc09b7966e5cc",
+        "afterSha256": "2e0178d0252a64a652e1caf35a6b6ed5e19d592c3a80ab3e017fc09b7966e5cc",
+        "unchanged": true
+      },
+      {
+        "path": "ds-bot/src/host/skills/goal-grill/SKILL.md",
+        "id": "dsbot-source-ds-bot-src-host-skills-goal-grill-skill",
+        "beforeSha256": "7737dc376cb9d3187d249fc7030d361d52d58be50365685dec53bf7a717e1859",
+        "afterSha256": "7737dc376cb9d3187d249fc7030d361d52d58be50365685dec53bf7a717e1859",
+        "unchanged": true
+      },
+      {
+        "path": "ds-bot/src/host/skills/report-ds-bot-issue/SKILL.md",
+        "id": "dsbot-source-ds-bot-src-host-skills-report-ds-bot-issue-skill",
+        "beforeSha256": "232ac7c2b1203639d67777cf5bfdb5e5d0a31c042023b8796f69ee72aacf9082",
+        "afterSha256": "232ac7c2b1203639d67777cf5bfdb5e5d0a31c042023b8796f69ee72aacf9082",
+        "unchanged": true
+      },
+      {
+        "path": "ds-bot/src/office/skills/office-tools/SKILL.md",
+        "id": "dsbot-source-ds-bot-src-office-skills-office-tools-skill",
+        "beforeSha256": "3d2c1150f7d272010bd8fe0559a7ab496b3cee87239a667744a14b998c5d64bf",
+        "afterSha256": "3d2c1150f7d272010bd8fe0559a7ab496b3cee87239a667744a14b998c5d64bf",
+        "unchanged": true
+      },
+      {
+        "path": "ds-bot/src/office/skills/office/SKILL.md",
+        "id": "dsbot-source-ds-bot-src-office-skills-office-skill",
+        "beforeSha256": "741325c9d5415881c3a6e46c5628d27ba317e3656cce1c74304dd734ce4e9ca3",
+        "afterSha256": "741325c9d5415881c3a6e46c5628d27ba317e3656cce1c74304dd734ce4e9ca3",
+        "unchanged": true
+      }
+    ],
+    "externalUpdates": [
+      {
+        "path": "local-changelog.md",
+        "kind": "modified",
+        "beforeSha256": "614b4a31f3a9fd25ff2afec34e2df98405bc297b03413893a19a0ae6ba9605b3",
+        "afterSha256": "8441edef5e776fc52931ac02f36f4132b9d2e2bf677a810a4d59af0d171d33d5"
+      },
+      {
+        "path": ".trellis/tasks/12-02-task-scoped-bot-sessions/delivery-47.md",
+        "kind": "created",
+        "sha256": "6197e3070b498f9bfda7339cef6c210b3afd298018baf2debbf201b02239ea91"
+      },
+      {
+        "path": ".trellis/tasks/12-02-task-scoped-bot-sessions/evidence/implementation-progress.md",
+        "kind": "modified",
+        "beforeSha256": "26d70891f2817d59113d732ec48cedfa8adb7af78f44059f37482dcd617a6caa",
+        "afterSha256": "78cf410aa72df9b2536d1c5399f3d21cc34ec5b7f0247432a4506aaa9d5b5741"
+      },
+      {
+        "path": ".trellis/tasks/12-02-task-scoped-bot-sessions/evidence/verification.md",
+        "kind": "modified",
+        "beforeSha256": "b43581cd94982e9c0be512590b846683e32dd11cf82ab4f67ef1e32d9aa0e2c6",
+        "afterSha256": "52205e453e5eeb126eb5379bfce835125cac6d1054a446409cd1588f6ae85195"
+      },
+      {
+        "path": ".trellis/tasks/12-02-task-scoped-bot-sessions/implement.md",
+        "kind": "modified",
+        "beforeSha256": "f9bc1652473551245e9f1d88bdc4149bea00bf31a503cc70a5513f003d8bc05f",
+        "afterSha256": "74683e5fd06e9d546ae3cf093dd3588b047a3eddda780bab8fb5eb0577a639d6"
+      }
+    ],
+    "scope": "文件、源码入口与阅读树核对；未执行应用测试、安装、提交、发布或用户审查"
+  }
+}

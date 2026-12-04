@@ -1,51 +1,14 @@
+---
+id: trellis-spec-backend-database
+type: navigation
+title: Backend 数据库规范入口
+status: draft
+parent: trellis-spec-backend
+references: [dsbot-database, dsbot-database-design, dsbot-database-tables]
+---
+
 # 数据库指南
 
-> 本项目的数据库模式与约定。
+数据库、API 与持久化规范正文在 [specs/database.md](../../../specs/database.md)。修改数据库前读取其“存储实现与变更边界”“找到数据归属”“锁与一致性”；接口和设置修改同时读取“API 修改与设置生效”。本文件供 Trellis 上下文发现，不复制项目规范。
 
----
-
-## 概览
-
-<!--
-在此记录项目的数据库约定。
-
-需要回答的问题：
-- 使用什么 ORM/query library？
-- migration 如何管理？
-- table/column 的命名约定是什么？
-- transaction 如何处理？
--->
-
-（由团队填写）
-
----
-
-## 查询模式
-
-<!-- query 应如何编写？如何处理 batch operation？ -->
-
-（由团队填写）
-
----
-
-## Migrations
-
-<!-- 如何创建和运行 migration -->
-
-（由团队填写）
-
----
-
-## 命名约定
-
-<!-- table name、column name、index name -->
-
-（由团队填写）
-
----
-
-## 常见错误
-
-<!-- 团队遇到过的数据库相关错误 -->
-
-（由团队填写）
+当前模型及 ER 图见 [database-design.md](../../../specs/database-design.md)，物理字段见 [database-tables.md](../../../specs/database-tables.md)。

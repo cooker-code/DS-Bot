@@ -1,0 +1,27 @@
+{
+  "source": "d4cd4b3238f1589d6c4822501cc60a0c9f2ecfa6",
+  "package": "<repo>/ds-bot/ds-bot-0.3.10-local.42.tgz",
+  "displayVersion": "0.3.10.42",
+  "results": [
+    {
+      "profile": "desktop",
+      "version": "0.3.10-local.42",
+      "filesCompared": 195,
+      "missing": [],
+      "different": [],
+      "extra": [],
+      "removedArchiveModuleAbsent": true,
+      "runtimeLoaded": "not asserted; user restart pending"
+    },
+    {
+      "profile": "web",
+      "version": "0.3.10-local.42",
+      "filesCompared": 195,
+      "missing": [],
+      "different": [],
+      "extra": [],
+      "removedArchiveModuleAbsent": true,
+      "runtimeLoaded": "not asserted; user restart pending"
+    }
+  ]
+}

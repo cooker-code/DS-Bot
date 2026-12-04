@@ -1,0 +1,11 @@
+{
+  "profile": "desktop",
+  "installedAt": "<home>/.dsh/profiles/desktop/node_modules/ds-bot",
+  "version": "0.3.10-local.47",
+  "checkedFiles": 203,
+  "missing": [],
+  "different": [],
+  "extraPackageFiles": [],
+  "matchesPackage": true,
+  "runningInstanceLoaded": "unverified; awaiting user restart"
+}

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-report"
+type: "verification-report"
+title: "工程团队接入报告"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-prd"
+---
 # 工程团队接入报告
 
 | 验收项 | 观察结果 |

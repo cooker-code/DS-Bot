@@ -1,0 +1,262 @@
+
+> ds-bot@0.3.10-local.38 test
+> node scripts/test-files.mjs test/task-role-plugins.test.js test/project-role-membership.test.js test/project-roles-storage.test.js test/task-lifecycle-contract.test.js test/bot-settings.test.js test/settings-discovery.test.js test/settings-layout.test.js test/settings-console.test.js
+
+✔ the Private switch is enabled only for a state the host accepts (1.706291ms)
+✔ a private Bot can always turn privacy off, and cannot become Main or be duplicated (0.220292ms)
+✔ an inline field saves the trimmed text on blur and then reports the edit done (0.692708ms)
+✔ Enter in a single-line field saves; Enter in a multiline one adds a line (0.182083ms)
+✔ Escape drops the typed text, still reports the edit done, and the saved value stays (0.131417ms)
+✔ Markdown settings have exclusive read and edit modes and retain a refused draft for retry (0.92775ms)
+✔ an unchanged or untouched field saves nothing but still reports done (0.118833ms)
+✔ a required field never saves empty (0.105125ms)
+✔ a failed save keeps the typed draft in the field and does not end the edit (0.124209ms)
+✔ a field takes its class from the page it sits in, and defaults to the Settings page look (0.147875ms)
+✔ member role controls share the row menu and keep appointment writes on update-room (1.378791ms)
+✔ Manage opens this group’s archive and offers its session handoff controls before deletion (0.425375ms)
+✔ removing a member disables its professional roles in the same SQLite save, keeps required testing and routes the issue to the appointed assistant (47.221792ms)
+✔ a failed membership save restores members, role records, versions and lifecycle issues together (31.8045ms)
+✔ a combined member and folder request validates the folder before changing any membership (29.051125ms)
+✔ combined membership and other configuration is persisted with one atomic write (34.8525ms)
+[ds-bot] ds-bot: group r, Bot admin, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot assistant, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot developer, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot tester, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: group r, Bot admin, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot assistant, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot developer, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ the update-room API persists a lifecycle role removal and disabled membership across restart (3361.413458ms)
+✔ role directory, prompt history, room assignments and adopted snapshots use separate SQLite tables (57.691542ms)
+✔ a structural room save preserves false, true and absent protected role flags (109.878042ms)
+✔ mixed-role versions, configuration events and adoption arrays keep append order through structural rebuilds (96.854ms)
+✔ explicit empty role collections remain present after structural rebuild (27.942833ms)
+✔ old catalog and room versions upgrade on the next guarded write without rewriting historical prompt adoption (50.355833ms)
+✔ legacy task role bindings migrate only ordinary professional memberships (29.024ms)
+✔ field search ranks a precise width target ahead of broad page keywords (1.168125ms)
+✔ model search offers a real provider target and a separate explicit batch action (0.247292ms)
+✔ field targeting focuses the actual input and handles unavailable fields (0.138583ms)
+✔ settings search retains local prompts and searches only real registered pages, bots and groups (1.081ms)
+✔ settings shortcut is scoped to Bot mode and releases its capture listener (0.205167ms)
+✔ overview routes to existing Bot/group/local prompt forms without changing their data (0.372666ms)
+✔ appearance preview immediately uses saved layout, width and thinking preferences (0.2415ms)
+▶ DSH settings pages keep usable height and scrolling (#1359)
+  ✔ percentage-height plugin at 1440×900 (300.98825ms)
+  ✔ percentage-height plugin at 800×600 (148.873833ms)
+  ✔ percentage-height plugin at 390×844 (166.236209ms)
+  ✔ an error above the plugin leaves its actions reachable (125.30925ms)
+  ✔ natural-height sections keep short content and scroll long content (160.040667ms)
+  ✔ content after a natural-height section does not overlap it (138.3975ms)
+✔ DSH settings pages keep usable height and scrolling (#1359) (1712.249916ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ two configured developers receive distinct work items and TODOs, and both formal results are required (402.217459ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot a, Session sga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot m, Session sgm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot d, Session sgd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Read the current role prompt before changing it.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/task-role-plugins.js:285:110)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot a, Session sga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot m, Session sgm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group second, Bot d, Session sgd: workspace association left as recorded: The target working folder is unknown
+✔ user role APIs persist multiple roles, immutable prompt adoption, physical SQLite columns and cross-group isolation across restart (336.872458ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: r needs the team tools but its Agent cannot register them yet
+✔ a new group administrator can save raw v1 but cannot act as its missing assistant (72.93225ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:346:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:443:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:499:23
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ user administrator transfer has one authority and role/Prompt writes roll back memory and SQLite together (6292.287333ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ removing a required test role or disabling its definition preserves the contract and atomically routes a stable work-item issue to the assistant (181.986583ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+✔ A08 rejects disconnected tests and uncovered parallel development items (138.156625ms)
+✔ independent code validation follows immutable inputs through intermediate work (0.307083ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:955:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:723:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: TypeError: Cannot read properties of undefined (reading 'map')
+at nodeViews (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-plan.js:255:21)
+at lifecyclePlanInputs (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-plan.js:292:24)
+at lifecyclePlanView (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-plan.js:334:18)
+at cardStatus (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/records.js:8:54)
+at decodeTeam (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/records.js:133:71)
+at readRoom (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:116:16)
+at readDirectory (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:142:17)
+at readSet (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:159:22)
+[ds-bot] ds-bot: lifecycle advance failed: TypeError: Cannot read properties of undefined (reading 'map')
+at nodeViews (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-plan.js:255:21)
+at lifecyclePlanInputs (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-plan.js:292:24)
+at lifecyclePlanView (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-plan.js:334:18)
+at cardStatus (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/records.js:8:54)
+at decodeTeam (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/records.js:133:71)
+at readRoom (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:116:16)
+at readDirectory (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:142:17)
+at readSet (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/team-storage/split.js:159:22)
+▶ only a saved user scope change permits the assistant to retire required stages or user acceptance
+  ✔ development (167.504ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:955:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:723:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+  ✔ testing (237.48575ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:955:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:723:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+  ✔ integration (229.148125ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: The coordinator must publish requirements v2 before execution.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:955:104)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/project-tasks.js:723:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+  ✔ humanAcceptance (233.761625ms)
+✔ only a saved user scope change permits the assistant to retire required stages or user acceptance (868.576375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A08 cannot silently lower a previously required development, integration, or user-acceptance stage (145.477417ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: background needs the team tools but its Agent cannot register them yet
+✔ Git integration remains unassigned until the user saves a matching grant, then assistant resolution dispatches exactly once (250.192417ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ a user requirement edit makes the current lifecycle stale and blocked until a new A08 submission restores it (190.045584ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ a returned user review can re-enter analysis after every technical node was accepted and retains the previous decision (397.188375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ A29 reconciles an accepted legacy Git delivery through project_task and preserves its stage/TODO projection across restart (314.717291ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ A29 leaves a legacy card without a verified commit blocked and without a half-created lifecycle (240.902917ms)
+✔ recipient pre-step initializes the immutable candidate list for an independent testing round (0.515542ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ the SQLite task status index agrees with the API lifecycle when a saved issue blocks an assigned item (142.792625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ partial legacy migration relinquishes an explicit done status to the lifecycle API and SQLite index across restart (274.686167ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: state write failed: Read the current role definition before changing it.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/task-role-plugins.js:308:63)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Frole-definitions-settings/ds-bot/src/host/store.js:495:28
+✔ role tools are persisted by API, guarded during execution and restored after restart (145.207333ms)
+✔ default bindings put intake and coordination in their configured management roles (1.053625ms)
+✔ an explicit empty professional-role relation does not grant a new group default execution roles (0.1425ms)
+✔ snapshot validates stage owner, freezes required testing and rejects its producer (0.690625ms)
+✔ snapshot freezes a referenced user integration authorization but lets independent development start while authorization is pending (0.288ms)
+✔ an invalid appointed assistant does not silently become an administrator coordinator (0.091791ms)
+✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (1.182792ms)
+✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.332ms)
+✔ execution role prompt is resolved from its own card when two cards reuse a plan version (0.316709ms)
+✔ ordinary roles and default prompts are versioned independently from dispatched round snapshots (9.19425ms)
+✔ role tool lists validate, preserve mandatory workflow tools and adopt per dispatched round (1.004667ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 69
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17053.579292

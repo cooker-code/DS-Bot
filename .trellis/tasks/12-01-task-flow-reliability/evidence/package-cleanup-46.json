@@ -1,0 +1,28 @@
+{
+  "result": "passed",
+  "processGroups": [
+    91968,
+    91967
+  ],
+  "remainingProcesses": [],
+  "portsClosed": {
+    "53513": true,
+    "53514": true
+  },
+  "browsers": [
+    {
+      "pid": 92459,
+      "exited": true
+    },
+    {
+      "pid": 94027,
+      "exited": true
+    },
+    {
+      "pid": 94826,
+      "exited": true
+    }
+  ],
+  "newTemporaryProfiles": [],
+  "isolatedDirectoryRemoved": true
+}

@@ -1,0 +1,314 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/install.test.js test/task-lifecycle-flow.test.js test/task-lifecycle-contract.test.js test/project-progress.test.js test/project-integration.test.js
+
+✖ apply registers listeners and effects in a fixed order (124.494125ms)
+✔ the client channel answers from the saved state (113.980458ms)
+✔ in the Desktop profile read_browser is available and reads through the window (45.817875ms)
+✔ browser takeover and give-back are user-only and publish hold state (35.43225ms)
+✔ DSH Web has no browser panel by default (35.406459ms)
+✔ config.browser turns Bot browsers off even in the Desktop profile (28.646666ms)
+✔ a custom agent keeps the local agents adapter live after install (29.62275ms)
+✔ a Bot on DSH's opencode provider is not taken for a local agent (28.343375ms)
+✔ a Bot saved on an old local-agent route moves to the prefixed one (27.782292ms)
+✔ authorized local integration records intent, actual merge, check, receipt and formal Git-node result (420.84425ms)
+✔ integration rejects a model authorization flag and a mismatched tested candidate without changing Git (265.126ms)
+✔ local integration refuses a checkout whose HEAD is not the authorized target without changing Git (378.24275ms)
+✔ a saved local merge retries only post-merge settlement after its first receipt write fails (578.197625ms)
+✔ an unknown local operation requires a saved assistant decision before target-based recovery (625.126416ms)
+✔ protocol work identity maps its work id to the dispatched integration round (413.671791ms)
+✔ remote authorization never falls back to a local merge and is escalated to the task assistant (238.531041ms)
+✔ authorized GitHub provider pushes, creates and merges a fixed candidate PR with an isolated real Git merge (365.947583ms)
+✔ a remote PR already merged is inspected and settled without a second merge call (365.648416ms)
+✔ formal dispatch persists one delivery obligation for the round and never creates a second one on recovery (0.691625ms)
+✔ a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery (0.127917ms)
+✔ a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending (0.135083ms)
+✔ a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both (0.092458ms)
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (0.4715ms)
+✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.53775ms)
+✔ a restarted outbox settles a previously saved formal result exactly once (0.312916ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A08 cannot silently lower a previously required development, integration, or user-acceptance stage (229.015166ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ Git integration remains unassigned until the user saves a matching grant, then assistant resolution dispatches exactly once (204.331375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ a user requirement edit makes the current lifecycle stale and blocked until a new A08 submission restores it (157.954667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ A29 reconciles an accepted legacy Git delivery through project_task and preserves its stage/TODO projection across restart (294.112083ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ A29 leaves a legacy card without a verified commit blocked and without a half-created lifecycle (272.632625ms)
+✔ recipient pre-step initializes the immutable candidate list for an independent testing round (0.497375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ v1 reception delegates analysis; A08 publishes v2 and durable execution policy without pretending acceptance exists (242.544667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Confirm the start before submitting the result.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:1067:20)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:702:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+✔ an execution API validation failure is persisted and delivered to the task assistant (122.740708ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ independent testing is a separate submitted TODO and only its own receipt completes testing (275.494917ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ when testing is not applicable, development releases Git work but an unmerged task is not overall complete (192.8105ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: formal project result remains pending: simulated interruption before formal work settlement
+at rt.completeFormalProjectWork (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:205:54)
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-progress.js:88:20)
+at execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:755:40)
+at async tool (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:44:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:206:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+✔ a saved submit is recovered after restart before its formal root work can be settled (215.68425ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+✔ a coordinator who also develops receives lifecycle execution in an independent session (115.104084ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ stop cancels the formal execution work and records verified terminal lifecycle state (141.67825ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ A21 requires and records the user final-acceptance decision after execution receipts (243.307ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ A21 approval adds the acceptance receipt and completes the lifecycle (243.81675ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+Switched to a new branch 'feature/report'
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a failed independent Git review blocks its candidate before assistant recovery can create a new round (2798.101959ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 40
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10428.344584
+
+✖ failing tests:
+
+test at test/install.test.js:34:1
+✖ apply registers listeners and effects in a fixed order (124.494125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'effect ds-bot: diagnostics log',
+      'effect ds-bot: state lock',
+      'effect ds-bot: ledger',
+      'on agent/request-error (prepend)',
+  ...
+      'prompt bot-identity 10300',
+  +   'prompt task-role-protocol 10310',
+      'on agent/pre-step (prepend)',
+      'on tools/execute',
+      'effect ds-bot: scoped team tools',
+      'on tools/change',
+      'tools guard',
+  ...
+      'effect ds-bot: im',
+  +   'effect ds-bot: project questions',
+      'effect ds-bot: api route',
+      'route POST /api/bot',
+      'effect ds-bot: load state',
+      'effect ds-bot: local agents',
+  +   'effect ds-bot: local operator'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/install.test.js:37:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'effect ds-bot: diagnostics log',                         'effect ds-bot: state lock',
+      'effect ds-bot: ledger',                                  'on agent/request-error (prepend)',
+      'on llm/adapters-updated',                                'on credentials/reference-updated',
+      'on credentials/record-updated',                          'on settings/document-updated',
+      'on agent/disposed',                                      'effect ds-bot: auxiliary llm retry',
+      'effect ds-bot: Fast ownership changes',                  'effect ds-bot: GPT Fast relay',
+      'on subagent/start',                                      'on subagent/end',
+      'on session/event',                                       'on subagent/start',
+      'on subagent/end',                                        'on tools/result',
+      'on session/event',                                       'effect ds-bot: lost hand-offs',
+      'on tools/execute',                                       'on session-manager/session-deleted',
+      'effect ds-bot: identity section',                        'prompt bot-team-rules 640',
+      'prompt bot-identity 10300',                              'prompt task-role-protocol 10310',
+      'on agent/pre-step (prepend)',                            'on tools/execute',
+      'effect ds-bot: scoped team tools',                       'on tools/change',
+      'tools guard',                                            'on agent/created',
+      'on system-prompt/assemble',                              'on llm/stream',
+      'on session/event',                                       'on session/event',
+      'on agent/status',                                        'effect ds-bot: restore work lifecycle',
+      'effect ds-bot: chat index',                              'effect ds-bot: group rounds',
+      'effect ds-bot: group step lines',                        'on llm/stream',
+      'on agent/created',                                       'on agent/disposed',
+      'on commands/change',                                     'effect ds-bot: command shield cleanup',
+      'on agent/pre-step',                                      'effect ds-bot: restore lifecycle outbox',
+      'effect ds-bot: project handoff recovery',                'on approval/request (prepend)',
+      'on agent/inbox/discarded',                               'on session/event',
+      'effect ds-bot: resume interrupted turns',                'effect ds-bot: memory recovery',
+      'effect ds-bot: memory section',                          'prompt bot-memory 10320',
+      'on agent/pre-step',                                      'on agent/status',
+      'effect ds-bot: memory review',                           'effect ds-bot: memory tidy',
+      'effect ds-bot: Bot compaction',                          'on agent/created',
+      'effect ds-bot: wake parts that wait for their run mode', 'on agent/pre-step (prepend)',
+      'on system-prompt/assemble (prepend)',                    'on agent/request-error (prepend)',
+      'on agent/request-error (prepend)',                       'effect ds-bot: hand on input kept in earlier parts',
+      'on workspace/session-stop',                              'on workspace/session-activity',
+      'on session/event',                                       'on agent/status',
+      'on llm/stream',                                          'on session/event',
+      'on session/event',                                       'on llm/stream',
+      'on agent/status',                                        'on tools/execute',
+      'on llm/stream',                                          'effect ds-bot: load secrets',
+      'effect ds-bot: connectors',                              'on agent/created',
+      'effect ds-bot: capabilities',                            'on agent/status',
+      'effect ds-bot: learning',                                'on tools/pre-execute',
+      'on tools/execute',                                       'on agent/created',
+      'on agent/disposed',                                      'on tools/change',
+      'on user-questions/request (prepend)',                    'on tools/pre-execute',
+      'on tools/execute',                                       'on session/event',
+      'effect ds-bot: computer use section',                    'prompt computer-use:ds-bot 0',
+      'effect ds-bot: computer use',                            'effect ds-bot: usage ledger',
+      'on llm/stream',                                          'effect ds-bot: update check',
+      ... 9 more items
+    ],
+    expected: [
+      'effect ds-bot: diagnostics log',                     'effect ds-bot: state lock',
+      'effect ds-bot: ledger',                              'on agent/request-error (prepend)',
+      'on llm/adapters-updated',                            'on credentials/reference-updated',
+      'on credentials/record-updated',                      'on settings/document-updated',
+      'on agent/disposed',                                  'effect ds-bot: auxiliary llm retry',
+      'effect ds-bot: Fast ownership changes',              'effect ds-bot: GPT Fast relay',
+      'on subagent/start',                                  'on subagent/end',
+      'on session/event',                                   'on subagent/start',
+      'on subagent/end',                                    'on tools/result',
+      'on session/event',                                   'effect ds-bot: lost hand-offs',
+      'on tools/execute',                                   'on session-manager/session-deleted',
+      'effect ds-bot: identity section',                    'prompt bot-team-rules 640',
+      'prompt bot-identity 10300',                          'on agent/pre-step (prepend)',
+      'on tools/execute',                                   'effect ds-bot: scoped team tools',
+      'on tools/change',                                    'tools guard',
+      'on agent/created',                                   'on system-prompt/assemble',
+      'on llm/stream',                                      'on session/event',
+      'on session/event',                                   'on agent/status',
+      'effect ds-bot: restore work lifecycle',              'effect ds-bot: chat index',
+      'effect ds-bot: group rounds',                        'effect ds-bot: group step lines',
+      'on llm/stream',                                      'on agent/created',
+      'on agent/disposed',                                  'on commands/change',
+      'effect ds-bot: command shield cleanup',              'on agent/pre-step',
+      'effect ds-bot: restore lifecycle outbox',            'effect ds-bot: project handoff recovery',
+      'on approval/request (prepend)',                      'on agent/inbox/discarded',
+      'on session/event',                                   'effect ds-bot: resume interrupted turns',
+      'effect ds-bot: memory recovery',                     'effect ds-bot: memory section',
+      'prompt bot-memory 10320',                            'on agent/pre-step',
+      'on agent/status',                                    'effect ds-bot: memory review',
+      'effect ds-bot: memory tidy',                         'effect ds-bot: Bot compaction',
+      'on agent/created',                                   'effect ds-bot: wake parts that wait for their run mode',
+      'on agent/pre-step (prepend)',                        'on system-prompt/assemble (prepend)',
+      'on agent/request-error (prepend)',                   'on agent/request-error (prepend)',
+      'effect ds-bot: hand on input kept in earlier parts', 'on workspace/session-stop',
+      'on workspace/session-activity',                      'on session/event',
+      'on agent/status',                                    'on llm/stream',
+      'on session/event',                                   'on session/event',
+      'on llm/stream',                                      'on agent/status',
+      'on tools/execute',                                   'on llm/stream',
+      'effect ds-bot: load secrets',                        'effect ds-bot: connectors',
+      'on agent/created',                                   'effect ds-bot: capabilities',
+      'on agent/status',                                    'effect ds-bot: learning',
+      'on tools/pre-execute',                               'on tools/execute',
+      'on agent/created',                                   'on agent/disposed',
+      'on tools/change',                                    'on user-questions/request (prepend)',
+      'on tools/pre-execute',                               'on tools/execute',
+      'on session/event',                                   'effect ds-bot: computer use section',
+      'prompt computer-use:ds-bot 0',                       'effect ds-bot: computer use',
+      'effect ds-bot: usage ledger',                        'on llm/stream',
+      'effect ds-bot: update check',                        'effect ds-bot: dsh update install',
+      ... 6 more items
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

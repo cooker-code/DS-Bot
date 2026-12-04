@@ -21,7 +21,7 @@ import { scopedModelInput } from './project-execution.js'
 import { randomUUID } from 'node:crypto'
 import { inboundScope, mentionedProjectCard, outgoingScope, scopeFields, scopeOf, tagged, taskRoom } from './task-routing.js'
 import { isIntakeReceipt, taskMessage } from '../shared/task-message.js'
-import { forwardProjectIntake, projectDestination } from './project-intake.js'
+import { forwardProjectIntake, projectDestination, projectIntakeStatus } from './project-intake.js'
 import { projectRoomForCard } from './project-tasks.js'
 import { claimsFor } from './claims.js'
 import { readFileSync } from 'node:fs'
@@ -39,6 +39,7 @@ import { GROUP_REF, output } from './tools.js'
 import { searchGroupBook } from './group-search.js'
 import { failureLine } from './turns.js'
 import { parseBook } from './ledger.js'
+import { groupHistoryIndex } from './group-history-index.js'
 
 const ROOM_LOG_MAX = 60
 const ROOM_FIRST_LOOK = 12
@@ -182,6 +183,7 @@ const slotLabel = (slot, self) => {
   if (slot.status === 'missed') return `${slot.name} (no answer)`
   if (slot.status === 'working') return `${slot.name} (working on it; posts when done)`
   if (slot.status === 'waiting-approval') return `${slot.name} (waiting for the user's approval; posts when done)`
+  if (slot.status === 'waiting-answer') return `${slot.name} (waiting for the user's answer; posts when answered)`
   if (slot.status === 'failed') return `${slot.name} (could not answer: error)`
   if (slot.status === 'left') return `${slot.name} (left the group)`
   return slot.name
@@ -335,30 +337,38 @@ export function install(rt) {
   // `to` undefined: up to the next anchor, or to the end while there is none (`open`).
   // `anchor` names the call, so the next call in the book ends its rows even when it starts
   // at the same seq.
+  const historyIndex = groupHistoryIndex()
   const rowsView = (roomId, from, to, anchor) => {
     const room = rt.roomOf(roomId)
     if (room !== undefined) ensureRoomLog(room)
     let end = to
     let anchorKeys
+    const index = historyIndex(rt.ledger.open(bookOf(roomId)))
     if (end === undefined) {
-      const records = rt.ledger.records(bookOf(roomId))
-      const at = anchor === undefined ? -1 : records.findIndex(record => record.event === 'anchor' && record.id === anchor)
-      anchorKeys = records[at]?.scopeKeys
-      const next = at === -1
-        ? records.filter(record => record.event === 'anchor' && record.from > from).map(record => record.from)
-        : [records.slice(at + 1).find(record => record.event === 'anchor' && (!anchorKeys || (anchorKeys.length === 1 && record.scopeKeys?.includes(anchorKeys[0]))))?.from].filter(seq => seq !== undefined)
-      if (next.length > 0) end = Math.min(...next) - 1
+      const entry = anchor === undefined ? undefined : index.byId.get(anchor)
+      anchorKeys = entry?.record.scopeKeys
+      const next = entry === undefined ? index.nextFrom(from) : entry.next
+      if (next !== undefined) end = next - 1
     }
     // Not the messages the group's own Session shows itself.
-    const rows = rt.ledger.range(bookOf(roomId), from, end).filter(record => record.session !== true && (!anchorKeys || anchorKeys.includes(scopeOf(record)))).map(rowOf).filter(Boolean)
+    const rows = []
+    for (const record of rt.ledger.range(bookOf(roomId), from, end)) {
+      if (anchorKeys && !anchorKeys.includes(scopeOf(record))) continue
+      if (record.session !== true) {
+        const row = rowOf(record)
+        if (row) rows.push(row)
+      }
+      const status = room && projectIntakeStatus(rt, room, record, index.firstIntakes.get(record.intakeId))
+      if (status) rows.push(status)
+    }
     const called = new Set()
-    for (const event of rt.ledger.records(bookOf(roomId))) {
+    for (const event of index.rounds) {
       if (event.event === 'round' && event.from >= from && (end === undefined || event.from <= end) &&
           (!anchorKeys || anchorKeys.includes(scopeOf(event)))) {
         for (const id of event.calledIds ?? []) called.add(id)
       }
     }
-    return { rows, open: end === undefined, ...(called.size && { calledIds: [...called] }) }
+    return { rows, open: end === undefined, ...(rows.some(row => row.kind === 'intake-status' && row.mutable) && { intakePending: true }), ...(called.size && { calledIds: [...called] }) }
   }
   const groupRows = (roomId, from, to, anchor) => rowsView(roomId, from, to, anchor).rows
   const jsonText = text => JSON.stringify(text).slice(1, -1)
@@ -509,7 +519,7 @@ export function install(rt) {
     const card = room.projectCards?.[source.taskId]
     if (source.senderSessionId) {
       if (!card?.rounds.some(round => round.ownerId === member.id && round.dispatchId === source.exchangeId)) return
-    } else if (projectDestination(rt, room)?.sessionId !== sessionId) return
+    } else if (projectDestination(rt, room)?.sessionId !== sessionId && !rt.taskReceptionAllows?.(sessionId, room, card, member.id)) return
     // A newly assigned card may still have only its original intake's row in the chat.
     const key = card && !rt.ledger.records(bookOf(room.id)).some(row => row.event === 'anchor' && row.scopeKeys?.includes(card.id))
       ? card.intakes[0] : scopeOf(source)
@@ -955,7 +965,8 @@ export function install(rt) {
       // The prompt reached the member: its read position moves on.
       room.seen[member.id] = seenAt
       // Still held by an earlier request: this turn cannot start until the user answers.
-      if (rt.waitsForApproval?.(sessionId)) rt.roomWaiters.get(exchangeId)?.approval()
+      if (rt.state.questions[sessionId] !== undefined || rt.state.views[sessionId] !== undefined) rt.roomWaiters.get(exchangeId)?.resolve({ answer: true })
+      else if (rt.waitsForApproval?.(sessionId)) rt.roomWaiters.get(exchangeId)?.approval()
       // Still at earlier work: the call steers it at its next step; the round goes on.
       else if (busy) rt.roomWaiters.get(exchangeId)?.resolve({ working: true })
     } catch (error) {
@@ -1371,7 +1382,7 @@ export function install(rt) {
     // nothing said. The group says so once, so the user knows to call a member.
     const alone = round.soleAdmin !== undefined && round.slots.find(slot => slot.id === round.soleAdmin.id)?.status === 'passed'
     // An answer that came, or is still coming, means the round is not left silent.
-    const answered = round.slots.some(slot => ['posted', 'working', 'waiting-approval'].includes(slot.status))
+    const answered = round.slots.some(slot => ['posted', 'working', 'waiting-approval', 'waiting-answer'].includes(slot.status))
     if (alone && !answered) {
       say(room, { who: 'DS Bot', kind: 'notice', reason: 'admin-passed', names: [round.soleAdmin.name], about: round.soleAdmin.id })
       await rt.save()
@@ -1469,6 +1480,11 @@ export function install(rt) {
       slot.status = 'failed'
       round.failed.push(member.name)
       noteFailure(room, member, reply.failure, round)
+    } else if (reply?.answer) {
+      if (typeof reply.text === 'string' && !isPass(reply.text)) {
+        posted.push(postInRound(room, member, reply.text, Date.now() - startedAt, undefined, changes))
+      }
+      slot.status = 'waiting-answer'
     } else if (reply?.approval) {
       // The member's turn goes on in the background and posts when it ends.
       slot.status = 'waiting-approval'
@@ -1706,15 +1722,16 @@ export function install(rt) {
   }, 'ds-bot: group rounds')
 
   function startRound(room, queued, agent, key = randomUUID()) {
+    if (!queued.length) return
     if (taskRoom(room)) {
-      if (!queued.length) return
       const busyKeys = new Set(Object.values(room.sessions ?? {}).map(id => rt.live.get(id)).filter(entry => entry?.turn !== undefined).map(entry => scopeOf(entry.info)))
-      const firstKey = scopeOf(busyKeys.size ? queued.find(post => busyKeys.has(scopeOf(post))) : queued[0])
-      if (!firstKey && busyKeys.size && !busyKeys.has(undefined)) {
+      const first = busyKeys.size ? queued.find(post => busyKeys.has(scopeOf(post))) : queued[0]
+      if (!first) {
         deferPosts(room, queued)
         void rt.save().catch(error => rt.warn('ds-bot: could not save pending group tasks: %s', error))
         return
       }
+      const firstKey = scopeOf(first)
       const other = queued.filter(post => scopeOf(post) !== firstKey)
       if (other.length) {
         deferPosts(room, other)
@@ -1742,7 +1759,7 @@ export function install(rt) {
     return run
   }
   async function runRoundFrom(room, queued, agent, key, signal, holder) {
-    const posts = queued.length > 0 ? queued : [{ text: '' }]
+    const posts = [...queued]
     // A goal post queued for a goal that moved on is dropped: a check or resume
     // for a goal that is gone, idle or no longer active is stale, and a draft for
     // a goal that was written or stopped keeps only its user line.
@@ -1754,6 +1771,7 @@ export function install(rt) {
         delete post.goalId
       }
     }
+    if (!posts.length) return
     // A post a running round already logged stays inside the round this relay opens.
     const startSeq = Math.min(room.seq + 1, ...posts.map(post => post.logged).filter(seq => typeof seq === 'number'))
     // The opening greeting is a cue for the admin, not a line of the group; a member's
@@ -1960,6 +1978,12 @@ export function install(rt) {
       // Session folds into one turn are not lost.
       let queued = rt.roomInbox.get(room.id) ?? []
       rt.roomInbox.delete(room.id)
+      // A composer message can still be in the Session inbox after the preceding
+      // round ended. Start from that real input instead of an empty relay cue.
+      if (!queued.length && !taskRoom(room) && !rt.roomActive(room.id)) {
+        queued = waitingLines(exec.agent).filter(line => exec.agent.inbox.remove(line.id))
+          .map(({ id: _id, ...post }) => post)
+      }
       const errors = []
       if (taskRoom(room)) {
         const scoped = []
@@ -1975,6 +1999,10 @@ export function install(rt) {
       const anchor = randomUUID()
       rt.ledger.append(bookOf(room.id), { event: 'anchor', id: anchor, ...(taskRoom(room) ? { scopeKeys: [...new Set(queued.map(scopeOf))] } : {}), from, time: Date.now() })
       const hadPosts = queued.length > 0
+      // A first explicit relay in an ordinary, empty room is its welcome cue.
+      // Keep that supported control action without inventing a blank User line;
+      // background retries and task rooms still require a real queued input.
+      if (!hadPosts && !taskRoom(room) && room.seq === 0) queued = [{ text: '', kickoff: true }]
       if (queued.some(post => post.intakeId)) queued = await forwardUserIntakes(room, queued)
       const running = runningRound(room.id)
       if (running !== undefined) {
@@ -2070,8 +2098,10 @@ export function install(rt) {
       const { room, error } = rt.pickRoom(args.group, self)
       if (error) return error
       ensureRoomLog(room)
-      const key = scopeOf(rt.live.get(exec.agent?.id)?.info)
-      const visible = line => !key || scopeOf(line) === key
+      const taskOwner = rt.taskSessionOf?.(exec.agent?.id)
+      const key = scopeOf(rt.live.get(exec.agent?.id)?.info) ?? taskOwner?.card.id
+      const references = new Set((taskOwner?.binding.contextRefs ?? []).filter(ref => ref.roomId === room.id).map(ref => ref.seq))
+      const visible = line => !key || scopeOf(line) === key || references.has(line.seq)
       if (args.seq !== undefined) {
         const line = room.log.find(entry => entry.seq === Number(args.seq))
         if (line !== undefined && visible(line)) return lineText(line, memberText(room)(line))
@@ -2107,8 +2137,14 @@ export function install(rt) {
     if (opener.quiet) return at([])
     if (opener.kickoff || (opener.intakeId && admin)) return at(admin ? [admin] : [])
     if (opener.done) return at(members.filter(bot => bot.id === opener.askedBy))
+    // A saved return address resumes the caller of existing work. The result's
+    // prose and any @mentions cannot create another assignment.
+    if (opener.late && opener.askedBy && opener.batch !== undefined) return at(members.filter(bot => bot.id === opener.askedBy))
     // A goal post — the user's draft ask, an idle goal check, a resume — is the admin's alone.
     if (opener.goal !== undefined) return at(admin ? [admin] : [])
+    // Bot prose is a visible group result, never an implicit new assignment.
+    // Explicit tools attach this server-side bit; users retain @mention routing.
+    if (opener.botId !== undefined && opener.explicitDelegation !== true && opener.explicitDiscussion !== true) return at([])
     const { all, found: named } = mentionsOf(opener, everyone) ?? mentionsIn(opener.text, everyone, opener.references)
     const found = named.filter(bot => bot.id !== opener.botId)
     if (opener.progress) return at(found)
@@ -2150,7 +2186,7 @@ export function install(rt) {
     if (wake !== undefined) giveResults(round, extra.askedBy, wake)
     if (rt.isAdminOf(room, sender.id)) for (const peer of speakers) rt.goalTaskWorking?.(room.id, peer.id)
     if (extra.reportBack) {
-      (round.reports ??= []).push({ post: { botId: sender.id, name: sender.name, reportBack: true, ...(extra.sub ? { sub: extra.sub } : {}), ...(extra.fromRoomId ? { fromRoomId: extra.fromRoomId } : {}) }, ids: speakers.map(peer => peer.id), from: room.seq + 1 })
+      (round.reports ??= []).push({ post: { botId: sender.id, name: sender.name, reportBack: true, ...scopeFields(scopeOf(extra)), ...(extra.fromPart ? { fromPart: extra.fromPart } : {}), ...(extra.sub ? { sub: extra.sub } : {}), ...(extra.fromRoomId ? { fromRoomId: extra.fromRoomId } : {}) }, ids: speakers.map(peer => peer.id), from: room.seq + 1 })
     }
     return true
   }
@@ -2232,6 +2268,13 @@ export function install(rt) {
     const member = rt.botOf(owner?.botId)
     if (room === undefined || member === undefined || !room.members.includes(member.id)) return
     const text = stripOwnName(member.name, reply)
+    if (rt.state.questions[sessionId] !== undefined || rt.state.views[sessionId] !== undefined) {
+      if (!isPass(text)) {
+        await postToRoom(room, member, text, { progress: true, quiet: true })
+          .catch(error => rt.warn('ds-bot: question lead-in from %s failed: %s', member.name, error))
+      }
+      return
+    }
     // While a DSH subagent of this member is still running, the member's work is not
     // finished yet: post any non-empty text as a progress line and keep its batch open.
     if (rt.hasSubagents?.(sessionId) === true) {
@@ -2247,7 +2290,8 @@ export function install(rt) {
     // The admin asked for this result: its goal task is reported at once, even
     // while the other members of the batch still work.
     if (askedBy === room.admin && (!isPass(text) || shown)) rt.goalTaskReported?.(room.id, member.id)
-    const named = mentionsIn(text, room.members.map(rt.botOf).filter(Boolean)).found.filter(bot => bot.id !== member.id)
+    // A result may mention another Bot, but its only return route is the saved batch.
+    const named = []
     let waitingPeers = false
     let batchDoneBefore = false
     if (batch !== undefined) {
@@ -2317,9 +2361,12 @@ export function install(rt) {
   // in a round, it joins that round. Later, it joins whatever round runs in the group, or
   // posts on its own. Only the members it calls with @ answer it; the member that asked
   // for the work answers the result.
-  async function postStep(sessionId, info, text) {
+  async function postStep(sessionId, info, text, extra = {}) {
     const waiter = info?.role === 'room' ? rt.roomWaiters.get(info.exchangeId) : undefined
-    if (waiter !== undefined) return waiter.say(text)
+    // A normal in-round progress line cannot open more work, but an explicit tool
+    // request must bypass that shortcut so postToRoom/callPost creates its separate
+    // discussion or delegation call.
+    if (waiter !== undefined && extra.explicitDelegation !== true && extra.explicitDiscussion !== true) return waiter.say(text)
     const { room, member } = memberIn(sessionId, info) ?? {}
     if (room === undefined) return
     ensureRoomLog(room)
@@ -2331,7 +2378,7 @@ export function install(rt) {
     }
     const quiet = !calls
     await rt.save()
-    await postToRoom(room, member, text, { ...scopeFields(scopeOf(info)), progress: true, ...(quiet ? { quiet: true } : {}) })
+    await postToRoom(room, member, text, { ...scopeFields(scopeOf(info)), progress: true, ...(quiet ? { quiet: true } : {}), ...(extra.explicitDelegation ? { explicitDelegation: true } : {}), ...(extra.explicitDiscussion ? { explicitDiscussion: true } : {}) })
   }
 
   // Lines a member writes close together reach the group as one message, so a burst of
@@ -2346,9 +2393,9 @@ export function install(rt) {
     entry.timer = undefined
     if (entry.lines.length === 0) return undefined
     entry.last = Date.now()
-    return postStep(sessionId, entry.info, entry.lines.splice(0).join('\n\n'))
+    return postStep(sessionId, entry.info, entry.lines.splice(0).join('\n\n'), entry.extra)
   }
-  rt.roomStepText = async (sessionId, info, raw, first) => {
+  rt.roomStepText = async (sessionId, info, raw, first, extra = {}) => {
     const { room, member } = memberIn(sessionId, info) ?? {}
     if (room === undefined) return
     const text = stripOwnName(member.name, raw)
@@ -2356,6 +2403,7 @@ export function install(rt) {
     const entry = held.get(sessionId) ?? { last: 0, lines: [] }
     held.set(sessionId, entry)
     entry.info = info
+    entry.extra = extra
     entry.lines.push(text)
     if ((first && info?.role === 'room') || callsIn(room, member, text) || Date.now() - entry.last >= ROOM_STEP_GAP_MS) return flushSteps(sessionId)
     entry.timer ??= setTimeout(() => void flushSteps(sessionId)?.catch(error => rt.warn('ds-bot: step lines from %s not posted: %s', member.name, error)), entry.last + ROOM_STEP_GAP_MS - Date.now())
@@ -2515,7 +2563,7 @@ export function install(rt) {
     const body = late === undefined ? text : LATE_ANSWER + text
     // The report goes back to the conversation the post was written from: its
     // Session in that group when the post came from one, else the own chat.
-    const back = rt.roomOf(post.fromRoomId)?.sessions?.[post.botId]
+    const back = post.fromPart ?? rt.roomOf(post.fromRoomId)?.sessions?.[post.botId]
     await rt.deliver({ toId: post.botId, ...(back ? { sessionId: back } : {}), ...scopeFields(scopeOf(post)), role: 'report', roomId: room.id, text: body, ...(work ? { work, replyTo: post.sub } : {}) })
       .catch(error => rt.warn('ds-bot: group report to %s failed: %s', post.name, error))
   }
@@ -2530,7 +2578,7 @@ export function install(rt) {
       await rt.load()
       const room = rt.roomOf(options.sessionId)
       if (room === undefined) {
-        const key = scopeOf(rt.live.get(options.sessionId)?.info)
+        const key = scopeOf(rt.live.get(options.sessionId)?.info) ?? rt.taskSessionOf?.(options.sessionId)?.card.id
         if (key && Array.isArray(options.messages)) {
           const messages = await scopedModelInput(rt, options.sessionId, options.messages, rt.live.get(options.sessionId))
           if (!messages.some(message => message.role === 'user' && scopeOf(message.source) === key)) {

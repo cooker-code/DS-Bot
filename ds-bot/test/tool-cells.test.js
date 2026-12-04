@@ -246,6 +246,27 @@ const show = (root, options) => {
 }
 const shown = (root, options) => text(show(root, options))
 
+test('a completed group discussion stays visible with legacy archive metadata and has no archive menu', () => {
+  const roster = team({ roomsById: { room: { ...room, archivedDiscussions: [{ part: 'room', turn: 1 }] } } })
+  const out = show(call('group_relay', 'direct', { content: { replies: [{ botId: 'writer', text: 'Original group reply' }] } }), { sessionId: 'room', roster })
+  assert.match(text(out), /Original group reply/)
+  assert.equal(find(out, node => node.props?.['aria-label'] === 'Discussion actions'), undefined)
+})
+
+test('intake status is an accessible event row and leaves the actual administrator answer intact', () => {
+  const out = show(call('group_relay', 'intake-status', { content: { replies: [
+    { kind: 'intake-status', botId: 'writer', status: 'Received; waiting for the administrator', waiting: true, receivedAt: Date.now() - 5000 },
+    { botId: 'writer', text: 'The full original answer is visible.' },
+  ] } }), { sessionId: 'room' })
+  assert.match(text(out), /Received; waiting for the administrator/)
+  assert.match(text(out), /The full original answer is visible/)
+  assert.equal(findAll(out, node => node.props?.role === 'status').length, 1)
+  const failed = show(call('group_relay', 'intake-failed', { content: { replies: [
+    { kind: 'intake-status', botId: 'writer', status: 'Processing failed; waiting for recovery', warning: true },
+  ] } }), { sessionId: 'room' })
+  assert.equal(findAll(failed, node => node.props?.className === 'bt-event bt-event-error').length, 1)
+})
+
 // One finished call of every kind ToolCell draws, and what it shows.
 const BRANCHES = [
   ['message_bot', { args: { to: 'Writer' } }, /Messaged.*Writer/],

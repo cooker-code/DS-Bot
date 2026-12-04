@@ -1,0 +1,240 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/project-roles-storage.test.js test/task-lifecycle-contract.test.js test/project-stop.test.js
+
+✔ role directory, prompt history, room assignments and adopted snapshots use separate SQLite tables (72.248666ms)
+✔ old catalog and room versions upgrade on the next guarded write without rewriting historical prompt adoption (57.031833ms)
+✖ legacy task role bindings migrate only ordinary professional memberships (33.31875ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 user stop cancels only its real work, records queued delivery cancellation, and re-verifies an active execution without an assistant (283.431125ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: A deleted task cannot be stopped or revived.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-stop.js:65:87)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+[ds-bot] ds-bot: state write failed: This task has already ended with a different terminal decision.
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-stop.js:69:78)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+✔ A27 rejects deleted cards and a different terminal decision instead of reviving them (149.253625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 user HTTP stop works while the appointed assistant is unavailable and returns the canonical task detail (150.999584ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 stops bound sessions even after their work closed or round was superseded, without cancelling a shared room session (171.5165ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A27 cancels a shared group session only when its live source proves this stopped task and formal round (143.707917ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: database is locked
+at edit (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:341:8)
+at Object.write (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:438:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:499:23
+✖ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (3223.357916ms)
+✖ A08 rejects disconnected tests and uncovered parallel development items (31.532875ms)
+✔ independent code validation follows immutable inputs through intermediate work (0.483ms)
+▶ only a saved user scope change permits the assistant to retire required stages or user acceptance
+  ✖ development (25.102125ms)
+  ✖ testing (23.375083ms)
+  ✖ integration (27.005917ms)
+  ✖ humanAcceptance (23.875209ms)
+✖ only a saved user scope change permits the assistant to retire required stages or user acceptance (99.955083ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ A08 cannot silently lower a previously required development, integration, or user-acceptance stage (322.785958ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ Git integration remains unassigned until the user saves a matching grant, then assistant resolution dispatches exactly once (302.017458ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ a user requirement edit makes the current lifecycle stale and blocked until a new A08 submission restores it (175.206833ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ a returned user review can re-enter analysis after every technical node was accepted and retains the previous decision (336.585375ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ A29 reconciles an accepted legacy Git delivery through project_task and preserves its stage/TODO projection across restart (343.367709ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ A29 leaves a legacy card without a verified commit blocked and without a half-created lifecycle (264.551417ms)
+✔ recipient pre-step initializes the immutable candidate list for an independent testing round (0.551667ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+Switched to a new branch 'feature/legacy'
+✔ the SQLite task status index agrees with the API lifecycle when a saved issue blocks an assigned item (136.453625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+✔ partial legacy migration relinquishes an explicit done status to the lifecycle API and SQLite index across restart (280.065292ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 17
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6994.448708
+
+✖ failing tests:
+
+test at test/project-roles-storage.test.js:91:1
+✖ legacy task role bindings migrate only ordinary professional memberships (33.31875ms)
+  Error: Split team did not reproduce its complete source
+      at check (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:58:25)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:281:3)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:305:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:427:30)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-roles-storage.test.js:102:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at test/project-stop.test.js:160:1
+✖ A27 rolls back both the in-memory card and SQLite transaction if its first terminal save is locked (3223.357916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      acceptance: 'The report is saved.',
+      classificationReason: 'A report has saved evidence.',
+      delegatedSeq: 1,
+      goal: 'Write the requested report.',
+  ...
+          roleVersion: 1,
+  -       round: undefined,
+          taskId: '0e696907-da70-47e6-a486-a8de388b01fc'
+        }
+      ],
+      rounds: [
+        {
+  
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/project-stop.test.js:169:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { classificationReason: 'A report has saved evidence.', lifecycle: { schemaVersion: 1, revision: 3, createdAt: 1796027969458, updatedAt: 1796027969485, stages: [Object], receipts: [], issues: [], roleSnapshot: [Object], requirements: [Object], policy: [Object], deliveries: [Object] }, requirementSources: [ 1 ], receptionDraft: { goal: 'Write the report that may be stopped.', requirementSources: [Array] }, delegatedSeq: 1, managementHandoff: { id: '197e2fcb-bcd9-4eb0-911e-a81a1fc1cc8b', toId: 'm', sourceSeq: 1, documentKey: '711de2eaec2910f6697059ab80af3ad49a8877a52813bf17c2734ab475678e41', status: 'delivered', attempts: 1, at: 1796027969468, sessionId: 'gm', deliveredAt: 1796027969472 }, requirementHistory: [ [Object] ], humanAcceptanceRequired: false, planItemLinks: {}, planCarriedRounds: {}, plans: [ [Object] ], roleSnapshots: [ [Object] ], id: '0e696907-da70-47e6-a486-a8de388b01fc', goal: 'Write the requested report.', title: 'Stop a task', updatedAt: 1796027969476, acceptance: 'The report is saved.', rounds: [ [Object] ], intakes: [ 'intake' ] },
+    expected: { id: '0e696907-da70-47e6-a486-a8de388b01fc', title: 'Stop a task', classificationReason: 'A report has saved evidence.', intakes: [ 'intake' ], rounds: [ [Object] ], plans: [ [Object] ], lifecycle: { schemaVersion: 1, revision: 3, createdAt: 1796027969458, updatedAt: 1796027969485, stages: [Object], receipts: [], issues: [], roleSnapshot: [Object], requirements: [Object], policy: [Object], deliveries: [Object] }, goal: 'Write the requested report.', requirementSources: [ 1 ], receptionDraft: { goal: 'Write the report that may be stopped.', requirementSources: [Array] }, delegatedSeq: 1, managementHandoff: { id: '197e2fcb-bcd9-4eb0-911e-a81a1fc1cc8b', toId: 'm', sourceSeq: 1, documentKey: '711de2eaec2910f6697059ab80af3ad49a8877a52813bf17c2734ab475678e41', status: 'delivered', attempts: 1, at: 1796027969468, sessionId: 'gm', deliveredAt: 1796027969472 }, requirementHistory: [ [Object] ], updatedAt: 1796027969476, acceptance: 'The report is saved.', roleSnapshots: [ [Object] ], humanAcceptanceRequired: false, planItemLinks: {}, planCarriedRounds: {} },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/task-lifecycle-contract.test.js:89:1
+✖ A08 rejects disconnected tests and uncovered parallel development items (31.532875ms)
+  Error: Split team did not reproduce its complete source
+      at check (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:58:25)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:281:3)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:305:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:427:30)
+      at host (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:34:32)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:95:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at test/task-lifecycle-contract.test.js:116:95
+✖ development (25.102125ms)
+  Error: Split team did not reproduce its complete source
+      at check (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:58:25)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:281:3)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:305:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:427:30)
+      at host (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:34:32)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:117:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+
+test at test/task-lifecycle-contract.test.js:116:95
+✖ testing (23.375083ms)
+  Error: Split team did not reproduce its complete source
+      at check (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:58:25)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:281:3)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:305:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:427:30)
+      at host (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:34:32)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:117:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+
+test at test/task-lifecycle-contract.test.js:116:95
+✖ integration (27.005917ms)
+  Error: Split team did not reproduce its complete source
+      at check (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:58:25)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:281:3)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:305:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:427:30)
+      at host (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:34:32)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:117:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+
+test at test/task-lifecycle-contract.test.js:116:95
+✖ humanAcceptance (23.875209ms)
+  Error: Split team did not reproduce its complete source
+      at check (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:58:25)
+      at build (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:281:3)
+      at publish (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:305:5)
+      at Object.import (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:427:30)
+      at host (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:34:32)
+      at TestContext.<anonymous> (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-contract.test.js:117:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)

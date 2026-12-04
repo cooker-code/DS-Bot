@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-21-task-start-time-format-report"
+type: "verification-report"
+title: "开发候选自测报告"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-21-task-start-time-format-prd"
+---
 # 开发候选自测报告
 
 原卡 363786dc-eb00-44fe-989f-ac3bf2580a72，计划 v3 / 节点 1 / round 3（恢复 round 2 候选）。

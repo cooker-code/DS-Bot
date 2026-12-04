@@ -1,0 +1,201 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/project-lifecycle.test.js test/project-lifecycle-storage.test.js test/task-role-plugins.test.js test/project-progress.test.js test/task-lifecycle-flow.test.js test/project-integration.test.js test/task-lifecycle.test.js test/split-team-storage.test.js test/team-storage.test.js
+
+✔ authorized local integration records intent, actual merge, check, receipt and formal Git-node result (425.287417ms)
+✔ integration rejects a model authorization flag and a mismatched tested candidate without changing Git (233.656166ms)
+✔ protocol work identity maps its work id to the dispatched integration round (536.654459ms)
+✔ remote authorization never falls back to a local merge and is escalated to the task assistant (511.869125ms)
+✔ authorized GitHub provider pushes, creates and merges a fixed candidate PR with an isolated real Git merge (397.537042ms)
+✔ storage diagnosis names each lifecycle extension that current fields encoding loses (226.836208ms)
+✔ split group storage round-trips lifecycle, role snapshot, deliveries and unmodelled node facts (29.371042ms)
+✔ failed publication leaves persisted lifecycle TODO, issue and delivery facts unchanged; read-only DB rejects writes (34.574125ms)
+✔ only a new or explicitly migrated card receives lifecycle schema v1 (0.693292ms)
+✔ requirements save v2, acceptance, plan reference and policy with optimistic revision (1.27625ms)
+✔ only effective explicit receipts complete the independent stages and release ready nodes (0.736667ms)
+✔ a receipt for an old node or a mismatched completion policy cannot advance a stage (0.277791ms)
+✔ every required work item needs a matching receipt, and read-only receipt projection does not persist it (0.205792ms)
+✔ normalized TODO statuses and stable item dependencies do not redispatch active or completed work (0.29ms)
+✔ legally absent testing is not forged as completed (0.138708ms)
+✔ issues deduplicate; a decision does not falsely complete or resolve the blocked work (0.367958ms)
+✔ a no-op advance keeps lifecycle revision and completion time stable (0.169958ms)
+✔ stopped, deleted, or stale work cannot be revived by later receipts (0.274875ms)
+✔ formal dispatch persists one delivery obligation for the round and never creates a second one on recovery (0.803083ms)
+✔ a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery (0.136041ms)
+✔ a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending (0.12ms)
+✔ a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both (0.10075ms)
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (0.416708ms)
+✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.576792ms)
+✔ a restarted outbox settles a previously saved formal result exactly once (0.303875ms)
+file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27
+const catalog = { team_state: tables.team_state, room_catalog: ['room_id'] }
+                              ^
+
+ReferenceError: Cannot access 'tables' before initialization
+    at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27:31
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0
+✖ test/split-team-storage.test.js (84.835916ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ v1 reception delegates analysis; A08 publishes v2 and durable execution policy without pretending acceptance exists (266.524333ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Confirm the start before submitting the result.
+at changeProject (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:1036:20)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:688:18)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+✔ an execution API validation failure is persisted and delivered to the task assistant (120.308ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gt needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ independent testing is a separate submitted TODO and only its own receipt completes testing (268.457459ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ when testing is not applicable, development releases Git work but an unmerged task is not overall complete (189.808333ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: formal project result remains pending: simulated interruption before formal work settlement
+at rt.completeFormalProjectWork (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:205:54)
+at Object.flushLifecycleOutbox (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-progress.js:85:20)
+at execute (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-tasks.js:735:40)
+at async tool (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:44:55)
+at async TestContext.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/test/task-lifecycle-flow.test.js:206:3)
+at async Test.run (node:internal/test_runner/test:1409:7)
+at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+[ds-bot] ds-bot: the receipt of the request was not saved: The Bot team cannot be saved after this host stopped.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:458:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/requests.js:96:18
+at Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/requests.js:139:7)
+at projectNotice (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-assistant.js:21:27)
+at rt.flushLifecycleNotifications (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:95:15)
+at advanceTask (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-progress.js:146:43)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-progress.js:192:33)
+[ds-bot] ds-bot: lifecycle advance failed: The Bot team cannot be saved after this host stopped.
+at Object.save (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:458:51)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/requests.js:96:18
+at Object.admit [as admitRequest] (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/requests.js:139:7)
+at projectNotice (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-assistant.js:21:27)
+at rt.flushLifecycleNotifications (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:95:15)
+at advanceTask (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-progress.js:146:43)
+at async Immediate.<anonymous> (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-progress.js:192:33)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ a saved submit is recovered after restart before its formal root work can be settled (179.952291ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: bg needs the team tools but its Agent cannot register them yet
+✔ a coordinator who also develops receives lifecycle execution in an independent session (134.172167ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+✔ stop cancels the formal execution work and records verified terminal lifecycle state (145.091625ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ A21 requires and records the user final-acceptance decision after execution receipts (194.468584ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: gd needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: ga needs the team tools but its Agent cannot register them yet
+✔ A21 approval adds the acceptance receipt and completes the lifecycle (204.180334ms)
+[ds-bot] ds-bot: group r, Bot a, Session ga: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot m, Session gm: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot d, Session gd: workspace association left as recorded: The target working folder is unknown
+[ds-bot] ds-bot: group r, Bot t, Session gt: workspace association left as recorded: The target working folder is unknown
+Switched to a new branch 'feature/report'
+[ds-bot] ds-bot: gm needs the team tools but its Agent cannot register them yet
+[ds-bot] ds-bot: state write failed: Supply workspaceReason to explain this Git workspace choice to the user.
+at savePlan (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:217:78)
+at mutate (file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:231:14)
+at file://~/wangliang/gitcode/DS-Bot/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28
+✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (495.22475ms)
+✔ lifecycle detail keeps all five formal stages, including testing not applicable (1.462875ms)
+✔ legacy detail without a lifecycle contract leaves the lifecycle panel absent (0.086417ms)
+✔ default bindings put intake and coordination in their configured management roles (1.415583ms)
+✔ snapshot validates stage owner, freezes required testing and rejects its producer (0.582084ms)
+✔ snapshot freezes a referenced user integration authorization but lets independent development start while authorization is pending (0.397917ms)
+✔ an invalid appointed assistant does not silently become an administrator coordinator (0.094916ms)
+✔ authenticated role binding save keeps an unchanged user authorization and rejects a false coordinator appointment (0.820667ms)
+✔ skill discovery expands only enabled skills and prompts bind operational rules to configured roles (0.430875ms)
+file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27
+const catalog = { team_state: tables.team_state, room_catalog: ['room_id'] }
+                              ^
+
+ReferenceError: Cannot access 'tables' before initialization
+    at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/team-storage/split.js:27:31
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0
+✖ test/team-storage.test.js (98.422958ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 42
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5600.156
+
+✖ failing tests:
+
+test at test/split-team-storage.test.js:1:1
+✖ test/split-team-storage.test.js (84.835916ms)
+  'test failed'
+
+test at test/task-lifecycle-flow.test.js:312:1
+✖ a failed independent Git review blocks its candidate before assistant recovery can create a new round (495.22475ms)
+  Error: Supply workspaceReason to explain this Git workspace choice to the user.
+      at savePlan (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-plan.js:217:78)
+      at mutate (file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/project-lifecycle-actions.js:231:14)
+      at file://<repo>/.worktrees/codex%252Ftask-lifecycle-role-plan/ds-bot/src/host/store.js:495:28 {
+    issueId: 'issue-1'
+  }
+
+test at test/team-storage.test.js:1:1
+✖ test/team-storage.test.js (98.422958ms)
+  'test failed'

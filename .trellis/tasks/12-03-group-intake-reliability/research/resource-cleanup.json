@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-03T19:59:13.699432+08:00",
+  "browser": {
+    "ownedProfiles": [
+      "playwright_chromiumdev_profile-uVFGUX"
+    ],
+    "remainingProfiles": [],
+    "ownedPids": [
+      52579,
+      52586,
+      52587,
+      52588,
+      52590,
+      52591,
+      52592
+    ],
+    "remainingPids": []
+  },
+  "listeningPids": {
+    "18653": [],
+    "18654": []
+  },
+  "remainingValidationProcesses": [],
+  "temporaryTeamRemoved": true,
+  "dailyTeamTouched": false,
+  "finalProcessCheck": "2026-12-03T12:12:38.488Z"
+}

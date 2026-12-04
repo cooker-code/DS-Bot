@@ -1,0 +1,26 @@
+{
+  "scope": "isolated module calls with fake model catalog; no DSH runtime or real account",
+  "context": {
+    "input": {
+      "window": 1000000,
+      "reserve": 8000,
+      "checkRatio": 0.8
+    },
+    "actual": {
+      "window": 1000000,
+      "usable": 992000,
+      "hard": 942400,
+      "check": 380000
+    }
+  },
+  "missingKeyDefault": {
+    "teamPreferred": "missing/model",
+    "actualCreateDefault": "missing/model",
+    "usableFallback": "ready/model",
+    "actualCreateDefaultUsable": false
+  },
+  "relatedCompletion": {
+    "parent": "done",
+    "child": "active"
+  }
+}

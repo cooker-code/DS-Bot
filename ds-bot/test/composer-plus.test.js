@@ -86,3 +86,27 @@ test('the "+" calls the same hooks whether or not its roster knows the Bot yet',
   assert.equal(known.hooks, unknown.hooks)
   assert.equal(forgotten.hooks, unknown.hooks)
 })
+
+test('Link task opens the full composer for the actual current group session', () => {
+  const calls = []
+  const original = react.useState
+  react.useState = initial => [initial === null ? { files: false } : initial, () => {}]
+  try {
+    const room = { ...movedRoom, projectCards: [{ taskId: 'work' }] }
+    const tree = hooksFor({ ...movedRoster, roomsById: { g: room, 'g-part2': room } }, {
+      canReferenceChat: () => false, composeTaskReply: id => calls.push(id),
+    })
+    const nodes = []
+    const walk = node => {
+      if (!node || typeof node !== 'object') return
+      nodes.push(node)
+      node.children?.forEach(walk)
+    }
+    walk(tree)
+    const entry = nodes.find(node => node.props?.role === 'menuitem' && JSON.stringify(node).includes('Link task'))
+    assert.ok(entry)
+    entry.props.onClick()
+    assert.deepEqual(calls, ['g-part2'])
+    assert.equal(nodes.some(node => node.type === 'form' || node.type === 'textarea'), false)
+  } finally { react.useState = original }
+})

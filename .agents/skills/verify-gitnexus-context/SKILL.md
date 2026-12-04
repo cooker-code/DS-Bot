@@ -1,6 +1,9 @@
 ---
 name: verify-gitnexus-context
 description: 在多 Bot、多分支的工程项目中维护 GitNexus 索引，按候选版本核实调用链、存储和变更影响，给出可复查的架构结论。
+id: "dsbot-source-agents-skills-verify-gitnexus-context-skill"
+type: "skill"
+status: "active"
 ---
 
 # 核实所问版本的架构

@@ -1,0 +1,10 @@
+# Git未知结果恢复复核修复
+负责人 /root/git_unknown_fix；仅 project-integration.js 与对应test。
+操作稳定ID移除调用者可变expectedTargetCommit，保存并继续核实首次基线；同一未知操作必须先由助理解决原issue，不能换base创建第二意图。
+
+验证（worker回执，2026-11-30）：
+- npm test -- test/project-integration.test.js：13 passed，0 failed。原11项及新增local/remote换base反例均过。
+- npm test -- test/task-lifecycle-git-flow.test.js：1 passed，0 failed。真实临时Git+SQLite整链。
+- git diff --check -- 两个owned files：passed。
+
+无真实远端或日用操作。最终固定候选统一回归和独立复查另见verification.md。

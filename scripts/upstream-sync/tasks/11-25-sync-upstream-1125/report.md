@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-report"
+type: "verification-report"
+title: "上游同步验收回执"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-prd"
+---
 # 上游同步验收回执
 
 来源 fb0d3c03..bb1b1592，共 34 个 PR，10 项采用、16 项暂缓、8 项跳过。完整差异和设计说明在根目录 upstream-changelog.md。

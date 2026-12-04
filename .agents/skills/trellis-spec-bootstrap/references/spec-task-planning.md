@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-spec-bootstrap-references-spec-task-planning"
+type: "guide"
+title: "规范任务规划"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-spec-bootstrap-skill"
+---
 # 规范任务规划
 
 使用单个 agent 作为默认执行模型。 agent 可以创建 Trellis tasks 以实现可追溯性，但 skill 不应需要特定平台、CLI 或并行工作线程模型。

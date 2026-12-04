@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-implement"
+type: "guide"
+title: "实施与验证"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-prd"
+---
 # 实施与验证
 
 1. 增加项目交接扫描和固定消息身份的安全投递。

@@ -4,17 +4,16 @@ import { explainTaskMessage } from './task-explanations.js'
 import { TASK_EXPLANATION_PROMPT_LIMIT } from '../shared/task-explanation-prompt.js'
 import { readReceiptFile, taskResultView } from './task-result-view.js'
 import { readResultDocument } from './project-result-files.js'
+import { installProjectQuestions, publicProjectQuestions } from './project-questions.js'
 import { assistantId, projectNotice } from './project-assistant.js'
-import { groupDiscussions, setDiscussionArchive } from './group-archive.js'
 import { taskErrors, taskError, taskManagementEnabled } from '../shared/task-settings.js'
 import { memberSettings } from './team-storage/member-settings.js'
 // Client channel: the team view the browser renders, and the POST /api/bot endpoints.
 import { isIntakeReceipt, taskCaption, taskMessage } from '../shared/task-message.js'
 import { branchReport, selectTaskWorkspace, taskWorkspaceChoices, setProjectWorkspacePolicy, workspaceDecisions, workspaceSummary } from './project-branches.js'
-import { finishSubmittedPlan, completeRelatedCards } from './project-plan.js'
+import { finishSubmittedPlan, completeRelatedCards, advancePlanLifecycle } from './project-plan.js'
 import { setPredecessor, decideAcceptance, pendingIntakes, projectCardDetail, projectCardSummary, readProjectImage, updateProjectTaskText, updateProjectTaskStatus } from './project-tasks.js'
 import { readTaskReference } from './task-reference.js'
-import { deleteBoardTasks } from './tasks.js'
 import { fileDownload } from './file-download.js'
 import { randomUUID } from 'node:crypto'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -52,9 +51,9 @@ const MEMORY_LIMIT_SCOPES = new Set(['group', 'bot', 'team'])
 const MEMORY_LIMIT_MIN = 1_000
 const MEMORY_LIMIT_MAX = 200_000
 
-function roomTaskSummaries(room) {
+function roomTaskSummaries(room, works) {
   return Object.entries(room.projectCards ?? {}).map(([taskId, card]) => ({
-    ...projectCardSummary(card, taskId), workspace: workspaceSummary(card, room), intakes: card.intakes,
+    ...projectCardSummary(card, taskId, works), workspace: workspaceSummary(card, room), intakes: card.intakes, questions: publicProjectQuestions(card),
   }))
 }
 
@@ -65,6 +64,7 @@ export function errorCode(error) {
 }
 
 export function install(rt) {
+  installProjectQuestions(rt)
   installBtw(rt)
   installSide(rt)
   const { ctx, state } = rt
@@ -84,6 +84,7 @@ export function install(rt) {
   // Models come from DSH, not state.json, so a provider added on the Models pages of Settings
   // changes the view without a new revision.
   const modelsKey = () => `${rt.cachedCatalog().map(entry => `${entry.ref}${entry.needsKey ? '!' : ''}${entry.reasoning ? `:${JSON.stringify(entry.reasoning)}` : ''}`).join(',')}|${rt.cachedDefault() ?? ''}`
+  const publicCards = cards => Object.fromEntries(Object.entries(cards ?? {}).map(([sessionId, { imOrigin, ...card }]) => [sessionId, card]))
   const view = () => ({
     revision: state.revision,
     workspaceId: state.workspaceId ?? null,
@@ -117,11 +118,11 @@ export function install(rt) {
     // ones; `parts` the members' hidden group Sessions and their earlier segments,
     // for usage.
     rooms: Object.values(state.rooms).map(original => {
-      const { log, seen, paused, sessions, segments, parts: ownParts, projectCards, projectInbox, projectReplyScopes: _replyScopes, projectHandoffScan: _handoffScan, projectBranches: _projectBranches, deletedTaskIntakes: _deletedIntakes, ...room } = original
+      const { log, seen, paused, sessions, segments, parts: ownParts, projectCards, projectInbox, projectReplyScopes: _replyScopes, projectIntakeOrigins: _intakeOrigins, projectHandoffScan: _handoffScan, projectBranches: _projectBranches, deletedTaskIntakes: _deletedIntakes, ...room } = original
       const parts = [...Object.values(sessions ?? {}), ...Object.values(segments ?? {}).flat().map(segment => segment.sessionId), ...(ownParts ?? []).map(segment => segment.sessionId)]
       const last = (log ?? []).findLast(line => line.kind === undefined && !isIntakeReceipt(line))
       const preview = last && taskCaption(taskMessage(last.text, original))
-      const cards = projectCards && roomTaskSummaries(original)
+      const cards = projectCards && roomTaskSummaries(original, state.works)
       const memberSessions = Object.fromEntries(room.members.map(id => [id, [
         ...(segments?.[id] ?? []).map(({ sessionId, startedAt, endedAt }, i) => ({ id: sessionId, number: i + 1, startedAt, at: endedAt })),
         ...(sessions?.[id] ? [{ id: sessions[id], number: (segments?.[id]?.length ?? 0) + 1, current: true }] : []),
@@ -131,8 +132,8 @@ export function install(rt) {
     // Deleted private Bots whose folder, memory and chats stay closed to the others.
     privateArchives: rt.archivesView(),
     exchangeTurns: state.exchangeTurns,
-    questions: state.questions,
-    views: state.views ?? {},
+    questions: publicCards(state.questions),
+    views: publicCards(state.views),
     closedCards: state.closedCards ?? {},
     // Aside answers of each Bot's current part, newest first. Not part of the
     // model-visible history; earlier parts send their cards on their own pages.
@@ -225,7 +226,7 @@ export function install(rt) {
   }
   // What a host that only reads the team may still answer.
   // Updates change the dsh profile, not the team, so a reading host may run them too.
-  const READS = new Set(['secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'group-discussions', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
+  const READS = new Set(['task-role-catalog', 'get-task-role-bindings', 'task-role-history', 'secret-store', 'secret-unlock', 'state', 'models', 'efforts', 'providers', 'provider-models', 'earlier', 'chat', 'session-times', 'run-stats', 'room-context', 'room-progress', 'task-reference', 'project-task-list', 'project-task-detail', 'task-explanation', 'project-branches', 'group-rows', 'group-rows-batch', 'group-relay-replies', 'exchange', 'exchange-text', 'file-text', 'usage', 'schedules', 'memory-view', 'browser-wait', 'browser-result', 'diagnostics', 'diagnostics-log', 'diagnostics-clear', 'update-check', 'update-install', 'dsh-update-install', 'repo-stars', 'approval-answer', 'thinking', 'avatar-library', 'computer-system-status', 'computer-shot', 'local-agents', 'local-agent-models', 'file-download', 'changes-check'])
 
   async function setPrefs(body) {
     if (body.taskExplanationPrompt !== undefined && body.taskExplanationPrompt !== null &&
@@ -427,6 +428,13 @@ export function install(rt) {
         case 'usage':
           await rt.load()
           return ok(await rt.usageView({ timeZone: typeof body.timeZone === 'string' ? body.timeZone.slice(0, 64) : undefined }))
+        case 'stop-project-task': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          await rt.stopProjectTask(room, body, 'user')
+          return ok(projectCardDetail(rt, room, room.projectCards[body.taskId]))
+        }
         case 'project-acceptance':
           await rt.load()
           return ok(await decideAcceptance(rt, rt.roomOf(body.roomId), body))
@@ -444,11 +452,35 @@ export function install(rt) {
           const task = readTaskReference(rt, body)
           return task ? ok(task) : fail('No such task', 'bot/not-found')
         }
+        case 'task-role-catalog':
+          return ok(await rt.readTaskRoleCatalog())
+        case 'get-task-role-bindings': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          return ok(rt.getTaskRoleBindings(room))
+        }
+        case 'set-task-role-bindings':
+          return ok(await rt.setTaskRoleBindings(body.roomId, body))
+        case 'update-task-role-prompt':
+          return ok(await rt.updateTaskRolePrompt(body))
+        case 'create-task-role-definition':
+          return ok(await rt.createTaskRoleDefinition(body))
+        case 'update-task-role-definition':
+          return ok(await rt.updateTaskRoleDefinition(body))
+        case 'delete-task-role-definition':
+          return ok(await rt.deleteTaskRoleDefinition(body))
+        case 'task-role-history': {
+          await rt.load()
+          const room = rt.roomOf(body.roomId)
+          if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
+          return ok(rt.taskRoleHistory(room.id, body.taskId))
+        }
         case 'project-task-list': {
           await rt.load()
           const room = rt.roomOf(body.roomId)
           if (!room) throw taskError('GROUP_CONTEXT_REQUIRED')
-          return ok({ roomId: room.id, revision: state.revision, tasks: roomTaskSummaries(room), pendingIntakes: pendingIntakes(room), unassigned: rt.scanProjectHandoffs(room) })
+          return ok({ roomId: room.id, revision: state.revision, tasks: roomTaskSummaries(room, state.works), pendingIntakes: pendingIntakes(room), unassigned: rt.scanProjectHandoffs(room) })
         }
         case 'set-task-node-constraint': {
           await rt.load()
@@ -521,6 +553,19 @@ export function install(rt) {
             if (!taskManagementEnabled(room)) throw taskError('TASK_MANAGEMENT_DISABLED')
             const card = rt.own(room.projectCards, body.taskId)
             if (!card) throw Object.assign(new Error('No such task'), { code: 'bot/not-found' })
+            if (card.lifecycle) {
+              if (card.lifecycle.terminal || projectCardSummary(card).status === 'done') throw new Error('This task cannot change its acceptance setting.')
+              if (!card.lifecycle.policy) throw new Error('Publish the analyzed requirements before changing this execution policy.')
+              const updated = structuredClone(card)
+              updated.humanAcceptanceRequired = required
+              updated.lifecycle.policy.humanAcceptanceRequired = required
+              ;(updated.lifecycle.policyChanges ??= []).push({ field: 'humanAcceptanceRequired', value: required, by: 'user', at: Date.now(), requirementsVersion: updated.lifecycle.requirements.version })
+              if (!required && updated.humanReview) { (updated.previousReviews ??= []).push({ ...updated.humanReview, status: 'withdrawn' }); delete updated.humanReview }
+              advancePlanLifecycle(updated)
+              if (required) rt.ensureLifecycleAcceptance(updated)
+              room.projectCards[card.id] = updated
+              return () => { room.projectCards[card.id] = card }
+            }
             if (!required && card.humanReview?.status === 'pending') {
               const previous = room.projectCards
               const updated = structuredClone(card)
@@ -537,8 +582,12 @@ export function install(rt) {
             card.humanAcceptanceRequired = required
             return () => { if (previous === undefined) delete card.humanAcceptanceRequired; else card.humanAcceptanceRequired = previous }
           } })
+          if (rt.roomOf(body.roomId)?.projectCards?.[body.taskId]?.lifecycle) await rt.taskLifecycleChanged(body.roomId, body.taskId)
           return ok(required)
         }
+        case 'answer-project-question':
+          await rt.load()
+          return ok(await rt.answerProjectQuestion(body))
         case 'continue-project-task': {
           await rt.load()
           const room = rt.roomOf(body.roomId)
@@ -606,15 +655,6 @@ export function install(rt) {
         }
         // Search a group's messages, newest first, each hit with its neighbours.
         // `before` (a seq) or `offset` continues into older hits.
-        case 'group-discussions':
-        case 'archive-discussions': {
-          await rt.load()
-          const room = rt.roomOf(body.roomId)
-          if (!room) return fail('Unknown group chat', 'bot/not-found')
-          return ok(endpoint === 'group-discussions'
-            ? await groupDiscussions(ctx, rt, room, signal, body.detail)
-            : await setDiscussionArchive(ctx, rt, room, body, signal))
-        }
         case 'group-search': {
           await rt.load()
           const room = rt.roomOf(body.roomId) ?? rt.roomOf(rt.pastOwners.get(body.roomId)?.roomId)
@@ -626,17 +666,23 @@ export function install(rt) {
         case 'changes-check':
           return ok(rt.changesAvailable?.(String(body.sessionId ?? ''), Number(body.seq)) === true)
         // The rows a settled round of a group chat shows, from its book.
-        case 'group-rows': {
+        case 'group-rows':
+        case 'group-rows-batch': {
           await rt.load()
           const room = rt.roomOf(body.roomId) ?? rt.roomOf(rt.pastOwners.get(body.roomId)?.roomId)
-          const from = Number(body.from)
-          const to = body.to === undefined ? undefined : Number(body.to)
-          if (room === undefined || !Number.isInteger(from) || (to !== undefined && !Number.isInteger(to))) return ok({ rows: [], open: false, speaking: [] })
-          const view = rt.groupRowsView(room.id, from, to, typeof body.anchor === 'string' ? body.anchor : undefined)
-          // The newest call's rows grow while the group works; who is answering shows under them.
-          const active = view.open && rt.roomActive(room.id)
+          const batch = endpoint === 'group-rows-batch'
+          if (batch && (!Array.isArray(body.ranges) || body.ranges.length === 0 || body.ranges.length > 64 ||
+            body.ranges.some(range => !range || !Number.isSafeInteger(range.from) || (range.to !== undefined && !Number.isSafeInteger(range.to)) ||
+              (range.anchor !== undefined && (typeof range.anchor !== 'string' || range.anchor.length > 256))))) return fail('Invalid group ranges.', 'bot/invalid')
+          const active = room !== undefined && rt.roomActive(room.id)
           const speaking = active ? [...rt.roomProgress.values()].filter(round => round.roomId === room.id).flatMap(round => round.slots.filter(slot => slot.status === 'speaking').map(slot => slot.id)) : []
-          return ok({ ...view, active, speaking })
+          const read = range => {
+            const from = Number(range.from), to = range.to === undefined ? undefined : Number(range.to)
+            if (room === undefined || !Number.isInteger(from) || (to !== undefined && !Number.isInteger(to))) return { rows: [], open: false, speaking: [] }
+            const view = rt.groupRowsView(room.id, from, to, typeof range.anchor === 'string' ? range.anchor : undefined)
+            return { ...view, active: view.open && active, speaking: view.open ? speaking : [] }
+          }
+          return ok(batch ? { views: body.ranges.map(read) } : read(body))
         }
         case 'group-relay-replies':
           await rt.load()
@@ -826,7 +872,7 @@ export function install(rt) {
         }
         case 'task-delete': {
           await rt.load()
-          await rt.save({ required: true, mutate: () => deleteBoardTasks(rt.roomOf(body.roomId), body.items) })
+          await rt.cancelBoardTasks(String(body.roomId ?? ''), body.items)
           return ok(true)
         }
         // A note the user adds is kept on the task
@@ -849,7 +895,7 @@ export function install(rt) {
         }
         case 'task-cancel': {
           await rt.load()
-          const result = rt.taskCancel(String(body.roomId ?? ''), String(body.id ?? ''))
+          const result = await rt.taskCancel(String(body.roomId ?? ''), String(body.id ?? ''))
           if (result.error !== undefined) return fail(result.error, 'bot/refused')
           await rt.save()
           return ok(view())
@@ -939,34 +985,7 @@ export function install(rt) {
         case 'view-reply': {
           if (typeof body.sessionId !== 'string') return fail('Nothing to send', 'bot/invalid')
           await rt.load()
-          const sessionId = ownThreadTarget(body.sessionId) ?? body.sessionId
-          const pending = rt.own(state.views, sessionId)
-          if (pending === undefined || pending.id !== body.viewId) return fail('This view is no longer open', 'bot/stale')
-          const checked = validateViewAnswer(pending.view, body.action, body.values)
-          if (checked.error !== undefined) return fail(checked.error, 'bot/invalid')
-          const reply = viewReply(pending, body.action, body.values)
-          if (reply === undefined) return fail('Nothing to send', 'bot/invalid')
-          // Claim the view before queueing so a second answer is refused.
-          delete state.views[sessionId]
-          let consumed = false
-          let issueReportResult
-          try {
-            await rt.ensureCapabilities(sessionId)
-            const agent = await rt.resolveAgent(sessionId)
-            if (pending.issueDraft !== undefined && body.action === PUBLISH_ISSUE && checked.confirmed === true) {
-              await rt.save({ required: true })
-              consumed = true
-              issueReportResult = await rt.settleIssueReport(sessionId, pending.issueDraft)
-              reply.text = JSON.stringify({ ...JSON.parse(reply.text), issueReportResult })
-            }
-            agent.followup(createUserMessage({ content: [{ type: 'text', text: reply.text }], source: reply.source }))
-            await ctx.sessions.flush(agent.session)
-          } catch (error) {
-            if (!consumed) state.views[sessionId] ??= pending
-            throw error
-          }
-          await rt.save()
-          return ok(issueReportResult === undefined ? true : { issueReportResult })
+          return ok(await rt.answerView(body.sessionId, body.viewId, body.action, body.values))
         }
         // Upload each photo separately. The message references its staged images in order.
         case 'stage-image': {
@@ -1217,6 +1236,7 @@ export function install(rt) {
     const sessionId = ownThreadTarget(sessionRef) ?? sessionRef
     const question = rt.own(state.questions, sessionId)
     if (question === undefined || question.id !== questionId) throw Object.assign(new Error('This question is no longer open'), { code: 'bot/stale' })
+    if (question.projectTask) return rt.answerProjectQuestion({ ...question.projectTask, answer })
     const reply = questionReply(question, answer)
     if (reply === undefined) throw Object.assign(new Error('Nothing to send'), { code: 'bot/invalid' })
     // Claim the question before queueing so a second answer is refused.
@@ -1234,7 +1254,39 @@ export function install(rt) {
     return true
   }
 
-  Object.assign(rt, { sendUser, answerQuestion })
+  async function answerView(sessionRef, viewId, action, values, requestId) {
+    const sessionId = ownThreadTarget(sessionRef) ?? sessionRef
+    const pending = rt.own(state.views, sessionId)
+    if (pending === undefined || pending.id !== viewId) throw Object.assign(new Error('This view is no longer open'), { code: 'bot/stale' })
+    const checked = validateViewAnswer(pending.view, action, values)
+    if (checked.error !== undefined) throw Object.assign(new Error(checked.error), { code: 'bot/invalid' })
+    const reply = viewReply(pending, action, values)
+    if (reply === undefined) throw Object.assign(new Error('Nothing to send'), { code: 'bot/invalid' })
+    // Claim the view before queueing so a second answer is refused.
+    delete state.views[sessionId]
+    let consumed = false
+    let issueReportResult
+    try {
+      await rt.ensureCapabilities(sessionId)
+      const agent = await rt.resolveAgent(sessionId)
+      if (pending.issueDraft !== undefined && action === PUBLISH_ISSUE && checked.confirmed === true) {
+        // Persist the claim before sending a write that cannot be safely retried.
+        await rt.save({ required: true })
+        consumed = true
+        issueReportResult = await rt.settleIssueReport(sessionId, pending.issueDraft)
+        reply.text = JSON.stringify({ ...JSON.parse(reply.text), issueReportResult })
+      }
+      agent.followup(createUserMessage({ content: [{ type: 'text', text: reply.text }], source: { ...reply.source, ...(requestId === undefined ? {} : { rpcId: requestId }) } }))
+      await ctx.sessions.flush(agent.session)
+    } catch (error) {
+      if (!consumed) state.views[sessionId] ??= pending
+      throw error
+    }
+    await rt.save()
+    return issueReportResult === undefined ? true : { issueReportResult }
+  }
+
+  Object.assign(rt, { sendUser, answerQuestion, answerView })
 
   // An exact Fetch route on the shared /api channel; the browser authenticates with its session cookie.
   ctx.effect(() => ctx.connection.fetch.register({

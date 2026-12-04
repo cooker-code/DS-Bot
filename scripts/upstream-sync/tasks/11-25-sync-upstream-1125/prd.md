@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-prd"
+type: "task-spec"
+title: "11 月 25 日上游同步"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 11 月 25 日上游同步
 
 来源 fb0d3c03..bb1b1592，共 34 个 PR。比较基线 44f81fe0。

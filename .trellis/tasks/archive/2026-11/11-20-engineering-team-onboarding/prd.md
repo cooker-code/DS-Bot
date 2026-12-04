@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-prd"
+type: "task-spec"
+title: "工程 Bot 团队接入与验证"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 工程 Bot 团队接入与验证
 
 本次接入源于用户直接委托，由当前工作区执行。DS Bot 仓库提供可复用岗位与用法，engineering-memory 作为已有项目群验证接入。

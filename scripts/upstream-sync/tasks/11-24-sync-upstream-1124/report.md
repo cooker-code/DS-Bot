@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-report"
+type: "verification-report"
+title: "上游同步验收回执"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-prd"
+---
 # 上游同步验收回执
 
 - 来源区间 c08ca3ab..fb0d3c03，共 38 个 PR。完整状态和差异见根目录 upstream-changelog.md。

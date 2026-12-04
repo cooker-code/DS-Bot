@@ -1,0 +1,35 @@
+{
+  "scope": "controlled replay of the provider parser, DSH chunk conversion and DS Bot aggregation; no session persistence or daily inference I/O",
+  "dshVersion": "0.2.2-rc.5",
+  "piVersion": "1.7.0",
+  "results": [
+    {
+      "name": "streamed-paragraphs",
+      "pass": true,
+      "receivedCharacters": 41,
+      "aggregatedCharacters": 41,
+      "reasoningDeltaCount": 3
+    },
+    {
+      "name": "completion-only-paragraphs",
+      "pass": true,
+      "receivedCharacters": 53,
+      "aggregatedCharacters": 53,
+      "reasoningDeltaCount": 0
+    },
+    {
+      "name": "multiple-summary-parts",
+      "pass": true,
+      "receivedCharacters": 32,
+      "aggregatedCharacters": 32,
+      "reasoningDeltaCount": 6
+    },
+    {
+      "name": "headings-only",
+      "pass": true,
+      "receivedCharacters": 25,
+      "aggregatedCharacters": 25,
+      "reasoningDeltaCount": 9
+    }
+  ]
+}

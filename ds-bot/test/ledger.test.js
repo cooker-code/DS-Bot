@@ -131,3 +131,15 @@ test('a write that does not reach the disk is reported to whoever waits for it',
   await rt.ledger.written('pair-a-b')
   assert.deepEqual(parseBook(readFileSync(join(home, 'ledger', 'pair-a-b.jsonl'), 'utf8')).map(record => record.id), ['x'])
 })
+
+test('range indexes keep duplicate seqs and unordered legacy file order, and refresh after append', async t => {
+  const { rt } = host(t)
+  for (const seq of [1, 2, 2, 3]) rt.ledger.append('ordered', { seq })
+  assert.deepEqual(rt.ledger.range('ordered', 2, 2).map(row => row.seq), [2, 2])
+  rt.ledger.append('ordered', { seq: 4 })
+  assert.equal(rt.ledger.lastSeq('ordered'), 4)
+  assert.deepEqual(rt.ledger.range('ordered', 3).map(row => row.seq), [3, 4])
+  for (const seq of [4, 2, 3, 1]) rt.ledger.append('legacy', { seq })
+  assert.deepEqual(rt.ledger.range('legacy', 2, 4).map(row => row.seq), [4, 2, 3])
+  await rt.ledger.flush()
+})

@@ -5,6 +5,9 @@ description: |
   仅供子 Agent 使用的 Trellis 研究角色。主会话不得直接加载此技能。
   它会查找文件、模式和技术方案，并将每项发现持久化到当前任务的
   {TASK_DIR}/research/ 目录。不得在该目录之外修改代码。
+id: "dsbot-source-dsh-skills-trellis-agent-research-skill"
+type: "skill"
+status: "active"
 ---
 # 调研 Agent
 

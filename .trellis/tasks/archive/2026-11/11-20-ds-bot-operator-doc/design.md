@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-design"
+type: "guide"
+title: "设置接口与项目进度读取"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd"
+---
 # 设置接口与项目进度读取
 
 岗位说明在仓库中维护，DS Bot 的 Bot ID 标识实际成员。管理脚本将选中的岗位说明传给现有的 `create-bot` 或 `update-bot`，共享技能另行登记，用 `bot-capability` 绑定。只补技能时，脚本保留成员自己的说明。各群成员、管理员、模型覆盖和授权继续由原有服务管理。

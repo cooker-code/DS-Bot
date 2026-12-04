@@ -1,0 +1,194 @@
+scanned 1449 files in /var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/ds-bot-final-scan-1201-7qxke0p8
+
+== must fix: 22
+- old-package-name: 16 in 8 files
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/final-release-suite.log:4213  ✔ values saved under the dsh-bot keys move to the ds-bot keys (0.824834m…
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/final-release-suite.log:4214  ✔ the dsh-bot-team keys move too, and the newer name…
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-delivery.log:4218  ✔ values saved under the dsh-bot keys move to the ds-bot keys (0.862542m…
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-delivery.log:4219  ✔ the dsh-bot-team keys move too, and the newer name…
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-final.log:4217  ✔ values saved under the dsh-bot keys move to the ds-bot keys (1.011459m…
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-final.log:4218  ✔ the dsh-bot-team keys move too, and the newer name…
+    … 10 more (--all or --json)
+- personal-path: 1 in 1 files
+    docs/bot-and-group-writing.zh.md:74  - 项目目录为`/Users/<user>/wangliang/gitcode/data-analysis-template…
+- old-project-name: 1 in 1 files
+    ds-bot/src/host/task-role-plugins.js:9  // Product roles share the ordinary DSH Bot runtime; they are not plugins.
+- not-public-path-in-docs: 4 in 2 files
+    specs/architecture.md:129  …test.js`、`截图.png` 等未说明归属的文件，也不新建 `tmp/`、`backup/`、`reports/` 等通用收纳目录。根级 `.git/` 由 Git 管理…
+    specs/architecture.md:180  | 现有测试工具的专用本地目录 | `.dsh-home/`、`.ds-bot-local/`、`deepseek-harness/`…
+    specs/architecture.md:181  | `dev/check.sh` 截图和日志 | **项目主工作目录**的 `shots/<运行标识>/` | 沿用脚本默认输出位置；调用方指定输出时，也必须落在本文规定…
+    specs/git.md:51  | `backup/*` 等特殊分支 | 仅在确有需要且有明确用途时临时使用 | 由对应任务决定，不…
+
+== can stay: 2118
+- vendor-name: 1940 in 140 files
+    .agents/skills/ds-bot-doc/references/operator.md: 1
+    .agents/skills/ds-bot-doc/references/team-api.md: 1
+    .agents/skills/trellis-channel/SKILL.md: 2
+    .agents/skills/trellis-channel/references/command-reference.md: 5
+    .agents/skills/trellis-channel/references/workers.md: 7
+    .agents/skills/trellis-channel/references/workflows.md: 1
+    .agents/skills/trellis-meta/SKILL.md: 10
+    .agents/skills/trellis-meta/references/customize-local/add-project-local-conventions.md: 1
+    .agents/skills/trellis-meta/references/customize-local/change-agents.md: 4
+    .agents/skills/trellis-meta/references/customize-local/change-hooks.md: 3
+    .agents/skills/trellis-meta/references/customize-local/change-skills-or-commands.md: 6
+    .agents/skills/trellis-meta/references/customize-local/overview.md: 2
+    .agents/skills/trellis-meta/references/local-architecture/bundled-skills.md: 20
+    .agents/skills/trellis-meta/references/local-architecture/generated-files.md: 4
+    .agents/skills/trellis-meta/references/local-architecture/multi-agent-channel.md: 6
+    .agents/skills/trellis-meta/references/local-architecture/overview.md: 2
+    .agents/skills/trellis-meta/references/platform-files/agents.md: 9
+    .agents/skills/trellis-meta/references/platform-files/hooks-and-settings.md: 6
+    .agents/skills/trellis-meta/references/platform-files/overview.md: 7
+    .agents/skills/trellis-meta/references/platform-files/platform-map.md: 25
+    .agents/skills/trellis-meta/references/platform-files/skills-and-commands.md: 7
+    .agents/skills/trellis-session-insight/SKILL.md: 3
+    .agents/skills/trellis-session-insight/references/cli-quick-reference.md: 2
+    .dsh/skills/trellis-agent-research/SKILL.md: 1
+    .trellis/agents/check.md: 1
+    .trellis/agents/implement.md: 1
+    .trellis/scripts/common/active_task.py: 19
+    .trellis/scripts/common/cli_adapter.py: 98
+    .trellis/scripts/common/i18n_strings/en.py: 1
+    .trellis/scripts/common/i18n_strings/zh.py: 1
+    .trellis/scripts/common/session_context.py: 1
+    .trellis/scripts/common/task_store.py: 4
+    .trellis/scripts/common/workflow_phase.py: 8
+    .trellis/spec/guides/code-reuse-thinking-guide.md: 9
+    .trellis/spec/guides/cross-layer-thinking-guide.md: 6
+    .trellis/tasks/00-bootstrap-guidelines/implement.md: 6
+    .trellis/tasks/11-26-gpt-fast-mode/verification.md: 1
+    .trellis/tasks/11-26-task-assistant-handoff/implement.md: 2
+    .trellis/tasks/11-30-group-history-first-paint/evidence/pack.json: 1
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/final-release-suite.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-delivery.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-final.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-role-final.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite-verified.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/full-suite.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/npm-pack-0.3.10-local.38.json: 1
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/release-suite-5efad781.log: 30
+    .trellis/tasks/11-30-task-lifecycle-role-plugins/evidence/release-suite-final.log: 30
+    .trellis/workflow.md: 44
+    CHANGELOG.md: 11
+    NOTICE: 18
+    README.md: 12
+    README.zh.md: 12
+    docs/jiagou.md: 3
+    docs/plans/2026-10-21-btw.md: 1
+    docs/plans/2026-11-04-connectors.md: 1
+    docs/plans/2026-11-04-local-agents.md: 9
+    docs/plans/2026-11-14-search-summaries.md: 1
+    docs/plans/2026-11-26-gpt-fast-mode.md: 3
+    ds-bot/README.md: 8
+    ds-bot/client.js: 133
+    ds-bot/dev/learning-eval.mjs: 1
+    ds-bot/dev/llm-tap.mjs: 6
+    ds-bot/dev/mock-llm.mjs: 3
+    ds-bot/dev/model-fast-smoke.mjs: 4
+    ds-bot/dev/steward-eval.mjs: 4
+    ds-bot/src/client/agent-logos.js: 14
+    ds-bot/src/client/agent-routes.js: 7
+    ds-bot/src/client/connectors.js: 2
+    ds-bot/src/client/i18n.js: 6
+    ds-bot/src/client/locales/de.js: 18
+    ds-bot/src/client/locales/es.js: 18
+    ds-bot/src/client/locales/fr.js: 18
+    ds-bot/src/client/locales/ja.js: 18
+    ds-bot/src/client/locales/ko.js: 18
+    ds-bot/src/client/providers-page.js: 11
+    ds-bot/src/client/settings-discovery.js: 1
+    ds-bot/src/host/connectors/index.js: 2
+    ds-bot/src/host/constants.js: 6
+    ds-bot/src/host/local-agents/adapter.js: 9
+    ds-bot/src/host/local-agents/claude.js: 3
+    ds-bot/src/host/local-agents/engines.js: 36
+    ds-bot/src/host/local-agents/index.js: 2
+    ds-bot/src/host/model-fast.js: 9
+    ds-bot/src/host/models.js: 1
+    ds-bot/src/host/providers.js: 23
+    ds-bot/src/host/tool-schema.js: 2
+    ds-bot/src/shared/mentions.js: 1
+    ds-bot/test/bot-model-batch.test.js: 2
+    ds-bot/test/bot-models-page.test.js: 5
+    ds-bot/test/connectors-engine.test.js: 2
+    ds-bot/test/create-bot.test.js: 16
+    ds-bot/test/diagnostics.test.js: 7
+    ds-bot/test/fixtures/duckduckgo.html: 2
+    ds-bot/test/fixtures/fake-claude-dead.mjs: 1
+    ds-bot/test/fixtures/fake-claude-flaky.mjs: 2
+    ds-bot/test/fixtures/fake-claude-lazy-init.mjs: 2
+    ds-bot/test/fixtures/fake-claude.mjs: 4
+    ds-bot/test/fixtures/recorded/antigravity-acp-1.5.9.json: 93
+    ds-bot/test/handoff-note-budget.test.js: 2
+    ds-bot/test/install.test.js: 7
+    ds-bot/test/legacy-inks.test.js: 2
+    ds-bot/test/legacy-state.test.js: 2
+    ds-bot/test/local-agent-context.test.js: 6
+    ds-bot/test/local-agent-preset.test.js: 3
+    ds-bot/test/local-agents-signin.test.js: 13
+    ds-bot/test/local-agents.test.js: 114
+    ds-bot/test/malformed-response.test.js: 21
+    ds-bot/test/migrate-local-routes.test.js: 5
+    ds-bot/test/mock-llm.test.js: 1
+    ds-bot/test/model-fast.test.js: 23
+    ds-bot/test/model-menu-search.test.js: 22
+    ds-bot/test/models.test.js: 43
+    ds-bot/test/provider-missing-hint.test.js: 1
+    ds-bot/test/providers.test.js: 66
+    ds-bot/test/repository-scan.test.js: 1
+    ds-bot/test/right-panel.test.js: 1
+    ds-bot/test/roster.test.js: 1
+    ds-bot/test/run-mode.test.js: 4
+    ds-bot/test/scoped-tools-creation.test.js: 2
+    ds-bot/test/secrets.test.js: 1
+    ds-bot/test/session-model.test.js: 1
+    ds-bot/test/switch-keeps-input.test.js: 1
+    ds-bot/test/team-actions.test.js: 2
+    ds-bot/test/tool-schema.test.js: 2
+    ds-bot/test/usage.test.js: 3
+    ds-bot/test/web-search.test.js: 102
+    ds-bot/web-search.js: 78
+    local-changelog.md: 3
+    scripts/upstream-sync/docs/upstream-remaining-review.md: 11
+    scripts/upstream-sync/references/verification.md: 1
+    scripts/upstream-sync/reviews/2026-11-29-upstream-review.md: 8
+    scripts/upstream-sync/reviews/sources/2026-11-26-designs-before-review.json: 43
+    scripts/upstream-sync/reviews/sources/2026-11-26-incremental-assessments.json: 5
+    scripts/upstream-sync/reviews/sources/2026-11-26-incremental-prs.json: 55
+    scripts/upstream-sync/reviews/sources/2026-11-29-selected-prs.json: 67
+    scripts/upstream-sync/reviews/sources/2026-11-29-upstream-inventory.json: 5
+    scripts/upstream-sync/tasks/11-25-sync-upstream-1125/report.md: 1
+    scripts/upstream-sync/upstream-changelog.md: 38
+    scripts/upstream-sync/upstream_catalog/explanations.tsv: 3
+- not-public-path-in-code: 42 in 22 files
+    .gitattributes:8  # Do NOT add a rule for workspace/*/index.md here — it is fully regenerate…
+    .gitignore:8  .dsh-home/
+    .trellis/scripts/common/config.py:438  Monorepo with package: returns "spec/<package>"
+    .trellis/scripts/common/config.py:442  return f"spec/{package}"
+    .trellis/scripts/common/i18n.py:8  Design notes (see PR1 research/config-and-python-i18n.md §5):
+    .trellis/scripts/common/i18n_strings/__init__.py:5  ``research/config-and-python-i18n.md`` §5.3).
+    … 36 more (--all or --json)
+- legacy-name-in-migration: 28 in 6 files
+    CHANGELOG.md: 1
+    ds-bot/README.md: 3
+    ds-bot/client.js: 3
+    ds-bot/src/client/storage.js: 5
+    ds-bot/src/host/legacy.mjs: 1
+    ds-bot/test/legacy-storage.test.js: 15
+- public-ip: 76 in 3 files
+    ds-bot/client.js:30110  …3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.…
+    ds-bot/client.js:30110  …-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1…
+    ds-bot/client.js:30110  ….63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.6…
+    ds-bot/client.js:30110  ….15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1…
+    ds-bot/client.js:30110  …-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3…
+    ds-bot/client.js:30110  …6.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0…
+    … 70 more (--all or --json)
+- other-email: 32 in 9 files
+    ds-bot/test/claims.test.js:13  …lob [all](out/*.pptx), mail [me](mailto:a@b.test).',
+    ds-bot/test/connectors-engine.test.js:673  …onst answer = await send.execute({ to: 'you@test.dev', subject: 'Hi', body: 'Body text' }, e…
+    ds-bot/test/connectors-engine.test.js:682  await send.execute({ to: 'you@test.dev', subject: 'Hi2', body: 'B' }, { agent:…
+    ds-bot/test/connectors-engine.test.js:686  fields: { to: 'edited@test.dev', cc: 'cc@test.dev', subject: 'Hi2 edit…
+    ds-bot/test/connectors-engine.test.js:686  …fields: { to: 'edited@test.dev', cc: 'cc@test.dev', subject: 'Hi2 edited', body: 'Edited…
+    ds-bot/test/connectors-engine.test.js:691  assert.equal(sent[0][1].to, 'edited@test.dev')
+    … 26 more (--all or --json)

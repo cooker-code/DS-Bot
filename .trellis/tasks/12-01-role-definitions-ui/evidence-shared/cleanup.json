@@ -1,0 +1,17 @@
+{
+  "native": "passed",
+  "ownedPids": [
+    13013,
+    13016
+  ],
+  "remainingPids": [],
+  "portsClosed": {
+    "53144": true,
+    "53145": true,
+    "53146": true
+  },
+  "isolatedHomeRemoved": true,
+  "browserTabsClosed": true,
+  "createdBrowserContexts": 0,
+  "createdChromeClones": 0
+}

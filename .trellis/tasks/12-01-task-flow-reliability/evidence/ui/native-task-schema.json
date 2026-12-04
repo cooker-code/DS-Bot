@@ -1,0 +1,628 @@
+{
+  "type": "object",
+  "properties": {
+    "acceptWork": {
+      "type": "boolean",
+      "description": "With reply, create the formal task card before announcing acceptance of actual work, including read-only investigation."
+    },
+    "questions": {
+      "type": "array",
+      "description": "With clarify, one focused human question per entry. Use options for choices, omit them for free text. nodes names only the current plan nodes blocked by the answer; omit for a task-wide decision. Existing answers stay on the card.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ]
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    },
+    "humanInput": {
+      "type": "string",
+      "description": "For the appointed coordinator or group admin: classify a real missing requirement or external permission. Save it on this original card before requirements publication when already known. Execution owners report blockers to the coordinator.",
+      "enum": [
+        "requirement",
+        "external_permission"
+      ]
+    },
+    "followsTaskId": {
+      "type": "string",
+      "description": "For plan: the existing task whose delivery this task continues."
+    },
+    "classificationReason": {
+      "type": "string",
+      "description": "For new work accepted by reply, specify the distinct deliverable and how its completion can be verified."
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "reply",
+        "report",
+        "delegate",
+        "scan",
+        "retry_handoff",
+        "branches",
+        "describe_branch",
+        "prepare_worktree",
+        "list",
+        "context",
+        "read",
+        "relate",
+        "assign",
+        "attach",
+        "start",
+        "submit",
+        "handoff",
+        "plan",
+        "dispatch",
+        "approve",
+        "request_acceptance",
+        "clarify",
+        "chat",
+        "checkpoint",
+        "block",
+        "record_merge",
+        "return_for_changes",
+        "wait",
+        "inspect_recovery",
+        "resume",
+        "takeover",
+        "roles",
+        "submit_requirements",
+        "resolve_issue",
+        "integrate",
+        "stop",
+        "reconcile_stage"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "description": "First public answer to the current group input. Use reply before planning, or chat with message and reason to answer and classify an unassigned question together. Members are not called."
+    },
+    "workspaceMode": {
+      "type": "string",
+      "description": "Choose one checkout for the entire task. All Git steps inherit it.",
+      "enum": [
+        "current",
+        "worktree"
+      ]
+    },
+    "workspaceReason": {
+      "type": "string",
+      "description": "Explain the task checkout choice to the user."
+    },
+    "version": {
+      "type": "integer",
+      "description": "Plan version: first is 1, revisions increment by one. Dispatch and approve must name the current version."
+    },
+    "node": {
+      "type": "integer",
+      "description": "Node number, starting at 1."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for a revision, clarification or chat classification."
+    },
+    "artifact": {
+      "type": "string",
+      "description": "Verified immutable commit or identifiable deliverable for downstream workers."
+    },
+    "nodes": {
+      "type": "array",
+      "description": "Complete plan in topological order. Node numbers are their one-based positions. Only explicit dependsOn edges constrain parallel work.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Preserve this stable work item ID from read when revising or reordering a plan. Omit for new work."
+          },
+          "stage": {
+            "type": "string",
+            "description": "The task stage this work item delivers. Requirements are submitted by the coordinator, outside execution nodes.",
+            "enum": [
+              "development",
+              "testing",
+              "integration"
+            ]
+          },
+          "roleId": {
+            "type": "string",
+            "description": "The configured role ID returned by project_task roles. Select the exact custom role for this work item; its work protocol must handle this stage."
+          },
+          "deliveryKind": {
+            "type": "string",
+            "description": "Code requires an immutable delivery commit. Documents and investigations use their recorded artifacts and evidence.",
+            "enum": [
+              "code",
+              "document",
+              "investigation",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "deliverable": {
+            "type": "string"
+          },
+          "acceptance": {
+            "type": "string"
+          },
+          "dependsOn": {
+            "type": "array",
+            "description": "Earlier node numbers whose approved artifacts this node needs.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "repository": {
+            "type": "string"
+          },
+          "baseRef": {
+            "type": "string"
+          },
+          "workRef": {
+            "type": "string"
+          },
+          "workDir": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "contextGap": {
+            "type": "string"
+          },
+          "workspaceMode": {
+            "type": "string",
+            "description": "Required in Git projects: current checkout, a separate prepared worktree, or none for non-repository work.",
+            "enum": [
+              "current",
+              "worktree",
+              "none"
+            ]
+          },
+          "workspaceReason": {
+            "type": "string",
+            "description": "Brief user-facing reason for this Git workspace choice, required when the group lets the Main Bot decide."
+          },
+          "writePaths": {
+            "type": "array",
+            "description": "Exclusive files or directory subtrees relative to workDir. Use [] for read-only work. Include generated files.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fixedOwner": {
+            "type": "boolean",
+            "description": "Require the planned owner across recoveries when the requirement names that person."
+          },
+          "independentReview": {
+            "type": "boolean",
+            "description": "The executor must not have produced any actual upstream development input."
+          },
+          "mergeToDev": {
+            "type": "boolean",
+            "description": "Legacy integration node only. For new feature tasks use independentReview=true and writePaths=[] to test the fixed feature commit."
+          },
+          "candidateCommit": {
+            "type": "string",
+            "description": "Only for testing an existing candidate from an older round without a verified code receipt. Pin its full commit in the revised plan."
+          },
+          "reuseRound": {
+            "type": "integer",
+            "description": "Revision only: reuse the identified, already approved output from this card."
+          }
+        },
+        "required": [
+          "title",
+          "ownerId",
+          "instructions",
+          "deliverable",
+          "acceptance"
+        ]
+      }
+    },
+    "completed": {
+      "type": "string",
+      "description": "Ordinary checkpoint: completed work and observed evidence, with remaining. Also available for block/recovery where specified; independent validation uses named checks."
+    },
+    "remaining": {
+      "type": "string",
+      "description": "Ordinary checkpoint: remaining work, with completed. Also required for resume/takeover of remaining work; do not mix with named validation checks."
+    },
+    "waitingFor": {
+      "type": "string",
+      "description": "What needs to change before execution can resume."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Observed error or evidence for the block."
+    },
+    "eligibility": {
+      "type": "string",
+      "description": "How the candidate meets the required role, access, environment and independence."
+    },
+    "worktreeReview": {
+      "type": "string",
+      "description": "Review of the old writer, candidate commit and disposition of any local changes."
+    },
+    "inspection": {
+      "type": "string",
+      "description": "inspection from inspect_recovery, after reviewing its worktree observations."
+    },
+    "expectedCommit": {
+      "type": "string",
+      "description": "Full commit verified against the selected artifact when resuming in a Git worktree."
+    },
+    "issueResolutions": {
+      "type": "array",
+      "description": "With submit_requirements, resolve the specified old issues in the same transaction as the validated replacement plan. Supply actual resolution evidence; never resolve first and allow the old plan to run.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "resolutionEvidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueId",
+          "decision",
+          "resolutionEvidence"
+        ]
+      }
+    },
+    "questionIds": {
+      "type": "array",
+      "description": "Answered, current question IDs adopted by this exact requirement version or resolve_issue decision. Does not resolve permissions or business blockers.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "description": "Current lifecycleRevision returned by read. Required for analysis and coordination decisions."
+    },
+    "requirementsVersion": {
+      "type": "integer",
+      "description": "Requirement version, first analyzed version is 2. Plan version is independent."
+    },
+    "scopeChangeId": {
+      "type": "string",
+      "description": "Existing user edit or answered-question authority from read.scopeChanges. Required to lower a previously required stage; it is not a model authorization flag."
+    },
+    "analysisSources": {
+      "type": "array",
+      "description": "Actual skills, documents, source locations or evidence used to understand the requirement.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "completionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "development": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "independent": {
+              "type": "boolean"
+            },
+            "targetKind": {
+              "type": "string"
+            },
+            "targetRef": {
+              "type": "string"
+            },
+            "repository": {
+              "type": "string"
+            },
+            "authorizationId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "required"
+          ]
+        },
+        "testing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "independent": {
+              "type": "boolean"
+            },
+            "targetKind": {
+              "type": "string"
+            },
+            "targetRef": {
+              "type": "string"
+            },
+            "repository": {
+              "type": "string"
+            },
+            "authorizationId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "required"
+          ]
+        },
+        "integration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "independent": {
+              "type": "boolean"
+            },
+            "targetKind": {
+              "type": "string"
+            },
+            "targetRef": {
+              "type": "string"
+            },
+            "repository": {
+              "type": "string"
+            },
+            "authorizationId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "required"
+          ]
+        },
+        "humanAcceptanceRequired": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issueId": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "resolved": {
+      "type": "boolean"
+    },
+    "resolutionEvidence": {
+      "type": "string"
+    },
+    "issueState": {
+      "type": "string",
+      "enum": [
+        "open",
+        "decided",
+        "waiting",
+        "resolved"
+      ]
+    },
+    "testVerdict": {
+      "type": "string",
+      "description": "Explicit passing verdict for a non-code independent review, with result and evidence.",
+      "enum": [
+        "passed"
+      ]
+    },
+    "authorizationId": {
+      "type": "string",
+      "description": "Reference to an existing user-granted integration authorization. This argument does not grant permission."
+    },
+    "targetKind": {
+      "type": "string",
+      "enum": [
+        "local",
+        "remote"
+      ]
+    },
+    "targetRef": {
+      "type": "string"
+    },
+    "expectedTargetCommit": {
+      "type": "string"
+    },
+    "adoptedRounds": {
+      "type": "array",
+      "description": "Historical submitted rounds to verify and adopt on the original card; never an arbitrary done override.",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "questionOperation": {
+      "type": "string",
+      "description": "clarify defaults to append; never replaces other questions. revise/withdraw requires questionId and reason.",
+      "enum": [
+        "append",
+        "revise",
+        "withdraw"
+      ]
+    },
+    "questionRequestId": {
+      "type": "string",
+      "description": "Stable clarification request identity. Reuse unchanged on retry. Bound to the native tool call ID when available; otherwise required."
+    },
+    "questionId": {
+      "type": "string",
+      "description": "Existing unanswered question ID for explicit revise or withdraw."
+    },
+    "questionPhase": {
+      "type": "string",
+      "description": "Where this question is needed; ask missing critical requirements before publishing.",
+      "enum": [
+        "requirements",
+        "execution"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "description": "Repository root inside the configured project working folder."
+    },
+    "baseRef": {
+      "type": "string",
+      "description": "Local branch for merge comparison and baseline for a new worktree. Defaults to the current checkout branch."
+    },
+    "workRef": {
+      "type": "string",
+      "description": "Local branch to prepare. Supply reason for its purpose."
+    },
+    "roomId": {
+      "type": "string",
+      "description": "Group ID for list outside a project turn."
+    },
+    "query": {
+      "type": "string",
+      "description": "For context, an optional literal excerpt to find in earlier public group messages."
+    },
+    "taskId": {
+      "type": "string",
+      "description": "Persistent card ID for read, attach, start, submit or handoff."
+    },
+    "parentTaskId": {
+      "type": "string",
+      "description": "For relate, the existing primary project card in this group. The child keeps its ID and history."
+    },
+    "ownerId": {
+      "type": "string",
+      "description": "Group member ID for assign or handoff."
+    },
+    "title": {
+      "type": "string",
+      "description": "Short title for a new card."
+    },
+    "plan": {
+      "type": "string",
+      "description": "With submit_requirements, the analyzed full requirement v2 or next version; with delegate, preserve the raw v1. For legacy plan or assignment, the existing requirement/instructions."
+    },
+    "acceptance": {
+      "type": "string",
+      "description": "Concise numbered list of observable conditions the user can verify."
+    },
+    "round": {
+      "type": "integer",
+      "description": "Execution round for start, checkpoint, block, submit or handoff. Required for approve and request_acceptance together with taskId, version, node and artifact. Use the submitted node’s round from project_task read."
+    },
+    "checking": {
+      "type": "string",
+      "description": "Independent validation checkpoint only, when the host reports round.validation: the named check in progress. Ordinary investigation uses completed/remaining."
+    },
+    "passedCheck": {
+      "type": "string",
+      "description": "Independent validation checkpoint only: a named passed check with observed evidence. Ordinary investigation uses completed/remaining."
+    },
+    "checksComplete": {
+      "type": "boolean",
+      "description": "Independent validation checkpoint only: all recorded acceptance checks passed; cleanup is pending. Never use for an ordinary investigation."
+    },
+    "cleanupEvidence": {
+      "type": "string",
+      "description": "Independent validation checkpoint or submit only: actual cleanup evidence after recorded checks pass. Never use for ordinary progress or as a substitute for test evidence."
+    },
+    "result": {
+      "type": "string",
+      "description": "Concise numbered acceptance outcomes, one observed result per line. Attach screenshot and Markdown evidence with resultFiles."
+    },
+    "resultFiles": {
+      "type": "array",
+      "description": "On submit, block or return_for_changes, include available UI screenshots and delivered Markdown reports as file paths inside your assigned working folder. They appear on the card with the result.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commit": {
+      "type": "string",
+      "description": "Full delivery commit ID for a code submission. The host checks the assigned branch for a project candidate, and dev for tested integrations. On approve, supply it for an older code delivery without verified evidence."
+    },
+    "mergeCommit": {
+      "type": "string",
+      "description": "For record_merge, the full immutable commit on dev resulting from integrating the candidate. Send this receipt immediately before post-merge validation."
+    },
+    "testedCommit": {
+      "type": "string",
+      "description": "Full immutable integration commit actually verified after merging the candidate. It must include the candidate and remain on local dev; dev may have advanced since testing."
+    },
+    "feedback": {
+      "type": "string",
+      "description": "For a failed integration test, actionable changes for the developer, with the failed expectation and reproduction."
+    },
+    "deliveryKind": {
+      "type": "string",
+      "description": "Delivery contract. Code needs an immutable commit; documents and investigations use their saved artifacts and evidence.",
+      "enum": [
+        "code",
+        "document",
+        "investigation",
+        "other"
+      ]
+    }
+  },
+  "required": [
+    "action"
+  ]
+}

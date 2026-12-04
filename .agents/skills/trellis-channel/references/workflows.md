@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-channel-references-workflows"
+type: "guide"
+title: "工作流模式"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-channel-skill"
+---
 # 工作流模式
 
 按协作意图使用下列模式。多轮工作优先使用持久通道，单次提问使用

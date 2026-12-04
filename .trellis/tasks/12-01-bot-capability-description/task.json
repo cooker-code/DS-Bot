@@ -1,0 +1,42 @@
+{
+  "id": "bot-capability-description",
+  "name": "bot-capability-description",
+  "title": "Bot 能力说明与技能加载核查",
+  "description": "澄清角色 Prompt 存储和技能按需读取，在 Bot 能力名称下展示说明并悬浮显示全文",
+  "status": "review",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "wangliangbj01",
+  "assignee": "wangliangbj01",
+  "createdAt": "2026-12-01",
+  "completedAt": null,
+  "branch": "dev",
+  "base_branch": "dev",
+  "worktree_path": null,
+  "commit": "abfc055a329c82c05c4042e5f5ad9f9b97ff3bd8",
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "ds-bot/src/client/capability-settings.js",
+    "ds-bot/src/client/styles.js",
+    "ds-bot/client.js",
+    "specs/design-ui.md"
+  ],
+  "notes": "0.3.10.44已打包并安装日用desktop/web；两个profile各195个包文件与tarball一致。17项样式测试、7项隔离Web断言、独立复核和资源清理完成。待用户本地重新加载与验收；未推送。角色/技能仅核查机制，未确认日用耗时根因。",
+  "meta": {
+    "planning_contract_version": "2",
+    "ui": "true",
+    "interaction_change": "unknown",
+    "data_model_change": "unknown",
+    "public_contract_change": "unknown",
+    "cross_layer_change": "unknown",
+    "state_lifecycle_change": "unknown",
+    "security_compatibility_rollout_change": "unknown",
+    "technical_tradeoff": "unknown",
+    "planning_tier": "pending"
+  }
+}

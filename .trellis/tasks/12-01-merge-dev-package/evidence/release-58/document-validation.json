@@ -1,0 +1,27 @@
+{
+  "checked": [
+    ".trellis/spec/backend/project-handoffs.md",
+    ".trellis/tasks/12-01-bot-capability-description/delivery-44.md",
+    ".trellis/tasks/12-01-merge-dev-package/delivery-45.md",
+    ".trellis/tasks/12-01-merge-dev-package/delivery-56.md",
+    ".trellis/tasks/12-01-role-definitions-ui/verification-0.3.10.43.md",
+    ".trellis/tasks/12-01-task-flow-reliability/delivery-46.md",
+    ".trellis/tasks/12-02-ae437c35-working-directory/evidence.md",
+    ".trellis/tasks/12-02-task-scoped-bot-sessions/delivery-47.md",
+    ".trellis/tasks/12-03-ae437c35-admin-task-cards/delivery.md",
+    ".trellis/tasks/12-03-ae437c35-admin-task-cards/research.md",
+    ".trellis/tasks/12-03-ae437c35-status-recovery/delivery.md",
+    ".trellis/tasks/12-03-completion-answer-evidence/delivery.md",
+    ".trellis/tasks/12-03-lifecycle-status-upgrade/delivery.md",
+    ".trellis/tasks/12-03-lifecycle-status-upgrade/prd.md",
+    ".trellis/tasks/12-03-model-failure-recovery/delivery.md",
+    "local-changelog.md",
+    "specs/docs/node-state-interactions.md",
+    "specs/git.md",
+    "specs/project-document-extraction.md",
+    "specs/standards/project.md",
+    ".trellis/tasks/12-01-merge-dev-package/delivery-57.md",
+    ".trellis/tasks/12-01-merge-dev-package/delivery-58.md"
+  ],
+  "issues": []
+}

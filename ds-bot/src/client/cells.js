@@ -221,9 +221,9 @@ function useThinkingMs({ sessionId, turn, settledSteps, skip }) {
   return ms
 }
 
-// The row starts closed. Few readers go through a whole chain of thought, so when opened
-// it shows the last lines and the box scrolls for the rest. It stays at the end as later
-// steps add reasoning, unless the reader has scrolled up. While a step of the turn is
+// The row starts closed, with a compact Markdown preview and an explicit full view.
+// Only the compact live preview follows its tail, until the reader scrolls up.
+// While a step of the turn is
 // thinking the row shows immediately and ticks (`at` backs the live clock so it counts
 // the settled steps too); settled, it shows the turn's exact thinking time if known.
 // A live turn's row moves to the step that reasons now, so whether the reader opened it
@@ -234,10 +234,15 @@ export function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource
   const view = useRef(rowViews.get(viewKey))
   const atEnd = useRef(view.current?.atEnd ?? true)
   const [open, setOpen] = useState(view.current?.open ?? false)
+  const [full, setFull] = useState(view.current?.full ?? false)
+  const [overflow, setOverflow] = useState(false)
   const [fade, setFade] = useState(undefined)
   const remember = patch => { if (viewKey !== undefined) rowViews.set(viewKey, { ...rowViews.get(viewKey), ...patch }) }
   const measure = () => {
     const el = box.current
+    if (!el) return
+    setOverflow(el.scrollHeight > el.clientHeight + 1)
+    if (full) { setFade(undefined); return }
     atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 2
     remember({ atEnd: atEnd.current, top: el.scrollTop })
     const above = el.scrollTop > 0
@@ -245,25 +250,50 @@ export function ThinkingRow({ text, live, at, ms, viewKey, textInteractionSource
   }
   const toggle = event => {
     const next = event.currentTarget.open
-    if (next) atEnd.current = true
+    if (next === open) return
+    if (next) {
+      atEnd.current = live && !full
+      if (!atEnd.current && box.current) box.current.scrollTop = 0
+    }
     remember({ open: next })
     setOpen(next)
   }
   useLayoutEffect(() => {
     if (!open) return
     const el = box.current
+    if (!el) return
     const restore = view.current
     view.current = undefined
-    if (atEnd.current) el.scrollTop = el.scrollHeight
+    if (!full && live && atEnd.current) el.scrollTop = el.scrollHeight
     else if (restore?.top !== undefined) el.scrollTop = restore.top
     measure()
-  }, [text, open])
+  }, [text, open, full, live])
+  useEffect(() => {
+    const el = box.current
+    if (!open || !el || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => {
+      if (!full && live && atEnd.current) el.scrollTop = el.scrollHeight
+      measure()
+    })
+    observer.observe(el)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
+  }, [open, full, live])
+  const toggleFull = () => {
+    const next = !full
+    atEnd.current = false
+    if (box.current) box.current.scrollTop = 0
+    remember({ full: next, atEnd: false, top: 0 })
+    setFull(next)
+  }
   const title = live ? t('Thinking') : t('Thought it through')
   return h('details', { className: 'bt-think', open, onToggle: toggle },
     h('summary', null, title,
       live && at !== undefined ? h(Elapsed, { at, className: 'bt-think-time' }) : null,
       !live && ms !== undefined ? h('span', { className: 'bt-think-time' }, `· ${elapsedLabel(Math.max(1000, ms))}`) : null),
-    h('div', { ref: box, className: 'bt-think-text', role: 'region', 'aria-label': title, tabIndex: 0, 'data-fade': fade, 'data-text-interaction-source': textInteractionSource && !live ? '' : undefined, onScroll: measure }, text))
+    h('div', { ref: box, className: 'bt-think-text', role: 'region', 'aria-label': title, tabIndex: 0, 'data-full': full ? '' : undefined, 'data-fade': full ? undefined : fade, 'data-text-interaction-source': textInteractionSource && !live ? '' : undefined, onScroll: measure },
+      open && text ? h(MarkdownText, { text, streaming: live, labels: mdLabels(), variant: 'compact' }) : null),
+    open && (overflow || full) ? h('button', { type: 'button', className: 'bt-mini bt-think-more', 'aria-expanded': full, onClick: toggleFull }, t(full ? 'Show less thinking' : 'Show full thinking')) : null)
 }
 
 // The files a finished turn changed or delivered, linked from inline code in its
@@ -541,8 +571,8 @@ function EarlierUser({ row, room, actions }) {
 // The earlier parts of a Bot's own chat, above its current part as one conversation.
 // Pages load from the host as the user scrolls up; a thin line marks where each
 // part begins, the last one where the current part begins.
-function EarlierParts({ sessionId, roster, actions }) {
-  const [view, setView] = useState({ pages: [], cursor: undefined, loading: true, failed: false, startedAt: null })
+export function EarlierParts({ sessionId, roster, actions }) {
+  const [view, setView] = useState({ pages: [], cursor: undefined, loading: false, failed: false, requested: false, startedAt: null })
   const top = useRef(null)
   const busy = useRef(false)
   const generation = useRef(0)
@@ -573,7 +603,7 @@ function EarlierParts({ sessionId, roster, actions }) {
         if (at >= 0) pages[at] = { partIndex, items: [...incoming, ...pages[at].items], btw }
         else pages.push({ partIndex, items: incoming, btw })
         pages.sort((a, b) => a.partIndex - b.partIndex)
-        return { pages, cursor: page.cursor, loading: false, failed: false, startedAt: page.startedAt ?? current.startedAt }
+        return { pages, cursor: page.cursor, loading: false, failed: false, requested: true, startedAt: page.startedAt ?? current.startedAt }
       })
     }, () => {
       if (mine !== generation.current) return
@@ -585,8 +615,7 @@ function EarlierParts({ sessionId, roster, actions }) {
   useEffect(() => {
     generation.current += 1
     busy.current = false
-    setView({ pages: [], cursor: undefined, loading: true, failed: false, startedAt: null })
-    load(undefined)
+    setView({ pages: [], cursor: undefined, loading: false, failed: false, requested: false, startedAt: null })
     return () => { generation.current += 1 }
   }, [sessionId, closedEarlier])
   useLayoutEffect(() => {
@@ -596,34 +625,26 @@ function EarlierParts({ sessionId, roster, actions }) {
   }, [view.pages])
   useEffect(() => {
     const node = top.current
-    if (!node || view.loading || view.failed || !view.cursor || typeof IntersectionObserver !== 'function') return undefined
+    if (!node || !view.requested || view.loading || view.failed || !view.cursor || typeof IntersectionObserver !== 'function') return undefined
     const observer = new IntersectionObserver((entries) => {
       if (entries.some(entry => entry.isIntersecting)) load(view.cursor)
     }, { root: scrollParent(node), rootMargin: '600px 0px 0px 0px' })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [view.cursor, view.loading, view.failed])
+  }, [view.cursor, view.loading, view.failed, view.requested])
   const removeBtw = cardId => setView(current => ({
     ...current,
     pages: current.pages.map(page => ({ ...page, btw: page.btw.filter(card => card?.id !== cardId) })),
   }))
   const items = []
   for (const page of view.pages) {
-    const room = roster.roomsById[sessionId]
-    const part = room?.ownParts?.[page.partIndex]
-    const archived = new Set(room?.archivedDiscussions?.filter(row => row.part === part).map(row => row.turn))
-    const visible = withBtwRows(page.items, page.btw).filter(row => !archived.has(row.turn))
-    for (const [index, row] of visible.entries()) {
-      items.push(row)
-      if (room && part && row.turn != null && visible[index + 1]?.turn !== row.turn && !roster.readOnly)
-        items.push({ kind: 'discussion-menu', room, boundary: part + '/' + row.turn })
-    }
+    items.push(...withBtwRows(page.items, page.btw))
   }
   return h('div', { className: 'bt-earlier', role: 'feed', 'aria-label': t('Earlier messages'), 'aria-busy': view.loading },
     h('div', { ref: top, className: 'bt-earlier-top' },
       view.loading ? h(Shimmer, null, t('Loading earlier messages…'))
         : view.failed ? h('button', { type: 'button', className: 'bt-soft', onClick: () => load(view.cursor) }, t('Couldn’t load earlier messages · Retry'))
-          : view.cursor ? h('button', { type: 'button', className: 'bt-soft', onClick: () => load(view.cursor) }, t('Load earlier')) : null),
+          : !view.requested || view.cursor ? h('button', { type: 'button', className: 'bt-soft', onClick: () => load(view.cursor) }, t('Load earlier')) : null),
     h(ChatRows, { items, sessionId, roster, actions, onBtwDelete: removeBtw }),
     h(PartLine, { time: view.startedAt }))
 }
@@ -660,7 +681,6 @@ export function ChatRows({ items, sessionId, roster, actions, useUi, clock = fal
 // `useUi` gives a block its reactions and its Reply tool.
 function chatRow(row, key, { sessionId, selfId, roster, actions, useUi, onBtwDelete }) {
   switch (row.kind) {
-    case 'discussion-menu': return h(DiscussionMenu, { key, room: row.room, actions, boundary: row.boundary })
     case 'divider': return h(PartLine, { key, time: row.time })
     case 'user': return h(EarlierUser, { key, row, room: roster.roomsById?.[sessionId], actions })
     case 'answer': return h(AnsweredReply, { key, node: { data: row } })
@@ -735,7 +755,6 @@ export function TriggerCell({ node, sessionId, useRoster, useSessions, useTurnCl
     const first = openingTurn(state[sessionId], order, hiddenTurns)
     return first?.turn === turn && unseenSince(visit, first.start) ? clockLabel(first.start) : ''
   })
-  if (roster.roomsById[sessionId]?.archivedDiscussions?.some(row => row.part === sessionId && row.turn === turn)) return h(CellEmpty)
   const body = triggerBody()
   return unreadOpening
     ? h(Fragment, null, h('div', { className: 'bt-open-new' }, h(NewDivider), h('div', { className: 'bt-time-sep', role: 'separator' }, unreadOpening)), body)
@@ -1003,6 +1022,10 @@ function helperFailureReason(reply) {
 // for a reply that is not a member's message or the user's own line. `bot` is the
 // resolved member the reply names.
 function RelayEvent({ reply, bot, sessionId, actions }) {
+  if (reply.kind === 'intake-status') {
+    return h('div', { className: `bt-event${reply.warning ? ' bt-event-error' : ''}`, role: 'status' },
+      t(reply.status), reply.waiting && Number.isFinite(reply.receivedAt) ? h(Elapsed, { at: reply.receivedAt }) : null)
+  }
   if (reply.kind === 'failed') {
     return h('div', { className: 'bt-event bt-event-error', role: 'status' },
       modelFailureLine(bot.name, reply.code, reply.status, reply.text))
@@ -1054,18 +1077,8 @@ function RelayEvent({ reply, bot, sessionId, actions }) {
   return null
 }
 
-// Rows a later call closed do not change: each is read from the group's book once per page.
+// Closed history is cached, except while its original intake status can still change.
 const settledRows = new Map()
-
-function DiscussionMenu({ room, actions, boundary }) {
-  return h('details', { className: 'bt-discussion-menu' },
-    h('summary', { 'aria-label': t('Discussion actions') }, '⋯'),
-    ...[['one', 'Archive this discussion'], ['multi', 'Select discussions…'], ['before', 'Archive all discussions before this one']].map(([mode, label]) =>
-      h('button', { key: mode, type: 'button', className: 'bt-soft', onClick: e => {
-        e.currentTarget.closest('details').open = false
-        actions.openArchive(room.id, mode, boundary)
-      } }, t(label))))
-}
 
 function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi }) {
   const [live, setLive] = useState([])
@@ -1102,7 +1115,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
   const rowsKey = range === undefined ? undefined : `${sessionId}:${range.from}:${range.to ?? ''}:${range.anchor ?? ''}`
   const [view, setView] = useState(() => (rowsKey === undefined ? null : settledRows.get(rowsKey) ?? null))
   // An open cell that is quiet is read again when the team changes, not on a clock.
-  const quietKey = view?.open === true && view.active !== true ? roster.revision : undefined
+  const quietKey = (view?.open === true || view?.intakePending === true) && view.active !== true ? roster.revision : undefined
   useEffect(() => {
     if (rowsKey === undefined) return undefined
     const known = settledRows.get(rowsKey)
@@ -1116,7 +1129,7 @@ function GroupReplies({ sessionId, callId, done, content, roster, actions, useUi
       const next = await actions.groupRows(sessionId, range.from, range.to, range.anchor)
       if (stop) return
       if (next !== null && Array.isArray(next?.rows)) {
-        if (!next.open) settledRows.set(rowsKey, next)
+        if (!next.open && !next.intakePending) settledRows.set(rowsKey, next)
         const key = JSON.stringify(next)
         if (key !== seen) { seen = key; setView(next) }
         if (!next.open || next.active !== true) return
@@ -1204,7 +1217,7 @@ function useShownCards(actions, sessionId, callIds) {
   }, [sessionId, key])
 }
 
-function renderCall(call, { turn, sessionId, roster, actions, useUi, findBot, heldCards, hooks }) {
+function renderCall(call, { sessionId, roster, actions, useUi, findBot, heldCards, hooks }) {
   const tool = toolName(call)
   const done = call.kind === 'tool-result'
   const { text: arg, value: argValue } = toolArgs(call)
@@ -1237,12 +1250,8 @@ function renderCall(call, { turn, sessionId, roster, actions, useUi, findBot, he
       const target = findBot(arg('name')) ?? findBot(arg('bot')) ?? (arg('bot') ? undefined : self)
       return done && target ? h(EventLine, { prefix: t('Updated'), bots: [target], onOpen: bot => actions.openSession(bot.id) }) : h(CellEmpty)
     }
-    case 'group_relay': {
-      const room = roster.roomsById[sessionId]
-      const key = sessionId + '/' + turn
-      return h(Fragment, null, h(GroupReplies, { sessionId, callId: call.callId, done, content: call.content, roster, actions, useUi }),
-        done && room && Number.isInteger(turn) && actions.openArchive && !roster.readOnly && h(DiscussionMenu, { room, actions, boundary: key }))
-    }
+    case 'group_relay':
+      return h(GroupReplies, { sessionId, callId: call.callId, done, content: call.content, roster, actions, useUi })
     case 'create_group':
     case 'update_group':
     case 'delete_group':
@@ -1324,7 +1333,6 @@ export function ToolCell({ node, sessionId, useRoster, useUi, useHeldCards, useC
   useLiveNote(actions, sessionId, `tool:${root.callId ?? node.key}`, note)
   useShownCards(actions, sessionId, drawn.filter(call => (CARDS.has(toolName(call)) || isComputerCall(toolName(call))) && call.callId).map(call => call.callId))
   if (drawn.length === 0) return h(CellEmpty)
-  if (roster.roomsById[sessionId]?.archivedDiscussions?.some(row => row.part === sessionId && row.turn === turn)) return h(CellEmpty)
-  const env = { turn, sessionId, roster, actions, useUi, findBot, heldCards, hooks: { useComputer } }
+  const env = { sessionId, roster, actions, useUi, findBot, heldCards, hooks: { useComputer } }
   return h(Fragment, null, drawn.map((call, index) => h(Fragment, { key: call.callId ?? index }, renderCall(call, env))))
 }

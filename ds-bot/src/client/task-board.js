@@ -6,6 +6,7 @@ import { createElement as h, Fragment, useEffect, useId, useRef, useState } from
 import { createPortal } from 'react-dom'
 import { BotMark } from './mark.js'
 import { clockLabel, elapsedLabel } from './text.js'
+import { recoveryStatusLabel, TaskRecoveryProgress } from './task-recovery.js'
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from './icons.js'
 import { useAnchoredMenu } from './model-menu.js'
 import { t } from './i18n.js'
@@ -26,7 +27,7 @@ const BOARD_STATES = {
 }
 
 const statusKeys = Object.keys(BOARD_STATES)
-const defaultStatuses = new Set(statusKeys.filter(status => status !== 'clarify'))
+const defaultStatuses = new Set(statusKeys)
 
 function TaskStatusFilter({ statuses, onChange, disabled }) {
   const { isOpen, shownPlace, leaving, button, menu, open, close } = useAnchoredMenu('start')
@@ -48,7 +49,7 @@ function TaskStatusFilter({ statuses, onChange, disabled }) {
       'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': isOpen, 'data-filtered': !all || undefined,
       onClick: isOpen ? close : open, onKeyDown: e => {
         if (e.key === 'ArrowDown' && !isOpen) { e.preventDefault(); open() }
-      } }, t('Tasks'), h(ChevronDownIcon)),
+      } }, t('Task cards'), h(ChevronDownIcon)),
     shownPlace ? createPortal(h('div', { ref: menu, role: 'menu', 'aria-label': label, style: shownPlace,
       className: 'bt-menu bt-task-filter-menu' + (shownPlace.bottom !== undefined ? ' bt-menu-up' : ''),
       'data-leaving': leaving || undefined, onBlur: e => {
@@ -118,10 +119,12 @@ function ProjectCard({ card, predecessor, successors, roster, now, onOpen, resto
         h('span', { className: 'bt-task-name', title: card.title }, card.title),
         !owners.length && card.status !== 'done' ? h('span', { className: 'bt-set-hint' }, t('Unassigned')) : null,
         h('span', { className: 'bt-project-statuses' },
-          h('span', { className: 'bt-task-status' }, t(card.validatingMerge ? 'Merged into dev, validating' : TASK_STATUS[card.status] ?? card.status))),
+          h('span', { className: 'bt-task-status' }, recoveryStatusLabel(card) ?? t(card.validatingMerge ? 'Merged into dev, validating' : TASK_STATUS[card.status] ?? card.status))),
         onOpen ? h('span', { className: 'bt-project-arrow' }, h(ChevronRightIcon)) : null),
+      h(TaskRecoveryProgress, { recovery: card.recovery, roster, compact: true }),
       predecessor ? h('span', { className: 'bt-project-meta' }, t('Follows {task}', { task: predecessor.title })) : null,
       successors?.map(task => h('span', { key: task.taskId, className: 'bt-project-meta' }, t('Follow-up: {task}', { task: task.title }))),
+      card.status === 'cancelled' ? h('span', { className: 'bt-project-meta', role: 'status' }, t(card.stopVerification?.state === 'verified' ? 'Task stop verified' : 'Stop not yet confirmed')) : null,
       branch || hasStart ? h('span', { className: 'bt-project-meta' },
         branch ? h('span', { className: 'bt-project-branch', title: branch }, branch) : null,
         hasStart ? h('span', { className: 'bt-project-times' },
@@ -185,6 +188,7 @@ function TaskRow({ task, bot, room, actions }) {
       h('span', { className: 'bt-task-status' }, t(TASK_STATUS[task.status])),
       h('span', { className: 'bt-task-time' }, clockLabel(task.startedAt))),
     h('div', { className: 'bt-task-goal' }, task.goal),
+    task.status === 'cancelled' ? h('div', { className: 'bt-project-meta', role: 'status' }, t(task.stopVerification?.state === 'verified' ? 'Task stop verified' : 'Stop not yet confirmed')) : null,
     open ? h('div', { className: 'bt-task-actions' },
       h('button', { type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, 'aria-expanded': writing, onClick: () => setWriting(value => !value) }, t('Add a note')),
       h('button', {
@@ -212,7 +216,7 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   const deleting = useRef(false)
   const editButton = useRef(null), deleteButton = useRef(null)
   const editing = selection !== null
-  const matches = task => statuses === null ? task.status !== 'clarify' : statuses.has(task.status)
+  const matches = task => statuses === null || statuses.has(task.status)
   const all = Object.entries(room.tasks ?? {}).filter(([, task]) => matches(task)).sort(([, a], [, b]) => a.startedAt - b.startedAt)
   const open = all.filter(([, task]) => OPEN.includes(task.status))
   const cards = (room.projectCards ?? []).filter(matches).sort((a, b) => b.updatedAt - a.updatedAt)
@@ -228,14 +232,14 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   const hasRows = Boolean(cards.length || open.length)
   const past = all.filter(([, task]) => !OPEN.includes(task.status)).reverse()
   const selected = editing ? [
-    ...all.map(([id]) => ({ kind: 'member', id })),
-    ...cards.map(card => ({ kind: 'project', id: card.taskId })),
+    ...all.filter(([, task]) => task.status !== 'done').map(([id]) => ({ kind: 'member', id })),
+    ...cards.filter(card => !['done'].includes(card.status)).map(card => ({ kind: 'project', id: card.taskId })),
   ].filter(({ kind, id }) => selection.has(kind + ':' + id)) : []
-  const pick = (kind, id, title, content) => {
+  const pick = (kind, id, title, content, finished = false) => {
     const key = kind + ':' + id
     return h('label', { key, className: 'bt-task-pick' },
       h('input', { type: 'checkbox', checked: selection.has(key), 'aria-label': t('Select {name}', { name: title }),
-        disabled: confirmation !== null, onChange: ({ target }) => {
+        disabled: finished || confirmation !== null, onChange: ({ target }) => {
           const checked = target.checked
           setSelection(previous => {
             const next = new Set(previous)
@@ -247,7 +251,7 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   }
   const summary = (title, status) => h('span', { className: 'bt-task bt-task-head' },
     h('span', { className: 'bt-task-name' }, title), h('span', { className: 'bt-task-status' }, status))
-  const row = ([id, task]) => editing ? pick('member', id, task.goal, summary(task.goal, t(TASK_STATUS[task.status])))
+  const row = ([id, task]) => editing ? pick('member', id, task.goal, summary(task.goal, t(TASK_STATUS[task.status])), task.status === 'done')
     : h(TaskRow, { key: id, task, bot: roster.byId?.[task.botId], room, actions })
   const remove = async () => {
     if (deleting.current || !confirmation?.length) return
@@ -288,7 +292,7 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
   }
   function renderCard(card) {
     const row = h(ProjectCard, { key: card.taskId, card, predecessor: byId.get(card.followsTaskId), successors: successors.get(card.taskId), roster, now, onOpen: editing ? undefined : onOpen, restoreFocus: returnId === card.taskId })
-    if (editing) return pick('project', card.taskId, card.title, row)
+    if (editing) return pick('project', card.taskId, card.title, row, card.status === 'done')
     if (!taskManagementEnabled(room) || card.status !== 'failed' || card.version || !card.ownerId || !actions.resume) return row
     return h('div', { key: card.taskId }, row,
       h(ProjectRetry, { key: card.round + '-' + card.updatedAt, card, roomId: room.id, actions }))
@@ -319,13 +323,13 @@ export function TaskBoard({ room, roster, actions, onOpen, returnId, statuses = 
         h('span', { className: 'bt-tasks-count', 'aria-live': 'polite' }, count),
         editing ? h('button', { ref: deleteButton, type: 'button', className: 'bt-mini bt-task-delete',
           disabled: !selected.length || confirmation !== null, onClick: () => { setError(''); setConfirmation(selected) } },
-          t('Delete ({count})', { count: selected.length })) : null,
+          t('Cancel cards ({count})', { count: selected.length })) : null,
         hasRows || past.length || editing ? h('button', { ref: editButton, type: 'button', className: 'bt-mini', disabled: confirmation !== null,
           onClick: () => { setError(''); setSelection(editing ? null : new Set()) } }, t(editing ? 'Cancel' : 'Edit')) : null)),
-    confirmation ? h('div', { className: 'bt-task-confirm', role: 'alertdialog', 'aria-label': t('Delete task'),
+    confirmation ? h('div', { className: 'bt-task-confirm', role: 'alertdialog', 'aria-label': t('Cancel task card'),
       onKeyDown: e => { if (e.key === 'Escape' && !busy) { e.stopPropagation(); cancelConfirmation() } } },
-      h('p', null, t('Permanently delete the selected tasks ({count})?', { count: confirmation.length })),
-      h('p', null, t('Group messages are kept. Bots already working may continue.')),
+      h('p', null, t('Cancel the selected task cards ({count})?', { count: confirmation.length })),
+      h('p', null, t('Cards, history and evidence are kept. Only linked work is stopped; unconfirmed stops remain marked.')),
       h('div', { className: 'bt-task-toolbar' },
         h('button', { type: 'button', className: 'bt-mini', autoFocus: true, disabled: busy, onClick: cancelConfirmation }, t('Cancel')),
         h('button', { type: 'button', className: 'bt-mini bt-task-delete', disabled: busy, onClick: remove }, t('Confirm')))) : null,
@@ -448,6 +452,7 @@ export const TASK_CSS = `
 .bt-result-gallery .bt-task-image-open img{width:100%;max-height:140px;object-fit:contain}
 .bt-result-document{cursor:pointer;color:var(--bt-accent);text-decoration:underline;margin-top:8px}
 .bt-task-execution-status{font-size:13px;line-height:1.5;margin:12px 0 20px}
+.bt-task-execution-status>small{display:block;margin-top:4px;color:var(--bt-ink-2)}
 .bt-task-execution-status[data-status=blocked]>strong,.bt-task-execution-status[data-status=failed]>strong{color:var(--bt-danger)}
 .bt-task-execution-status p{margin:6px 0;white-space:pre-wrap}
 .bt-task-blocker{margin-top:8px;padding-inline-start:12px;border-inline-start:2px solid var(--bt-danger)}
@@ -476,4 +481,19 @@ export const TASK_CSS = `
 .bt-task-input{flex:1;min-width:0;height:28px;font-size:13px}
 .bt-task-write>.bt-send{flex:none;margin:0}
 .bt-task-history .bt-task{opacity:.85}
+
+.bt-plan-checklist{list-style:none;padding:0;margin:10px 0}
+.bt-plan-checklist>li{border-bottom:1px solid var(--bt-line)}
+.bt-plan-checklist summary{display:flex;align-items:baseline;gap:8px;padding:10px 0;cursor:pointer;flex-wrap:wrap}
+.bt-plan-checklist input{accent-color:var(--bt-accent);flex:none}
+.bt-plan-item-title{flex:1;min-width:120px;overflow-wrap:anywhere}
+.bt-plan-item-meta{color:var(--bt-ink-2);font-size:12px}
+.bt-plan-checklist [data-status=verified] .bt-plan-item-title{color:var(--bt-ink-2)}
+.bt-plan-item-body{padding:0 0 10px 24px}
+.bt-plan-metadata{margin:8px 0;color:var(--bt-ink-2)}
+.bt-plan-metadata>summary{cursor:pointer}
+.bt-project-question-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--bt-ink-2);font-size:12px;padding:8px 12px}
+.bt-project-question-title{min-width:0;flex:1;overflow-wrap:anywhere}
+.bt-project-question-history{margin:10px 0}
+.bt-project-question-history li{margin:8px 0;overflow-wrap:anywhere}
 `

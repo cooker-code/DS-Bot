@@ -1,0 +1,32 @@
+{
+  "webMockOwners": {
+    "web": 37202,
+    "mock": 37184
+  },
+  "remainingOwnedProcesses": [],
+  "ports": {
+    "18658": "no listener",
+    "18659": "no listener"
+  },
+  "isolatedHomeRemoved": true,
+  "temporaryPublicPeerLinkRemoved": true,
+  "obsoleteTestDependencyBackupRemoved": true,
+  "browser": {
+    "ownedProfiles": [
+      "playwright_chromiumdev_profile-BPSjr0"
+    ],
+    "remainingProfiles": [],
+    "ownedPids": [
+      38450,
+      38457,
+      38458,
+      38460,
+      38465,
+      38466,
+      38467
+    ],
+    "remainingPids": []
+  },
+  "dailyDSH": "not stopped or restarted",
+  "remainingOwnedScriptProcesses": []
+}

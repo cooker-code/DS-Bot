@@ -1,0 +1,15 @@
+
+> ds-bot@0.3.10-local.57 test
+> node scripts/test-files.mjs test/repository-scan.test.js
+
+✔ repository scanning distinguishes product drafts from unfinished documents and still rejects secrets (272.723291ms)
+✔ tracked task research and local-output descriptions stay, while private links and files fail (158.561333ms)
+✔ historical names and sourced public PR author email stay, but private data and secrets in evidence still fail (235.598208ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 715.171041

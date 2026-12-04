@@ -632,7 +632,8 @@ test('two projects share an admin identity, while an original card receives its 
   assert.equal(new Set([first, other, host.rt.chatOf('a')]).size, 3)
   const message = host.agentOf(first).calls.find(([, m]) => m.source?.intakeId === intakeId)[1]
   host.emit(first, 'turn/start', { turn: 1 })
-  host.emit(first, 'user/message', message)
+  // Preserve the imported v1 contract whose group coordinator rolls over here.
+  host.emit(first, 'user/message', { ...message, source: { ...message.source, receptionContractVersion: 1 } })
   const plan = { action: 'plan', title: 'Inspect display', acceptance: 'Label verified', version: 1, nodes: [
     { title: 'Inspect label', ownerId: 'b', instructions: 'Check the rendered label', deliverable: 'Review result', acceptance: 'Label verified' },
   ] }

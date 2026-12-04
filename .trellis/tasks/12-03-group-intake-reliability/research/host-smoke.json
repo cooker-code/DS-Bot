@@ -1,0 +1,63 @@
+{
+  "mode": "real DSH 0.2.2-rc.5 with isolated scripted model; no live provider",
+  "base": "http://127.0.0.1:18653",
+  "roomId": "session-9f25abb5-3cfd-4149-a774-8c7b6319764b",
+  "cards": [
+    {
+      "taskId": "f17570d7-eb42-40ed-ab13-da1733535a92",
+      "title": "任务卡展示设置",
+      "reception": "session-60658f62-fff9-46cb-8b71-81b2148a472b",
+      "coordination": "session-93ddd8da-6691-4750-aab6-009e16d0d25e",
+      "handoff": "delivered",
+      "rounds": 0
+    },
+    {
+      "taskId": "ee34049c-5d3f-4c2e-a1b1-8b6b1cd74bb3",
+      "title": "任务卡展示设置",
+      "reception": "session-5873f56f-0a7a-4dee-a07d-ec6038e2f71f",
+      "coordination": "session-1c2743e1-120f-47cd-88a2-a500a9826221",
+      "handoff": "delivered",
+      "rounds": 0
+    }
+  ],
+  "inquiryCreatedCard": false,
+  "statuses": [
+    {
+      "kind": "intake-status",
+      "intakeId": "intake-87f8358d-f336-475d-a02e-6241e04df69d",
+      "taskId": "f17570d7-eb42-40ed-ab13-da1733535a92",
+      "botId": "session-9abde3a1-5959-45d4-ba61-8d720999d3f1",
+      "name": "Chief",
+      "status": "Sent to the task assistant",
+      "waiting": false,
+      "warning": false,
+      "mutable": true,
+      "receivedAt": 1796298776902
+    },
+    {
+      "kind": "intake-status",
+      "intakeId": "intake-25321fae-f2dc-4e14-93c0-4c73e1b21549",
+      "taskId": "ee34049c-5d3f-4c2e-a1b1-8b6b1cd74bb3",
+      "botId": "session-9abde3a1-5959-45d4-ba61-8d720999d3f1",
+      "name": "Chief",
+      "status": "Sent to the task assistant",
+      "waiting": false,
+      "warning": false,
+      "mutable": true,
+      "receivedAt": 1796298782060
+    },
+    {
+      "kind": "intake-status",
+      "intakeId": "intake-fe8e20a0-1e2c-4f27-a916-357e93ad2f7d",
+      "botId": "session-9abde3a1-5959-45d4-ba61-8d720999d3f1",
+      "name": "Chief",
+      "status": "Administrator is checking this message",
+      "waiting": false,
+      "warning": false,
+      "mutable": true,
+      "receivedAt": 1796298786911
+    }
+  ],
+  "browserVerified": true,
+  "browserEvidence": "browser-check.json"
+}

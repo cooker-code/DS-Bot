@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-backend-logging-guidelines"
+type: "trellis-spec"
+title: "日志指南"
+status: "draft"
+parent: "trellis-spec-backend"
+---
 # 日志指南
 
 > 本项目如何记录日志。

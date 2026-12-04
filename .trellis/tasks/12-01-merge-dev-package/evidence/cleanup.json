@@ -1,0 +1,24 @@
+{
+  "ownedPids": [
+    41298,
+    41308,
+    66691,
+    66698,
+    67146,
+    67179
+  ],
+  "alivePids": [],
+  "verificationScriptsAlive": [],
+  "openPorts": [],
+  "removedTestData": [
+    ".dsh-test-merge-dev-1201",
+    ".dsh-test-merge-1201-na",
+    ".dsh-test-merge-1201-general"
+  ],
+  "browserCreated": false,
+  "removedTemporaryArchives": [
+    "ds-bot-final-scan-1201-7qxke0p8",
+    "ds-bot-scan-1201-haj6edm0",
+    "ds-bot-merge-1201-8lcpdhoo"
+  ]
+}

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-backend-quality-guidelines"
+type: "trellis-spec"
+title: "质量指南"
+status: "draft"
+parent: "trellis-spec-backend"
+---
 # 质量指南
 
 > Backend 开发的代码质量标准。

@@ -1,6 +1,9 @@
 ---
 name: trellis-update-spec
 description: "将可执行契约和编码约定沉淀到 .trellis/spec/ 文档。适用于从调试、实现或讨论中学到值得为后续会话保留的重要知识时。"
+id: "dsbot-source-agents-skills-trellis-update-spec-skill"
+type: "skill"
+status: "active"
 ---
 
 # 更新 Code-Spec——沉淀可执行契约

@@ -1,6 +1,9 @@
 ---
 name: analyze-task-progress
 description: 从项目已有的 task、节点、执行轮次和验收记录回答进度、积压、Bot 负荷与返工问题，列出原因和可追溯的证据。
+id: "dsbot-source-agents-skills-analyze-task-progress-skill"
+type: "skill"
+status: "active"
 ---
 
 # 从执行记录回答项目进度

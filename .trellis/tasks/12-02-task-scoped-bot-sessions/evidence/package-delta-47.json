@@ -1,0 +1,41 @@
+{
+  "previous": "0.3.10-local.46",
+  "current": "0.3.10-local.47",
+  "added": [
+    "src/host/task-checkpoints.js",
+    "src/host/task-sessions.js",
+    "src/host/team-storage/task-sessions.js"
+  ],
+  "changed": [
+    "README.md",
+    "index.js",
+    "package.json",
+    "src/host/delivery.js",
+    "src/host/groups.js",
+    "src/host/memory.js",
+    "src/host/parts.js",
+    "src/host/project-assistant.js",
+    "src/host/project-branches.js",
+    "src/host/project-execution.js",
+    "src/host/project-handoffs.js",
+    "src/host/project-lifecycle-actions.js",
+    "src/host/project-progress.js",
+    "src/host/project-questions.js",
+    "src/host/project-result-state.js",
+    "src/host/project-stop.js",
+    "src/host/project-tasks.js",
+    "src/host/skills/goal-grill/SKILL.md",
+    "src/host/skills/report-ds-bot-issue/SKILL.md",
+    "src/host/store.js",
+    "src/host/task-role-plugins.js",
+    "src/host/team-storage/split-schema.sql",
+    "src/host/team-storage/split.js",
+    "src/host/tools.js",
+    "src/host/turns.js",
+    "src/host/work-lifecycle.js",
+    "src/host/work-protocol.js",
+    "src/office/skills/office-tools/SKILL.md",
+    "src/office/skills/office/SKILL.md"
+  ],
+  "removed": []
+}

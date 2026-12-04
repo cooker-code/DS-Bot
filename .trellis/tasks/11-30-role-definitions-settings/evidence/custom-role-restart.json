@@ -1,0 +1,37 @@
+{
+  "result": "passed",
+  "roleId": "role-b7babdf2-ef7c-4b0f-9815-d7b3977b550b",
+  "name": "架构工程师",
+  "definitionVersion": 3,
+  "source": "user",
+  "description": "# 架构审查\n\n- 使用 **源码证据**\n- 交付影响分析\n- **维护边界**",
+  "tools": [
+    "ask_user",
+    "list_bots",
+    "message_bot",
+    "project_task"
+  ],
+  "promptVersions": [
+    1,
+    2
+  ],
+  "protocolVersions": [
+    1,
+    2
+  ],
+  "activeProtocol": "testing",
+  "actions": [
+    "start",
+    "checkpoint",
+    "submit",
+    "return_for_changes",
+    "record_merge",
+    "block"
+  ],
+  "stages": [
+    "testing"
+  ],
+  "members": [
+    "session-62637247-1e71-4c83-bb23-f3ba99065c1a"
+  ]
+}

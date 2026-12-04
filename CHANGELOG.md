@@ -1,3 +1,12 @@
+---
+id: dsbot-changelog
+type: release-log
+title: DS Bot changelog
+status: draft
+references: [dsbot-project]
+parent: "dsbot-docs-index"
+---
+
 # Changelog
 
 All notable changes to DS Bot are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version can contain breaking changes.
@@ -24,6 +33,19 @@ This is repository tooling; the installed DSH package is unchanged. Historical b
 These repository tools are outside the DSH npm package; the installed plugin remains 0.3.10-local.29-upstream. See the [tooling receipt](scripts/upstream-sync/reviews/2026-11-26-upstream-catalog-times.md).
 
 ## Local plugin changes
+
+### Unreleased — complete thinking display
+
+- Render thinking as Markdown and let readers switch between the compact preview and the complete text, without clipping or fade masks in full view. Adapt the plugin thinking renderer from upstream [PR #2542](https://github.com/Fei-Craft/DS-Bot/pull/2542); retain the existing thinking preference and chat layouts.
+- Receive Codex reasoning summaries and streamed text, preserve section boundaries, and append only missing completion tails. Keep concurrent conversations and late turns isolated. Older missing reasoning is not reconstructed.
+
+
+### Unreleased — project checklists and focused questions
+
+- Show execution plans as checklists with owners, live status, verified completion and expandable details. Preserve valid completed work and unchanged running rounds across plan revisions and reordering.
+- Ask one focused project question above the composer, save each answer on its original card, and deliver it to the group admin and task assistant with restart-safe message identities.
+- Adapt upstream [PR #2014](https://github.com/Fei-Craft/DS-Bot/pull/2014): return group question cards and simple choice views to their originating IM chat and continue the asking Bot. Project questions additionally support explicit `/answer` text and restrict IM answers to the original requester.
+
 
 Local release dates and version numbers are listed in the [local release history](local-changelog.md).
 

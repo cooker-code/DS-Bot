@@ -1,0 +1,9 @@
+{
+  "sharedSkill": "ds-bot-task-slicing",
+  "backdoorWriteAndRuntimeReadback": "passed",
+  "diskReadback": "passed",
+  "metadataAndBotBindingsPreserved": true,
+  "oldWorkflowRemoved": true,
+  "bodyCharacters": 1465,
+  "revision": 4961
+}

@@ -1,0 +1,17 @@
+{
+  "package": "<repo>/ds-bot/ds-bot-0.3.10-local.56.tgz",
+  "size": 1869045,
+  "profiles": {
+    "desktop": {
+      "version": "0.3.10-local.56",
+      "filesCompared": 208,
+      "mismatches": []
+    },
+    "web": {
+      "version": "0.3.10-local.56",
+      "filesCompared": 208,
+      "mismatches": []
+    }
+  },
+  "runtimeLoaded": "未主动重启DSH，待用户从Dock重启后加载"
+}

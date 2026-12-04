@@ -1,0 +1,34 @@
+{
+  "displayVersion": "0.3.10.47",
+  "npmVersion": "0.3.10-local.47",
+  "package": "<repo>/ds-bot/ds-bot-0.3.10-local.47.tgz",
+  "sha256": "8532d1378bb0f7cc3016c86d39d7debdff8dca6db49e63005185ed43b260318e",
+  "packageFileCount": 203,
+  "featureCandidate": "candidate-files.json",
+  "featureCandidateFilesUnchanged": 43,
+  "buildPassed": true,
+  "generatedFilesCheckPassed": true,
+  "packageMatchesSource": true,
+  "isolatedPackageBootPassed": true,
+  "installedProfiles": [
+    "desktop",
+    "web"
+  ],
+  "runningInstanceLoaded": "unverified; awaiting user restart",
+  "cleanup": {
+    "pids": [
+      90704
+    ],
+    "remaining": [],
+    "portClosed": true,
+    "isolatedHomeRemoved": true
+  },
+  "userAcceptance": "pending",
+  "releaseFiles": {
+    "ds-bot/package.json": "e15211360895989fae025317be5415b079b88d2ff1165b6a6f23fad47eb5ae18",
+    "ds-bot/package-lock.json": "b22b7d44bc480f53e8116d2f99131cb6593b75214ec65cdf880fcd8976fa2a52",
+    "ds-bot/client.js": "226baf04efac3c81bc602decd6cb8edaca9c595f8b7b28504e69a4911d8d49d3",
+    "ds-bot/office.js": "ff4c970adbecd80a1ec4fee12a3ebaaea963dee19e4784bf10c1ff946f6eb1db",
+    "local-changelog.md": "8441edef5e776fc52931ac02f36f4132b9d2e2bf677a810a4d59af0d171d33d5"
+  }
+}

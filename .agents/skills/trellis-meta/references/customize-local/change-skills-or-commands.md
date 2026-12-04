@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-skills-or-commands"
+type: "guide"
+title: "更改本地技能、命令、提示和工作流程"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 更改本地技能、命令、提示和工作流程
 
 当用户想要更改 AI 入口点、自动触发规则或显式 command 行为时，请编辑 skills、commands、prompts 或本地平台目录中的工作流。

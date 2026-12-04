@@ -1,0 +1,12 @@
+Command:
+cd ds-bot && node --import ./test/harness-resolve.mjs --test --test-name-pattern 'replies a post waits for|replies that arrive after|report-back post' test/group-work.test.js
+
+Result after preserving explicitDiscussion and explicitDelegation while queued
+relay messages are converted into roomInbox posts:
+✔ replies a post waits for are work handed on: the answer to the Bot that asked waits for them and carries them
+✔ replies that arrive after the wait for a group was given up come back marked late
+✔ a report-back post a Bot wrote from another group comes back to that conversation
+
+tests 3
+pass 3
+fail 0

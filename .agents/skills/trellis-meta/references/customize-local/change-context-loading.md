@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-customize-local-change-context-loading"
+type: "guide"
+title: "更改本地上下文加载"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 更改本地上下文加载
 
 上下文加载确定 AI 何时读取 workflow、task、spec、研究、工作区和 git 状态。当用户说“AI 不知道当前的 task”、“agent 没有读取 specs”或“上下文太多/太少”时，请阅读此页面。

@@ -112,10 +112,10 @@ test('Markdown settings have exclusive read and edit modes and retain a refused 
     if (!(i in cells)) cells[i] = initial
     return [cells[i], next => { cells[i] = next }]
   }
-  const writes = []
+  const writes = [], editingSignals = []
   const render = () => {
     slot = 0
-    const field = setting.type({ ...setting.props, value: 'Original', onSave: text => { writes.push(text); return writes.length > 1 } })
+    const field = setting.type({ ...setting.props, value: 'Original', onEditingChange: active => editingSignals.push(active), onSave: text => { writes.push(text); return writes.length > 1 } })
     return walk(field.type(field.props))
   }
   const button = label => render().find(node => node.type === 'button' && node.props.children.includes(label))
@@ -130,6 +130,7 @@ test('Markdown settings have exclusive read and edit modes and retain a refused 
     assert.equal(input().props.onBlur, undefined)
     await button('Save').props.onClick()
     assert.equal(input().props.value, '## New')
+    assert.deepEqual(editingSignals, [true])
     await button('Save').props.onClick()
     assert.deepEqual(writes, ['## New', '## New'])
     assert.equal(input(), undefined)
@@ -137,6 +138,7 @@ test('Markdown settings have exclusive read and edit modes and retain a refused 
     button('Cancel').props.onClick()
     assert.ok(button('Edit'))
     assert.equal(writes.length, 2)
+    assert.deepEqual(editingSignals, [true, false, true, false])
   } finally {
     react.useState = original
   }
@@ -172,51 +174,47 @@ test('a field takes its class from the page it sits in, and defaults to the Sett
   assert.equal(InlineText({ label: 'Label', value: '', className: 'bt-drawer-role-input' }).props.className, 'bt-drawer-role-input')
 })
 
-test('member role selectors read and update the group assistant binding', () => {
+test('member role controls share the row menu and keep appointment writes on update-room', async () => {
   const bots = ['a', 'b', 'c'].map(id => ({ id, name: id }))
   const roster = { byId: Object.fromEntries(bots.map(bot => [bot.id, bot])), bots }
   const room = { id: 'room', admin: 'a', members: bots.map(bot => bot.id), projectAssistantId: 'b' }
   const actions = { updateRoom(id, patch) { assert.equal(id, room.id); Object.assign(room, patch) } }
   const tree = () => walk(module.exports.GroupSettingsForm({ room, roster, actions, run: value => value }))
-  function role(id) {
+  const role = id => {
     const control = tree().find(node => node.props.member?.id === id && node.props.view === 'role')
     return control.type(control.props)
   }
-  const pick = (id, value) => role(id).props.onChange({ target: { value } })
-  assert.equal(tree().some(node => node.props.label === 'Task assistant'), false)
-  assert.equal(role('b').props.value, 'assistant')
-  pick('c', 'assistant')
-  assert.equal(role('b').props.value, 'member')
-  assert.equal(role('c').props.value, 'assistant')
-  pick('c', 'member')
-  assert.equal(room.projectAssistantId, null)
+  assert.equal(role('b').type.name, 'MemberRoleMenu')
+  assert.equal(role('b').props.room.projectAssistantId, 'b')
+  await role('c').props.update({ projectAssistantId: 'c' })
+  assert.equal(room.projectAssistantId, 'c')
   assert.equal(room.admin, 'a')
-  pick('b', 'assistant')
-  pick('b', 'admin')
-  assert.equal(room.projectAssistantId, null)
-  assert.equal(role('b').props.value, 'admin')
-  assert.equal(role('b').props.children.find(node => node.props.value === 'assistant').props.disabled, true)
-  pick('b', 'member')
-  assert.equal(role('c').props.children.find(node => node.props.value === 'assistant').props.disabled, true)
-  room.unresolvedTaskAssistant = 'old name'
-  tree().find(node => node.props['aria-label'] === 'Invalid binding').props.onChange()
-  assert.equal(room.projectAssistantId, null)
+  assert.equal(tree().some(node => node.type?.name === 'TaskRoleSettings'), false)
   roster.readOnly = true
   assert.equal(role('c').props.disabled, true)
+  room.admin = 'missing'
+  assert.equal(role('c').props.hasAdmin, false)
 })
 
-test('Manage opens this group’s archive and offers its session handoff controls before deletion', () => {
+test('Manage offers session handoff controls and deletion without a discussion archive', () => {
   const room = { id: 'writers', members: [bot.id] }
   const roster = { byId: { [bot.id]: bot }, bots: [bot], readOnly: true }
-  const requests = []
-  const actions = { openArchive: (...args) => requests.push(args) }
+  const actions = {}
   const tree = walk(module.exports.GroupSettingsForm({ room, roster, actions }))
-  const [archive, handoff, remove] = tree.find(node => node.props.title === 'Manage').props.children
-  assert.ok(walk(archive).some(node => node.props.children.includes('Archived discussions')))
-  archive.props.onClick()
-  assert.deepEqual(requests, [[room.id, 'library']])
+  const children = tree.find(node => node.props.title === 'Manage').props.children
+  assert.equal(children.length, 2)
+  const [handoff, remove] = children
   const controls = walk(handoff.type(handoff.props))
   assert.ok(controls.some(node => node.type === 'summary' && node.props.children.includes('Session handoff')))
   assert.equal(controls.find(node => node.type === 'input').props.disabled, true)
   assert.ok(walk(remove).some(node => node.props.children.includes('Delete group')))
+})
+
+
+test('the personal profile preserves existing instructions and distinguishes expertise from group responsibilities', () => {
+  const original = 'Prefer concise answers; experienced in frontend work.'
+  const profile = settings({ ...bot, instructions: original }).find(node => node.props?.label === 'Personal profile')
+  assert.equal(profile.props.title, 'Expertise and preferences')
+  assert.equal(profile.props.value, original)
+  assert.match(profile.props.hint, /Group responsibilities come from assigned roles and tasks/)
 })

@@ -1,0 +1,12 @@
+# Receipt review fix
+
+- Candidate: `cf1dbb0a` plus the receipt-immunity repair in this worktree.
+- Scope: `project-plan.js`, `project-lifecycle.js`, and `project-lifecycle-receipts.test.js` only.
+- Verified command:
+
+  ```sh
+  cd ds-bot && npm test -- test/project-lifecycle-receipts.test.js test/project-lifecycle.test.js test/task-lifecycle-flow.test.js
+  ```
+
+- Result: passed, 24 tests; 0 failed, skipped, or cancelled.
+- Coverage added: A28 plan carry appends source and target adoption receipts without rewriting the source; A08 cross-requirements has no automatic carry, while explicit reuse preserves a same-contract independent test; same receipt ID rejects changed artifact facts while preserving `supersededAt`; repeated projection is stable.

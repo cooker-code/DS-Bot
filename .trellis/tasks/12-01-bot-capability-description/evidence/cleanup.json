@@ -1,0 +1,36 @@
+{
+  "all_owned_pids_exited": true,
+  "checked_pids": [
+    46541,
+    46650,
+    49317,
+    49328,
+    49329,
+    49330
+  ],
+  "ports_released": {
+    "54371": true,
+    "54372": true
+  },
+  "isolated_bench_removed": true,
+  "browser_cleanup": {
+    "browserPids": [
+      {
+        "pid": 49328,
+        "ppid": 49317
+      },
+      {
+        "pid": 49329,
+        "ppid": 49328
+      },
+      {
+        "pid": 49330,
+        "ppid": 49328
+      }
+    ],
+    "remaining": [],
+    "newClones": [],
+    "beforeCloneCount": 2,
+    "afterCloneCount": 2
+  }
+}

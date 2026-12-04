@@ -3,6 +3,12 @@ Copyright 2026 Fei2411 and the DS Bot contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
+ds-bot/src/host/parts.js and src/host/resume.js adapt the failed-driver inbox
+wakeup and move/discard distinction from upstream DS Bot PR #2207:
+https://github.com/Fei-Craft/DS-Bot/pull/2207
+Source merge: f7e1bfe1ba5729257f22be3bb43106628db21ac3 (Apache-2.0).
+Local changes preserve input order, restore failed moves, and bound repeated wakes.
+
 ==============================================================================
 Third-party code in this repository
 ==============================================================================

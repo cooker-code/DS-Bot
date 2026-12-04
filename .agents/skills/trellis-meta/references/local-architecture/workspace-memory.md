@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-workspace-memory"
+type: "guide"
+title: "本地工作区内存系统"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 本地工作区内存系统
 
 `.trellis/workspace/` 存储跨会话内存。它的目的是让 AI 和人类了解之前在不同窗口和不同日期发生的事情。

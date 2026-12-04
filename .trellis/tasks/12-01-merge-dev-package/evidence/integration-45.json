@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-01",
+  "target": "dev",
+  "baseline": "e11c7570c6889df7b0ff141341e33f5d2dc20d9c",
+  "sources": [
+    {
+      "branch": "codex/fix-think-full-content",
+      "candidate": "a2bfd168a907673f7d65273aa269e2e121b259db",
+      "commits": [
+        "a2bfd168a907673f7d65273aa269e2e121b259db [think-full-content] 说明并发变更与冒烟对照范围",
+        "a19fe7418e0d5d9e3452ff7eea2718936e215333 [think-full-content] 保存独立复核与界面验证证据",
+        "4fa85bd9155df57cd10d2f582df709924d0be05e [think-full-content] 补齐尺寸变化与群成员会话验证",
+        "8d2619aa32facef4d9bdb471d0ea71c50b5e8656 [think-full-content] 修复思考全文显示与Codex摘要流式接收"
+      ],
+      "files": [
+        "M\tCHANGELOG.md",
+        "M\tdocs/plans/2026-10-22-message-layout.md",
+        "M\tdocs/plans/2026-11-04-local-agents.md",
+        "M\tds-bot/client.js",
+        "M\tds-bot/dev/harness/package.json",
+        "M\tds-bot/dev/mock-llm.mjs",
+        "M\tds-bot/src/client/cells.js",
+        "M\tds-bot/src/client/i18n.js",
+        "M\tds-bot/src/client/locales/de.js",
+        "M\tds-bot/src/client/locales/es.js",
+        "M\tds-bot/src/client/locales/fr.js",
+        "M\tds-bot/src/client/locales/ja.js",
+        "M\tds-bot/src/client/locales/ko.js",
+        "M\tds-bot/src/client/styles.js",
+        "A\tds-bot/src/host/local-agents/codex-reasoning.js",
+        "M\tds-bot/src/host/local-agents/codex.js",
+        "A\tds-bot/test/codex-reasoning.test.js",
+        "M\tds-bot/test/fixtures/fake-codex.mjs",
+        "M\tds-bot/test/local-agents.test.js",
+        "A\tds-bot/test/thinking-row.test.js",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/.gitignore",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/browser-cleanup.json",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/lint-summary.json",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/resource-cleanup.json",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/scan-comparison.json",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/smoke-comparison.json",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/thinking-full-dark.png",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/thinking-full-light.png",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/thinking-full-narrow-end.png",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/thinking-group-full-end.png",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/evidence/ui-results.json",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/prd.md",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/verification.md",
+        "A\tscripts/upstream-sync/tasks/2026-12-01-think-content/verify-ui.mjs",
+        "M\tscripts/upstream-sync/upstream-changelog.md",
+        "M\tspecs/goal-and-requirements.md"
+      ]
+    }
+  ],
+  "preservedUncommitted": [
+    "specs/development.md",
+    ".DS_Store"
+  ],
+  "otherWorktree": {
+    "commit": "dd1ffd2156cf488c417edad1c9695253dc57271c",
+    "alreadyContained": true
+  }
+}

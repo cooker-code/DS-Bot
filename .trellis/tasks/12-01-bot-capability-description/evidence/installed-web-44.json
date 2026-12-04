@@ -1,0 +1,11 @@
+{
+  "profile": "web",
+  "path": "<home>/.dsh/profiles/web/node_modules/ds-bot",
+  "version": "0.3.10-local.44",
+  "fileCount": 195,
+  "missing": [],
+  "different": [],
+  "extraPackageFiles": [],
+  "dependencyFileCountExcluded": 3347,
+  "note": "node_modules contains pnpm-managed dependencies, excluded from the tarball payload comparison"
+}

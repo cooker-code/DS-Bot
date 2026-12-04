@@ -3,7 +3,7 @@ import { MarkdownText } from './dsh-primitives.js'
 import { mdLabels, t } from './i18n.js'
 
 export function MarkdownField({ title, label = title, hint, value = '', placeholder, maxLength,
-  settings, autoSize, draft, onEdit, onChange, onSave, onCancel, busy, disableSave, onPaste, children, headerControl, tools, error }) {
+  settings, autoSize, draft, onEdit, onChange, onSave, onCancel, busy, disableSave, onPaste, children, headerControl, tools, error, showActions = true }) {
   const previewHeight = useRef(0)
   const body = useRef(null)
   const edit = useRef(null)
@@ -36,18 +36,18 @@ export function MarkdownField({ title, label = title, hint, value = '', placehol
       : h('div', { className: 'bt-project-markdown', ref: body },
         value ? h(MarkdownText, { text: value, labels: mdLabels(), variant: 'compact' }) : placeholder),
     children,
-    editing ? h('div', { className: 'bt-task-actions' },
+    editing && showActions ? h('div', { className: 'bt-task-actions' },
       h('button', { type: 'button', className: 'bt-soft-sm', disabled: busy || !onEdit || disableSave, onClick: onSave }, busy ? t('Saving…') : t('Save')),
       tools,
       h('button', { type: 'button', className: 'bt-mini', disabled: busy, onClick: onCancel }, t('Cancel'))) : null,
     error ? h('p', { className: 'bt-error', role: 'alert' }, error) : null)
 }
 
-export function MarkdownSetting({ onSave, readOnly, value = '', ...props }) {
+export function MarkdownSetting({ onSave, onEditingChange, readOnly, value = '', ...props }) {
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const finish = () => { setDraft(null); setError('') }
+  const finish = () => { setDraft(null); setError(''); onEditingChange?.(false) }
   const save = async () => {
     setBusy(true)
     setError('')
@@ -59,6 +59,6 @@ export function MarkdownSetting({ onSave, readOnly, value = '', ...props }) {
       setBusy(false)
     }
   }
-  return h(MarkdownField, { ...props, autoSize: true, value, draft, busy, error, onEdit: onSave && !readOnly ? () => setDraft(value) : undefined,
+  return h(MarkdownField, { ...props, autoSize: true, value, draft, busy, error, onEdit: onSave && !readOnly ? () => { setDraft(value); onEditingChange?.(true) } : undefined,
     onChange: setDraft, onSave: save, onCancel: finish })
 }

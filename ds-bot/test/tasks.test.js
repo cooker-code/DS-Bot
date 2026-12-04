@@ -7,8 +7,7 @@ import { test } from 'node:test'
 import { DatabaseSync } from 'node:sqlite'
 import { savedTeam } from './team-state.js'
 import { createRuntime } from '../index.js'
-import { deleteBoardTasks, install } from '../src/host/tasks.js'
-import { forwardProjectIntake } from '../src/host/project-intake.js'
+import { cancelBoardTasks, install } from '../src/host/tasks.js'
 import { developmentHandoff } from '../src/host/project-tasks.js'
 import { fakeAttachments, fakeContext } from './fake-ctx.js'
 
@@ -27,7 +26,8 @@ function fakeHost(given) {
     state,
     teamTools: [],
     async load() {},
-    async save() { calls.save += 1 },
+    async save(options) { options?.mutate?.(); calls.save += 1 },
+    live: new Map(), resolveAgent: async () => ({ status: 'idle' }),
     botOf: id => state.bots[id],
     roomOf: id => state.rooms[id],
     selfOf: id => members[id],
@@ -192,9 +192,39 @@ test('the panel adds a note and cancels through the same task, refusing a finish
   assert.equal(host.rt.taskNote('r1', task.id, '  ').error, 'Write a note first.')
   assert.equal(host.rt.taskNote('r1', 'nope', 'x').error, 'No such task.')
 
-  assert.equal(host.rt.taskCancel('r1', task.id).task.status, 'cancelled')
+  assert.equal((await host.rt.taskCancel('r1', task.id)).task.status, 'cancelled')
   assert.equal(host.rt.taskNote('r1', task.id, 'late').error, 'That task is already finished.')
-  assert.equal(host.rt.taskCancel('r1', task.id).error, 'That task is already finished.')
+  assert.equal((await host.rt.taskCancel('r1', task.id)).task.stopVerification.state, 'verified')
+})
+
+test('member cancellation stops only its live card and keeps unknown or unrelated execution unconfirmed', async () => {
+  for (const mode of ['matching', 'other', 'unknown']) {
+    const { rt, tool, tasks } = fakeHost()
+    await tool({ action: 'open', goal: 'Stop just this card' })
+    const [task] = tasks()
+    let cancels = 0
+    const agent = { status: mode === 'unknown' ? undefined : 'running', cancel() { cancels++; this.status = 'idle'; rt.live.delete('gb') }, async whenIdle() {} }
+    rt.resolveAgent = async () => agent
+    rt.live.set('gb', { turn: 1, info: { taskId: mode === 'matching' ? task.id : 'other-task' } })
+    await rt.taskCancel('r1', task.id)
+    assert.equal(cancels, mode === 'matching' ? 1 : 0)
+    assert.equal(task.stopVerification.state, mode === 'matching' ? 'verified' : 'unconfirmed')
+    assert.equal(task.status, 'cancelled')
+    assert.match(await tool({ action: 'update', id: task.id, progress: 'Late update' }), /finished/)
+  }
+})
+
+test('member cancellation rolls back a failed first save without interrupting the session', async () => {
+  const { rt, tool, tasks } = fakeHost()
+  await tool({ action: 'open', goal: 'Keep this on save failure' })
+  const [task] = tasks(), previous = structuredClone(task)
+  let cancels = 0
+  rt.resolveAgent = async () => ({ status: 'running', cancel() { cancels++ } })
+  rt.live.set('gb', { turn: 1, info: { taskId: task.id } })
+  rt.save = async options => { const undo = options.mutate(); undo?.(); throw Error('save failed') }
+  await assert.rejects(rt.taskCancel('r1', task.id), /save failed/)
+  assert.deepEqual(task, previous)
+  assert.equal(cancels, 0)
 })
 
 test('tasks live on the room: a reload keeps them, and deleting the group drops them', async () => {
@@ -246,50 +276,42 @@ test('a panel note reaches the task owner as a user message, and both panel acti
 })
 
 
-test('bulk deletion is scoped to the room and row type and survives a reload and duplicate request', async (t) => {
-  const team = seed()
-  const room = team.rooms.r1
-  const receipt = (id, status) => ({ id, status, title: id, seq: 1, receivedAt: 1 })
+test('bulk cancellation keeps typed cards, references, evidence and other rooms through retry and reload', async t => {
+  const team = seed(), room = team.rooms.r1
   Object.assign(room, {
-    notice: '[taskId]',
-    tasks: { both: { id: 'both', botId: 'a', goal: 'Keep', status: 'active' }, old: { id: 'old', goal: 'Finished', status: 'done' } },
-    projectCards: { both: { id: 'both', title: 'Remove', intakes: ['original', 'legacy'], rounds: [{ ownerId: 'b', assignedAt: 1 }] } },
-    projectInbox: [receipt('keep', 'pending'), receipt('original', 'accepted'), receipt('pending', 'clarify')],
-    log: [{ seq: 1, who: 'User', text: 'Original request', intakeId: 'original' }], seq: 1,
+    taskManagementEnabled: true,
+    tasks: { both: { id: 'both', botId: 'a', goal: 'Keep', status: 'active', notes: [{ text: 'Evidence' }] } },
+    projectCards: { both: { id: 'both', title: 'Stop', intakes: ['original'], rounds: [{ ownerId: 'b', assignedAt: 1 }] }, child: { id: 'child', parentTaskId: 'both', rounds: [] } },
+    projectReplyScopes: { a: 'both' }, projectInbox: [{ id: 'original', status: 'accepted' }],
   })
   team.rooms.r2 = { ...structuredClone(room), id: 'r2', sessions: {} }
   const host = await start(t, team)
-  const items = [{ kind: 'project', id: 'both' }, { kind: 'intake', id: 'pending' }, { kind: 'member', id: 'old' }]
-  const del = items => host.call('task-delete', { roomId: 'r1', items })
-  assert.equal((await del([...items, { kind: 'intake', id: 'original' }])).ok, false)
-  assert.ok(host.saved().rooms.r1.projectCards.both)
   const other = host.saved().rooms.r2
-  const [first, retry] = await Promise.all([del(items), del(items)])
-  assert.equal(first.ok, true, first.error?.message)
-  assert.equal(retry.ok, true, retry.error?.message)
+  const items = [{ kind: 'project', id: 'both' }, { kind: 'member', id: 'both' }]
+  assert.equal((await host.call('task-delete', { roomId: 'r1', items: [...items, { kind: 'intake', id: 'original' }] })).ok, false)
+  for (let n = 0; n < 2; n++) {
+    const response = await host.call('task-delete', { roomId: 'r1', items })
+    assert.equal(response.ok, true, response.error?.message)
+  }
   const saved = host.saved().rooms.r1
-  assert.deepEqual(Object.keys(saved.tasks), ['both'])
-  assert.deepEqual(saved.projectCards, {})
-  assert.deepEqual(saved.projectInbox.map(item => item.id), ['keep'])
-  assert.deepEqual(new Set(saved.deletedTaskIntakes), new Set(['original', 'legacy', 'pending']))
-  assert.deepEqual(saved.log, room.log)
+  assert.equal(saved.tasks.both.status, 'cancelled')
+  assert.equal(saved.tasks.both.notes[0].text, 'Evidence')
+  assert.equal(saved.projectCards.both.cancellation.kind, 'stopped')
+  assert.equal(saved.projectCards.both.rounds.length, 1)
+  assert.equal(saved.projectCards.child.parentTaskId, 'both')
+  assert.deepEqual(saved.projectReplyScopes, room.projectReplyScopes)
+  assert.deepEqual(saved.projectInbox, room.projectInbox)
   assert.deepEqual(host.saved().rooms.r2, other)
-  assert.equal((await host.call('project-task-detail', { roomId: 'r1', taskId: 'both' })).ok, false)
-  await forwardProjectIntake(host.rt, saved, 'pending', 1)
-  assert.equal(host.prompts.length, 0)
-  host.rt.live.set('a', { info: { intakeId: 'legacy', roomId: 'r1' } })
-  const project = host.rt.teamTools.find(tool => tool.name === 'project_task')
-  await assert.rejects(project.execute({ action: 'assign', ownerId: 'b' }, { agent: { id: 'a' } }), /deleted from the task list/)
-  assert.deepEqual(host.saved().rooms.r1.projectCards, {})
+  const detail = await host.call('project-task-detail', { roomId: 'r1', taskId: 'both' })
+  assert.equal(detail.ok, true)
+  assert.equal(detail.value.status, 'cancelled')
 })
 
-test('undoing a failed bulk delete restores the exact board, including previously absent fields', () => {
-  const room = { projectCards: { p: { intakes: ['i'] }, child: { parentTaskId: 'p', title: 'Child' } }, projectInbox: [{ id: 'i', status: 'accepted' }] }
-  const before = structuredClone(room)
-  const undo = deleteBoardTasks(room, [{ kind: 'project', id: 'p' }])
-  assert.deepEqual(room.projectCards, { child: { title: 'Child' } })
-  undo()
-  assert.deepEqual(room, before)
+test('invalid bulk selection is rejected before any card is stopped', async () => {
+  const room = { id: 'r', tasks: { p: { status: 'active' } } }
+  const rt = { roomOf: () => room }
+  await assert.rejects(cancelBoardTasks(rt, room, [{ kind: 'member', id: 'p' }, { kind: 'project', id: 'missing' }]), /No such task/)
+  assert.equal(room.tasks.p.status, 'active')
 })
 
 test('a finished task is immutable through every Bot action', async () => {
@@ -528,7 +550,7 @@ test('a blocked project card saves the reason and resumes automatic status when 
   assert.equal((await host.call('update-project-task-status', { ...target, previous: 'blocked', status: 'done', reason: 'Done elsewhere' })).ok, false)
 })
 
-test('manually completing a planned failed primary card completes descendants in the same transaction', async t => {
+test('manually completing a historical primary card preserves each descendant completion contract', async t => {
   const team = seed()
   const card = { id: 'card', intakes: [], plans: [{ version: 1, by: 'a', at: 1, nodes: [{ no: 1, ownerId: 'b', title: 'Deliver', instructions: 'Inspect score', deliverable: 'Verified result', acceptance: 'Score verified', dependsOn: [] }] }],
     rounds: [{ ownerId: 'b', assignedAt: 1, startedAt: 2, failedAt: 3, planNode: { version: 1, node: 1, inputs: [], block: { at: 3, by: 'b', cause: 'failure', reason: 'Failed', decisions: [] } } }] }
@@ -550,10 +572,12 @@ test('manually completing a planned failed primary card completes descendants in
   } finally { locked.close() }
   assert.equal((await edit('done')).ok, true)
   const restarted = await start(t, host.saved())
-  for (const source of [host, restarted]) for (const id of ['card', 'child', 'grandchild'])
-    assert.equal((await read(source, id)).status, 'done')
+  for (const source of [host, restarted]) {
+    assert.equal((await read(source, 'card')).status, 'done')
+    for (const id of ['child', 'grandchild']) assert.equal((await read(source, id)).status, 'planning')
+  }
   assert.deepEqual((await read(host, 'card')).rounds, card.rounds)
-  assert.equal(host.saved().rooms.r1.projectCards.grandchild.completedWithTaskId, 'child')
+  assert.equal(host.saved().rooms.r1.projectCards.grandchild.completedWithTaskId, undefined)
 })
 
 test('manually cancelling a planned blocked primary card preserves its descendants', async t => {

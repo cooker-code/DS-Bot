@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-implement"
+type: "guide"
+title: "实施与核验"
+status: "draft"
+parent: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd"
+---
 # 实施与核验
 
 1. 以插件分派器、服务及分库 schema 编制 ds-bot-doc。在 AGENTS.md 约定维护方式，操作名覆盖脚本检查漏项和重复记录。

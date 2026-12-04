@@ -5,6 +5,7 @@ import { HISTORY_TIMEOUT_MS, REPLY_KIND, SOURCE_KIND } from './constants.js'
 import { blockRound, currentBinding } from './project-recovery.js'
 import { projectImages, projectRoomForCard, projectSources } from './project-tasks.js'
 import { scopeFields, scopeOf, taskHistory } from './task-routing.js'
+import { modelFailureWaitingFor } from './project-model-retry.js'
 
 export function dispatchedRound(rt, sessionId, source) {
   if (!source?.taskId || !source.exchangeId || source.kind !== SOURCE_KIND) return
@@ -22,24 +23,53 @@ export function dispatchedRound(rt, sessionId, source) {
   return { room, card, round }
 }
 
+// The lifecycle progress service decides whether the round has a durable
+// submit/block/wait/stop result.  This adapter only proves that the completed
+// DSH turn belongs to the current formal round; a queued message is not start.
+export async function lifecycleTurnEnd(rt, sessionId, source, event) {
+  if (event?.type !== 'turn/end' || event.data?.reason?.kind === 'error') return
+  const dispatch = dispatchedRound(rt, sessionId, source)
+  if (!dispatch || dispatch.card.lifecycle?.schemaVersion !== 1) return
+  const round = dispatch.card.rounds.indexOf(dispatch.round) + 1
+  if (round < 1) return
+  await rt.lifecycleTurnEnd?.(dispatch.room.id, dispatch.card.id, round)
+}
+
 // Apply the interruption to the same exchange inside the SQLite writer queue:
 // a newer round may already have been committed when the event is delivered.
-export async function interruptProject(rt, room, card, round, cause, reason, at = Date.now()) {
+export async function interruptProject(rt, room, card, round, cause, reason, at = Date.now(), failure) {
   const match = () => {
     const current = rt.roomOf(room.id)?.projectCards?.[card.id]
     const run = current?.rounds.find(r => r.dispatchId === round.dispatchId)
-    return run && currentBinding(current, run) && !run.planNode.block && !run.result ? run : undefined
+    return run && !current.lifecycle?.terminal && currentBinding(current, run) && !run.planNode.block && !run.result ? run : undefined
   }
   if (!match()) return
   await rt.save({ required: true, mutate() {
     const run = match()
     if (!run) return
+    const current = rt.roomOf(room.id).projectCards[card.id], before = structuredClone(current)
     blockRound(run, { at, cause, by: 'system', reason: rt.redactSecrets(reason).slice(0, 2000) })
-    return () => { delete run.planNode.block }
+    if (failure) run.modelFailure = { blockAt: at, code: failure.code, message: rt.redactSecrets(failure.message ?? '').slice(0, 2000),
+      ...(Number.isFinite(failure.status) && { status: failure.status }),
+      ...(Number.isFinite(failure.providerRetryAfterMs) && { providerRetryAfterMs: failure.providerRetryAfterMs }) }
+    if (current.lifecycle) {
+      const reported = rt.recordLifecycleIssue(room, current, { kind: 'execution_interrupted', round: current.rounds.indexOf(run) + 1,
+        reason: run.planNode.block.reason, evidence: run.dispatchId, waitingFor: modelFailureWaitingFor(run) }, 'system')
+      const formal = rt.stageFormalProjectResult(current, run, 'Execution interrupted; the task assistant must coordinate recovery. ' + run.planNode.block.reason)
+      formal.issueIds = [...new Set([...(formal.issueIds ?? []), reported.issue.id])]
+      current.lifecycle.issues.find(issue => issue.id === reported.issue.id).notification.viaFormalResultId = formal.id
+    }
+    return () => { for (const key of Object.keys(current)) delete current[key]; Object.assign(current, before) }
   } })
+  if (rt.roomOf(room.id)?.projectCards?.[card.id]?.lifecycle) {
+    await rt.taskLifecycleChanged(room.id, card.id)
+    await rt.flushLifecycleOutbox(room.id, card.id)
+    rt.scheduleModelFailureRecovery?.()
+    return
+  }
   const blocked = rt.roomOf(room.id)?.projectCards?.[card.id]?.rounds.find(r => r.dispatchId === round.dispatchId)?.planNode?.block
   if (assistantId(room) && blocked?.at === at) await projectNotice(rt, room, assistantId(room), { taskId: card.id },
-    round.dispatchId + ':block', 'The execution was interrupted. Read its blocker and checkpoint, then decide whether to wait, resume or reassign.')
+    round.dispatchId + ':block', 'The execution was interrupted. Read its blocker, checkpoint and the owner’s existing evidence in project_task context before deciding whether to wait, resume or reassign. Reuse completed investigation and confirmed requirements; recover the original card rather than repeat them.')
 
 }
 
@@ -179,6 +209,8 @@ export async function inspectedTurn(rt, sessionId, turn, onlyLatest = false, exc
 }
 
 export async function scopedModelInput(rt, sessionId, input, entry) {
+  const taskInput = await rt.taskModelInput?.(sessionId, input)
+  if (taskInput !== undefined) return taskInput
   const source = entry.info, key = scopeOf(source)
   const replies = rt.roomOf?.(source.roomId)?.projectReplyScopes
   const replyScope = m => m?.source?.kind === REPLY_KIND ? scopeOf(m.source.projectSource)
@@ -246,7 +278,7 @@ export async function restoreFailedProjects(rt, remember) {
       await rt.ctx.sessions?.flush?.(agent.session)
     }
     if (dispatch?.round.planNode && !dispatch.round.result) {
-      await interruptProject(rt, dispatch.room, dispatch.card, dispatch.round, 'failure', end.data.reason.error?.message ?? 'The model turn failed.', end.time)
+      await interruptProject(rt, dispatch.room, dispatch.card, dispatch.round, 'failure', end.data.reason.error?.message ?? 'The model turn failed.', end.time, end.data.reason.error)
     } else if (dispatch && !dispatch.round.result && !dispatch.round.failedAt) {
       dispatch.round.failedAt = end.time ?? failure?.at ?? Date.now()
       await rt.save({ required: true })

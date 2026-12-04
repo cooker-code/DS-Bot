@@ -1,7 +1,6 @@
 import { createElement as h, Fragment, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CommandPalette } from './palette.js'
-import { DiscussionArchive } from './discussion-archive.js'
 import { GroupSearch } from './group-search.js'
 import { MemberHistory } from './member-history.js'
 import { NewChat } from './new-chat.js'
@@ -87,8 +86,6 @@ export function Overlays({ SessionProvider, renderSlot, useRoster, useUi, useSes
         running: memberRunning, paneLeft: layout.column, returnSession: ui.memberChat.returnSession ?? current, actions }) : null), document.body),
     ui.newChat ? createPortal(h(NewChat, { key: `${ui.newChat}:${ui.newChatSection ?? ''}`, mode: ui.newChat, sectionId: ui.newChatSection ?? null, paneLeft: layout.column, roster, actions }), document.body) : null,
     ui.palette ? createPortal(h(CommandPalette, { key: ui.palette.token, start: ui.palette.query, token: ui.palette.token, roster, actions, useSessions }), document.body) : null,
-    ui.groupArchive && roster.roomsById[ui.groupArchive.roomId] ? createPortal(h(DiscussionArchive, { key: ui.groupArchive.token,
-      room: roster.roomsById[ui.groupArchive.roomId], request: ui.groupArchive, actions, roster, useUi }), document.body) : null,
     ui.groupSearch && roster.roomsById[ui.groupSearch.roomId]
       ? createPortal(h(GroupSearch, { key: ui.groupSearch.token, room: roster.roomsById[ui.groupSearch.roomId], roster, token: ui.groupSearch.token, actions }), document.body)
       : null,

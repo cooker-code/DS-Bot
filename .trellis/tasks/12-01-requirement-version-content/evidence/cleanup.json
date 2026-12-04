@@ -1,0 +1,12 @@
+{
+  "scriptPid": 93962,
+  "remainingScriptAndBrowserPids": [],
+  "remainingBenchPids": [],
+  "portsReleased": [
+    54561,
+    54562
+  ],
+  "temporaryProfileCountBefore": 2,
+  "temporaryProfileCountAfter": 2,
+  "isolatedDirectoryRemoved": true
+}

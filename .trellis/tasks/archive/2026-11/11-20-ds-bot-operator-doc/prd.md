@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd"
+type: "task-spec"
+title: "DS Bot 设置契约、岗位能力与项目进度查询"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # DS Bot 设置契约、岗位能力与项目进度查询
 
 ## 目标

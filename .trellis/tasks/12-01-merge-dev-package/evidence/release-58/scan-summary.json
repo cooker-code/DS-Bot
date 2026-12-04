@@ -1,0 +1,10 @@
+{
+  "tree": "2e9c9e77001748d4fd39934e50b495b7f8a72e9f",
+  "scope": "staged release candidate, including historical and current evidence; no user-only unstaged files",
+  "exitCode": 0,
+  "counts": {
+    "can stay": 9947
+  },
+  "mustFixByRule": {},
+  "selfRecord": "This summary records counts only; added after the scanned tree and rechecked on committed HEAD."
+}

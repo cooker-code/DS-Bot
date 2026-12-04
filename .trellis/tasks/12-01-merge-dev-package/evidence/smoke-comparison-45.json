@@ -1,0 +1,27 @@
+{
+  "candidate": "397375fb67522c956c8966d66c4f6bd051a362a5",
+  "passed": 49,
+  "failed": [
+    "Writer condensed in place, not switched: Writer switched (3 -> 6 earlier parts)",
+    "DS Bot dispatches a project card with the original image: expected one project card",
+    "admin hands an image requirement to the assistant and reports its verified result: the assistant did not dispatch the worker or final submission did not complete the task",
+    "a marked task quote with 推进任务 stays on the selected card: Cannot convert undefined or null to object",
+    "Chief sees its attached MCP and skill: Chief reported undefined",
+    "Chief first group turn sees its attached MCP and skill: Chief reported undefined in the group",
+    "Coder does not inherit Chief capabilities: Coder reported undefined",
+    "detached capabilities disappear from Chief: Chief reported undefined"
+  ],
+  "baselinePassed": 49,
+  "baselineFailed": [
+    "Writer condensed in place, not switched: Writer switched (3 -> 6 earlier parts)",
+    "DS Bot dispatches a project card with the original image: expected one project card",
+    "admin hands an image requirement to the assistant and reports its verified result: the assistant did not dispatch the worker or final submission did not complete the task",
+    "a marked task quote with 推进任务 stays on the selected card: Cannot convert undefined or null to object",
+    "Chief sees its attached MCP and skill: Chief reported undefined",
+    "Chief first group turn sees its attached MCP and skill: Chief reported undefined in the group",
+    "Coder does not inherit Chief capabilities: Coder reported undefined",
+    "detached capabilities disappear from Chief: Chief reported undefined"
+  ],
+  "sameFailures": true,
+  "newFailures": []
+}

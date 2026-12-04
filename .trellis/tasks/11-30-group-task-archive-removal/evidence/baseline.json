@@ -1,0 +1,48 @@
+{
+  "installedPackage": "0.3.10-local.39",
+  "loadedVersion": "not verified (native UI connection timed out)",
+  "roomId": "session-b39f62b8-49e1-468c-8887-d08ea903f7e0",
+  "revision": 26539,
+  "readOnly": null,
+  "admin": "小圈",
+  "assistant": "任务助理",
+  "taskManagementEnabled": true,
+  "roomSchemaVersion": 8,
+  "catalogRoleRowCounts": {
+    "role_definitions": 0,
+    "role_prompt_versions": 0,
+    "role_api_bindings": 0,
+    "role_config_events": 0
+  },
+  "explicitProfessionalRoleBindings": "not present in this legacy group; effective code fallback enables development/git and leaves testing disabled",
+  "newTaskSeen": false,
+  "issues": [
+    {
+      "id": "OBS-01",
+      "kind": "access_block",
+      "facts": [
+        "restricted socket has no new-task/send operation",
+        "HTTP login_http_401",
+        "CUA app access timed out by app name twice and Bundle ID once"
+      ]
+    },
+    {
+      "id": "OBS-02",
+      "kind": "prompt_drift",
+      "skill": "ds-bot-task-slicing",
+      "facts": [
+        "no-assistant administrator fallback",
+        "intake save requirements and acceptance",
+        "plan -> dispatch -> message_bot",
+        "manual approve/next dispatch"
+      ],
+      "planRequired": [
+        "reception v1 without invented acceptance",
+        "appointed separate assistant",
+        "submit_requirements atomic v2+criteria+chain+policy",
+        "host automatic successors"
+      ]
+    }
+  ],
+  "roleStorageNote": "Empty role tables and old room schema before first lifecycle save are not sufficient proof of missing implementation; source materializes catalog within A08/dispatch transaction."
+}

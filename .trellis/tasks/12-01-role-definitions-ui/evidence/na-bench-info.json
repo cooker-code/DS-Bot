@@ -1,0 +1,12 @@
+{
+  "name": "role-ui-na-1201",
+  "webPort": 52669,
+  "mockPort": 52670,
+  "startExit": 0,
+  "smokeExit": 0,
+  "pids": [
+    2008,
+    2018
+  ],
+  "stopExit": 0
+}

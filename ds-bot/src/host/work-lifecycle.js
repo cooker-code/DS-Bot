@@ -1,3 +1,5 @@
+import { formalResultNeedsCoordination } from './project-result-state.js'
+import { assistantId } from './project-assistant.js'
 // Persistent lifecycle for explicit work. Sessions use the local thread model;
 // taskId always means a project card, never an upstream background-task key.
 import { isAckLikeText, isWorkTool, isSilentTurnText, HISTORY_TIMEOUT_MS, WORK_REWORK_CHECKPOINT, PAIR_LOOP_TTL_MS } from './constants.js'
@@ -21,11 +23,11 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
     state.workSeq = (state.workSeq ?? 0) + 1
     return Object.assign(work, { ref: `W${state.workSeq}`, state: 'open', rounds: 0, worked: false })
   }
-  async function executionSession(bot, original, room) {
+  async function executionSession(bot, original, room, { separate = false } = {}) {
     const agent = await rt.resolveAgent(original)
     const busy = agent.status === 'running' || rt.live.get(original)?.turn !== undefined ||
       Object.values(records()).some(work => work.protocol && work.to === bot.id && work.toSession === original)
-    if (!busy) return original
+    if (!separate && !busy) return original
     const { freshId: sid } = await rt.makeWorkPart(bot, agent, room)
     try {
       await rt.save({ required: true, mutate() {
@@ -77,6 +79,27 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       if (flushing.has(id)) continue
       flushing.add(id)
       try {
+        if (item.formalCoordination) {
+          const { roomId, taskId, resultId, toId } = item.formalCoordination
+          const room = rt.roomOf(roomId), card = room?.projectCards?.[taskId]
+          const formal = card?.lifecycle?.formalResults?.[resultId]
+          if (!formal || assistantId(room) !== toId || !formalResultNeedsCoordination(card, formal, toId) || formal.coordinationDeliveries?.[toId]) { delete outbox()[id]; await save(); continue }
+          const sessionId = await rt.taskCoordinationSession?.(room, card, toId) ?? await rt.memberSession(room, toId)
+          const issues = (formal.issueIds ?? []).map(id => card.lifecycle.issues.find(issue => issue.id === id)).filter(Boolean)
+          const text = formal.text + (issues.length ? '\nRelated task issues: ' + JSON.stringify(issues.map(({ id, state, reason, evidence, waitingFor, resolutionEvidence, decisions }) => ({ id, state, reason, evidence, waitingFor, resolutionEvidence, decision: decisions?.at(-1) }))) : '') + (issues.length && issues.every(issue => issue.state === 'resolved') ? '\nThe issue is resolved, but the original blocked round still requires inspect_recovery and resume, or an explicit waiting decision. Preserve existing evidence.' : '')
+          await rt.deliver({ roomId, taskId, fromId: item.fromId, toId, sessionId, text,
+            role: 'reply', handoffType: 'Result return', replyTo: item.id, protocolReturn: item.id, exchangeId: id, protocolDeliveryId: id,
+            validateDestination: () => assistantId(rt.roomOf(roomId)) === toId && rt.roomOf(roomId)?.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId] === formal && formalResultNeedsCoordination(card, formal, toId) })
+          await rt.save({ required: true, mutate() {
+            const current = rt.roomOf(roomId)?.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId]
+            if (!current) return
+            const before = structuredClone(current.coordinationDeliveries)
+            ;(current.coordinationDeliveries ??= {})[toId] = { id, deliveredAt: Date.now() }
+            const pending = outbox()[id]; delete outbox()[id]
+            return () => { current.coordinationDeliveries = before; outbox()[id] = pending }
+          } })
+          continue
+        }
         const work = item.work
         // deliver deduplicates by exchangeId against the actual inbox and log.
         await send(work, 'from', item.text, { protocolDeliveryId: id, protocolReturn: item.id, role: 'reply', replyTo: item.id, exchangeId: id, silent: !work.parent && (isSilentTurnText(item.text) || isAckLikeText(item.text)),
@@ -87,14 +110,21 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       finally { flushing.delete(id) }
     }
   }
-  async function complete(id, text, long) {
+  const formalProjectRoot = (id, work) => Boolean(work?.taskId && work.dispatchId === id && !work.parent &&
+    rt.roomOf(work.fromRoom)?.projectCards?.[work.taskId]?.lifecycle?.schemaVersion === 1)
+  async function complete(id, text, long, { formalReceipt = false } = {}) {
     return serial(id, async () => {
       const work = records()[id]
       if (!work?.protocol || receipt(id) || work.question || work.pendingAnswer || work.state === 'paused') return
+      // A formal project execution has a separate durable result contract.  Its
+      // last natural-language message is not a project submission and must not
+      // close the root work before project_task submit/block/wait/stop decides it.
+      if (formalProjectRoot(id, work) && !formalReceipt) return
       const resultId = `result-${id}`
       // Save the return address and the whole reply in the same SQLite transaction as
       // the terminal receipt. A host restart cannot strand an already closed work.
-      outbox()[resultId] = { id, work: structuredClone(work), text, ...(long ? { long } : {}) }
+      const canonical = formalProjectRoot(id, work) && rt.roomOf(work.fromRoom)?.projectCards?.[work.taskId]?.lifecycle?.formalResults?.['formal-result:' + id]?.coordinationVersion === 1
+      if (!canonical && work.projectNotice?.toId !== work.from) outbox()[resultId] = { id, work: structuredClone(work), text, ...(long ? { long } : {}) }
       rt.closeWork(id, rt.botOf(work.to)?.name ?? 'Teammate', text)
       const loop = pair(work.from, work.to) ?? { bounces: 0 }
       loop.bounces = work.worked ? 0 : loop.bounces + 1
@@ -183,11 +213,38 @@ export function installLifecycle(rt, { records, receipt, serial, destination, se
       return true
     },
     noteProtocolActivity(sid, name) { const work = workForSource(rt.live.get(sid)?.info); if (work?.protocol && isWorkTool(name)) work.worked = true },
-    completeProtocolWork: complete, bufferProtocolNote: bufferNote, flushProtocolNotes: flushNotes,
+    completeProtocolWork: complete,
+    completeFormalProjectWork: (id, text, long) => complete(id, text, long, { formalReceipt: true }),
+    async enqueueFormalCoordination(roomId, taskId, resultId) {
+      const room = rt.roomOf(roomId), card = room?.projectCards?.[taskId]
+      const formal = card?.lifecycle?.formalResults?.[resultId], toId = assistantId(room)
+      if (!formal || formal.coordinationVersion !== 1 || !toId || formal.coordinationDeliveries?.[toId]?.deliveredAt) { await drainOutbox(); return }
+      const unresolved = (formal.issueIds ?? []).map(id => card.lifecycle.issues.find(issue => issue.id === id)).filter(issue => issue && issue.state !== 'resolved')
+      if (!formalResultNeedsCoordination(card, formal, toId)) { await drainOutbox(); return }
+      const round = card.rounds.find(item => item.dispatchId === formal.dispatchId)
+      if (!round) return
+      // Root work and every recovery continuation need distinct delivery ids.
+      // Reusing the root id would make a later real submit look delivered merely
+      // because the old blocked-work return reached this coordinator.
+      const id = 'result-' + (formal.continuationDeliveryId ? formal.id : formal.dispatchId) + ':' + toId
+      await rt.save({ required: true, mutate() {
+        if (assistantId(room) !== toId || room.projectCards?.[taskId]?.lifecycle?.formalResults?.[resultId] !== formal || outbox()[id]) return
+        outbox()[id] = { id: formal.dispatchId, fromId: round.ownerId,
+          formalCoordination: { roomId, taskId, resultId, toId },
+          text: formal.text + (unresolved.length ? '\nRelated task issues: ' + JSON.stringify(unresolved.map(({ id, reason, evidence, waitingFor }) => ({ id, reason, evidence, waitingFor }))) : '') }
+        return () => { delete outbox()[id] }
+      } })
+      await drainOutbox()
+    },
+    bufferProtocolNote: bufferNote, flushProtocolNotes: flushNotes,
     resumePausedWork: resume, protocolWorksView: view,
     protocolSkipReplay(args) {
       if (args.silent) return true
       if (!args.controlNotice && [args.exchangeId, args.work, args.replyTo, args.workQuestion].some(id => receipt(id)?.status === 'cancelled')) return true
+      // A continuation has a new durable message identity but deliberately
+      // retains its already-closed parent dispatch ID. It is authorized only
+      // while it remains the latest continuation on that exact card round.
+      if (rt.isTaskContinuationDelivery?.(args)) return false
       const id = args.work ?? args.exchangeId
       const work = records()[id]
       if (work?.pendingAnswer && !args.workAnswer && !args.workQuestion) return true

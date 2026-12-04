@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-ds-bot-doc-references-integration-api"
+type: "guide"
+title: "集成、权限与记忆接口"
+status: "draft"
+parent: "dsbot-skill-programmatic-settings"
+---
 # 集成、权限与记忆接口
 
 每组给出服务入口和实际存储。以下动作均通过同一个已认证的 `POST /api/bot` 发起。运行时询问、第三方同意、系统权限由各自提供者决定。按具体授权执行会连接外部服务、发送信息或扩大权限的操作。

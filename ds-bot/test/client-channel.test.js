@@ -79,6 +79,23 @@ async function team(call) {
 }
 
 const user = (seq, text, time = seq) => ({ seq, time, type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text }] } })
+
+test('retired discussion archive endpoints cannot change group state', async t => {
+  const { call, rt, stop } = start()
+  t.after(stop)
+  const { room } = await team(call)
+  const stored = rt.roomOf(room.id)
+  const marker = [{ id: 'old/1', part: 'old', turn: 1 }]
+  stored.archivedDiscussions = marker
+  for (const endpoint of ['group-discussions', 'archive-discussions']) {
+    const result = await call(endpoint, { roomId: room.id, action: 'archive', ids: ['old/1'] })
+    assert.equal(result.ok, false)
+    assert.equal(result.error.code, 'bot/not-found')
+    assert.match(result.error.message, /Unknown endpoint/)
+    assert.equal(stored.archivedDiscussions, marker)
+  }
+})
+
 test('task-explanation generates on demand with memory off and allows cached reads on a read-only host', async t => {
   const { rt, call, stop } = start({ memory: false })
   t.after(stop)
@@ -509,4 +526,26 @@ test('switching sessions preserves the previous session’s pending cards', asyn
   assert.equal(after.views[part2].id, 'v-1')
   assert.equal(after.questions[part1], undefined)
   assert.equal(after.views[part1], undefined)
+})
+
+test('project question projections keep IM routes and internal delivery receipts private', async t => {
+  const { rt, call, stop } = start()
+  t.after(stop)
+  const { writer, room } = await team(call)
+  const origin = { connId: 'private-route-connection', chatKey: 'private-route-chat', senderId: 'private-route-sender', binding: 'room:' + room.id }
+  const question = { id: 'q-private', question: 'Which date?', options: [], nodes: [], askedBy: writer.id,
+    imOrigin: origin, answer: { text: '2026-01-01', by: 'user', at: 1, deliveredAt: 2, deliveries: { [writer.id]: { id: 'private-delivery-id', deliveredAt: 2 } } } }
+  const taskId = randomUUID()
+  rt.state.rooms[room.id].projectCards = { [taskId]: { id: taskId, title: 'Source privacy', acceptance: 'Private routes stay private', intakes: [], rounds: [], plans: [], questions: [question] } }
+  rt.state.rooms[room.id].projectIntakeOrigins = { intake: origin }
+  rt.state.questions[writer.id] = { id: 'native-private', question: 'Which?', options: [{ label: 'A' }], imOrigin: origin }
+  rt.state.views = { [writer.id]: { id: 'view-private', title: 'Continue?', view: { type: 'confirm', id: 'go' }, imOrigin: origin } }
+  await rt.save({ required: true })
+  for (const result of [await call('state', {}), await call('project-task-detail', { roomId: room.id, taskId })]) {
+    assert.equal(result.ok, true)
+    assert.ok(!JSON.stringify(result.value).includes('private-route'))
+    assert.ok(!JSON.stringify(result.value).includes('private-delivery-id'))
+  }
+  const detail = (await call('project-task-detail', { roomId: room.id, taskId })).value
+  assert.equal(detail.questions[0].answer.text, '2026-01-01')
 })

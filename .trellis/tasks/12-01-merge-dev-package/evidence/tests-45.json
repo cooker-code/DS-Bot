@@ -1,0 +1,31 @@
+{
+  "candidate": "397375fb67522c956c8966d66c4f6bd051a362a5",
+  "exitCode": 0,
+  "files": [
+    "codex-reasoning",
+    "local-agents",
+    "thinking-row",
+    "thinking",
+    "tool-cells",
+    "text-interaction",
+    "client-bundle",
+    "i18n",
+    "styles",
+    "style-debt",
+    "project-question-dock",
+    "project-questions",
+    "questions",
+    "blocking-question"
+  ],
+  "harness": "0.2.2-rc.5, React 19.2.3 via supported DSH_HARNESS",
+  "summary": [
+    "ℹ tests 303",
+    "ℹ suites 0",
+    "ℹ pass 303",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 13222.155458"
+  ]
+}

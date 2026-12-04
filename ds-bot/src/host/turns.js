@@ -1,6 +1,6 @@
 import { isSilentTurnText, USER_UI_TOOLS } from './constants.js'
 import { RETRY_TEXT, RETRY_PROMISE_TEXT } from '../shared/retry-prompts.js'
-import { dispatchedRound, interruptProject, inspectedTurn, pendingAfterFailure, recoveryInput } from './project-execution.js'
+import { dispatchedRound, interruptProject, inspectedTurn, pendingAfterFailure, recoveryInput, lifecycleTurnEnd } from './project-execution.js'
 // Turns: what each Bot Session is doing now (for its mascot), which turns another Bot
 // triggered, the waiters and inboxes of group rounds, and routing a finished turn's reply.
 //
@@ -17,6 +17,7 @@ import { threadCurrentOfPart } from './threads.js'
 import { viaOf } from '../shared/im-platforms.js'
 import { reminderText } from './schedules.js'
 import { usageChunk } from './usage.js'
+import { isTransientModelFailure } from './project-model-retry.js'
 
 // Failures only the user can fix: a key, a sign-in, a balance. They block the Bot
 // until it is fixed (`bot.blocked`, for the repair card).
@@ -43,7 +44,8 @@ export function turnFailure(error) {
   const rawCode = typeof error?.code === 'string' && error.code !== '' ? error.code : 'UNKNOWN'
   const raw = typeof error?.message === 'string' ? error.message.trim() : ''
   const contentPolicy = rawCode === 'AUTH' && error?.status === 403 && CONTENT_POLICY.test(raw)
-  const code = contentPolicy ? 'CONTENT_POLICY' : rawCode
+  const transientLocal = rawCode === 'LOCAL_AGENT_ERROR' && isTransientModelFailure({ by: 'system', cause: 'failure' }, error)
+  const code = contentPolicy ? 'CONTENT_POLICY' : transientLocal ? 'LOCAL_AGENT_BUSY' : rawCode
   const message = code === 'AUTH' || raw === '' ? '' : cleanText(raw).slice(0, 500)
   const requestId = typeof error?.requestId === 'string' && error.requestId !== '' ? error.requestId : requestIdOf(raw)
   return {
@@ -51,6 +53,7 @@ export function turnFailure(error) {
     message,
     ...(typeof error?.status === 'number' ? { status: error.status } : {}),
     ...(requestId === undefined ? {} : { requestId }),
+    ...(Number.isFinite(error?.providerRetryAfterMs) && error.providerRetryAfterMs >= 0 && { providerRetryAfterMs: error.providerRetryAfterMs }),
   }
 }
 
@@ -747,13 +750,13 @@ export function install(rt) {
   // corrected (a 403 content audit arrives as AUTH). Keep the corrected failure with
   // the part and turn it belongs to; the view sends it to the card, and the next
   // completed turn in that part drops it.
-  const rememberFailure = (id, turn, failure, session) => {
+  const rememberFailure = (id, turn, failure, session, source) => {
     const bot = rt.botOf(rt.selfOf(id))
     if (bot === undefined || turn === undefined) return
     const provider = session?.requestHeader?.()?.config?.provider
     const message = failure.message ? cleanText(failure.message, { redact: rt.redactSecrets }).slice(0, 500) : ''
     const failures = bot.failures ??= {}
-    failures[id] = { turn, ...failure, message, ...(provider ? { provider } : {}), at: Date.now() }
+    failures[id] = { turn, ...failure, message, ...(provider ? { provider } : {}), ...scopeFields(scopeOf(source)), at: Date.now() }
     const keys = Object.keys(failures)
     if (keys.length > 6) {
       for (const key of keys.sort((a, b) => (failures[a].at ?? 0) - (failures[b].at ?? 0)).slice(0, keys.length - 6)) delete failures[key]
@@ -932,7 +935,9 @@ export function install(rt) {
     const id = session?.id
     if (id === undefined) return
     const switchedEnd = event.type === 'turn/end' && live.get(id)?.switched === true && rt.pastOwners?.has(id)
-    if (!rt.isBotSession(id) && !rt.roomOf(id) && !switchedEnd) {
+    const taskOwner = rt.taskSessionOf?.(id)
+    const drainingTask = taskOwner?.binding.sessionId === id && live.get(id)?.turn !== undefined && event.type !== 'turn/start'
+    if (!rt.isBotSession(id) && !rt.roomOf(id) && !switchedEnd && !drainingTask) {
       // A deleted Bot's Session can still be ending its turn; nothing of it stays.
       if (live.delete(id)) setActivity(id, undefined)
       return
@@ -1088,6 +1093,8 @@ export function install(rt) {
             botId: source.senderSessionId, ...scopeFields(scopeOf(source)),
             name: source.senderName,
             reportBack: source.reportBack === true,
+            ...(source.explicitDiscussion ? { explicitDiscussion: true } : {}),
+            ...(source.explicitDelegation ? { explicitDelegation: true } : {}),
             ...(source.claims === undefined ? {} : { claims: source.claims }),
             // The turn's change line travels with its post; without it a completion
             // notice that arrives after the round closed has nothing to show.
@@ -1108,6 +1115,7 @@ export function install(rt) {
             ...(source.batch ? { batch: source.batch } : {}),
             ...(source.batchEnd ? { batchEnd: true } : {}),
             ...(source.fromRoomId ? { fromRoomId: source.fromRoomId } : {}),
+            ...(source.fromPart ? { fromPart: source.fromPart } : {}),
             // A post written into a running round already carries its log seq, or true
             // when its event needed none; the relay must not write it again.
             ...(source.logged !== undefined ? { logged: source.logged } : {}),
@@ -1250,6 +1258,8 @@ export function install(rt) {
           entry.carry = { info: entry.info, joined: entry.joined ?? [], later: entry.later ?? [], texts: entry.texts.slice(0, cut.texts), shown: entry.shown, answers: entry.answers, toolCount: entry.toolCount ?? 0 }
         }
         const info = entry.info
+        if (entry.turn !== undefined && event.data?.reason?.kind === 'completed') setImmediate(() => void lifecycleTurnEnd(rt, id, info, event)
+          .catch(error => rt.warn('ds-bot: lifecycle result reminder failed: %s', error)))
         const joined = entry.joined ?? []
         // What the group already saw of the turn is not posted again.
         const texts = entry.texts.slice(entry.shown)
@@ -1336,7 +1346,7 @@ export function install(rt) {
         if (stoppedDispatch?.round.planNode) {
           const { room, card, round } = stoppedDispatch
           const why = failure ? [failure.code, failure.message].filter(Boolean).join(' · ') : 'The executing Bot was interrupted.'
-          void interruptProject(rt, room, card, round, failure ? 'failure' : 'interrupted', why, event.time)
+          void interruptProject(rt, room, card, round, failure ? 'failure' : 'interrupted', why, event.time, failure)
             .catch(error => rt.warn('ds-bot: recording a project interruption failed: %s', error))
         }
         if (failure !== undefined) {
@@ -1352,7 +1362,7 @@ export function install(rt) {
               catch (error) { rt.warn('ds-bot: could not settle failed checklist: %s', error) }
             })
             rt.projectRequestFailed?.(id, info, failure)
-            rememberFailure(id, turn, failure, session)
+            rememberFailure(id, turn, failure, session, info)
           }
           if (blockBot(id, session, failure) && owner !== undefined && info?.role === 'kickoff') rt.holdKickoffAgain(owner)
           if (groupOwner !== undefined) rt.blockTasks?.(groupOwner.roomId, groupOwner.botId, { cause: 'failed', code: failure.code, ...(failure.status ? { status: failure.status } : {}) })
@@ -1437,7 +1447,7 @@ export function install(rt) {
           const stopped = stoppedRoomTurns.delete(info.exchangeId)
           if (waiter !== undefined) {
             if (failure !== undefined) waiter.fail(failure)
-            else waiter.resolve(reason?.kind === 'aborted' ? null : skipped ? { skipped: true } : groupReply())
+            else waiter.resolve(reason?.kind === 'aborted' ? null : skipped ? { skipped: true } : state.questions[id] !== undefined || state.views[id] !== undefined ? { answer: true, text: groupReply() } : groupReply())
           } else if (!stopped && reason?.kind !== 'aborted') {
             // The round moved on without this member; how its turn ends still reaches the group.
             if (failure !== undefined) void rt.lateRoomFailure?.(id, info, failure)

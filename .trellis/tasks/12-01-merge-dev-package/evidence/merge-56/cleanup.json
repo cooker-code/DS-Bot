@@ -1,0 +1,30 @@
+{
+  "removedWorktrees": [
+    "<repo>/.worktrees/codex%2Ffix-think-full-content",
+    "<repo>/.worktrees/codex%2Fmerge-all-package-1203",
+    "<repo>/.worktrees/codex%2Fupstream-historical-review-1203",
+    "<repo>/.worktrees/codex%2Fupstream-review-1203"
+  ],
+  "preservedDetachedWorktrees": [
+    "<repo>/.worktrees/codex%2Ffix-ae437c35-status-recovery",
+    "<repo>/.worktrees/codex%2Fupstream-table-sorting",
+    "<repo>/.worktrees/feat%2Fae437c35-admin-task-cards",
+    "<repo>/.worktrees/fix%2Fae437c35-working-directory"
+  ],
+  "reason": "4179服务以及此前安装包和隔离测试资料保留；其分支引用已删除",
+  "testPidsExited": [
+    53953,
+    53957,
+    54050
+  ],
+  "portsReleased": [
+    3193,
+    8893
+  ],
+  "preexistingDetachedWorktrees": [
+    {
+      "path": "<repo>/.worktrees/codex%2Fupstream-capture-status-1129",
+      "reason": "原有 detached 上游快照，非本次清理对象；保留原状态"
+    }
+  ]
+}

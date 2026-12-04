@@ -1,0 +1,188 @@
+{
+  "task": "12-02-task-scoped-bot-sessions",
+  "date": "2026-12-02",
+  "taskStatus": "planning",
+  "planningStatus": {
+    "valid": true,
+    "tier": "complex",
+    "profileComplete": true,
+    "prd": true,
+    "complexArtifacts": true,
+    "interactionDiagram": true,
+    "databaseDesign": true,
+    "uiPrototypeRequired": false
+  },
+  "documents": {
+    "report": "document-checks.json",
+    "errors": [],
+    "authorReadThrough": [
+      "prd.md",
+      "design.md",
+      "implement.md",
+      "research/findings.md",
+      "research/architecture-review.md"
+    ],
+    "diagramReadThrough": "作者按F-A首次/续接/失败/失效与F-B压力/compact/switch/失败/换段/溢出路径自读；S1–S6与G01–G16对照。判断均为菱形；未执行渲染器或实际界面验收。",
+    "authorConditionTableReview": true
+  },
+  "sqliteInMemory": {
+    "version": "3.54.0",
+    "checks": [
+      "DDL解析及有效协调绑定",
+      "工作组合唯一性",
+      "当前Session唯一性",
+      "ready必须有Session",
+      "任务外键",
+      "用途枚举",
+      "分配阶段枚举",
+      "空工作标识",
+      "非法checkpoint JSON",
+      "checkpoint须为对象",
+      "transition须为对象",
+      "历史分段须为数组",
+      "同Bot同卡重新任命可保存不同工作",
+      "transition与未知扩展的SQL存取",
+      "integrity_check和foreign_key_check"
+    ],
+    "passed": 15,
+    "productionDatabaseTouched": false,
+    "scope": "仅设计DDL及SQL存取约束；不证明应用编解码、切换事务、历史/跨群归属或CLI运行",
+    "reusedReason": null,
+    "rerunReason": "新增transition_json并明确协调任命工作标识后重新执行"
+  },
+  "userDecision": {
+    "includeTaskCheckpointRetention": true,
+    "source": "本会话用户答复：一并纳入（推荐）"
+  },
+  "implementationStarted": false,
+  "notCovered": [
+    "产品功能实现",
+    "实际Schema迁移",
+    "独立宿主与模型请求验证",
+    "本地CLI隔离验证",
+    "用户验收"
+  ],
+  "planningSupplement": {
+    "source": "用户明确授权的侧聊补充，经主聊天核对源码并更新同一Task",
+    "requirementsAdded": [
+      "R1.4",
+      "R4.3"
+    ],
+    "outcomesExpanded": [
+      "O1",
+      "O8"
+    ],
+    "allocationDecisions": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ],
+    "runtimeDecisions": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8"
+    ],
+    "evidenceBoundary": "未逐次回放日用七次判断；Session测量与有效请求口径差异仍需实测，不定性为全部线上根因"
+  },
+  "planningStatusRaw": {
+    "contract_version": "2",
+    "legacy": false,
+    "planning_tier": "complex",
+    "profile": {
+      "interaction_change": "true",
+      "data_model_change": "true",
+      "public_contract_change": "true",
+      "cross_layer_change": "true",
+      "state_lifecycle_change": "true",
+      "security_compatibility_rollout_change": "true",
+      "technical_tradeoff": "true"
+    },
+    "prd": {
+      "requirement_groups": 4,
+      "requirement_ids": [
+        "R1.1",
+        "R1.2",
+        "R1.3",
+        "R1.4",
+        "R1.5",
+        "R2.1",
+        "R2.2",
+        "R2.3",
+        "R2.4",
+        "R3.1",
+        "R3.2",
+        "R3.3",
+        "R3.4",
+        "R4.1",
+        "R4.2",
+        "R4.3",
+        "R4.4"
+      ],
+      "outcome_ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ]
+    },
+    "checks": {
+      "profile_complete": true,
+      "prd": true,
+      "complex_artifacts": true,
+      "interaction_diagram": true,
+      "database_design": true,
+      "ui_prototype": {
+        "required": false,
+        "valid": true,
+        "errors": []
+      }
+    },
+    "valid": true,
+    "errors": []
+  },
+  "architectureReview": {
+    "report": "architecture-review.md",
+    "findings": {
+      "P1": [
+        "AR1",
+        "AR2",
+        "AR3",
+        "AR4"
+      ],
+      "P2": [
+        "AR5"
+      ]
+    },
+    "documentCorrectionsApplied": true,
+    "productFixesVerified": false,
+    "branchAcceptancePlan": "implement.md#按图验收路径",
+    "plannedPaths": 16,
+    "diagrams": [
+      {
+        "graph": 1,
+        "nodes": 11,
+        "edges": 12,
+        "decisionDiamonds": 4,
+        "structuralChecks": true
+      },
+      {
+        "graph": 2,
+        "nodes": 14,
+        "edges": 18,
+        "decisionDiamonds": 6,
+        "structuralChecks": true
+      }
+    ]
+  }
+}

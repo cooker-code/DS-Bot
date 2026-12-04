@@ -1,0 +1,86 @@
+{
+  "renderer": "mmdc 11.12.0 / Puppeteer",
+  "results": [
+    {
+      "source": "specs/project-understanding.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/1-1.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    },
+    {
+      "source": "specs/code-structure.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/2-1.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    },
+    {
+      "source": "specs/database-design.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/4-1.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/4-2.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/4-3.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/4-4.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    },
+    {
+      "source": "specs/features/tasks/2026-11-30-task-lifecycle-role-plugins.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/5-1.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/5-2.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/5-3.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/5-4.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/5-5.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    },
+    {
+      "source": "specs/features/engineering/2026-11-19-team-sqlite-storage.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/6-1.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/6-2.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    },
+    {
+      "source": "specs/runtime-flows.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-1.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-2.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-3.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-4.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-5.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-6.png",
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/3-7.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    },
+    {
+      "source": "specs/implementation-comparison.md",
+      "exit_code": 0,
+      "images": [
+        ".trellis/tasks/12-01-project-documentation-audit/evidence/diagrams/7-1.png"
+      ],
+      "owned_processes_remaining": [],
+      "profile_removed": true
+    }
+  ],
+  "owned_processes_remaining": [],
+  "scratch_removed": true,
+  "used_system_chrome": false,
+  "application_or_team_started": false
+}

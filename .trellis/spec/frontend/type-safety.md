@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-frontend-type-safety"
+type: "trellis-spec"
+title: "类型安全"
+status: "draft"
+parent: "trellis-spec-frontend"
+---
 # 类型安全
 
 > 本项目的类型安全模式。

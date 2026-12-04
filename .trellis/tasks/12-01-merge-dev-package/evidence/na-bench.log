@@ -1,0 +1,3 @@
+mock: running (pid 66691)
+web: running (pid 66698)
+home: <repo>/.worktrees/codex%2Fmerge-dev-package-1201/.dsh-test-merge-1201-na  web: http://127.0.0.1:60656  mock: 60657

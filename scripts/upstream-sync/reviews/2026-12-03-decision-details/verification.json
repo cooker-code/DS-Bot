@@ -1,0 +1,64 @@
+{
+  "recordedAt": "2026-12-03T15:04:13+08:00",
+  "comparisonCounts": {
+    "absent": 4,
+    "equivalent": 57,
+    "excluded": 90,
+    "related": 126,
+    "unknown": 349
+  },
+  "discussionCaches": {
+    "2028": {
+      "count": 36,
+      "fetchedAt": "2026-12-03T14:55:52+08:00"
+    },
+    "2130": {
+      "count": 1,
+      "fetchedAt": "2026-12-03T14:56:08+08:00"
+    },
+    "2937": {
+      "count": 3,
+      "fetchedAt": "2026-12-03T14:56:28+08:00"
+    },
+    "2274": {
+      "count": 65,
+      "fetchedAt": "2026-12-03T14:58:47+08:00"
+    }
+  },
+  "adoptionSourcePreferencesUnchanged": true,
+  "sourceFileHashesReused": 686,
+  "tests": {
+    "distinctPassed": 55,
+    "fullSuite": 54,
+    "decisionGroupWithNewHTTP": 8
+  },
+  "independentReviews": [
+    "review_client implementation passed",
+    "review_capabilities corrected classification passed"
+  ],
+  "browser": {
+    "prColumns": 11,
+    "communityColumns": 6,
+    "PR2028DiscussionCount": 36,
+    "settingsRelatedPRs": {
+      "2027": "暂缓",
+      "2028": "采用",
+      "2006": "需讨论"
+    },
+    "notWantedPreserved": [
+      2039,
+      2042
+    ],
+    "newSortDirections": true
+  },
+  "candidate": {
+    "scripts/upstream-sync/upstream_catalog/store.py": "f16332d98cc8bd37e70ac0f023d1740ea153f73db0144ca8143abe8b6a143331",
+    "scripts/upstream-sync/upstream_catalog/community.py": "bd3fc3a8ce6d954bd990b6cffb05c5d80afb308edb6650e1c444d4d04938864a",
+    "scripts/upstream-sync/upstream_catalog/web.py": "071d196ad34a4a095d84873b5173256f6ab6679bf6e788e3d7f6acc3bc7e7446",
+    "scripts/upstream-sync/upstream_catalog/comparisons.py": "de964af07494b8576117ae1c96ce01a3648d5c96f7f6e9b449a8923913e64de7",
+    "scripts/upstream-sync/upstream_catalog/discussions.py": "3ff2819b6bbc824cdc1a6e8c1c26576673862618ae5601e8d77b67ba9bb38937",
+    "scripts/upstream-sync/upstream_catalog/assets/app.js": "8322dafe84f6894eb6f0637bd3d4156ea13f254f587b892346f2e254f6df82e0",
+    "scripts/upstream-sync/upstream_catalog/assets/index.html": "69444f0a189d1a41b00a9ad6868094600b8a764f9a16df04b98da994f8360337",
+    "scripts/upstream-sync/upstream_catalog/assets/style.css": "7cd2186dc2cb90e17e712947da3a77ecc531bdcf69ae754b30363a4671667d9f"
+  }
+}

@@ -52,6 +52,50 @@ CREATE TABLE main.room_catalog (
         AND storage_key NOT GLOB '*[^a-z0-9_-]*') -- 由 room_id 编码，定位 rooms/<storage_key>/room.sqlite。
 ) STRICT;
 
+-- 群角色目录与 Prompt 历史。它们不授予管理员、沙盒或 Git 权限。
+CREATE TABLE main.role_definitions (
+    role_id TEXT PRIMARY KEY NOT NULL,
+    name TEXT,
+    description TEXT,
+    role_version INTEGER,
+    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+    source TEXT,
+    protected INTEGER CHECK (protected IN (0, 1)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')
+) STRICT;
+CREATE TABLE main.role_prompt_versions (
+    role_id TEXT NOT NULL REFERENCES role_definitions(role_id),
+    prompt_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    purpose TEXT,
+    body TEXT,
+    source TEXT,
+    created_by TEXT,
+    created_at INTEGER,
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),
+    PRIMARY KEY (role_id, prompt_id, version)
+) STRICT;
+CREATE TABLE main.role_api_bindings (
+    role_id TEXT NOT NULL REFERENCES role_definitions(role_id),
+    protocol_version INTEGER NOT NULL,
+    actions_json TEXT NOT NULL CHECK (json_valid(actions_json)),
+    stages_json TEXT NOT NULL CHECK (json_valid(stages_json)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),
+    PRIMARY KEY (role_id, protocol_version)
+) STRICT;
+CREATE TABLE main.role_config_events (
+    event_id TEXT PRIMARY KEY NOT NULL,
+    room_id TEXT,
+    entity_type TEXT,
+    entity_id TEXT,
+    version INTEGER,
+    actor TEXT,
+    at INTEGER,
+    before_json TEXT CHECK (before_json IS NULL OR json_valid(before_json)),
+    after_json TEXT CHECK (after_json IS NULL OR json_valid(after_json)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')
+) STRICT;
+
 -- 本库的已知原键，包含拆到明细表的键。
 CREATE VIEW main.known_json_keys(entity, json_key) AS
 WITH property_lists(entity, names) AS (VALUES
@@ -74,6 +118,31 @@ BEGIN
     FROM json_each(NEW.extra_json) AS e JOIN known_json_keys AS k ON k.json_key = e.key
     WHERE k.entity = 'team_state';
 END;
+
+-- @catalog-upgrade 2
+CREATE TABLE main.role_definitions (
+    role_id TEXT PRIMARY KEY NOT NULL, name TEXT, description TEXT, role_version INTEGER,
+    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)), source TEXT, protected INTEGER CHECK (protected IN (0, 1)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')
+) STRICT;
+CREATE TABLE main.role_prompt_versions (
+    role_id TEXT NOT NULL REFERENCES role_definitions(role_id), prompt_id TEXT NOT NULL, version INTEGER NOT NULL,
+    purpose TEXT, body TEXT, source TEXT, created_by TEXT, created_at INTEGER,
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),
+    PRIMARY KEY (role_id, prompt_id, version)
+) STRICT;
+CREATE TABLE main.role_api_bindings (
+    role_id TEXT NOT NULL REFERENCES role_definitions(role_id), protocol_version INTEGER NOT NULL,
+    actions_json TEXT NOT NULL CHECK (json_valid(actions_json)), stages_json TEXT NOT NULL CHECK (json_valid(stages_json)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),
+    PRIMARY KEY (role_id, protocol_version)
+) STRICT;
+CREATE TABLE main.role_config_events (
+    event_id TEXT PRIMARY KEY NOT NULL, room_id TEXT, entity_type TEXT, entity_id TEXT, version INTEGER,
+    actor TEXT, at INTEGER, before_json TEXT CHECK (before_json IS NULL OR json_valid(before_json)),
+    after_json TEXT CHECK (after_json IS NULL OR json_valid(after_json)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')
+) STRICT;
 
 -- @database bots
 -- 每个 Bot 一行，在所有群间共享。position 保存原 bots 映射的位置。
@@ -591,3 +660,76 @@ ALTER TABLE room.task_plan_nodes ADD COLUMN workspace_reason TEXT;
 ALTER TABLE room.task_plan_nodes ADD COLUMN merge_to_dev INTEGER CHECK (merge_to_dev = 1);
 ALTER TABLE room.task_plan_nodes ADD COLUMN candidate_commit TEXT;
 ALTER TABLE room.task_round_plans ADD COLUMN test_feedback TEXT;
+
+-- @room-upgrade 9
+-- Preserve future per-node and per-round contracts without silently dropping
+-- them while keeping the established queryable columns above.
+ALTER TABLE room.task_plan_nodes ADD COLUMN extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object');
+ALTER TABLE room.task_round_plans ADD COLUMN extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object');
+
+-- @room-upgrade 10
+CREATE TABLE room.group_member_roles (
+    room_id TEXT NOT NULL REFERENCES rooms(room_id), bot_id TEXT NOT NULL, role_id TEXT NOT NULL,
+    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)), assigned_by TEXT, assigned_at INTEGER, config_version INTEGER,
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'),
+    PRIMARY KEY (room_id, bot_id, role_id)
+) STRICT;
+CREATE TABLE room.role_config_events (
+    event_id TEXT PRIMARY KEY NOT NULL, room_id TEXT NOT NULL REFERENCES rooms(room_id), entity_type TEXT, entity_id TEXT,
+    version INTEGER, actor TEXT, at INTEGER, before_json TEXT CHECK (before_json IS NULL OR json_valid(before_json)),
+    after_json TEXT CHECK (after_json IS NULL OR json_valid(after_json)),
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')
+) STRICT;
+CREATE TABLE room.task_role_snapshots (
+    snapshot_id TEXT PRIMARY KEY NOT NULL, task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), round_no INTEGER,
+    role_id TEXT, role_version INTEGER, prompt_id TEXT, prompt_version INTEGER, prompt_body TEXT, bot_id TEXT,
+    stage TEXT, item_id TEXT, adopted_at INTEGER,
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object')
+) STRICT;
+
+-- @room-upgrade 11
+-- task_session_bindings：一份正式任务工作与其当前/历史会话、来源和有效检查点的归属。
+CREATE TABLE room.task_session_bindings (
+    binding_id TEXT PRIMARY KEY NOT NULL, -- 稳定的任务会话绑定编号，创建重试保持不变。
+    task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), -- 本群任务的物理连接键。
+    bot_id TEXT NOT NULL, -- 实际接收 Bot；跨 bots.sqlite 的合法成员由业务校验。
+    purpose TEXT NOT NULL CHECK (purpose IN ('coordination', 'execution')), -- 助理协调或正式执行用途。
+    work_id TEXT NOT NULL CHECK (length(work_id) > 0), -- 本次协调任命的稳定标识，或 execution 的原 dispatchId。
+    session_id TEXT UNIQUE, -- 已创建的当前 DSH Session ID；未取得可核实结果时为空。
+    phase TEXT NOT NULL CHECK (phase IN ('allocating', 'ready', 'unknown', 'closed')), -- 分配、可投递、结果不明或已关闭；不代替任务完成状态。
+    parts_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(parts_json) AND json_type(parts_json) = 'array'), -- 同一绑定的历史分段及时间，不放其他任务会话。
+    context_refs_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(context_refs_json) AND json_type(context_refs_json) = 'array'), -- 原话、前文决定、需求版本及依赖结果的稳定来源引用。
+    checkpoint_json TEXT CHECK (checkpoint_json IS NULL OR (json_valid(checkpoint_json) AND json_type(checkpoint_json) = 'object')), -- 最近有效且核实归属的摘要、覆盖范围和下一步。
+    transition_json TEXT CHECK (transition_json IS NULL OR (json_valid(transition_json) AND json_type(transition_json) = 'object')), -- 待换段操作及已核实目标；提交前不覆盖当前 Session。
+    created_at INTEGER NOT NULL, -- 首次预留绑定时间，Unix 毫秒。
+    closed_at INTEGER, -- 关闭时间；关闭不删除 transcript 或证据。
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 未建模扩展字段，原样往返。
+    UNIQUE (task_pk, bot_id, purpose, work_id),
+    CHECK (phase <> 'ready' OR session_id IS NOT NULL)
+) STRICT;
+
+-- @room-upgrade 12
+-- task_session_bindings：一份正式任务工作与其当前/历史会话、来源和有效检查点的归属。
+CREATE TABLE room.task_session_bindings_v12 (
+    binding_id TEXT PRIMARY KEY NOT NULL, -- 稳定的任务会话绑定编号，创建重试保持不变。
+    task_pk INTEGER NOT NULL REFERENCES tasks(task_pk), -- 本群任务的物理连接键。
+    bot_id TEXT NOT NULL, -- 实际接收 Bot；跨 bots.sqlite 的合法成员由业务校验。
+    purpose TEXT NOT NULL CHECK (purpose IN ('reception', 'coordination', 'execution')), -- 管理员接待、助理协调或正式执行用途。
+    work_id TEXT NOT NULL CHECK (length(work_id) > 0), -- 本次协调任命的稳定标识，或 execution 的原 dispatchId。
+    session_id TEXT UNIQUE, -- 已创建的当前 DSH Session ID；未取得可核实结果时为空。
+    phase TEXT NOT NULL CHECK (phase IN ('allocating', 'ready', 'unknown', 'closed')), -- 分配、可投递、结果不明或已关闭；不代替任务完成状态。
+    parts_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(parts_json) AND json_type(parts_json) = 'array'), -- 同一绑定的历史分段及时间，不放其他任务会话。
+    context_refs_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(context_refs_json) AND json_type(context_refs_json) = 'array'), -- 原话、前文决定、需求版本及依赖结果的稳定来源引用。
+    checkpoint_json TEXT CHECK (checkpoint_json IS NULL OR (json_valid(checkpoint_json) AND json_type(checkpoint_json) = 'object')), -- 最近有效且核实归属的摘要、覆盖范围和下一步。
+    transition_json TEXT CHECK (transition_json IS NULL OR (json_valid(transition_json) AND json_type(transition_json) = 'object')), -- 待换段操作及已核实目标；提交前不覆盖当前 Session。
+    created_at INTEGER NOT NULL, -- 首次预留绑定时间，Unix 毫秒。
+    closed_at INTEGER, -- 关闭时间；关闭不删除 transcript 或证据。
+    extra_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json) AND json_type(extra_json) = 'object'), -- 未建模扩展字段，原样往返。
+    UNIQUE (task_pk, bot_id, purpose, work_id),
+    CHECK (phase <> 'ready' OR session_id IS NOT NULL)
+) STRICT;
+
+INSERT INTO room.task_session_bindings_v12 (binding_id,task_pk,bot_id,purpose,work_id,session_id,phase,parts_json,context_refs_json,checkpoint_json,transition_json,created_at,closed_at,extra_json)
+SELECT binding_id,task_pk,bot_id,purpose,work_id,session_id,phase,parts_json,context_refs_json,checkpoint_json,transition_json,created_at,closed_at,extra_json FROM room.task_session_bindings;
+DROP TABLE room.task_session_bindings;
+ALTER TABLE room.task_session_bindings_v12 RENAME TO task_session_bindings;

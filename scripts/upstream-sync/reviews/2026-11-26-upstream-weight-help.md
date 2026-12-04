@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-weight-help"
+type: "verification-report"
+title: "权重说明交付回执"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 权重说明交付回执
 
 记录时间：2026-11-26T14:59:55+08:00。独立分支`chore/upstream-weight-help`，基线`ea48db06`，已独立验收的实现候选`6d273daf`。未合回dev，其提交与原有已跟踪差异保持原样。

@@ -1,0 +1,1945 @@
+{
+  "base": "de59261e4cb5c4eaef1dd856372e1643c5f50e57",
+  "headBeforeReleaseFixes": "6d7ce308737f5e505f278c197d2e99884e51abff",
+  "associationRule": "Per-file task IDs come from its own task directory, an explicit commit task label or a single-task commit. Multi-task co-committed record IDs remain in the commit registry and do not imply every touched file belongs to every task. Original commits are the primary provenance; missing independent file ownership is stated rather than inferred.",
+  "taskRecords": [
+    {
+      "id": "dsbot-source-trellis-tasks-00-bootstrap-guidelines-prd",
+      "path": ".trellis/tasks/00-bootstrap-guidelines/prd.md",
+      "title": "项目开发指南初始化"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-20-group-member-context-prd",
+      "path": ".trellis/tasks/11-20-group-member-context/prd.md",
+      "title": "群成员上下文展示与会话接续（讨论稿）"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-20-group-members-collapse-prd",
+      "path": ".trellis/tasks/11-20-group-members-collapse/prd.md",
+      "title": "群聊成员区域增加折叠箭头"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-21-task-detail-resize-prd",
+      "path": ".trellis/tasks/11-21-task-detail-resize/prd.md",
+      "title": "任务详情侧栏支持拖拽调整宽度"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-21-task-result-presentation-prd",
+      "path": ".trellis/tasks/11-21-task-result-presentation/prd.md",
+      "title": "任务详情的验收结果"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-21-task-start-time-format-prd",
+      "path": ".trellis/tasks/11-21-task-start-time-format/prd.md",
+      "title": "项目任务开始时间固定显示月日时分秒"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-23-wecom-dm-room-prd",
+      "path": ".trellis/tasks/11-23-wecom-dm-room/prd.md",
+      "title": "企微私聊绑定 DS Bot 群"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-24-bot-only-handoffs-prd",
+      "path": ".trellis/tasks/11-24-bot-only-handoffs/prd.md",
+      "title": "作业详情中的 Bot 交接"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd",
+      "path": ".trellis/tasks/11-24-handoff-plain-language/prd.md",
+      "title": "目标"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-prd",
+      "path": ".trellis/tasks/11-24-task-blocked-artifacts/prd.md",
+      "title": "普通任务详情中的阻塞与已有文档"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-24-task-handoffs-prd",
+      "path": ".trellis/tasks/11-24-task-handoffs/prd.md",
+      "title": "作业详情中的交接情况"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-24-task-interaction-flow-prd",
+      "path": ".trellis/tasks/11-24-task-interaction-flow/prd.md",
+      "title": "作业交互记录"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-26-codex-local-access-prd",
+      "path": ".trellis/tasks/11-26-codex-local-access/prd.md",
+      "title": "后门（Backdoor）：Codex 本机受限访问 DS Bot"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-prd",
+      "path": ".trellis/tasks/11-26-gpt-fast-mode/prd.md",
+      "title": "GPT 模型 Fast 开关"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-prd",
+      "path": ".trellis/tasks/11-26-task-assistant-handoff/prd.md",
+      "title": "任务助理交接失败与旧卡接续"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd",
+      "path": ".trellis/tasks/11-26-task-plan-questions/prd.md",
+      "title": "执行计划清单与项目逐题补充"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-26-task-requirement-status-prd",
+      "path": ".trellis/tasks/11-26-task-requirement-status/prd.md",
+      "title": "Goal"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd",
+      "path": ".trellis/tasks/11-27-agent-spec-governance/prd.md",
+      "title": "梳理 AGENTS、Thinkrail 规范与通信机制"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-27-execution-handoff-prd",
+      "path": ".trellis/tasks/11-27-execution-handoff/prd.md",
+      "title": "修复正式派工在子委托返回后丢失执行身份"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd",
+      "path": ".trellis/tasks/11-27-group-member-directory-constraint/prd.md",
+      "title": "修复群成员退出时的目录约束错误"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd",
+      "path": ".trellis/tasks/11-27-task-reply-composer/prd.md",
+      "title": "群聊输入区切换为任务补充模式"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-prd",
+      "path": ".trellis/tasks/11-30-bot-handoff-profiles/prd.md",
+      "title": "统一 Bot 简介、派工技能与群公告"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd",
+      "path": ".trellis/tasks/11-30-group-history-first-paint/prd.md",
+      "title": "群历史首屏回归与加载优化"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd",
+      "path": ".trellis/tasks/11-30-group-task-archive-removal/prd.md",
+      "title": "DS Bot 群任务实测：删除聊天记录归档菜单"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd",
+      "path": ".trellis/tasks/11-30-resume-blocked-tasks/prd.md",
+      "title": "恢复六张阻塞原卡"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd",
+      "path": ".trellis/tasks/11-30-role-definitions-settings/prd.md",
+      "title": "成员角色选择与角色定义设置"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd",
+      "path": ".trellis/tasks/11-30-task-lifecycle-role-plugins/prd.md",
+      "title": "群任务执行与群内多角色体系"
+    },
+    {
+      "id": "dsbot-task-bot-capability-description-20261201",
+      "path": ".trellis/tasks/12-01-bot-capability-description/prd.md",
+      "title": "Bot 能力说明与技能加载核查"
+    },
+    {
+      "id": "dsbot-task-merge-dev-package-20261201",
+      "path": ".trellis/tasks/12-01-merge-dev-package/prd.md",
+      "title": "全部分支集成与本地打包"
+    },
+    {
+      "id": "dsbot-task-project-documentation-audit",
+      "path": ".trellis/tasks/12-01-project-documentation-audit/prd.md",
+      "title": "项目文档归位与源码核验"
+    },
+    {
+      "id": "task-project-question-heading",
+      "path": ".trellis/tasks/12-01-project-question-heading/prd.md",
+      "title": "移除项目提问的任务名下拉框"
+    },
+    {
+      "id": "dsbot-task-requirement-version-content-20261201",
+      "path": ".trellis/tasks/12-01-requirement-version-content/prd.md",
+      "title": "原始需求隐藏验收区与整理内容核查"
+    },
+    {
+      "id": "task-role-definitions-ui-1201",
+      "path": ".trellis/tasks/12-01-role-definitions-ui/prd.md",
+      "title": "角色定义页精简与共享职责"
+    },
+    {
+      "id": "dsbot-task-flow-reliability-implementation",
+      "path": ".trellis/tasks/12-01-task-flow-reliability/prd.md",
+      "title": "任务流程稳定性改进实施"
+    },
+    {
+      "id": "ae437c35-working-directory-prd",
+      "path": ".trellis/tasks/12-02-ae437c35-working-directory/prd.md",
+      "title": "修复正式派工 workingDirectory 服务注入"
+    },
+    {
+      "id": "dsbot-task-scoped-bot-sessions-20261202",
+      "path": ".trellis/tasks/12-02-task-scoped-bot-sessions/prd.md",
+      "title": "每个 Bot 接收任务后使用独立会话"
+    },
+    {
+      "id": "dsbot-ae437c35-status-recovery-prd",
+      "path": ".trellis/tasks/12-03-ae437c35-status-recovery/prd.md",
+      "title": "任务卡阻塞恢复与工作树链接修复"
+    },
+    {
+      "id": "dsbot-completion-answer-evidence-prd",
+      "path": ".trellis/tasks/12-03-completion-answer-evidence/prd.md",
+      "title": "已采用答复不应阻止原任务自动结单"
+    },
+    {
+      "id": "dsbot-group-intake-reliability-20261203",
+      "path": ".trellis/tasks/12-03-group-intake-reliability/prd.md",
+      "title": "群需求受理稳定性与会话归属"
+    },
+    {
+      "id": "dsbot-lifecycle-status-upgrade-prd",
+      "path": ".trellis/tasks/12-03-lifecycle-status-upgrade/prd.md",
+      "title": "旧生命周期状态索引兼容加载"
+    },
+    {
+      "id": "dsbot-model-failure-recovery-prd",
+      "path": ".trellis/tasks/12-03-model-failure-recovery/prd.md",
+      "title": "模型失败后的原轮续行与开发代码自测约束"
+    },
+    {
+      "id": "dsbot-task-mention-message-preview",
+      "path": ".trellis/tasks/12-03-task-mention-message-preview/prd.md",
+      "title": "修复任务引用长消息折叠预览灰条"
+    },
+    {
+      "id": "dsbot-task-whole-flow-docs",
+      "path": ".trellis/tasks/12-03-whole-flow-docs/prd.md",
+      "title": "全流程学习文档与源码图解"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd",
+      "path": ".trellis/tasks/archive/2026-11/11-20-ds-bot-operator-doc/prd.md",
+      "title": "DS Bot 设置契约、岗位能力与项目进度查询"
+    },
+    {
+      "id": "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-prd",
+      "path": ".trellis/tasks/archive/2026-11/11-20-engineering-team-onboarding/prd.md",
+      "title": "工程 Bot 团队接入与验证"
+    },
+    {
+      "id": "dsbot-task-thinkrail-document-hierarchy",
+      "path": ".trellis/tasks/archive/2026-12/12-01-thinkrail-document-hierarchy/prd.md",
+      "title": "按六类层级整理 ThinkRail 文档"
+    },
+    {
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-prd",
+      "path": "scripts/upstream-sync/tasks/11-24-sync-upstream-1124/prd.md",
+      "title": "11 月 24 日上游同步"
+    },
+    {
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-prd",
+      "path": "scripts/upstream-sync/tasks/11-25-sync-upstream-1125/prd.md",
+      "title": "11 月 25 日上游同步"
+    },
+    {
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-prd",
+      "path": "scripts/upstream-sync/tasks/11-25-upstream-local-decisions/prd.md",
+      "title": "上游协作、设置与二开缺陷报告适配"
+    },
+    {
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd",
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2028-catalog/prd.md",
+      "title": "上游PR完整适配与增量台账"
+    },
+    {
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-prd",
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-2130-complete/prd.md",
+      "title": "完整适配 PR2130 协作流程"
+    },
+    {
+      "id": "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd",
+      "path": "scripts/upstream-sync/tasks/11-26-upstream-community-design/prd.md",
+      "title": "上游新功能与设计决策视图"
+    },
+    {
+      "id": "dsbot-task-think-full-content-20261201",
+      "path": "scripts/upstream-sync/tasks/2026-12-01-think-content/prd.md",
+      "title": "思考全文展开、Markdown 与 Codex 摘要流式修复"
+    }
+  ],
+  "commits": [
+    {
+      "sha": "1c46b782d954fe0ccb8d72a11802ec30ab0b984c",
+      "parents": [
+        "ec64d5e07b3c13c8857a29b9242e71146384b9e2"
+      ],
+      "subject": "feat(backdoor): 增加后门本机受限操作入口",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-26-codex-local-access-prd"
+      ],
+      "prs": [
+        "https://github.com/cooker-code/DS-Bot/pull/9"
+      ]
+    },
+    {
+      "sha": "e516aa13fb55146645319e536e6372ca2136db26",
+      "parents": [
+        "ec64d5e07b3c13c8857a29b9242e71146384b9e2"
+      ],
+      "subject": "feat(project-tasks): 实现计划清单、逐题补充与来源 IM 续接",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+      ],
+      "prs": [
+        "https://github.com/cooker-code/DS-Bot/pull/8"
+      ]
+    },
+    {
+      "sha": "aceae7d56c4044a2ea80762426a09a81890b07e4",
+      "parents": [
+        "ec64d5e07b3c13c8857a29b9242e71146384b9e2"
+      ],
+      "subject": "feat(im): 适配上游 2014 的来源群问题卡和选择表单",
+      "taskRecordIds": [],
+      "prs": [
+        "https://github.com/cooker-code/DS-Bot/pull/8"
+      ]
+    },
+    {
+      "sha": "c00869090888a21969353a158fe025dca602df27",
+      "parents": [
+        "e516aa13fb55146645319e536e6372ca2136db26"
+      ],
+      "subject": "docs(project-tasks): 保存独立验收回执并更新上游 2014 采用记录",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+      ],
+      "prs": [
+        "https://github.com/cooker-code/DS-Bot/pull/8"
+      ]
+    },
+    {
+      "sha": "ffbece019ce2f13b4f65ee299e21f28c189b619a",
+      "parents": [
+        "ec64d5e07b3c13c8857a29b9242e71146384b9e2",
+        "de59261e4cb5c4eaef1dd856372e1643c5f50e57"
+      ],
+      "subject": "同步 main 已发布历史到 dev",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "3dbe85f15cd2723f600b12fa815f87f127859635",
+      "parents": [
+        "ffbece019ce2f13b4f65ee299e21f28c189b619a",
+        "c00869090888a21969353a158fe025dca602df27"
+      ],
+      "subject": "合并执行计划清单与逐题补充功能到 dev",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "279137046b018d4356affeed4881f82832eac511",
+      "parents": [
+        "3dbe85f15cd2723f600b12fa815f87f127859635",
+        "1c46b782d954fe0ccb8d72a11802ec30ab0b984c"
+      ],
+      "subject": "合并本机受限操作入口到 dev",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "8112701cbc7d0026aafb21ac423d7951c3076c00",
+      "parents": [
+        "279137046b018d4356affeed4881f82832eac511",
+        "aceae7d56c4044a2ea80762426a09a81890b07e4"
+      ],
+      "subject": "保留上游 2014 中间适配历史及已验收的最终实现",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "8d0798b56c6bd1d311c312379dbdeb428270a7cf",
+      "parents": [
+        "c00869090888a21969353a158fe025dca602df27",
+        "aceae7d56c4044a2ea80762426a09a81890b07e4"
+      ],
+      "subject": "保留上游问题卡适配提交及项目逐题补充的最终实现",
+      "taskRecordIds": [],
+      "prs": [
+        "https://github.com/cooker-code/DS-Bot/pull/8"
+      ]
+    },
+    {
+      "sha": "9bf4a3f797b6440dcf03b17b2f57cef2b957848b",
+      "parents": [
+        "ec64d5e07b3c13c8857a29b9242e71146384b9e2",
+        "de59261e4cb5c4eaef1dd856372e1643c5f50e57"
+      ],
+      "subject": "同步 main 已发布历史回 dev（PR #7） [skip ci]",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "298cd19e29c57c8fc9fc9a0ab920f4735a923800",
+      "parents": [
+        "9bf4a3f797b6440dcf03b17b2f57cef2b957848b",
+        "8d0798b56c6bd1d311c312379dbdeb428270a7cf"
+      ],
+      "subject": "[task-plan-questions] 合并执行计划清单与逐题补充（PR #8） [skip ci]",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "2fced0f6f8190fb250012b5f9ce48b12098b1e63",
+      "parents": [
+        "298cd19e29c57c8fc9fc9a0ab920f4735a923800",
+        "1c46b782d954fe0ccb8d72a11802ec30ab0b984c"
+      ],
+      "subject": "[codex-local-access] 合并本机受限操作入口（PR #9） [skip ci]",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-26-codex-local-access-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "2e02494a56780064b8a96ffd7d4466221dcc7245",
+      "parents": [
+        "2fced0f6f8190fb250012b5f9ce48b12098b1e63"
+      ],
+      "subject": "[192d54c8] 修复正式派工子委托返回后的执行交接",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-execution-handoff-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "efe53cd173d99f6d975c2a1e7d87e3ab1f261193",
+      "parents": [
+        "2e02494a56780064b8a96ffd7d4466221dcc7245"
+      ],
+      "subject": "[192d54c8] 记录独立验证和日用修复安装结果",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-execution-handoff-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e0eb241c529749b1b1abafc74d7e2d3d1d7af2de",
+      "parents": [
+        "2fced0f6f8190fb250012b5f9ce48b12098b1e63",
+        "8112701cbc7d0026aafb21ac423d7951c3076c00"
+      ],
+      "subject": "合并代理路由文档分支到 dev",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "352675bd462ca348ce0107f291607830c05fc8d5",
+      "parents": [
+        "e0eb241c529749b1b1abafc74d7e2d3d1d7af2de",
+        "efe53cd173d99f6d975c2a1e7d87e3ab1f261193"
+      ],
+      "subject": "合并执行交接修复分支到 dev",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "3131b0f1957edf1880ed94cb8ae7596b95f8700c",
+      "parents": [
+        "352675bd462ca348ce0107f291607830c05fc8d5"
+      ],
+      "subject": "[task-reply-composer] 将群聊输入区切换为任务补充模式",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "b800795c4f7223932cb33b4012805a3d58a5a3dd",
+      "parents": [
+        "3131b0f1957edf1880ed94cb8ae7596b95f8700c"
+      ],
+      "subject": "[task-reply-composer] 统一 Escape 退出任务补充模式",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "b57665afec0c7142d88bde041f2cc8d995ed4656",
+      "parents": [
+        "b800795c4f7223932cb33b4012805a3d58a5a3dd"
+      ],
+      "subject": "[task-reply-composer] 记录界面验收证据与独立复核结果",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "21df34c3df22c33caa25ace6a20e6c849ac20996",
+      "parents": [
+        "352675bd462ca348ce0107f291607830c05fc8d5",
+        "b57665afec0c7142d88bde041f2cc8d995ed4656"
+      ],
+      "subject": "[task-reply-composer] 合并任务补充输入区到 dev",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "590a45119b84d1e667b3112cac18dd41ceda231f",
+      "parents": [
+        "21df34c3df22c33caa25ace6a20e6c849ac20996"
+      ],
+      "subject": "[task-reply-composer] 准备本地版本 0.3.10.34",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84",
+      "parents": [
+        "590a45119b84d1e667b3112cac18dd41ceda231f"
+      ],
+      "subject": "[task-reply-composer] 记录 dev 集成和 0.3.10.34 安装结果",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "967a807f6f0b8265006c4f0827af0174b9fa8517",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84"
+      ],
+      "subject": "[group-member-directory-constraint] 修复群成员退出后的目录约束错误",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e53f8c5228662dfefef6a9b04945220309429cd0",
+      "parents": [
+        "967a807f6f0b8265006c4f0827af0174b9fa8517"
+      ],
+      "subject": "[group-member-directory-constraint] 记录宿主验证与独立复核结果",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "b2acfb2a0f2661193965b3c9977daef002cf509f",
+      "parents": [
+        "e53f8c5228662dfefef6a9b04945220309429cd0"
+      ],
+      "subject": "[group-member-directory-constraint] 准备本地版本 0.3.10.35",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "b8bba4918d1b169057a997233e74a2ff131d0211",
+      "parents": [
+        "b2acfb2a0f2661193965b3c9977daef002cf509f"
+      ],
+      "subject": "[group-member-directory-constraint] 记录 0.3.10.35 双 profile 安装结果",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "d0b13849c3dd3e1d56e4683f57c343075fdc7f6a",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84"
+      ],
+      "subject": "修正上游采集状态并补齐增量资料入库流程",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "6d6f2fed8cf918a906b6d8f322ae82be4dc70d2e",
+      "parents": [
+        "d0b13849c3dd3e1d56e4683f57c343075fdc7f6a"
+      ],
+      "subject": "补齐完整采集凭据校验和直接提交待评估统计",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "41f6c7d571732dbedc192de553e308954e9d6b1b",
+      "parents": [
+        "6d6f2fed8cf918a906b6d8f322ae82be4dc70d2e"
+      ],
+      "subject": "补齐旧时间缓存中缺失的 PR 标题与正文",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "dd1ffd2156cf488c417edad1c9695253dc57271c",
+      "parents": [
+        "41f6c7d571732dbedc192de553e308954e9d6b1b"
+      ],
+      "subject": "统一旧库和无新提交场景的完整资料补采",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "4ce9a4fe41eaf83bcc6d87ccb3f8463cae57dd81",
+      "parents": [
+        "b8bba4918d1b169057a997233e74a2ff131d0211"
+      ],
+      "subject": "[bot-handoff-profiles] 统一 Bot 简介与后门文本技能更新",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e94c427ba5935b3b9babc42aaa654e59f794f65b",
+      "parents": [
+        "4ce9a4fe41eaf83bcc6d87ccb3f8463cae57dd81"
+      ],
+      "subject": "backdoor：增加原卡工作区选择与阻塞续跑入口",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "40f1127e4a57c5ef7672e9473c7cb7669377c39e",
+      "parents": [
+        "e94c427ba5935b3b9babc42aaa654e59f794f65b"
+      ],
+      "subject": "修正派工技能中的会话工作目录恢复步骤",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "cf1dbb0a9cb16d22754b3c4e0cb7cbb23d150da5",
+      "parents": [
+        "40f1127e4a57c5ef7672e9473c7cb7669377c39e"
+      ],
+      "subject": "[task-lifecycle-role-plugins] 实现群任务五阶段与可靠角色协作",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "1d8f4de9d54f32065fb3598f5fed0a5c47b42f37",
+      "parents": [
+        "cf1dbb0a9cb16d22754b3c4e0cb7cbb23d150da5"
+      ],
+      "subject": "完善群内多角色与生命周期恢复协议",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "5063a738b844cde6a865afd0a63fd621434ff681",
+      "parents": [
+        "1d8f4de9d54f32065fb3598f5fed0a5c47b42f37"
+      ],
+      "subject": "修复历史阶段采用并补全角色变更审计",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "8c25f41f11b9d65a60459f8cb9f3b8ce73904510",
+      "parents": [
+        "5063a738b844cde6a865afd0a63fd621434ff681"
+      ],
+      "subject": "避免角色缺失问题反复改变任务版本",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "2d73d098b6423fe670e5aa7269000632bf6fc769",
+      "parents": [
+        "8c25f41f11b9d65a60459f8cb9f3b8ce73904510"
+      ],
+      "subject": "补齐双开发派工与群角色浏览器验收",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "4535fc2961272a1e5ef706b7eaa66e2e6479fc7d",
+      "parents": [
+        "2d73d098b6423fe670e5aa7269000632bf6fc769"
+      ],
+      "subject": "补齐递归独立性与群角色撤销边界",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "5efad781385bc449345ade11394599fac6368d15",
+      "parents": [
+        "4535fc2961272a1e5ef706b7eaa66e2e6479fc7d"
+      ],
+      "subject": "修复任务交接恢复与角色权限撤销",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "b326e05ea095a015f9ab61afa62f4a78f41326c9",
+      "parents": [
+        "5efad781385bc449345ade11394599fac6368d15"
+      ],
+      "subject": "保留群角色记录顺序并修正接单测试竞态",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "da235fef487657c1d8007d658c93a1776c11fe2a",
+      "parents": [
+        "b326e05ea095a015f9ab61afa62f4a78f41326c9"
+      ],
+      "subject": "归档任务流程验证并回标全部实施事项",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e6848adcde514393324df34cee238ce243d69ec6",
+      "parents": [
+        "da235fef487657c1d8007d658c93a1776c11fe2a"
+      ],
+      "subject": "打包本地0.3.10.38并登记安装回执",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "c8d6218f66e2f2047e4b618754c8a5e069c8b053",
+      "parents": [
+        "e6848adcde514393324df34cee238ce243d69ec6"
+      ],
+      "subject": "[group-history-first-paint] 批量读取群历史并延后旧分段加载",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "fbf8eb6f9a280193f94abc160ae6cd8d4e68d93a",
+      "parents": [
+        "c8d6218f66e2f2047e4b618754c8a5e069c8b053"
+      ],
+      "subject": "[group-history-first-paint] 记录首屏对照与39版本地安装回执",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "6910ccfeb793ee23a94b494a09f7b0bcae17b79b",
+      "parents": [
+        "e6848adcde514393324df34cee238ce243d69ec6"
+      ],
+      "subject": "[task-lifecycle-role-plugins] 移除作业详情的生命周期展示",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "bcf05cfb85ebc7f4d3531d8ef2c8cce70d2ba8be",
+      "parents": [
+        "6910ccfeb793ee23a94b494a09f7b0bcae17b79b"
+      ],
+      "subject": "[task-lifecycle-role-plugins] 登记详情展示调整的独立复核",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "640c20eb7b6b285dd938fb29687358ec125fd409",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84",
+        "e53f8c5228662dfefef6a9b04945220309429cd0"
+      ],
+      "subject": "合并开发分支 fix/group-member-directory-constraint 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "4affb1d418e6e770df291d8cd40dd4e7e0921312",
+      "parents": [
+        "640c20eb7b6b285dd938fb29687358ec125fd409",
+        "b8bba4918d1b169057a997233e74a2ff131d0211"
+      ],
+      "subject": "合并开发分支 chore/group-directory-package 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "7b6e22244778cf659bc07e641a90ffaef2ab36b8",
+      "parents": [
+        "4affb1d418e6e770df291d8cd40dd4e7e0921312",
+        "4ce9a4fe41eaf83bcc6d87ccb3f8463cae57dd81"
+      ],
+      "subject": "合并开发分支 codex/bot-handoff-profiles-1130 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "0ec6d5204a268affeadc1d2545efbe158e384e70",
+      "parents": [
+        "7b6e22244778cf659bc07e641a90ffaef2ab36b8",
+        "40f1127e4a57c5ef7672e9473c7cb7669377c39e"
+      ],
+      "subject": "合并开发分支 codex/resume-blocked-tasks-1130 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "ea7b90002ae2a95960a5591db1b22ed97af29bd2",
+      "parents": [
+        "0ec6d5204a268affeadc1d2545efbe158e384e70",
+        "e6848adcde514393324df34cee238ce243d69ec6"
+      ],
+      "subject": "合并开发分支 codex/task-lifecycle-role-plan 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "b5aa7aff146a721d9256b888adb52e814744e10d",
+      "parents": [
+        "ea7b90002ae2a95960a5591db1b22ed97af29bd2",
+        "fbf8eb6f9a280193f94abc160ae6cd8d4e68d93a"
+      ],
+      "subject": "合并开发分支 fix/group-history-first-paint 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "5874d0ca715d6690138a68020438a419db8650aa",
+      "parents": [
+        "b5aa7aff146a721d9256b888adb52e814744e10d",
+        "bcf05cfb85ebc7f4d3531d8ef2c8cce70d2ba8be"
+      ],
+      "subject": "合并开发分支 codex/hide-task-lifecycle 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "f7d368fa316f8b1e41015502c0f6e85e5b5be5f2",
+      "parents": [
+        "5874d0ca715d6690138a68020438a419db8650aa",
+        "dd1ffd2156cf488c417edad1c9695253dc57271c"
+      ],
+      "subject": "合并开发分支 codex/upstream-capture-status-1129 到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "d22c8ab19f9e8f3f30d9af771ab20a03140ff74c",
+      "parents": [
+        "e6848adcde514393324df34cee238ce243d69ec6"
+      ],
+      "subject": "补齐自定义角色设置、工具范围与正式流程承接",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "ec7becf7869cf57cfb121eb5046537f460190ce0",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84"
+      ],
+      "subject": "归位项目规格并补齐架构说明与维护入口",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "71bb1ce87b2d0f3155cc421ff70f57ec4a6f16b8",
+      "parents": [
+        "fbf8eb6f9a280193f94abc160ae6cd8d4e68d93a"
+      ],
+      "subject": "记录日用任务流程核验与技能待补事项",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "69c28722f3889f4de32ab780112d021c0536b13c",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84"
+      ],
+      "subject": "保存上游盘点与来源资料",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "3d003c10bf65813b6516bff481c7328c692700d5",
+      "parents": [
+        "40f1127e4a57c5ef7672e9473c7cb7669377c39e"
+      ],
+      "subject": "补存阻塞任务续跑权限验证证据",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "60a3d64d7c5d17e3af6bc9021b784a05aef28f1a",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84"
+      ],
+      "subject": "保存主工作区旧版交接回退现场供集成核对",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-execution-handoff-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "929ff8438de9459bcb8698bebc1e2a3316db898e",
+      "parents": [
+        "f7d368fa316f8b1e41015502c0f6e85e5b5be5f2",
+        "60a3d64d7c5d17e3af6bc9021b784a05aef28f1a"
+      ],
+      "subject": "记录主目录旧版回退现场，保留后续已验证交接修复与发布历史",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "f74eeddd3e7a778dd8fcb99a96f15791e6b8c562",
+      "parents": [
+        "60a3d64d7c5d17e3af6bc9021b784a05aef28f1a"
+      ],
+      "subject": "保存主目录规格完善与项目文档整理",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "6541e8fe23501849f8c5621a620d08fb4b31a94b",
+      "parents": [
+        "929ff8438de9459bcb8698bebc1e2a3316db898e",
+        "d22c8ab19f9e8f3f30d9af771ab20a03140ff74c"
+      ],
+      "subject": "合并自定义角色设置与正式接口承接到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "b9587e09af55c6fc9c3affd750664d4a04a7be57",
+      "parents": [
+        "6541e8fe23501849f8c5621a620d08fb4b31a94b",
+        "ec7becf7869cf57cfb121eb5046537f460190ce0"
+      ],
+      "subject": "合并项目规格归位与架构说明到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "a43a38c075d4f382ccec89a52c26de8ed4fb71c9",
+      "parents": [
+        "b9587e09af55c6fc9c3affd750664d4a04a7be57",
+        "f74eeddd3e7a778dd8fcb99a96f15791e6b8c562"
+      ],
+      "subject": "合并主目录规格完善与文档整理到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "990cab8f3c66da01541213b21b82374d3195bc1e",
+      "parents": [
+        "a43a38c075d4f382ccec89a52c26de8ed4fb71c9",
+        "71bb1ce87b2d0f3155cc421ff70f57ec4a6f16b8"
+      ],
+      "subject": "合并日用流程核验记录到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "4de3af79a8cfb6497130b3032afa6174f2a6348b",
+      "parents": [
+        "990cab8f3c66da01541213b21b82374d3195bc1e",
+        "69c28722f3889f4de32ab780112d021c0536b13c"
+      ],
+      "subject": "合并上游盘点来源资料到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "1ba814f45358aa87ddaa810caff3abcab4f90235",
+      "parents": [
+        "4de3af79a8cfb6497130b3032afa6174f2a6348b",
+        "3d003c10bf65813b6516bff481c7328c692700d5"
+      ],
+      "subject": "合并阻塞续跑权限证据到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "1fdc2d6a4e0ee167b71b2cd9fe5b01a307706b21",
+      "parents": [
+        "e6848adcde514393324df34cee238ce243d69ec6"
+      ],
+      "subject": "归档任务流程验证日志与规格上下文",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "a21598fd8b63a9ef120b9724a2817b8ebfc1a0b2",
+      "parents": [
+        "1ba814f45358aa87ddaa810caff3abcab4f90235",
+        "1fdc2d6a4e0ee167b71b2cd9fe5b01a307706b21"
+      ],
+      "subject": "合并任务流程验证归档与规格上下文到 dev 集成候选",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "9e9c32ed037751b0dd35d968f5b66c814093256a",
+      "parents": [
+        "a21598fd8b63a9ef120b9724a2817b8ebfc1a0b2"
+      ],
+      "subject": "准备全部开发分支集成版 0.3.10.40",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "f8f42c4f75f6945a1d229aae8691be2f97c22fc0",
+      "parents": [
+        "9e9c32ed037751b0dd35d968f5b66c814093256a"
+      ],
+      "subject": "补齐角色翻译并修复空执行计划的持久化回读",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "8d1433e5163ec5359737feb3f9e075ec75e4b7ab",
+      "parents": [
+        "f8f42c4f75f6945a1d229aae8691be2f97c22fc0"
+      ],
+      "subject": "整理集成证据路径并记录独立复核结果",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd",
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd",
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "a0f70126696cf5267bda4735f581f559263a00f3",
+      "parents": [
+        "39e3cdcb38f3561a21a79f9b9ede04ab8bac7a84",
+        "8d1433e5163ec5359737feb3f9e075ec75e4b7ab"
+      ],
+      "subject": "合并全部开发分支及未提交成果并准备本地0.3.10.40",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "661b98382ac43277c010f4573e16dd3579b7b339",
+      "parents": [
+        "a0f70126696cf5267bda4735f581f559263a00f3"
+      ],
+      "subject": "登记0.3.10.40集成验证、双profile安装与资源清理回执",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc",
+      "parents": [
+        "661b98382ac43277c010f4573e16dd3579b7b339"
+      ],
+      "subject": "完成交付材料脱敏与扫描分类说明",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "7e71024bd92e61302a2ca7f431e8b10c7f8422f1",
+      "parents": [
+        "791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc"
+      ],
+      "subject": "改进角色定义单选浏览与中文工作指引",
+      "taskRecordIds": [
+        "task-role-definitions-ui-1201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "f65f064d4c90d607bbf1659626c6021af0558eb0",
+      "parents": [
+        "7e71024bd92e61302a2ca7f431e8b10c7f8422f1"
+      ],
+      "subject": "补齐只读旧角色指引的中文展示并保留真实版本",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "73d976dd4c8ab0296a08d1b9ee2570ee4a7faaa6",
+      "parents": [
+        "f65f064d4c90d607bbf1659626c6021af0558eb0"
+      ],
+      "subject": "补全只读角色升级回归的合法存储夹具",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "76e69d96f495d0a086d3fe0a261861caaf27dc23",
+      "parents": [
+        "73d976dd4c8ab0296a08d1b9ee2570ee4a7faaa6"
+      ],
+      "subject": "同步中文角色指引的执行与合并回归断言",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "454dcd1d2456c1679e11cfb9b90590eca85ad584",
+      "parents": [
+        "76e69d96f495d0a086d3fe0a261861caaf27dc23"
+      ],
+      "subject": "登记角色定义页实测、独立复核与资源清理",
+      "taskRecordIds": [
+        "task-role-definitions-ui-1201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "bd9fe16466b26cba0d7261b2e1557d7ce0b19876",
+      "parents": [
+        "791bed3b93f3fdcf0dd4dabf0a257e29c77b7ddc",
+        "454dcd1d2456c1679e11cfb9b90590eca85ad584"
+      ],
+      "subject": "合并角色定义页改版到 dev 并保留原始提交",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "24a1e9acc90e8b404e5aab395d2221c170180642",
+      "parents": [
+        "bd9fe16466b26cba0d7261b2e1557d7ce0b19876"
+      ],
+      "subject": "改为默认 dev 开发并清理已合并分支，准备本地0.3.10.41",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "30b33e8e417717dd2665d6ddd1070b16de4ff791",
+      "parents": [
+        "24a1e9acc90e8b404e5aab395d2221c170180642"
+      ],
+      "subject": "登记0.3.10.41打包、双profile安装与历史保留回执",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "0188ec6bd9f3c3e6edf30fb37de17ddff86ca059",
+      "parents": [
+        "30b33e8e417717dd2665d6ddd1070b16de4ff791"
+      ],
+      "subject": "[group-task-archive-removal] 移除群聊讨论归档功能",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "cf9d5fb79bbf46c8a8e5a1ca5251c968fccd3ce2",
+      "parents": [
+        "0188ec6bd9f3c3e6edf30fb37de17ddff86ca059"
+      ],
+      "subject": "[group-task-archive-removal] 记录界面验证与基线失败对照",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "d4cd4b3238f1589d6c4822501cc60a0c9f2ecfa6",
+      "parents": [
+        "cf9d5fb79bbf46c8a8e5a1ca5251c968fccd3ce2"
+      ],
+      "subject": "[group-task-archive-removal] 准备本地0.3.10.42交付",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "a31262d0242fdcbb4e2e882a85395d8992bc57cb",
+      "parents": [
+        "d4cd4b3238f1589d6c4822501cc60a0c9f2ecfa6"
+      ],
+      "subject": "[group-task-archive-removal] 登记0.3.10.42打包与双profile安装回执",
+      "taskRecordIds": [
+        "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "29565dc197b93984c9dca15bc0c517de785a106d",
+      "parents": [
+        "a31262d0242fdcbb4e2e882a85395d8992bc57cb"
+      ],
+      "subject": "[role-definitions-ui] 精简共享角色配置并支持受控删除",
+      "taskRecordIds": [
+        "task-role-definitions-ui-1201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "9bf6bac17b7d0c74142d8ded54cb686240185fb6",
+      "parents": [
+        "29565dc197b93984c9dca15bc0c517de785a106d"
+      ],
+      "subject": "[role-definitions-ui] 登记0.3.10.43复核与双profile交付",
+      "taskRecordIds": [
+        "task-role-definitions-ui-1201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "abfc055a329c82c05c4042e5f5ad9f9b97ff3bd8",
+      "parents": [
+        "9bf6bac17b7d0c74142d8ded54cb686240185fb6"
+      ],
+      "subject": "[bot-capability-description] 显示能力说明并准备0.3.10.44本地交付",
+      "taskRecordIds": [
+        "dsbot-task-bot-capability-description-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e66416735f57a83afd9c6886f17059db27e11ffe",
+      "parents": [
+        "abfc055a329c82c05c4042e5f5ad9f9b97ff3bd8"
+      ],
+      "subject": "[bot-capability-description] 登记0.3.10.44双profile安装核对",
+      "taskRecordIds": [
+        "dsbot-task-bot-capability-description-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "8d2619aa32facef4d9bdb471d0ea71c50b5e8656",
+      "parents": [
+        "9bf6bac17b7d0c74142d8ded54cb686240185fb6"
+      ],
+      "subject": "[think-full-content] 修复思考全文显示与Codex摘要流式接收",
+      "taskRecordIds": [
+        "dsbot-task-think-full-content-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "4fa85bd9155df57cd10d2f582df709924d0be05e",
+      "parents": [
+        "8d2619aa32facef4d9bdb471d0ea71c50b5e8656"
+      ],
+      "subject": "[think-full-content] 补齐尺寸变化与群成员会话验证",
+      "taskRecordIds": [
+        "dsbot-task-think-full-content-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "a19fe7418e0d5d9e3452ff7eea2718936e215333",
+      "parents": [
+        "4fa85bd9155df57cd10d2f582df709924d0be05e"
+      ],
+      "subject": "[think-full-content] 保存独立复核与界面验证证据",
+      "taskRecordIds": [
+        "dsbot-task-think-full-content-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "a2bfd168a907673f7d65273aa269e2e121b259db",
+      "parents": [
+        "a19fe7418e0d5d9e3452ff7eea2718936e215333"
+      ],
+      "subject": "[think-full-content] 说明并发变更与冒烟对照范围",
+      "taskRecordIds": [
+        "dsbot-task-think-full-content-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "96d23cbb96a2e6fdaa973778badb32abb71d4387",
+      "parents": [
+        "e66416735f57a83afd9c6886f17059db27e11ffe"
+      ],
+      "subject": "[project-question-heading] 将项目提问任务名改为普通标题",
+      "taskRecordIds": [
+        "task-project-question-heading"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "64f8e907707255d78c3e755329612beaa452182e",
+      "parents": [
+        "96d23cbb96a2e6fdaa973778badb32abb71d4387"
+      ],
+      "subject": "[project-question-heading] 定位另一任务时清除前题答复错误",
+      "taskRecordIds": [
+        "task-project-question-heading"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e11c7570c6889df7b0ff141341e33f5d2dc20d9c",
+      "parents": [
+        "64f8e907707255d78c3e755329612beaa452182e"
+      ],
+      "subject": "[project-question-heading] 登记独立复核与清理结果",
+      "taskRecordIds": [
+        "task-project-question-heading"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e0bf8d4e05b32af4dc0e34168d2c562bef5b8c4b",
+      "parents": [
+        "e11c7570c6889df7b0ff141341e33f5d2dc20d9c",
+        "a2bfd168a907673f7d65273aa269e2e121b259db"
+      ],
+      "subject": "[merge-dev-package] 合并思考全文与Codex摘要修复到dev",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "397375fb67522c956c8966d66c4f6bd051a362a5",
+      "parents": [
+        "e0bf8d4e05b32af4dc0e34168d2c562bef5b8c4b"
+      ],
+      "subject": "[merge-dev-package] 准备0.3.10.45本地交付",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "fe5b74468a2459ec69fe09a6fa93fe4fcc27f02f",
+      "parents": [
+        "397375fb67522c956c8966d66c4f6bd051a362a5"
+      ],
+      "subject": "[merge-dev-package] 登记0.3.10.45验证和双profile安装",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "6bbfbeedb5bf68fbf5384f2ca1b3036fbf5651a3",
+      "parents": [
+        "fe5b74468a2459ec69fe09a6fa93fe4fcc27f02f"
+      ],
+      "subject": "[需求版本] 查看原始需求时隐藏验收内容",
+      "taskRecordIds": [
+        "dsbot-task-requirement-version-content-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "9b4f919bee0b1b1e58eba0a9d5ebaa6d1c376aba",
+      "parents": [
+        "6bbfbeedb5bf68fbf5384f2ca1b3036fbf5651a3"
+      ],
+      "subject": "[需求版本] 修正需求与结果区域的重复标识",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
+      "parents": [
+        "9b4f919bee0b1b1e58eba0a9d5ebaa6d1c376aba"
+      ],
+      "subject": "[需求版本] 记录界面验证与需求提示核查结果",
+      "taskRecordIds": [
+        "dsbot-task-requirement-version-content-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "afdec4313b222222045bc3b24a36b6d50bb96f7c",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d"
+      ],
+      "subject": "[ae437c35] 留存日用47插件包修复基线",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "8cc3e28aa4105f8274233cd91ee1a78e3a206a8e",
+      "parents": [
+        "afdec4313b222222045bc3b24a36b6d50bb96f7c"
+      ],
+      "subject": "[ae437c35] 补齐正式派工工作目录服务注入",
+      "taskRecordIds": [
+        "ae437c35-working-directory-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "ff9b48d368650c66a442e547152c05513cb3123c",
+      "parents": [
+        "8cc3e28aa4105f8274233cd91ee1a78e3a206a8e"
+      ],
+      "subject": "chore: package minimal working-directory fix as local.48",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "453f4cf607bd9906b642173502b06ef1f3381c92",
+      "parents": [
+        "ff9b48d368650c66a442e547152c05513cb3123c"
+      ],
+      "subject": "chore: 对齐已部署版本的客户端源码与验证资料",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "f77ed59848efcc6b07bb9e38e4c27bfb8c3c4e04",
+      "parents": [
+        "453f4cf607bd9906b642173502b06ef1f3381c92"
+      ],
+      "subject": "chore: 保留测试台清单并复用本机依赖",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "08f79365f00756ba5b85409709266ea670ecba74",
+      "parents": [
+        "f77ed59848efcc6b07bb9e38e4c27bfb8c3c4e04"
+      ],
+      "subject": "[ae437c35] 修复派工恢复、阻塞进度与工作树附件链接",
+      "taskRecordIds": [
+        "dsbot-ae437c35-status-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "558c3387577f69157acf69e7cd2464cd3645ff0e",
+      "parents": [
+        "08f79365f00756ba5b85409709266ea670ecba74"
+      ],
+      "subject": "[ae437c35] 保留准备期间就绪条件变化的未发送证明",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "d1a220218c53d75e4570577b6c386e7c887beb77",
+      "parents": [
+        "558c3387577f69157acf69e7cd2464cd3645ff0e"
+      ],
+      "subject": "[ae437c35] 记录0.3.10.49验证、安装与资源清理",
+      "taskRecordIds": [
+        "dsbot-ae437c35-status-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "9a17993194d28ccbc0530a2a3487b8636ebce8a9",
+      "parents": [
+        "d1a220218c53d75e4570577b6c386e7c887beb77"
+      ],
+      "subject": "修复原卡派工确认、旧轮替换和重复开工",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "5ed6840b87487fe4652807ea0bda000b5d7eb685",
+      "parents": [
+        "9a17993194d28ccbc0530a2a3487b8636ebce8a9"
+      ],
+      "subject": "记录日用原卡的开发收件与唯一开工",
+      "taskRecordIds": [
+        "dsbot-ae437c35-status-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "98d6978f154c4a895cf167cf562613e642c737cf",
+      "parents": [
+        "5ed6840b87487fe4652807ea0bda000b5d7eb685"
+      ],
+      "subject": "修复已开工任务的同轮续行与执行工作树选择",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "caa1be5908f41844ace5461c7beaf3f09e19de2f",
+      "parents": [
+        "98d6978f154c4a895cf167cf562613e642c737cf"
+      ],
+      "subject": "验证同一开发轮次续行、提交与独立验收",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "3cc02d4fb90cd59cbe5d94fd0e8977eba603680c",
+      "parents": [
+        "caa1be5908f41844ace5461c7beaf3f09e19de2f"
+      ],
+      "subject": "登记 51 版安装核对及续行验证记录",
+      "taskRecordIds": [
+        "dsbot-ae437c35-status-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "c874cbd44d4f551f8f19fec7a229d406486da5c7",
+      "parents": [
+        "3cc02d4fb90cd59cbe5d94fd0e8977eba603680c"
+      ],
+      "subject": "按本次暂停回执恢复原开发轮并保留首次开工",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "88645754e1b5f19d75446a0ff086773686979979",
+      "parents": [
+        "c874cbd44d4f551f8f19fec7a229d406486da5c7"
+      ],
+      "subject": "记录 52 版恢复验证及 Desktop 安装核对",
+      "taskRecordIds": [
+        "dsbot-ae437c35-status-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "272598996ff58022de29855455bbfab13fb63a14",
+      "parents": [
+        "88645754e1b5f19d75446a0ff086773686979979"
+      ],
+      "subject": "[任务恢复] 支持模型失败原轮续行与三次自动恢复",
+      "taskRecordIds": [
+        "dsbot-model-failure-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "6d2ccd006615c477136ede5ba21f3d77a5872b89",
+      "parents": [
+        "272598996ff58022de29855455bbfab13fb63a14"
+      ],
+      "subject": "[任务恢复] 记录0.3.10.53验证与日用安装结果",
+      "taskRecordIds": [
+        "dsbot-model-failure-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "92fc173c7429450154485974f6a4ed49b9e4b45e",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d"
+      ],
+      "subject": "feat: 支持管理员取消任务卡并统一任务卡名称",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "277324f2da47f1eb06815fdef851ebed57f97a2f",
+      "parents": [
+        "6d2ccd006615c477136ede5ba21f3d77a5872b89"
+      ],
+      "subject": "fix(roles): 默认允许开发任务本地暂存与提交",
+      "taskRecordIds": [
+        "dsbot-model-failure-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "39a9b0c1a98f590e3ad8864ce104f688a6b32324",
+      "parents": [
+        "277324f2da47f1eb06815fdef851ebed57f97a2f"
+      ],
+      "subject": "fix(roles): 保留在途自定义开发指引的提交约定",
+      "taskRecordIds": [
+        "dsbot-model-failure-recovery-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "e11eaf4696354f7d64bceb9e48f05ea243e87369",
+      "parents": [
+        "39a9b0c1a98f590e3ad8864ce104f688a6b32324"
+      ],
+      "subject": "fix(tasks): 保留已采用答复证据并自动结单",
+      "taskRecordIds": [
+        "dsbot-completion-answer-evidence-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "360c066686b40ae4d2abb1dd5ae8da544d2284b4",
+      "parents": [
+        "e11eaf4696354f7d64bceb9e48f05ea243e87369"
+      ],
+      "subject": "docs(tasks): 记录结单修复安装与待加载状态",
+      "taskRecordIds": [
+        "dsbot-completion-answer-evidence-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "c978c275729c55aeec5ad6b37104340a7a95479a",
+      "parents": [
+        "360c066686b40ae4d2abb1dd5ae8da544d2284b4"
+      ],
+      "subject": "fix(storage): 兼容旧答复状态索引并恢复团队加载",
+      "taskRecordIds": [
+        "dsbot-lifecycle-status-upgrade-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "536e72a4289c3f8e51186d8be3d01d607e409520",
+      "parents": [
+        "c978c275729c55aeec5ad6b37104340a7a95479a"
+      ],
+      "subject": "docs(storage): 记录旧库兼容验证与修复包安装",
+      "taskRecordIds": [
+        "dsbot-lifecycle-status-upgrade-prd"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "162bb9948e42a524161cc97f29f1be0a657d1689",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
+        "536e72a4289c3f8e51186d8be3d01d607e409520"
+      ],
+      "subject": "合并任务恢复与旧库兼容修复",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "2d57e462be428c70d1c8ee43072bb181b45e13d3",
+      "parents": [
+        "162bb9948e42a524161cc97f29f1be0a657d1689",
+        "92fc173c7429450154485974f6a4ed49b9e4b45e"
+      ],
+      "subject": "合并管理员任务卡取消与名称统一功能",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "e8bdd52794a86833d14538905c85fed70400db88",
+      "parents": [
+        "2d57e462be428c70d1c8ee43072bb181b45e13d3"
+      ],
+      "subject": "补全合并候选的任务逻辑与文档正文",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "b4307a0c1a4fb7f31ce833e8ce3d56d102a3a090",
+      "parents": [
+        "e8bdd52794a86833d14538905c85fed70400db88"
+      ],
+      "subject": "兼容任务专用管理会话的取消权限",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "d753f20d83d07a190a59aff6d8553f2a88e3f7a6",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d"
+      ],
+      "subject": "保存任务流程、会话隔离与本地交付的现有工作",
+      "taskRecordIds": [
+        "dsbot-ae437c35-status-recovery-prd",
+        "dsbot-completion-answer-evidence-prd",
+        "dsbot-lifecycle-status-upgrade-prd",
+        "dsbot-model-failure-recovery-prd",
+        "dsbot-task-flow-reliability-implementation",
+        "dsbot-task-mention-message-preview",
+        "dsbot-task-scoped-bot-sessions-20261202",
+        "dsbot-task-whole-flow-docs"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "05288772411856804fd6eb7b309433598d4b3291",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d"
+      ],
+      "subject": "保存十二月三日上游核查记录",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "3c629d9cef95825a012456049671b57755aae603",
+      "parents": [
+        "d753f20d83d07a190a59aff6d8553f2a88e3f7a6"
+      ],
+      "subject": "保存文档导航、ThinkRail 元数据与规范整理",
+      "taskRecordIds": [
+        "dsbot-source-scripts-upstream-sync-tasks-11-24-sync-upstream-1124-prd",
+        "dsbot-source-scripts-upstream-sync-tasks-11-25-sync-upstream-1125-prd",
+        "dsbot-source-scripts-upstream-sync-tasks-11-25-upstream-local-decisions-prd",
+        "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd",
+        "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2130-complete-prd",
+        "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd",
+        "dsbot-source-trellis-tasks-00-bootstrap-guidelines-prd",
+        "dsbot-source-trellis-tasks-11-20-group-member-context-prd",
+        "dsbot-source-trellis-tasks-11-20-group-members-collapse-prd",
+        "dsbot-source-trellis-tasks-11-21-task-detail-resize-prd",
+        "dsbot-source-trellis-tasks-11-21-task-result-presentation-prd",
+        "dsbot-source-trellis-tasks-11-21-task-start-time-format-prd",
+        "dsbot-source-trellis-tasks-11-23-wecom-dm-room-prd",
+        "dsbot-source-trellis-tasks-11-24-bot-only-handoffs-prd",
+        "dsbot-source-trellis-tasks-11-24-handoff-plain-language-prd",
+        "dsbot-source-trellis-tasks-11-24-task-blocked-artifacts-prd",
+        "dsbot-source-trellis-tasks-11-24-task-handoffs-prd",
+        "dsbot-source-trellis-tasks-11-24-task-interaction-flow-prd",
+        "dsbot-source-trellis-tasks-11-26-codex-local-access-prd",
+        "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-prd",
+        "dsbot-source-trellis-tasks-11-26-task-assistant-handoff-prd",
+        "dsbot-source-trellis-tasks-11-26-task-plan-questions-prd",
+        "dsbot-source-trellis-tasks-11-26-task-requirement-status-prd",
+        "dsbot-source-trellis-tasks-11-27-agent-spec-governance-prd",
+        "dsbot-source-trellis-tasks-11-27-execution-handoff-prd",
+        "dsbot-source-trellis-tasks-11-27-group-member-directory-constraint-prd",
+        "dsbot-source-trellis-tasks-11-27-task-reply-composer-prd",
+        "dsbot-source-trellis-tasks-11-30-bot-handoff-profiles-prd",
+        "dsbot-source-trellis-tasks-11-30-group-history-first-paint-prd",
+        "dsbot-source-trellis-tasks-11-30-group-task-archive-removal-prd",
+        "dsbot-source-trellis-tasks-11-30-resume-blocked-tasks-prd",
+        "dsbot-source-trellis-tasks-11-30-role-definitions-settings-prd",
+        "dsbot-source-trellis-tasks-11-30-task-lifecycle-role-plugins-prd",
+        "dsbot-source-trellis-tasks-archive-2026-11-11-20-ds-bot-operator-doc-prd",
+        "dsbot-source-trellis-tasks-archive-2026-11-11-20-engineering-team-onboarding-prd",
+        "dsbot-task-bot-capability-description-20261201",
+        "dsbot-task-merge-dev-package-20261201",
+        "dsbot-task-project-documentation-audit",
+        "dsbot-task-requirement-version-content-20261201",
+        "dsbot-task-think-full-content-20261201",
+        "dsbot-task-thinkrail-document-hierarchy",
+        "task-project-question-heading",
+        "task-role-definitions-ui-1201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "8bbc48bc3037bb586ef3a70bcb1bf983a6070c68",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d"
+      ],
+      "subject": "保存上游历史采用情况复核",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "3802389c128fa2cd6dc1f907f35efbd667f2c2c5",
+      "parents": [
+        "7e38a850d0329bad4c3dcdcce4887afde3d6a83d"
+      ],
+      "subject": "保存上游管理页排序、详情与对照功能",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "c9fd8f20f52bc8901beb9cd4a5d02e1fe70bd4c4",
+      "parents": [
+        "b4307a0c1a4fb7f31ce833e8ce3d56d102a3a090",
+        "3c629d9cef95825a012456049671b57755aae603"
+      ],
+      "subject": "合并现有开发工作与文档整理",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "64894e61c79836aae67620a5359306cd5d8a7bd6",
+      "parents": [
+        "c9fd8f20f52bc8901beb9cd4a5d02e1fe70bd4c4",
+        "05288772411856804fd6eb7b309433598d4b3291"
+      ],
+      "subject": "合并上游增量核查记录",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "ba88d9356efa83428a987520d5be8e5e2cf7ae8e",
+      "parents": [
+        "64894e61c79836aae67620a5359306cd5d8a7bd6",
+        "8bbc48bc3037bb586ef3a70bcb1bf983a6070c68"
+      ],
+      "subject": "合并上游历史复核记录",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "59891770298c1dd45639d14abee515a6f59c402d",
+      "parents": [
+        "ba88d9356efa83428a987520d5be8e5e2cf7ae8e",
+        "3802389c128fa2cd6dc1f907f35efbd667f2c2c5"
+      ],
+      "subject": "合并上游管理页排序与详情功能",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "f3a679a3486349f0a0b34acfd195847e52943d75",
+      "parents": [
+        "59891770298c1dd45639d14abee515a6f59c402d"
+      ],
+      "subject": "同步构建产物并完善任务卡功能文档归属",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "8804097afe072477db89cbe42b42692982d005f0",
+      "parents": [
+        "f3a679a3486349f0a0b34acfd195847e52943d75"
+      ],
+      "subject": "移除合并带回的重复结果身份函数",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "2826488081670cf7c49ede6d6f02f4cda003dfe8",
+      "parents": [
+        "8804097afe072477db89cbe42b42692982d005f0"
+      ],
+      "subject": "保留任务流程与专用会话的历史交付记录",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "ceb516d7815d7cdb13e4bf77e54b4903c9759f02",
+      "parents": [
+        "2826488081670cf7c49ede6d6f02f4cda003dfe8"
+      ],
+      "subject": "准备集成交付版本0.3.10.56",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "ec5418d96f1075dc774471c38bd6882878d37b60",
+      "parents": [
+        "3c629d9cef95825a012456049671b57755aae603",
+        "ceb516d7815d7cdb13e4bf77e54b4903c9759f02"
+      ],
+      "subject": "集成全部功能分支与现有工作并准备0.3.10.56",
+      "taskRecordIds": [],
+      "prs": []
+    },
+    {
+      "sha": "0807a551a8a28846cff28bd1114f702780af0113",
+      "parents": [
+        "ec5418d96f1075dc774471c38bd6882878d37b60"
+      ],
+      "subject": "记录0.3.10.56集成验证、分支清理与安装结果",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "502295c7d5e9f119530936fefbd36e6d7e0e316e",
+      "parents": [
+        "0807a551a8a28846cff28bd1114f702780af0113"
+      ],
+      "subject": "保存dev主目录的最终构建产物",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "965db1f967f40cfb83487f2dac518d2006df9901",
+      "parents": [
+        "502295c7d5e9f119530936fefbd36e6d7e0e316e"
+      ],
+      "subject": "补齐原有上游快照的保留清单",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "6d7ce308737f5e505f278c197d2e99884e51abff",
+      "parents": [
+        "965db1f967f40cfb83487f2dac518d2006df9901"
+      ],
+      "subject": "[group-intake-reliability] 修复群受理空转并隔离管理员任务会话",
+      "taskRecordIds": [
+        "dsbot-group-intake-reliability-20261203"
+      ],
+      "prs": []
+    },
+    {
+      "sha": "7ec02bc72087cf0d3aeaddc00466942646b71a89",
+      "parents": [
+        "6d7ce308737f5e505f278c197d2e99884e51abff"
+      ],
+      "subject": "[merge-dev-package] 修复发布回归并准备0.3.10.58",
+      "taskRecordIds": [
+        "dsbot-task-merge-dev-package-20261201"
+      ],
+      "prs": []
+    }
+  ],
+  "validatedBusinessCandidate": "7ec02bc72087cf0d3aeaddc00466942646b71a89",
+  "closingEvidenceCommit": "The commit that adds this registry and file table; its SHA is the final PR head, recorded by GitHub.",
+  "closingEvidencePaths": [
+    ".trellis/tasks/12-01-merge-dev-package/delivery-58.md",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/browser-check.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/browser-check.mjs",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/document-validation.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/files.tsv",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/host-smoke.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/host-smoke.mjs",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/installed.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/intake-dark.png",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/intake-light.png",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/intake-narrow.png",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/lint.log",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/pack.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/path-redaction.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/resource-cleanup.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/scan-summary.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/scan-tests.log",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/sources.json",
+    ".trellis/tasks/12-01-merge-dev-package/evidence/release-58/test-all.log"
+  ],
+  "fileCount": 1514
+}

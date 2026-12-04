@@ -1,4 +1,5 @@
 import { createElement as h, Fragment, useEffect, useRef, useState } from 'react'
+import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
 import { PlusIcon } from './icons.js'
 import { base64Of } from './speech.js'
 import { t } from './i18n.js'
@@ -213,13 +214,19 @@ export function BotCapabilitiesCard({ bot, roster, actions, run, Card, SwitchRow
   const codex = (bot.model ?? bot.appliedModel ?? '').split('/')[0] === 'local-codex-cli'
   if (items.length === 0) return null
   return h(Card, { title: t('Capabilities') },
-    items.map(item => h(SwitchRow, {
-      key: item.name,
-      label: item.name,
-      hint: attached.has(item.name)
+    items.map(item => {
+      const status = attached.has(item.name)
         ? codex && item.kind === 'skill' ? t('Applies from the next message.') : statusText(statuses[item.name])
-        : undefined,
-      on: attached.has(item.name),
-      onChange: enabled => void run(actions.setBotCapability(bot.id, item.name, enabled)),
-    })))
+        : undefined
+      return h(SwitchRow, {
+        key: item.name,
+        label: item.name,
+        hint: item.description || status ? h(Fragment, null,
+          item.description ? h(Tooltip, { label: item.description, side: 'top' },
+            h('span', { className: 'bt-capability-description', tabIndex: 0 }, item.description)) : null,
+          status ? h('span', { className: 'bt-capability-status' }, status) : null) : undefined,
+        on: attached.has(item.name),
+        onChange: enabled => void run(actions.setBotCapability(bot.id, item.name, enabled)),
+      })
+    }))
 }

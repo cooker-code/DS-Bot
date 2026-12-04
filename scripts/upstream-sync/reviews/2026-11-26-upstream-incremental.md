@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-reviews-2026-11-26-upstream-incremental"
+type: "verification-report"
+title: "上游增量盘点与时间口径验证"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游增量盘点与时间口径验证
 
 本批分支`chore/upstream-incremental-1126`，基线`86410466`，工作树位于项目主目录`.worktree/chore%2Fupstream-incremental-1126/`。主dev仅作只读基线，未移植、合并、打包或部署上游应用代码；本批发布对象是台账与管理页。

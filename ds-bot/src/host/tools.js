@@ -17,6 +17,8 @@ import { unquote } from './text.js'
 import { isOpenPart, ownChatSessions } from './threads.js'
 import { mentionSpans } from '../shared/mentions.js'
 import { plainToolSchema } from './tool-schema.js'
+import { viewCardText } from './parts.js'
+import { imViewChoices } from './im/view-choices.js'
 import { checkShownView, showViewDescription, showViewParameters } from 'deep-view/core'
 
 export const output = { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: String(value) }] }
@@ -68,7 +70,7 @@ export function install(rt) {
   // of the thread (a Bot can work in a background part while the user reads another).
   const callerPart = (exec) => {
     const sessionId = exec.agent?.id
-    return sessionId === undefined || rt.groupOwners.has(sessionId) ? {} : { fromPart: sessionId }
+    return sessionId === undefined || (rt.groupOwners.has(sessionId) && !rt.taskSessionOf?.(sessionId)) ? {} : { fromPart: sessionId }
   }
 
   const sectionNameOf = id => (state.sections ?? []).find(sec => sec.id === id)?.name
@@ -204,7 +206,7 @@ export function install(rt) {
 
   const callInGroup = async (exec, room, sender, target, message) => {
     const call = `@${target.name}`
-    await rt.roomStepText(exec.agent.id, rt.live.get(exec.agent.id)?.info, message.startsWith(call) ? message : `${call} ${message}`, false)
+    await rt.roomStepText(exec.agent.id, rt.live.get(exec.agent.id)?.info, message.startsWith(call) ? message : `${call} ${message}`, false, { explicitDelegation: true })
     return `Called ${target.name} in "${room.name}" with your message, as writing "${call}" there does: it works on it in the group, and you answer its result there. Nothing went to its own chat.`
   }
 
@@ -256,10 +258,11 @@ export function install(rt) {
 
   rt.teamTools.push(defineTool({
     name: 'message_bot',
-    description: 'Send a message to another Bot on the team. If that Bot is working, it reads your message at its next step and can change course, then answers once that work is done; if it is idle, it starts on it right away. Its reply arrives later as a new message to you; with reply_to "user" it answers the user in its own chat instead. Do not message a Bot that is waiting for the result of the work you are doing (the Bot that asked you for it, or one above that): your answer reaches it by itself once you end your turn and everything you handed on is back. In a group chat it reaches only members of that group, as writing "@Name" there does. With request_id you name the request yourself: a repeat of that name with the same message is not sent again, but gives the receipt of the first call back.',
+    description: 'Send a message to another Bot on the team. If that Bot is working, it reads your message at its next step and can change course, then answers once that work is done; if it is idle, it starts on it right away. Its reply arrives later as a new message to you; with reply_to "user" it answers the user in its own chat instead. Do not message a Bot that is waiting for the result of the work you are doing (the Bot that asked you for it, or one above that): your answer reaches it by itself once you end your turn and everything you handed on is back. In a group chat it reaches only members of that group. Ordinary Bot text containing @Name is display only; use this explicit API for a delegation. New lifecycle tasks are delivered automatically after project_task dispatch and must not be sent again. With request_id you name the request yourself: a repeat of that name with the same message is not sent again, but gives the receipt of the first call back.',
     parameters: {
       to: { type: 'string', required: true, description: 'Exact Bot name from list_bots' },
       taskId: { type: 'string', description: 'Persistent card UUID for project work. Inherited inside a card execution.' },
+      supplement_round: { type: 'integer', description: 'Active lifecycle round to supplement without creating another work or result obligation. Required if several rounds belong to this recipient.' },
       card_round: { type: 'integer', description: 'After project_task read, the group admin sends the saved DS Bot assignment and attachments from its session in the project group. Send its round, taskId, reply_to=user, and request_id to the assigned owner. Put only extra instructions in message.' },
       message: { type: 'string', required: true, description: 'Self-contained message; the other Bot cannot see this conversation' },
       reply_to: {
@@ -284,11 +287,11 @@ export function install(rt) {
       if (sender === undefined) return 'Only Bots on the team can use message_bot.'
       const target = rt.findBot(args.to)
       if (target === undefined) return `No Bot named ${args.to}. Team: ${Object.values(state.bots).map(bot => bot.name).join(', ')}`
-      if (target.id === sender.id) return 'You cannot message yourself.'
+      if (target.id === sender.id && !(exec.protocolDispatch && exec.projectContext?.taskId && args.card_round !== undefined)) return 'You cannot message yourself.'
       if (String(args.message ?? '').trim() === '') return 'Write a message to send.'
       const name = typeof args.request_id === 'string' ? args.request_id.trim() : ''
       if (name.length > NAME_MAX) return `The request_id is ${name.length} characters long; a request name is at most ${NAME_MAX}.`
-      const source = rt.live.get(exec.agent?.id)?.info
+      const source = exec.projectContext ?? rt.live.get(exec.agent?.id)?.info
       const room = rt.roomOf(rt.groupOwners.get(exec.agent?.id)?.roomId ?? source?.roomId)
       const cardDispatch = args.card_round !== undefined
       const cardId = args.taskId ?? source?.taskId
@@ -304,7 +307,7 @@ export function install(rt) {
       if (key?.startsWith('intake-')) refuse('Identify the persistent card before assigning work.')
       const message = absoluteLinks(String(args.message), rt.sessionFolder?.(exec.agent?.session ?? exec.agent))
       if (cardDispatch && (!key || args.reply_to !== 'user' || !name || !Number.isSafeInteger(args.card_round) || args.card_round < 1)) refuse('Send a project card handoff with taskId, current card_round, reply_to=user and request_id.')
-      const handoff = cardDispatch ? developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom?.projectCards?.[key], target.id, args.card_round) : undefined
+      const handoff = cardDispatch ? developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom?.projectCards?.[key], target.id, args.card_round, exec.projectContext) : undefined
       let text = tagged(key, message)
       // The request the caller named: it is admitted once, and a repeat of it is not sent again.
       const request = name === '' ? undefined : rt.requestIdentity({
@@ -341,16 +344,46 @@ export function install(rt) {
         if (seen !== undefined) return receiptWithHandoff(seen)
       }
       if (handoff) {
-        const ack = 'Check the assignment and, for code changes, the actual worktree. Confirm with project_task start using this taskId and round ' + args.card_round + '. Report mismatches to the manager. For a planned node, save completed and remaining checks with project_task checkpoint, and use block to report evidence and the condition needed to continue. When finished, call project_task submit with the result and checks, then notify the manager with this taskId.'
-        const instruction = assistantId(projectRoom) ? ack.replace('then notify the manager with this taskId.', 'the host notifies the task assistant automatically.') : ack
+        const instruction = 'Check the assignment and, for code changes, the actual worktree. Confirm with project_task start using this taskId and round ' + args.card_round + '. Report mismatches to the manager. ' + (handoff.round.validation ? 'For this independent validation, checkpoint with checking or passedCheck and evidence; record checksComplete and actual cleanupEvidence. ' : 'For ordinary progress, checkpoint with completed and remaining. ') + 'Use block to report observed evidence and the recovery condition. When finished, call project_task submit with the result and checks, then finish your turn. The host notifies the manager automatically; do not send a second result with message_bot.'
         text = tagged(key, [message, handoff.text, instruction].join('\n\n'))
+      }
+      const projectCard = projectRoom?.projectCards?.[key]
+      if (!handoff && projectCard?.lifecycle && args.when !== 'queue' && args.reply_to !== 'user' &&
+          (runsProject(rt, projectRoom, sender.id, projectCard) || rt.isAdminOf(projectRoom, sender.id))) {
+        const active = (rt.protocolWorksView?.() ?? []).filter(work => work.taskId === key && work.to === target.id && !work.parent &&
+          projectCard.rounds.some((round, index) => round.dispatchId === work.dispatchId && !round.result && !round.planNode?.block && !round.planNode?.supersededBy &&
+            (args.supplement_round === undefined || args.supplement_round === index + 1)))
+        if (active.length > 1) refuse('Several formal rounds are active for this recipient. Supply supplement_round from the original card.')
+        if (args.supplement_round !== undefined && !active.length) refuse('Choose the active formal supplement_round on this card.')
+        if (active.length === 1) {
+          const original = active[0], deliveryId = name || exec.callId
+          if (!deliveryId) refuse('Supply a stable request_id for this execution supplement and reuse it on retry.')
+          const sendSupplement = async () => {
+            const long = await rt.attachLong(text, 'Execution supplement.txt')
+            if (!long) refuse('The execution supplement could not be attached; nothing was sent.')
+            await rt.deliver({ roomId: projectRoom.id, taskId: key, fromId: sender.id, toId: target.id,
+              sessionId: original.toSession, work: original.id, workProtocol: true, parentExchangeId: original.dispatchId,
+              exchangeId: 'supplement:' + key + ':' + deliveryId, protocolDeliveryId: 'supplement:' + key + ':' + deliveryId,
+              role: 'request', handoffType: 'Execution supplement', text: long.text, files: long.files, steer: true,
+              validateDestination: () => {
+                const currentRoom = rt.roomOf(projectRoom.id), currentCard = currentRoom?.projectCards?.[key]
+                const currentWork = rt.protocolWorksView?.().find(work => work.id === original.id && work.taskId === key && work.to === target.id && work.roomId === currentRoom?.id)
+                return Boolean(currentCard && currentRoom.members.includes(sender.id) && currentRoom.members.includes(target.id) &&
+                  (runsProject(rt, currentRoom, sender.id, currentCard) || rt.isAdminOf(currentRoom, sender.id)) &&
+                  currentWork?.toSession === original.toSession && currentCard.rounds.some(round => round.dispatchId === original.dispatchId && round.ownerId === target.id &&
+                    !round.result && !round.planNode?.block && !round.planNode?.supersededBy))
+              } })
+            return 'Supplement delivered to the original formal execution. Continue its existing work; no second work or result return was created.'
+          }
+          return request ? answer(await rt.admitRequest(request, sendSupplement)) : sendSupplement()
+        }
       }
       const coordinator = projectRoom && !handoff && (rt.isAdminOf(projectRoom, target.id) || target.id === assistantId(projectRoom))
       if (room !== undefined && !handoff && !coordinator) {
         const refusal = groupRefusal(room, sender, target)
         if (refusal !== undefined) refuse(refusal)
         if (key && scopeOf(source) !== key) {
-          const send = async () => { await rt.postToRoom(room, sender, tagged(key, `@${target.name} ${args.message}`), scopeFields(key)); return `Queued card ${key} for ${target.name}.` }
+          const send = async () => { await rt.postToRoom(room, sender, tagged(key, `@${target.name} ${args.message}`), { ...scopeFields(key), explicitDelegation: true }); return `Queued card ${key} for ${target.name}.` }
           return request === undefined ? await send() : answer(await rt.admitRequest(request, send))
         }
         const send = () => callInGroup(exec, room, sender, target, text.trim())
@@ -373,7 +406,14 @@ export function install(rt) {
         const fromPart = callerPart(exec).fromPart
         const projectRecipient = Boolean(handoff || coordinator)
         let chat = projectRecipient ? await rt.memberSession(projectRoom, target.id) : rt.chatOf(target.id)
-        if (exec.protocolDispatch && args.when !== 'queue') chat = await rt.protocolExecutionSession(target, chat, projectRoom)
+        if (handoff?.round.sessionRouting === 'task_binding' && rt.taskSessionForWork) {
+          const binding = await rt.taskSessionForWork({ roomId: projectRoom.id, taskId: key, botId: target.id,
+            purpose: 'execution', workId: handoff.round.dispatchId })
+          chat = binding.sessionId
+        } else if (coordinator && key && target.id === assistantId(projectRoom) && rt.taskCoordinationSession) {
+          chat = await rt.taskCoordinationSession(projectRoom, projectRoom.projectCards[key], target.id) ?? chat
+        } else if (exec.protocolDispatch && args.when !== 'queue') chat = await rt.protocolExecutionSession(target, chat, projectRoom,
+          { separate: target.id === projectRoom?.admin || target.id === assistantId(projectRoom) })
         const agent = await rt.resolveAgent(chat)
         const status = rt.statusOf(target.id)
         // A request it has not read yet, sent for the same work, takes this one in, so
@@ -396,9 +436,24 @@ export function install(rt) {
         const exchangeId = handoff?.round.dispatchId ?? (joins ? earlier.message.source.exchangeId : randomUUID())
         if (joins) rt.forgetDelivery?.(exchangeId)
         else if (!toUser) rt.openWork(exchangeId, { ...scopeFields(key), from: sender.id, to: target.id, parent: work, ...(room ? { fromRoom: room.id } : {}), ...(fromPart ? { fromPart } : {}) })
-        if (exec.protocolDispatch && handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
+        // New lifecycle cards prepare the exact execution Session before the
+        // handoff is visible, but do not record start until its own pre-step.
+        // A busy recipient gets an independent part above, so this never moves
+        // another card's active execution folder.
+        if (handoff) {
+          let prepared
+          try {
+            if (projectRoom.projectCards[key]?.lifecycle?.schemaVersion === 1)
+              prepared = await rt.prepareLifecycleExecution?.({ roomId: projectRoom.id, taskId: key, round: args.card_round, sessionId: chat, signal: exec.signal, start: false })
+            developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round, exec.projectContext)
+          } catch (error) {
+            if (request) request.unsent = true
+            if (prepared?.attemptId) await rt.markLifecycleDispatchUnsent?.({ roomId: projectRoom.id, taskId: key, ...prepared })
+            throw error
+          }
+        }
+        if (handoff) await rt.registerProtocolDispatch(exchangeId, { from: sender.id, to: target.id, callerSession: exec.agent.id, toSession: chat, taskId: key, dispatchId: exchangeId, fromRoom: projectRoom.id, goal: text, audience: 'user' })
         try {
-          if (handoff) developmentHandoff(rt, exec.agent?.id, projectRoom, projectRoom.projectCards[key], target.id, args.card_round)
           await rt.deliver({ ...scopeFields(key), ...(projectRoom ? { roomId: projectRoom.id } : {}), ...(projectRecipient ? { sessionId: chat } : {}), ...(handoff ? { cardRound: args.card_round, dispatchInput: text, handoffText: message, requirementVersion: handoff.requirementVersion } : {}), ...(source?.exchangeId && !joins && { parentExchangeId: source.exchangeId }), ...callerRoom(exec), fromId: sender.id, toId: target.id, ...(fromPart ? { fromPart } : {}), text: long.text, images: handoff?.images ?? (joins ? before.images : []), files: [...long.files, ...(handoff?.files ?? []), ...(joins ? before.files : [])], length: long.length, role: 'request', steer, exchangeId, ...(joins ? { merged: true } : {}), ...(toUser ? { audience: 'user' } : {}) })
         } catch (error) {
           // The delivery stays noted for the next start while its Bot exists
@@ -438,9 +493,8 @@ export function install(rt) {
           name: String(args.card_round), payload: { owner: target.id, message } })
         return receiptWithHandoff(await rt.admitRequest(request, async () => {
           const outcome = await rt.admitRequest(dispatch, async () => {
-            const receipt = await send()
-            if (request.unsent) dispatch.unsent = true
-            return receipt
+            try { return await send() }
+            finally { if (request.unsent) dispatch.unsent = true }
           })
           return answer(outcome)
         }))
@@ -855,12 +909,12 @@ export function install(rt) {
 
   rt.teamTools.push(defineTool({
     name: 'post_to_group',
-    description: 'Post a message into a group chat as yourself. A Main Bot may post into any group, any other Bot into a group it is in. A Main Bot\'s or the group admin\'s post starts a round: members reply in the group, where the user reads them. In admin-led groups, a task-scoped admin post calls only explicitly mentioned members. Another member\'s post calls only the members it names with "@Name"; without one it is only written into the group.',
+    description: 'Post a display message into a group chat as yourself. A Main Bot may post into any group, any other Bot into a group it is in. Bot text, including "@Name", is display-only and never assigns work. To invite or assign a member, use message_bot or delegate_work explicitly.',
     parameters: {
       group: GROUP_REF,
       taskId: { type: 'string', description: 'Persistent card UUID for project work. Inherited inside a card execution.' },
-      message: { type: 'string', required: true, description: 'What to say; write "@Name" to choose who answers, and a name without "@" to only mention a member' },
-      report_back: { type: 'boolean', description: 'Also send the members\' replies back to you as a new message when the round ends' },
+      message: { type: 'string', required: true, description: 'What to show in the group; @Name is only a visible mention' },
+      report_back: { type: 'boolean', description: 'Explicitly invite named members to discuss the post and send their replies back when the round ends; this is discussion, not a formal task assignment' },
     },
     output,
     async execute(args, exec) {
@@ -889,44 +943,31 @@ export function install(rt) {
       }
       const mentions = { ids: named, all: spans.some(span => span.all === true) }
       const reportBack = args.report_back === true
-      const adminTaskPost = key && room.mode === 'admin' && rt.isAdminOf(room, self)
-      if ((member || (adminTaskPost && !mentions.all)) && reportBack && named.length === 0) {
-        return 'Nobody would answer: your post only calls the members you name. Write "@Name" for each member who should answer, or post without report_back.'
-      }
+      if (reportBack && named.length === 0) return 'Nobody would answer: report_back needs one or more explicitly named members. Use message_bot or delegate_work for a formal assignment.'
       const long = await rt.attachLong(text, `Post from ${sender.name}.txt`)
       if (long === undefined) return tooLong(text)
-      // Replies the poster waits for, while it works on what a Bot asked it for, are
-      // work handed on for that request (handoffs.js).
+      // An explicit report-back is a discussion invitation, not a task dispatch.
       const work = reportBack ? worksOf(exec).find(id => rt.ownsWork(self, id)) : undefined
       const sub = work === undefined ? undefined : randomUUID()
       if (sub !== undefined) rt.openWork(sub, { from: self, room: room.id, parent: work })
       const missingFiles = folder === undefined ? [] : missingFileRefs(text, folder)
       const claims = missingFiles.length > 0 ? { missingFiles } : undefined
       try {
-        // A post that wants the replies names the conversation it was written
-        // from, so the report comes back there instead of the own chat.
-        await rt.postToRoom(room, sender, long.text, { ...scopeFields(key), mentions, ...(claims ? { claims } : {}), ...(reportBack ? { reportBack: true, ...callerRoom(exec) } : {}), ...(member ? { member: true } : {}), ...(sub ? { sub } : {}), ...(long.length ? { length: long.length } : {}) }, long.files)
+        await rt.postToRoom(room, sender, long.text, { ...scopeFields(key), mentions, ...(claims ? { claims } : {}), ...(reportBack ? { reportBack: true, explicitDiscussion: true, ...callerRoom(exec), ...callerPart(exec) } : {}), ...(member ? { member: true } : {}), ...(sub ? { sub } : {}), ...(long.length ? { length: long.length } : {}) }, long.files)
       } catch (failure) {
         if (sub !== undefined) rt.dropWork(sub)
         return `Could not post in "${room.name}": ${failure.message}`
       }
-      if (member && named.length === 0) return `Posted in "${room.name}", where the user and its members read it. Nobody answers it: your post only calls the members you name with @Name.`
-      if (named.length > 0) {
-        const turn = turnOf(exec)
-        const earlier = calledInPosts.get(exec.agent?.id)
-        const calls = new Map(earlier !== undefined && earlier.turn === turn ? earlier.calls : [])
-        for (const id of named) calls.set(id, room.name)
-        calledInPosts.set(exec.agent?.id, { turn, calls })
-      }
       const asker = sub === undefined ? undefined : rt.botOf(state.works[work]?.from)?.name
       const waits = asker ? ` End your turn when you have handed on everything: the replies bring you back to this work, and your answer goes to ${asker} once all of it is back.` : ''
-      return `Posted in "${room.name}". Members reply there, where the user reads them${reportBack ? '; their replies also come back to you as a new message when the round ends' : ', and nothing comes back to you'}.${waits}`
+      return reportBack ? `Posted in "${room.name}" as an explicit discussion invitation; replies also come back to you when the round ends.${waits}` :
+        `Posted in "${room.name}" as display text. @mentions are visible but do not call members.`
     },
   }))
 
   rt.teamTools.push(defineTool({
     name: 'ask_user',
-    description: 'Show the user a short multiple-choice question card in the chat (the user can also type their own answer). Calling it ends your turn; the chosen answer arrives later as the user\'s next message.',
+    description: 'In an original task management session, save a question on that card with free-text answers; options may be empty. Outside tasks, show a short multiple-choice question card (in your own chat, the user can also type their own answer). Group cards accept listed choices only; do not set allowCustom in a group. Calling it ends your turn; the chosen answer arrives later as the user\'s next message.',
     parameters: {
       question: { type: 'string', required: true, description: 'One short question' },
       options: {
@@ -944,16 +985,30 @@ export function install(rt) {
       },
       detail: { type: 'string', description: 'Optional one-line context shown under the question' },
       multiSelect: { type: 'boolean', description: 'Allow choosing several options' },
+      questionRequestId: { type: 'string', description: 'For an original task question: stable request identity, reused on retry; defaults to the native call ID when available.' },
       allowCustom: { type: 'boolean', description: 'Also offer a field for an answer in the user\'s own words' },
     },
     output,
     async execute(args, exec) {
       await rt.load()
       const id = exec.agent?.id
-      if (rt.groupOwners.has(id) && rt.live?.get(id)?.info?.taskId)
-        return 'Use project_task on the same card. Report technical blockers with block and coordinate recovery with the assistant or admin. Use project_task clarify for missing requirements.'
-      if (rt.groupOwners.has(id)) return 'Question cards only work in your own chat. In a group, ask in your message instead.'
-      if (!rt.chatOwners.has(id)) return `Only Bots on the team can use ask_user. Use ${BLOCKING_QUESTION_TOOL} if it is available in this session, or ask the user in your reply.`
+      const source = exec.projectContext ?? rt.live?.get(id)?.info
+      const room = rt.roomOf(source?.roomId ?? rt.groupOwners.get(id)?.roomId)
+      const card = room?.projectCards?.[source?.taskId]
+      if (card) {
+        const actor = rt.selfOf(id)
+        if (!(runsProject(rt, room, actor, card) && rt.taskManagerSession(id, room, card.id, actor)) && !(rt.isAdminOf(room, actor) && room.sessions?.[actor] === id))
+          return 'Report execution blockers to the task coordinator; ask it to use project_task clarify on this card. Only the legal coordinator or group admin saves user questions.'
+        const result = await rt.teamTools.find(tool => tool.name === 'project_task').execute({ action: 'clarify', taskId: card.id,
+          questionOperation: 'append', ...((args.questionRequestId ?? exec.callId) ? { questionRequestId: args.questionRequestId ?? exec.callId } : {}),
+          questions: [{ question: args.question, ...(args.detail ? { detail: args.detail } : {}), options: args.options ?? [] }] }, { ...exec, projectContext: source })
+        exec.concludeTurn?.()
+        return result
+      }
+      const owner = rt.groupOwners.get(id)
+      if (owner !== undefined && !rt.roomHasImOrigin?.(owner.roomId)) return 'Question cards only work in your own chat. In a group, ask in your message instead.'
+      if (owner !== undefined && args.allowCustom === true) return 'Group question cards accept listed choices only. Call ask_user with allowCustom: false, or ask for free text in your message instead.'
+      if (owner === undefined && !rt.chatOwners.has(id)) return `Only Bots on the team can use ask_user. Use ${BLOCKING_QUESTION_TOOL} if it is available in this session, or ask the user in your reply.`
       const options = (Array.isArray(args.options) ? args.options : [])
         .map(option => (typeof option === 'string' ? { label: option } : option ?? {}))
         .map(option => ({
@@ -971,9 +1026,9 @@ export function install(rt) {
         options,
         multiSelect: args.multiSelect === true,
         ...(args.allowCustom === true ? { allowCustom: true } : {}),
+        ...(owner === undefined ? {} : { imOrigin: rt.captureImOrigin?.(rt.roomOf(owner.roomId)?.sessionId ?? owner.roomId) }),
         askedAt: Date.now(),
       }
-      const source = rt.live?.get(id)?.info
       const target = projectQuestion(rt, id, source)
       if (hasBlockedExecution(target?.card)) return 'This card has a blocked execution. Use project_task clarify in the group session to coordinate it with the assistant or admin.'
       if (target && question.question) {
@@ -985,6 +1040,9 @@ export function install(rt) {
         }
       }
       state.questions[id] = question
+      if (owner !== undefined) {
+        rt.logRoom(rt.roomOf(owner.roomId), { who: rt.botOf(owner.botId).name, botId: owner.botId, questionId: state.questions[id].id, text: `Asked: ${state.questions[id].question}\n${options.map((option, index) => `${index + 1}. ${option.label}`).join('\n')}` })
+      }
       await rt.save()
       exec.concludeTurn?.()
       return 'The card is on screen; the user\'s answer arrives as their next message.'
@@ -1001,25 +1059,38 @@ export function install(rt) {
     async execute(args, exec) {
       await rt.load()
       const id = exec.agent?.id
-      if (rt.groupOwners.has(id)) return 'View cards only work in your own chat. In a group, ask in your message instead.'
-      if (!rt.chatOwners.has(id)) return `Only Bots on the team can use show_view. Use ${BLOCKING_QUESTION_TOOL} if it is available in this session, or ask the user in your reply.`
+      const owner = rt.groupOwners.get(id)
+      if (owner !== undefined && !rt.roomHasImOrigin?.(owner.roomId)) return 'View cards only work in your own chat. In a group, ask in your message instead.'
+      if (owner === undefined && !rt.chatOwners.has(id)) return `Only Bots on the team can use show_view. Use ${BLOCKING_QUESTION_TOOL} if it is available in this session, or ask the user in your reply.`
       const checked = checkShownView(args.title, args.view)
       if (checked.error !== undefined) return checked.error
       const title = checked.title
       const view = checked.view
+      if (owner !== undefined && args.report_issue !== undefined) return 'Issue reports only work in your own chat.'
       const issueDraft = args.report_issue === undefined ? undefined : rt.claimIssueDraft?.(id, args.report_issue, checked)
       if (args.report_issue !== undefined && issueDraft === undefined) return 'This draft changed or expired. Call prepare_ds_bot_issue again.'
+      if (owner !== undefined && checked.interactive && imViewChoices(view).length === 0) return 'Views with typed inputs or multiple selections cannot be answered in an IM group. Use ask_user for a choice, or ask in your message instead.'
       if (!checked.interactive && args.await_reply === true) return 'This view has nothing to submit; call show_view with await_reply: false.'
       if (checked.interactive && args.await_reply === false) return 'This view has controls to submit, so it waits for the user\'s answer; call show_view without await_reply: false.'
       const awaitReply = args.await_reply ?? checked.interactive
-      if (!awaitReply) return 'The view is on screen.'
+      if (!awaitReply) {
+        if (owner !== undefined) {
+          rt.logRoom(rt.roomOf(owner.roomId), { who: rt.botOf(owner.botId).name, botId: owner.botId, text: viewCardText({ title, view }) || title })
+          await rt.save()
+        }
+        return 'The view is on screen.'
+      }
       state.views[id] = {
         id: randomUUID(),
         ...(exec.callId ? { callId: exec.callId } : {}),
         title,
         view,
         ...(issueDraft ? { issueDraft } : {}),
+        ...(owner === undefined ? {} : { imOrigin: rt.captureImOrigin?.(rt.roomOf(owner.roomId)?.sessionId ?? owner.roomId) }),
         askedAt: Date.now(),
+      }
+      if (owner !== undefined) {
+        rt.logRoom(rt.roomOf(owner.roomId), { who: rt.botOf(owner.botId).name, botId: owner.botId, viewId: state.views[id].id, text: viewCardText({ title, view }) || title })
       }
       await rt.save()
       exec.concludeTurn?.()
@@ -1280,10 +1351,38 @@ export function install(rt) {
       }
     }
   }
+  // Role restrictions narrow the existing tool scope; guards also cover tools
+  // registered directly on the Agent, which restrict() cannot mask.
+  const maskRoleTools = (agent, held) => {
+    if (held.roleMasking) return
+    const allowed = rt.taskRoleTools?.(agent.session?.id)
+    const before = held.roleDenied ?? new Set()
+    if (allowed == null && before.size === 0) return
+    const served = new Set([...ctx.tools.schemas(agent).map(tool => tool.name), ...before])
+    const deny = new Set(allowed == null ? [] : [...served].filter(name => !allowed.includes(name)))
+    if (deny.size === before.size && [...deny].every(name => before.has(name))) return
+    held.roleMasking = true
+    held.roleDenied = deny
+    try {
+      for (const lift of held.roleToolLifts ?? []) lift()
+      held.roleToolLifts = []
+      if (typeof agent.ctx?.tools?.restrict === 'function') for (const name of deny) {
+        try {
+          const lift = agent.ctx.tools.restrict({ deny: [name] })
+          if (typeof lift === 'function') held.roleToolLifts.push(lift)
+        } catch { /* agent-owned tools remain guarded */ }
+      }
+      if (!held.roleToolCleanup) {
+        held.roleToolCleanup = true
+        held.disposers.push(() => { for (const lift of held.roleToolLifts.splice(0)) lift() })
+      }
+    } finally { held.roleMasking = false }
+  }
   const reapplyToolMasks = () => {
     for (const held of scoped.values()) {
       if (held.agent === undefined) continue
       try { maskConnectorTools(held.agent, held) } catch (error) { rt.warn('ds-bot: connector mask failed: %s', error) }
+      try { maskRoleTools(held.agent, held) } catch (error) { rt.warn('ds-bot: role tool mask failed: %s', error) }
     }
   }
 
@@ -1340,6 +1439,7 @@ export function install(rt) {
       maskHiddenTools(agent, held, new Set(ctx.tools.schemas(agent).map(schema => schema.name)))
     }
     maskConnectorTools(agent, held)
+    maskRoleTools(agent, held)
   }
   ctx.on('tools/change', () => reapplyToolMasks())
   // A new Bot, part, or group Session gets its Agent before ds-bot records it, so the
@@ -1348,6 +1448,7 @@ export function install(rt) {
   // goal made there is blocked.
   ctx.tools.guard((exec) => {
     if (!rt.isBotSession(exec.agent?.id)) return undefined
+    if (rt.taskRoleToolAllowed?.(exec.agent?.id, exec.name) === false) return `The current task role does not allow ${exec.name}. Ask the task assistant to arrange the required work.`
     if (exec.name === BLOCKING_QUESTION_TOOL) return `Bots cannot use ${BLOCKING_QUESTION_TOOL}. Ask with ask_user in your own chat, or ask in your reply.`
     if (exec.name === 'schedule_edit' && exec.arguments?.action === 'update') {
       const unsupported = Object.keys(exec.arguments).filter(field => !SCHEDULE_UPDATE_FIELDS.has(field))

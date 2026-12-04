@@ -1,6 +1,9 @@
 ---
 name: office-tools
 description: Inspect, check, and edit .docx/.pptx/.xlsx packages in place — block-level reading, comments, tracked changes, slide inventory and layout checks, slide reorder/duplicate/cleanup, workbook errors, package checks, contact sheets. Works offline; nothing to install.
+id: "dsbot-source-ds-bot-src-office-skills-office-tools-skill"
+type: "skill"
+status: "active"
 ---
 
 # Office tools

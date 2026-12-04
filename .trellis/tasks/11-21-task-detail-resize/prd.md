@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-21-task-detail-resize-prd"
+type: "task-spec"
+title: "任务详情侧栏支持拖拽调整宽度"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 任务详情侧栏支持拖拽调整宽度
 
 - DS Bot task：8d0b7a5f-ea53-43da-b643-a577d25986b9；计划v2节点2，round 2。

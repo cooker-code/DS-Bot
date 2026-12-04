@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd"
+type: "task-spec"
+title: "上游新功能与设计决策视图"
+status: "draft"
+parent: "dsbot-docs-tasks"
+---
 # 上游新功能与设计决策视图
 
 ## Goal

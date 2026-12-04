@@ -1,0 +1,24 @@
+[
+  {
+    "profile": "desktop",
+    "path": "<home>/.dsh/profiles/desktop/node_modules/ds-bot",
+    "version": "0.3.10-local.43",
+    "packageFiles": 195,
+    "missing": [],
+    "extra": [],
+    "different": [],
+    "restartPerformed": false,
+    "runningInstanceLoaded": "not_verified"
+  },
+  {
+    "profile": "web",
+    "path": "<home>/.dsh/profiles/web/node_modules/ds-bot",
+    "version": "0.3.10-local.43",
+    "packageFiles": 195,
+    "missing": [],
+    "extra": [],
+    "different": [],
+    "restartPerformed": false,
+    "runningInstanceLoaded": "not_verified"
+  }
+]

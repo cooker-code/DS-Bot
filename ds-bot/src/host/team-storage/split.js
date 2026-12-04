@@ -19,12 +19,15 @@ import { fileStamp, readTeamDatabase, syncRows, tables } from './sqlite.js'
 import { memberSettings, setMemberSettings } from './member-settings.js'
 
 import { decodePlans, encodePlans, planTables } from './project-plans.js'
+import { decodeRoleCatalog, decodeRoomRoles, encodeRoleCatalog, encodeRoomRoles, roleCatalogTables, roleRoomTables } from './project-roles.js'
+import { decodeTaskSessions, encodeTaskSessions, taskSessionTables } from './task-sessions.js'
 
 const ddl = readFileSync(new URL('./split-schema.sql', import.meta.url), 'utf8')
   .split(/^-- @database \w+\r?$/m)
   .slice(1)
+const [catalogDDL, ...catalogUpgrades] = ddl[0].split(/^-- @catalog-upgrade \d+$/m)
 const roomUpgrades = ddl[2].split(/^-- @room-upgrade \d+$/m)
-const catalog = { team_state: tables.team_state, room_catalog: ['room_id'] }
+const catalog = { team_state: tables.team_state, room_catalog: ['room_id'], ...roleCatalogTables }
 const bots = { bots: tables.bots }
 const roomTables = {
   rooms: ['room_id'],
@@ -37,6 +40,8 @@ const roomTables = {
   task_notes: tables.task_notes,
   task_blocks: tables.task_blocks,
   ...planTables,
+  ...roleRoomTables,
+  ...taskSessionTables,
 }
 const ordering = {
   room_catalog: 'position',
@@ -68,11 +73,18 @@ function openFile(path, readOnly = true) {
 }
 function readRows(db, layout) {
   const version = db.prepare('PRAGMA user_version').get().user_version
-  check(version === 1 || (layout === roomTables && (version >= 2 && version <= roomUpgrades.length)), 'Unsupported team database version')
+  const maxVersion = layout === roomTables ? roomUpgrades.length : layout === catalog ? catalogUpgrades.length + 1 : 1
+  check(version >= 1 && version <= maxVersion, 'Unsupported team database version')
   return Object.fromEntries(
     Object.entries(layout).map(([name, keys]) => [
       name,
-      (version < 5 && name === 'project_branches') || (version === 1 && name in planTables) || (version === 2 && ['task_node_blocks', 'task_recovery_decisions'].includes(name)) ? [] : db.prepare('SELECT * FROM ' + name + ' ORDER BY ' + (ordering[name] ?? keys.join(','))).all(),
+      (version < 5 && name === 'project_branches') ||
+      (version === 1 && name in planTables) ||
+      (version === 2 && ['task_node_blocks', 'task_recovery_decisions'].includes(name)) ||
+      (layout === roomTables && version < 10 && name in roleRoomTables) ||
+      (layout === roomTables && version < 11 && name in taskSessionTables) ||
+      (layout === catalog && version < 2 && name in roleCatalogTables)
+        ? [] : db.prepare('SELECT * FROM ' + name + ' ORDER BY ' + (ordering[name] ?? keys.join(','))).all(),
     ]),
   )
 }
@@ -89,6 +101,8 @@ function readRoom(dir, id) {
   const rows = fromFile(roomFile(dir, id), roomTables)
   check(rows.rooms.length === 1 && rows.rooms[0].room_id === id, 'Room database identity mismatch')
   decodePlans(rows)
+  decodeRoomRoles(rows)
+  decodeTaskSessions(rows)
   const root = rows.rooms[0],
     shape = JSON.parse(root.shape_json),
     dirs = {},
@@ -122,6 +136,7 @@ function readDirectory(dir) {
     db.exec('BEGIN')
     const roots = readRows(db, catalog)
     check(roots.team_state.length === 1, 'Missing team root')
+    decodeRoleCatalog(roots)
     const team = decodeTeam({ ...empty(tables), team_state: roots.team_state, ...fromFile(join(dir, 'bots.sqlite'), bots) })
     const tasks = new Map()
     const expected = roots.room_catalog.map((r) => r.storage_key).sort()
@@ -158,15 +173,19 @@ export const readSplitTeam = (dir) => readSet(dir).team
 function rootRows(team) {
   const { rooms, ...rest } = team
   const rows = encodeTeam(Object.hasOwn(team, 'rooms') ? { ...rest, rooms: rooms === null ? null : {} } : rest, [])
-  return {
+  const out = {
     team_state: rows.team_state,
     bots: rows.bots,
     room_catalog: Object.keys(rooms ?? {}).map((room_id, position) => ({ room_id, position, storage_key: storageKey(room_id) })),
   }
+  encodeRoleCatalog(out)
+  return out
 }
 function roomRows(id, room, previous = []) {
   const rows = encodeTeam({ rooms: { [id]: room } }, previous)
   encodePlans(rows)
+  encodeRoomRoles(rows, id, room)
+  encodeTaskSessions(rows)
   const r = rows.rooms[0],
     shape = JSON.parse(r.shape_json)
   delete r.position
@@ -201,15 +220,38 @@ function roomRows(id, room, previous = []) {
   return rows
 }
 const sameKeys = (a, b) => isDeepStrictEqual(Object.keys(a ?? {}), Object.keys(b ?? {}))
-const sameRoom = (a, b) =>
-  isDeepStrictEqual(a, b) &&
-  isDeepStrictEqual(memberSettings(a), memberSettings(b)) &&
-  ['memberDirs', 'tasks', 'projectCards'].every((k) => sameKeys(a?.[k], b?.[k]))
-const equalTeam = (a, b) =>
-  isDeepStrictEqual(a, b) &&
+function normalizedRoomRoles(room) {
+  const copy = structuredClone(room)
+  if (!Array.isArray(copy?.memberRoles) && copy?.taskRoleBindings?.roles) {
+    const members = new Set(copy.members ?? [])
+    copy.memberRoles = ['development', 'testing', 'git-integration'].flatMap(roleId =>
+      copy.taskRoleBindings.roles[roleId]?.enabled
+        ? (copy.taskRoleBindings.roles[roleId].members ?? []).filter(botId => members.has(botId)).map(botId => ({
+          botId, roleId, enabled: true, version: copy.taskRoleBindings.version ?? 0,
+        }))
+        : [])
+  }
+  return copy
+}
+function withoutUndefined(value) {
+  if (Array.isArray(value)) return value.map(withoutUndefined)
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => [key, withoutUndefined(item)]))
+}
+const sameRoom = (a, b) => {
+  const left = withoutUndefined(normalizedRoomRoles(a)), right = withoutUndefined(normalizedRoomRoles(b))
+  return isDeepStrictEqual(left, right) &&
+    isDeepStrictEqual(memberSettings(left), memberSettings(right)) &&
+    ['memberDirs', 'tasks', 'projectCards'].every((k) => sameKeys(left?.[k], right?.[k]))
+}
+const equalTeam = (a, b) => {
+  const { rooms: aRooms, ...aRoot } = a
+  const { rooms: bRooms, ...bRoot } = b
+  return isDeepStrictEqual(aRoot, bRoot) &&
   sameKeys(a.bots, b.bots) &&
   sameKeys(a.rooms, b.rooms) &&
   Object.keys(a.rooms ?? {}).every((id) => sameRoom(a.rooms[id], b.rooms[id]))
+}
 function fsync(path) {
   const fd = openSync(path, 'r')
   try {
@@ -230,7 +272,7 @@ function createFile(path, sql, layout, rows) {
       db.prepare('PRAGMA integrity_check').get().integrity_check === 'ok' && !db.prepare('PRAGMA foreign_key_check').get(),
       'Database integrity check failed',
     )
-    db.exec('PRAGMA user_version=' + (layout === roomTables ? roomUpgrades.length : 1) + '; COMMIT')
+    db.exec('PRAGMA user_version=' + (layout === roomTables ? roomUpgrades.length : layout === catalog ? catalogUpgrades.length + 1 : 1) + '; COMMIT')
   } finally {
     db.close()
   }
@@ -241,7 +283,7 @@ function build(dir, team, taskIds) {
   mkdirSync(dir, { mode: 0o700 })
   mkdirSync(join(dir, 'rooms'), { mode: 0o700 })
   const rows = rootRows(team)
-  createFile(catalogFile(dir), ddl[0], catalog, rows)
+  createFile(catalogFile(dir), catalogDDL, catalog, rows)
   createFile(join(dir, 'bots.sqlite'), ddl[1].replaceAll('bot_base.', 'main.'), bots, rows)
   for (const [id, r] of Object.entries(team.rooms ?? {}))
     createFile(roomFile(dir, id), roomDDL, roomTables, roomRows(id, r, taskIds.get(id)))
@@ -310,10 +352,12 @@ function edit(dir, team, previous, guard) {
     guard()
     const rows = rootRows(team)
     function update(alias, layout, rows) {
-      if (layout === roomTables) {
+      if (layout === roomTables || layout === catalog) {
         const version = db.prepare('PRAGMA ' + alias + '.user_version').get().user_version
-        for (let next = version + 1; next <= roomUpgrades.length; next++) {
-          db.exec(roomUpgrades[next - 1].replaceAll('room.', alias + '.'))
+        const latest = layout === roomTables ? roomUpgrades.length : catalogUpgrades.length + 1
+        for (let next = version + 1; next <= latest; next++) {
+          const upgrade = layout === roomTables ? roomUpgrades[next - 1] : catalogUpgrades[next - 2]
+          db.exec(upgrade.replaceAll(layout === roomTables ? 'room.' : 'main.', alias + '.'))
           db.exec('PRAGMA ' + alias + '.user_version=' + next)
         }
       }

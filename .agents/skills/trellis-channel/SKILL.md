@@ -1,6 +1,9 @@
 ---
 name: trellis-channel
 description: 使用 Trellis channel 进行实时多智能体协作、派生 worker、跨代理审查、进度检查、论坛通道和通道日志排障。
+id: "dsbot-source-agents-skills-trellis-channel-skill"
+type: "skill"
+status: "active"
 ---
 
 # trellis-channel

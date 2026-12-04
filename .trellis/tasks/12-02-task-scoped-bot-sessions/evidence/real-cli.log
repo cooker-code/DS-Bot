@@ -1,0 +1,2 @@
+Real CLI: new task threads are distinct; B has no A fact.
+Real CLI compaction, successor isolation, steward samples and process cleanup passed.

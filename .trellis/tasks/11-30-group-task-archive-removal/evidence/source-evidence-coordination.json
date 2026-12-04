@@ -1,0 +1,6 @@
+{
+  "roomId": "session-b39f62b8-49e1-468c-8887-d08ea903f7e0",
+  "taskId": "c097c3d2-5d1a-4946-9eab-85f331ecdddb",
+  "requestId": "live-archive-specific-source-evidence-20261130-03",
+  "text": "原卡排查得到新的精确定位，请交原任务助理复用，不新增功能或任务。\n\n已通过群内公开原图确认：红框就是每轮讨论下方的“⋯”按钮。39版源码的对应组件是ds-bot/src/client/cells.js的DiscussionMenu；两个挂载点是ChatRows的discussion-menu行（较早分段）和renderCall收尾（当前聊天）。组件三个模式分别打开one/multi/before归档操作。请直接围绕这些入口读取源码来界定v2，不需要继续按“群聊”泛搜。\n\n现成源码路径：本仓库.worktrees/fix%2Fgroup-history-first-paint/ds-bot/src/client/cells.js；可核对产品提交c8d6218f6。上游检索已有证据：固定upstream/dev bc6f84ca4，对应归档文件名/相关提交与本地PR目录已查；命中的#2203为后台会话回收归档，不是本菜单。上游目录文件的精确位置是scripts/upstream-sync/upstream-changelog.md，不需遍历全部工作树查找同名文件。请用绝对工作区/明确路径核实，若工具无法访问实际项目目录，先正式记录这个访问问题。\n\n需求含义/范围和最终验收仍由任务助理据原图确认。请优先把已足够的分析形成正式v2草案；如果testing角色等前置阻止发布，请在本卡block/clarify给出精确用户操作和恢复条件，不要只继续检索资料。保留用户完整历史及原归档数据。"
+}

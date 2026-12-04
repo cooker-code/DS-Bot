@@ -1,0 +1,17 @@
+[
+  {
+    "branch": "codex/fix-think-full-content",
+    "commit": "a2bfd168a907673f7d65273aa269e2e121b259db",
+    "containedInDev": true
+  },
+  {
+    "branch": "dev",
+    "commit": "397375fb67522c956c8966d66c4f6bd051a362a5",
+    "containedInDev": true
+  },
+  {
+    "branch": "main",
+    "commit": "de59261e4cb5c4eaef1dd856372e1643c5f50e57",
+    "containedInDev": true
+  }
+]

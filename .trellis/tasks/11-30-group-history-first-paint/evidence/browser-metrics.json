@@ -1,0 +1,47 @@
+{
+  "fixture": {
+    "method": "public group send API with scripted mock model",
+    "rounds": 180,
+    "sequence": 360,
+    "sameCopiedFixture": true
+  },
+  "clickToLatestUserVisibleMs": {
+    "37": {
+      "first": 360,
+      "warm": [
+        286,
+        298,
+        286
+      ]
+    },
+    "38": {
+      "first": 295,
+      "warm": [
+        294,
+        285,
+        284
+      ]
+    },
+    "fixed": {
+      "first": 287,
+      "warm": [
+        289,
+        282,
+        290
+      ]
+    }
+  },
+  "reloadToLatestUserAndLastReplyVisibleUpperMs": {
+    "38": 758,
+    "fixed": 909
+  },
+  "reloadGroupRequests": {
+    "38": {
+      "group-rows": 50
+    },
+    "fixed": {
+      "group-rows-batch": 2
+    }
+  },
+  "limits": "UI elapsed includes automation overhead; reload upper bounds additionally include AX observation and CDP event read. No controlled production cold start or multi-second stall reproduced; do not claim wall-time improvement from this small fixture. No daily messages sent."
+}

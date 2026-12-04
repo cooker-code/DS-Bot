@@ -3,12 +3,43 @@ import { call } from './api.js'
 import { SaveFileAction } from './file-save.js'
 import { MarkdownField } from './markdown-field.js'
 import { ChevronLeftIcon, CloseIcon } from './icons.js'
+import { focusProjectQuestion } from './project-questions.js'
 import { TaskHandoffs } from './task-handoffs.js'
 import { TaskResults } from './task-results.js'
 import { TaskWorkspace } from './task-workspace.js'
 import { TaskStatusEditor } from './task-status-editor.js'
 import { stageTaskImage, TaskImage, taskImageTypes } from './task-images.js'
 import { t } from './i18n.js'
+
+function LifecycleStop({ roomId, detail, readOnly, refresh }) {
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  if (!Number.isSafeInteger(detail.lifecycleRevision) || !detail.stages || readOnly) return null
+  const verification = detail.stopVerification
+  const terminal = detail.terminal?.kind === 'stopped' ? detail.terminal : null
+  const verifying = verification?.state === 'unconfirmed'
+  const verified = verification?.state === 'verified'
+  const stop = async () => {
+    setBusy(true); setError('')
+    try {
+      // A saved terminal decision is immutable. Retrying its verification must reuse
+      // its recorded reason instead of accidentally requesting a different decision.
+      const saved = await call('stop-project-task', { roomId, taskId: detail.taskId, expectedRevision: detail.lifecycleRevision,
+        reason: terminal?.reason ?? (reason.trim() || 'Stopped from task details.') })
+      refresh(saved)
+    } catch (failure) { setError(failure.message) } finally { setBusy(false) }
+  }
+  return h('section', { className: 'bt-lifecycle-stop' },
+    verifying ? h('p', { role: 'status' }, t('Stopping task…')) : null,
+    verified ? h('p', { role: 'status' }, t('Task stop verified')) : null,
+    terminal?.reason ? h('p', { className: 'bt-set-hint' }, t('Stop reason: {reason}', { reason: terminal.reason })) : null,
+    verification?.activeSessions?.length ? h('p', null, t('Active task sessions: {count}', { count: verification.activeSessions.length })) : null,
+    verified ? null : h(Fragment, null,
+      terminal ? null : h('textarea', { className: 'bt-input', rows: 2, value: reason, disabled: busy, maxLength: 2000, placeholder: t('Stop reason'), onChange: event => setReason(event.target.value) }),
+      h('button', { type: 'button', className: 'bt-mini bt-danger', disabled: busy, onClick: stop }, t(verifying ? 'Retry stop verification' : 'Stop task'))),
+    error ? h('p', { role: 'alert', className: 'bt-task-error' }, error) : null)
+}
 
 // Preserve authored Markdown blocks. Plain legacy notes can be listed without changing their saved text.
 function taskList(text) {
@@ -35,8 +66,7 @@ function requirementDocuments(sources) {
   return [...documents.values()]
 }
 
-function TaskField({ roomId, taskId, label, value, versions, sources, openReference, sourceImages = [], images = [], readOnly, maxLength, required, onSave }) {
-  const [version, setVersion] = useState(null)
+function TaskField({ roomId, taskId, label, value, versions, version = null, onVersionChange, sources, openReference, sourceImages = [], images = [], readOnly, maxLength, required, onSave }) {
   const snapshot = version === null ? undefined : versions?.[version]
   const currentVersion = versions?.length ?? 0
   if (snapshot) {
@@ -97,7 +127,7 @@ function TaskField({ roomId, taskId, label, value, versions, sources, openRefere
     headerControl: versions && h('select', { className: 'bt-select', 'aria-label': t('Requirement version'),
       disabled: !!draft, value: snapshot ? version : currentVersion, onChange: event => {
         const selected = Number(event.target.value)
-        setVersion(selected === currentVersion ? null : selected)
+        onVersionChange(selected === currentVersion ? null : selected)
       } }, Array.from({ length: currentVersion + 1 }, (_, index) => h('option', { key: index, value: index },
         t('Requirement v{version}', { version: index + 1 }) + ' · ' + t(index === currentVersion ? 'Current' : 'Historical version')))),
     placeholder: visible.length || documents.length ? null : '—', maxLength,
@@ -178,6 +208,9 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
   const taskId = card?.taskId
   const [history, setHistory] = useState()
   const readHistory = useRef(null)
+  const [requirementSelection, setRequirementSelection] = useState(null)
+  const requirementVersion = requirementSelection?.roomId === room.id && requirementSelection?.taskId === taskId ? requirementSelection.version : null
+  const showAcceptance = (requirementVersion ?? detail?.requirementHistory?.length ?? 0) > 0
   useEffect(() => {
     if (!taskId) return
     const abort = new AbortController()
@@ -239,15 +272,17 @@ export function ProjectTaskDetail({ room, card, roster, actions, readOnly, openR
       !card ? h('p', { role: 'status' }, t('No such task')) : h(Fragment, null,
         error ? h('div', { role: 'alert' }, h('p', null, error), h('button', { type: 'button', className: 'bt-soft', onClick: () => retry(n => n + 1) }, t('Retry'))) : null,
         detail ? h(Fragment, null,
-          h(TaskHandoffs, { detail, roster, history, roomId: room.id, taskId }),
-          h(TaskField, { roomId: room.id, taskId, label: t('Requirement'), readOnly, value: detail.requirement, versions: detail.requirementHistory,
+          h(TaskHandoffs, { detail, roster, history, roomId: room.id, taskId, onAnswer: () => { focusProjectQuestion(room.id, taskId); close() } }),
+          detail.stages ? h(LifecycleStop, { roomId: room.id, detail, readOnly, refresh: saved => { setDetail(saved); retry(n => n + 1) } }) : null,
+          h(TaskField, { key: 'requirement:' + room.id + ':' + taskId, roomId: room.id, taskId, label: t('Requirement'), readOnly, value: detail.requirement, versions: detail.requirementHistory,
+            version: requirementVersion, onVersionChange: version => setRequirementSelection({ roomId: room.id, taskId, version }),
             sources: detail.requirements ?? [], openReference, sourceImages: detail.sourceImages, images: detail.fieldImages?.requirement, onSave: (...args) => save('requirement', ...args) }),
-          h(TaskField, { roomId: room.id, taskId, label: t('Acceptance criteria'), readOnly, value: detail.acceptance, required: true, maxLength: 2000,
-            images: detail.fieldImages?.acceptance, onSave: (...args) => save('acceptance', ...args) }),
-          h(TaskResults, { key: room.id + taskId, roomId: room.id, taskId, detail }),
-          detail.acceptanceRequest ? h(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room.id, card: detail, actions, readOnly }) : null,
-          h(ValidationProgress, { detail }),
+          showAcceptance ? h(TaskField, { roomId: room.id, taskId, label: t('Acceptance criteria'), readOnly, value: detail.acceptance, required: true, maxLength: 2000,
+            images: detail.fieldImages?.acceptance, onSave: (...args) => save('acceptance', ...args) }) : null,
+          showAcceptance ? h(TaskResults, { key: 'results:' + room.id + ':' + taskId, roomId: room.id, taskId, detail }) : null,
+          showAcceptance && detail.acceptanceRequest ? h(AcceptanceRequest, { key: detail.acceptanceRequest.id, roomId: room.id, card: detail, actions, readOnly }) : null,
+          showAcceptance ? h(ValidationProgress, { detail }) : null,
           h(TaskWorkspace, { room, card, readOnly }),
-          h(TaskStatusEditor, { key: room.id + taskId, detail, readOnly, onSave: saveStatus }))
+          detail.stages ? null : h(TaskStatusEditor, { key: room.id + taskId, detail, readOnly, onSave: saveStatus }))
         : !error ? h('p', { role: 'status' }, t('Loading…')) : null)))
 }

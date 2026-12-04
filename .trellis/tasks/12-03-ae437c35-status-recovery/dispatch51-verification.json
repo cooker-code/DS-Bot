@@ -1,0 +1,56 @@
+{
+  "version": "0.3.10-local.51",
+  "artifact": "<repo>/ds-bot/ds-bot-0.3.10-local.51.tgz",
+  "sha256": "5a74b670b08ec029b6cf0c40bcccd6f46b748459487f91198d421a4f6b09c0b8",
+  "comparedFiles": 207,
+  "verifiedTargets": [
+    "source",
+    "desktop"
+  ],
+  "deltaFrom50": [
+    "package.json",
+    "src/host/delivery.js",
+    "src/host/folders.js",
+    "src/host/project-progress.js",
+    "src/host/project-recovery.js",
+    "src/host/project-started-continuation.js",
+    "src/host/project-tasks.js",
+    "src/host/work-lifecycle.js"
+  ],
+  "installedAt": "2026-12-03T12:16:47+08:00",
+  "productionCommit": "98d6978f154c4a895cf167cf562613e642c737cf",
+  "regressionCommit": "caa1be5908f41844ace5461c7beaf3f09e19de2f",
+  "checks": {
+    "scoped": {
+      "tests": 189,
+      "pass": 189,
+      "fail": 0
+    },
+    "coreAndCaller": {
+      "tests": 124,
+      "pass": 124,
+      "fail": 0
+    }
+  },
+  "originalCardSnapshotCheck": {
+    "taskId": "ae437c35-46e3-455b-8e88-7d197b60e6f8",
+    "sourceRevision": 78,
+    "continuedRound": 2,
+    "originalStartPreserved": true,
+    "continuationDeliveryCountAfterReplay": 1,
+    "runtimeSession": "simulated idle",
+    "storage": "read-only original card hydrated into isolated memory; no daily card mutation"
+  },
+  "isolatedHost": {
+    "version": "0.2.2-rc.5",
+    "scriptedModel": true,
+    "scenario": "normal dispatch → developer submit → independent tester pass",
+    "development": "completed",
+    "testing": "completed",
+    "overall": "completed",
+    "portsReleased": [
+      3191,
+      8891
+    ]
+  }
+}

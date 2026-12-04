@@ -1,0 +1,33 @@
+{
+  "scriptPid": 49317,
+  "checks": [
+    "description appears below the name and long text truncates",
+    "hover shows the full description without enabling the skill",
+    "keyboard focus shows the full description",
+    "the existing capability switch still saves its binding",
+    "description and connection status remain separate",
+    "empty descriptions add no fabricated copy",
+    "narrow settings preserve the switch without text overlap"
+  ],
+  "pageErrors": [],
+  "cleanup": {
+    "browserPids": [
+      {
+        "pid": 49328,
+        "ppid": 49317
+      },
+      {
+        "pid": 49329,
+        "ppid": 49328
+      },
+      {
+        "pid": 49330,
+        "ppid": 49328
+      }
+    ],
+    "remaining": [],
+    "newClones": [],
+    "beforeCloneCount": 2,
+    "afterCloneCount": 2
+  }
+}

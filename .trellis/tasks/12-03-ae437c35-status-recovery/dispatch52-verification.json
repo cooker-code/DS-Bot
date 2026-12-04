@@ -1,0 +1,62 @@
+{
+  "version": "0.3.10-local.52",
+  "artifact": "<repo>/ds-bot/ds-bot-0.3.10-local.52.tgz",
+  "sha256": "a03b826048b50f6c175be444bdba7c1f0ce4a68cbf6cad116323b8df0ac78c53",
+  "comparedFiles": 207,
+  "verifiedTargets": [
+    "source",
+    "desktop"
+  ],
+  "deltaFrom51": [
+    "package.json",
+    "src/host/project-progress.js",
+    "src/host/project-recovery.js",
+    "src/host/project-result-state.js",
+    "src/host/project-started-continuation.js",
+    "src/host/project-tasks.js"
+  ],
+  "installedAt": "2026-12-03T13:35:51+08:00",
+  "repairCommit": "c874cbd44d4f551f8f19fec7a229d406486da5c7",
+  "scope": "同一开发轮第二次正式暂停后的恢复",
+  "originalCard": {
+    "taskId": "ae437c35-46e3-455b-8e88-7d197b60e6f8",
+    "version": 1,
+    "node": 1,
+    "round": 2,
+    "dispatchId": "00b89d65-90ef-433e-b8ca-1d66aff04375",
+    "session": "session-6d12e122-37c4-4a9c-ab01-b72b233fe8c4",
+    "receivedAt": 1796268541670,
+    "startedAt": 1796268550775,
+    "checkpointAt": 1796275675177,
+    "blockAt": 1796275696834,
+    "issueId": "issue-8",
+    "stateWhenInstalled": "waiting"
+  },
+  "checks": {
+    "affectedTests": 77,
+    "finalSharedIdTests": 28,
+    "twoPausesTests": 7,
+    "overlappingTestSets": true,
+    "operatorEndpoints": 199,
+    "sqliteSnapshotReplay": {
+      "mode": "isolated in-memory copy of the original card",
+      "reproducedInstalled51Failure": true,
+      "restoredOriginalRound": 2,
+      "sameDispatchSessionAndStart": true
+    },
+    "isolatedHostSmoke": {
+      "host": "DSH 0.2.2-rc.5",
+      "model": "scripted",
+      "scope": "normal development to independent testing flow",
+      "stages": [
+        "development completed",
+        "testing completed",
+        "overall completed"
+      ],
+      "portsReleased": [
+        3192,
+        8892
+      ]
+    }
+  }
+}

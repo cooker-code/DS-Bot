@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-workspace-wangliangbj01-index"
+type: "guide"
+title: "Workspace Index - wangliangbj01"
+status: "draft"
+parent: "dsbot-source-trellis-workspace-index"
+---
 # Workspace Index - wangliangbj01
 
 > Journal tracking for AI development sessions.

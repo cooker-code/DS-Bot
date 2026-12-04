@@ -1,0 +1,32 @@
+
+> ds-bot@0.3.10-local.37 test
+> node scripts/test-files.mjs test/project-lifecycle.test.js test/project-progress.test.js test/project-lifecycle-storage.test.js
+
+✔ storage diagnosis names each lifecycle extension that current fields encoding loses (203.061334ms)
+✔ split group storage round-trips lifecycle, role snapshot, deliveries and unmodelled node facts (29.8565ms)
+✔ failed publication leaves persisted lifecycle TODO, issue and delivery facts unchanged; read-only DB rejects writes (30.726459ms)
+✔ only a new or explicitly migrated card receives lifecycle schema v1 (0.542459ms)
+✔ requirements save v2, acceptance, plan reference and policy with optimistic revision (1.039958ms)
+✔ only effective explicit receipts complete the independent stages and release ready nodes (0.605375ms)
+✔ a receipt for an old node or a mismatched completion policy cannot advance a stage (0.152542ms)
+✔ every required work item needs a matching receipt, and read-only receipt projection does not persist it (0.166333ms)
+✔ normalized TODO statuses and stable item dependencies do not redispatch active or completed work (0.131333ms)
+✔ legally absent testing is not forged as completed (0.095708ms)
+✔ issues deduplicate; a decision does not falsely complete or resolve the blocked work (0.338542ms)
+✔ a no-op advance keeps lifecycle revision and completion time stable (0.282208ms)
+✔ stopped, deleted, or stale work cannot be revived by later receipts (0.266709ms)
+✔ formal dispatch persists one delivery obligation for the round and never creates a second one on recovery (0.555792ms)
+✔ a stale, stopped, blocked, or submitted round cannot be replayed as a lifecycle delivery (0.096583ms)
+✔ a round replaced by a newer plan cannot be replayed, even when its old delivery remains pending (0.07125ms)
+✔ a formal turn gets exactly one P08 reminder then a single assistant issue, while durable outcomes suppress both (0.090917ms)
+✔ preparing a lifecycle execution does not mark it started; only the awaited recipient pre-step can do that (0.463625ms)
+✔ submit persists one formal-result obligation before the root work is settled, so recovery can finish it after a restart (0.398875ms)
+✔ a restarted outbox settles a previously saved formal result exactly once (0.303208ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 470.680958

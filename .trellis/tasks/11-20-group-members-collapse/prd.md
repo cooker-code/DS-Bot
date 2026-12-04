@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-20-group-members-collapse-prd"
+type: "task-spec"
+title: "群聊成员区域增加折叠箭头"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 群聊成员区域增加折叠箭头
 
 - DS Bot task: 0e92a676-2990-4b3c-8966-ef96426b1bf4，计划 v1，节点 1，轮次 1。

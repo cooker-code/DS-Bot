@@ -1,6 +1,9 @@
 ---
 name: trellis-brainstorm
 description: "在实现前引导协作式需求发现。创建 Task 目录、初始化 PRD、逐个提出高价值问题、研究技术选择，并收敛最小可行范围。适用于需求不清晰、存在多种有效方案，或用户描述新功能或复杂任务时。"
+id: "dsbot-source-agents-skills-trellis-brainstorm-skill"
+type: "skill"
+status: "active"
 ---
 
 # Trellis 需求探索

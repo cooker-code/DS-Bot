@@ -1,0 +1,3 @@
+mock: running (pid 52465)
+web: running (pid 52554)
+home: <repo>/.dsh-test-dev41-test  web: http://127.0.0.1:61961  mock: 61962

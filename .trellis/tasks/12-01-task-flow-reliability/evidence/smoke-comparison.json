@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "passed": 49,
+    "failed": 8,
+    "failures": [
+      "Writer condensed in place, not switched",
+      "DS Bot dispatches a project card with the original image",
+      "admin hands an image requirement to the assistant and reports its verified result",
+      "a marked task quote with 推进任务 stays on the selected card",
+      "Chief sees its attached MCP and skill",
+      "Chief first group turn sees its attached MCP and skill",
+      "Coder does not inherit Chief capabilities",
+      "detached capabilities disappear from Chief"
+    ]
+  },
+  "candidate": {
+    "passed": 49,
+    "failed": 8,
+    "failures": [
+      "Writer condensed in place, not switched",
+      "DS Bot dispatches a project card with the original image",
+      "admin hands an image requirement to the assistant and reports its verified result",
+      "a marked task quote with 推进任务 stays on the selected card",
+      "Chief sees its attached MCP and skill",
+      "Chief first group turn sees its attached MCP and skill",
+      "Coder does not inherit Chief capabilities",
+      "detached capabilities disappear from Chief"
+    ]
+  },
+  "sameFailureSet": true
+}

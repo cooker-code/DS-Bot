@@ -1,36 +1,15 @@
-# DS Bot 的愿景
+---
+id: "dsbot-source-docs-vision-zh"
+type: "guide"
+title: "DS Bot 系统总览阅读入口"
+status: "draft"
+parent: "dsbot-docs-index"
+---
+# DS Bot 系统总览阅读入口
 
-[English](vision.md) | 中文
+系统定位、核心模块、通信机制、任务协作与设计导航集中维护在 [specs/goal-and-requirements.md](../specs/goal-and-requirements.md)。
 
-本文写 DS Bot 要做成什么、为什么这样做。功能怎么用，见 [README](../README.zh.md)；已定的具体设计，见 [docs/plans/](plans/)；怎么参与开发，见 [CONTRIBUTING](../CONTRIBUTING.zh.md)。
-
-## DS Bot 是什么
-
-DS Bot 是一支持久化的 Bot 团队，基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）构建，开源，使用 Apache 2.0 许可。用户可以和一个 Bot 聊天，也可以和一支有分工的团队工作：一个或几个 Main Bot 负责组织，每个 Bot 各做各的事，互相沟通，用户随时能看到谁在做什么。Bot 应该有持久化的工作能力，有长期记忆。
-
-## 插件和宿主
-
-DS Bot 仅以 `ds-bot` 插件交付。DSH Desktop 或 DSH Web 加载插件，提供会话、工具和模型。
-
-## 十条核心要求
-
-1. **基于 DSH，互相独立。** 每个 Bot 都基于 DSH 构建，互相独立。
-2. **可靠。** Bot 工作应该可靠：思路要对齐、做事要有依据、目标有约束、结果可以验证。Bot 要有自我改进能力（待做）。
-3. **记忆与持久化。** Bot 应该有持久化的工作能力，即有长期记忆。Bot 之间的记忆互相只读（仅 Main Bot 可以修改别的 Bot 的记忆）。Bot 可以管理自己的记忆，用户也可以单独管理每个 Bot 的记忆。群聊的记忆共享。
-4. **权限分级。** Main Bot 有最高权限，可以创建、修改其他 Bot。其他 Bot 没有这些权限（删除必须由用户手动）。可以有多个 Main Bot。每个 Bot 可以互相调用。
-5. **群聊。** 群聊是 DS Bot 多 Bot 协作的核心形式，群聊中的 Bot 可以互相调用，可以有管理员 Bot。管理员在群聊中承担管理角色，可以添加、移除成员，默认由管理员回复用户消息。
-6. **工作区。** 每个 Bot 可以单独设置工作区，群聊可以设置统一工作区。Bot 应该可以自己设置自己的工作区，即用户一句话即可。
-7. **浏览器。** 每个 Bot 有独立的浏览器，互不影响。要支持导入 cookie（后续做）。
-8. **界面与动效。** DS Bot 应该有精致的前端界面，要有丝滑的动效。
-9. **插件接口。** 团队功能使用 DSH 公开的插件接口。
-10. **接入本地 Agent。** DS Bot 可以把本地的 Agent CLI 接入为 Bot，可以互相调用（待做）。
-
-## 取舍原则
-
-- **Bot 的正确行为优先。** DSH 某些模式或限制和 Bot 不兼容时，不为了兼容无限增加复杂度。不得不让步的地方，记进 [DSH 让步总账](plans/2026-10-13-dsh-concessions.md)。
-- **数据留在用户自己的电脑上。** 团队、聊天、记忆都存在本机的 DS Bot 的数据目录里。
-- **能验证才算完成。** 行为要有测试覆盖，界面改动要实际看过。
-
-## 谁来定方向
-
-产品方向、已定设计的改动、协作规则、发版和架构由维护者决定。其他工作谁都可以做，流程见 [CONTRIBUTING](../CONTRIBUTING.zh.md#协作方式)。
+- [系统定位与边界](../specs/goal-and-requirements.md#系统定位与边界)：产品目标、公开宿主能力和核心要求。
+- [核心模块与依赖](../specs/goal-and-requirements.md#核心模块与依赖)：各模块的职责与交接关系。
+- [核心对象与协作记录](../specs/goal-and-requirements.md#核心对象与协作记录)：任务卡、节点、执行轮次、exchange 和 work。
+- [工程协作与项目观察](../specs/goal-and-requirements.md#工程协作如何使用这些能力)：岗位、初始化和进度依据。

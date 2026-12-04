@@ -1,0 +1,165 @@
+{
+  "head": "7e38a850d0329bad4c3dcdcce4887afde3d6a83d",
+  "scope": "Frozen task candidate delta versus implementation-start backup, plus all new modules/tests/smoke scripts and synchronized SQL. Other pre-existing edits preserved. No commit/deployment.",
+  "files": {
+    "ds-bot/src/host/task-role-plugins.js": {
+      "before": "d6d90955056051c05c64e4da49fe88775a3c6dd3f3bf5722533ad03889b78f8f",
+      "candidate": "697d65d171dd0b3c2079dabadb96268a6058de20077b9466b064fe0cec52ff5d"
+    },
+    "ds-bot/src/host/tools.js": {
+      "before": "1171742b0e4e36932f04b259a48814ac79bf3ee90e5b602390e63045736c83a0",
+      "candidate": "ad258c6413bfafa8eb144ca0820ca69c3fcecf4d37dc9d12dced24810eb42701"
+    },
+    "ds-bot/src/host/project-tasks.js": {
+      "before": "cd65f2419e5b19592dd0cb2445a1e8c33fd4f0b880800cb35d3e4a6543a95a17",
+      "candidate": "3387b90cd83db6f9b2c39423ee3adc0e1e64376d742e9bf6dbadafe38f4de78f"
+    },
+    "ds-bot/src/host/groups.js": {
+      "before": "326a636092b3f1c8dd54a7e230b222347da4004ccdc4bdf8190ea854e53b639a",
+      "candidate": "b9a1caf97aec6bd20ce049932aa280db617aed695e16e735210ed271ac5368e4"
+    },
+    "ds-bot/src/host/delivery.js": {
+      "before": "f3d7c45e648f0df1d9a72b39eb50be99c4d19344346694325c67749718f686e1",
+      "candidate": "a1d0d1d94891e689b14e974a39729a1f888c0c38ee35152703f1b4022a40dac8"
+    },
+    "ds-bot/src/host/store.js": {
+      "before": "0b5c4257398b0f1f8b45159e3f8708a5f205895bdfd8e0a30f99ed3397283c19",
+      "candidate": "e0831db689dc4d400db4f508fa4474af1c0e2df76b827565c2a9250b74d114e8"
+    },
+    "ds-bot/src/host/memory.js": {
+      "before": "8829c5fca5a6648e8c87d23ee348d3195284653a00337dce4f3accecf5cc706a",
+      "candidate": "e5907ed8958d93e29faa1b1260cf034f2bcf508512bd70ccc3a820ffa0cdb3ef"
+    },
+    "ds-bot/src/host/project-progress.js": {
+      "before": "3c4a01dfc0fb353e349ab3853446b794d5849d9d77315d7fe1e6cd2283a575bd",
+      "candidate": "5ac3c4ebad651e67e479f55ddb0ab305a6dc396b963d35100983c6c318fb21a9"
+    },
+    "ds-bot/src/host/project-handoffs.js": {
+      "before": "a6aa92314f204caf7318897312d9bb4e6457f6f1146575d807b1fa318553cd74",
+      "candidate": "58edf3f4d754e3ee4fb8863c873c2a0b1093f7ff2f27960efb698eaab33ba85d"
+    },
+    "ds-bot/src/host/project-result-state.js": {
+      "before": "60e92d132d644eac7a84a7a8a2d9e3abb9fa1b87a002da9830a26dc1fa76d90f",
+      "candidate": "708e5e0221aac7f43bc0adc5459e9eb80dc0b7b1f59852c387a97a23bfa39296"
+    },
+    "ds-bot/src/host/project-lifecycle-actions.js": {
+      "before": "a880fb592908530d6c3328d9caf075b9775eae05cf31c8e7d7bce2369c08a22f",
+      "candidate": "4571e56675c97788bc7033da9ff2c20d2004b954bb64c2b73f0f1025270e6a61"
+    },
+    "ds-bot/src/host/project-branches.js": {
+      "before": "f83946acf6dabd263222d79852efdf2123b5fd1c3639fd515708f26199d73883",
+      "candidate": "a816fe682409059e6a08627ca5b3f28a459cfcb0b6d5fe47a4ad7e55c6ec9f7a"
+    },
+    "ds-bot/src/host/project-execution.js": {
+      "before": "d4496b54c301b30a7f9cba26b4bde8bb6d8fc6b52e53cb73beb4247e04757049",
+      "candidate": "140f45d3a5a0ef212533c3b129716843c0a9a1d0286a582de650b78a4de759b1"
+    },
+    "ds-bot/src/host/work-lifecycle.js": {
+      "before": "22ead070be81ff4e759bbc82826335d80b6ff5a2ad6c5fc89032b67a02abbe23",
+      "candidate": "45332dc3ac4882a8bdacac74ed835ac5f2084969828273fcb5d64e9bcf4dffbe"
+    },
+    "ds-bot/src/host/work-protocol.js": {
+      "before": "f623c405482af007d31970a66eeb9b30a6f89755cba4144675b1113351c23ec1",
+      "candidate": "f273dedafe88681d35df652db87aa8a9ca1b24a447c188541515c19f96d8939e"
+    },
+    "ds-bot/src/host/turns.js": {
+      "before": "6cbb99ac2776c9567ac2aa28a744315a94cc13271eba3a5dd2ac7371c23eb032",
+      "candidate": "b3e5f5cfd3e5c4596ed2b7862e746dc68212643279b7dfb411c2c21fd8cebb1e"
+    },
+    "ds-bot/src/host/project-questions.js": {
+      "before": "76f1e93a1e3146adf6d5b2b019dbb3b3021dd677421d94a2cc20be4a951d8253",
+      "candidate": "0638ba8d4382667e7640c0cd15ff60ff35802d480e24eb919029460967b41514"
+    },
+    "ds-bot/src/host/project-stop.js": {
+      "before": "d7060a8d054995e9006c16f6fe1b5f7f11fa25c7ff574167c32f2106e48477de",
+      "candidate": "fdfb6eaf4490b1e0fa2224ed2bff68248b35f66f9a2db59c55468ca2995d8794"
+    },
+    "ds-bot/src/host/parts.js": {
+      "before": "b87b0b4c3f5ee30048c195125f3ec8fb2becda3848302b421a2438c761ccbd42",
+      "candidate": "50ea83242ea6d3a55feb1fd7ac368f515547b48baf71eb433d3433233b5ca1e0"
+    },
+    "ds-bot/src/host/project-assistant.js": {
+      "before": "ed192e824d6250c069539cd123ddf54fbbb4d996f5cdd90b852a004035cbb4ff",
+      "candidate": "77fc5045c0c3a314ea993345e36c4f6536bd9008e1476ef54fda0f23f7c51aad"
+    },
+    "ds-bot/src/host/team-storage/split-schema.sql": {
+      "before": "ace6ea340604c1cd4807f31a14409e319fa287d68f52583a29c5c360cbadc5cd",
+      "candidate": "2333b43126c16d770633b910cd65ed083f9e16d27003a46b293776bef2f5b0dc"
+    },
+    "ds-bot/src/host/team-storage/split.js": {
+      "before": "101952fb6c949ff747df159b1903f8b5c7b5a875bfaf8ed940152855426f4bf4",
+      "candidate": "30a1dfe6eded8f47e6284c018bb25a1c944c5e5eb16728eca096600816bce790"
+    },
+    "ds-bot/src/host/skills/report-ds-bot-issue/SKILL.md": {
+      "before": "036047726ccebb52668165aa0b0267c0033145065c1998c996959e6d13b76201",
+      "candidate": "232ac7c2b1203639d67777cf5bfdb5e5d0a31c042023b8796f69ee72aacf9082"
+    },
+    "ds-bot/src/host/skills/goal-grill/SKILL.md": {
+      "before": "f6e6a17e897bda4d3e16e636cd7ddb519e080c79d4d7a3bfacbcafec37b02a26",
+      "candidate": "7737dc376cb9d3187d249fc7030d361d52d58be50365685dec53bf7a717e1859"
+    },
+    "ds-bot/index.js": {
+      "before": "b962a8d306da4791bfe9946b54b86998258cc1755ac99bc0565866803d0ceb2a",
+      "candidate": "24070fe57ba8c3078b3c2c30fab8d240e68364a39fb03c22c0006e8c2bc7c7f1"
+    },
+    "ds-bot/test/task-lifecycle-flow.test.js": {
+      "before": "06368256a1e89d4a6fa9c8caf5742fea735ea5f341ed9c73fa95a11bcc1afdb6",
+      "candidate": "1aa6e132c57315b52c503bef55596a117141453e6bea9cc743bd59a49a1393a0"
+    },
+    "ds-bot/test/task-lifecycle-git-flow.test.js": {
+      "before": "e73b25cfe24b26774d1f82091ae60b73c9bdb119639583d53d1635c242259385",
+      "candidate": "acff351519bbc69f5e6bb87ec71aa541d8e11791175f2c9404ce0fd65612da90"
+    },
+    "ds-bot/test/group-work.test.js": {
+      "before": "1d3bff7b519587b7f8aa3a86619bf6e0cd8c25669665639c45dd381cb64303cb",
+      "candidate": "16f761fcfdae0a655c50541c8a14c1d7df3103d984b8861dd8f7a95f7d4f5ca3"
+    },
+    "ds-bot/test/team-storage.test.js": {
+      "before": "7335717cc8b72e77756a5e0d71cdafe137e53c8290563f2b0397cf099cc11dac",
+      "candidate": "5a4464e4fc760d11d409d66ddcb98a7b53d74a9bb86d65ed44a66383e7eebd83"
+    },
+    "ds-bot/test/project-stop.test.js": {
+      "before": "a1585093acf7785bf4d5a8115a312c21084cba32369dff11638c147dc5273436",
+      "candidate": "63f89a611bb7cbb21af0e4644b8980a672229955fdb01710e27bcb377d3171ea"
+    },
+    "ds-bot/src/host/task-sessions.js": {
+      "candidate": "01ad2840b12dafca82656250616418576df195870efff037573967957ccca2b5"
+    },
+    "ds-bot/src/host/task-checkpoints.js": {
+      "candidate": "3916aa95b7d22def9884266c5741de29733f41834f551c5ae8c033f2ad656fe7"
+    },
+    "ds-bot/src/host/team-storage/task-sessions.js": {
+      "candidate": "3ea026bab58aa3f67344d88bc50fc30acba8500a3d051c90db0efd73f2c5c66d"
+    },
+    "docs/design/project-task-model.sql": {
+      "candidate": "2333b43126c16d770633b910cd65ed083f9e16d27003a46b293776bef2f5b0dc"
+    },
+    "ds-bot/test/task-sessions.test.js": {
+      "candidate": "e74763f98ffc5af46f24ce2689504d98b3a49c2d5db090988f7c6dd3183b985e"
+    },
+    "ds-bot/test/task-session-fixture.js": {
+      "candidate": "546ccefb084a88346aa23b830869e737b3dde42413e2cdda694341be2ea78dfa"
+    },
+    "ds-bot/test/task-session-pressure.test.js": {
+      "candidate": "c985d623487751ef4cab1e740d33f02c28e621e6cd85f1a7829d1c6f428a01f9"
+    },
+    "ds-bot/test/task-session-checkpoint.test.js": {
+      "candidate": "765a01e66adab02f94b44d46e57b3e778e660691642f2e244157c7b28c482cac"
+    },
+    "ds-bot/dev/task-session-script.mjs": {
+      "candidate": "9a1fc66d3005946335a94862ad0e463100b37aa66298c2e427984bb5f65cf8f8"
+    },
+    "ds-bot/dev/task-session-cli-eval.mjs": {
+      "candidate": "f79e43542a8090904f245fca2c05f1d39ec33cacf324aa7ce75ea198d0dd2f3a"
+    },
+    "ds-bot/dev/task-session-regression-smoke.mjs": {
+      "candidate": "84555174286194daadd3c63f0c6bf91ee1689461d55ce2184a8de04cdd2c3d97"
+    },
+    "ds-bot/dev/task-scoped-sessions-smoke.mjs": {
+      "candidate": "d49f931ca365cb89aaef80db840566df7c39f666bcae64a14893e553503530fb"
+    },
+    "ds-bot/dev/mock-llm.mjs": {
+      "candidate": "7124240de5092773168a897e3ec7e7027b7c99a18100ab39250133cd55b72a54"
+    }
+  }
+}

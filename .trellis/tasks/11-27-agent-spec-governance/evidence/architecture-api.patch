@@ -1,0 +1,136 @@
+--- 0/before/specs/goal-and-requirements.md
++++ 0/after/specs/goal-and-requirements.md
+@@ -28,7 +28,9 @@
+ 
+ 本例假定 B 空闲；B 忙碌且选择 `when=now` 时，委托协议可能创建独立执行会话，应查本轮实际执行会话记录。任务身份、轮次、会话和 CLI thread 分别管理。
+ 
+-阅读顺序：[整体架构图](#整体架构图) → [系统定位与边界](#系统定位与边界) → [核心模块与依赖](#核心模块与依赖) → [核心对象](#核心对象与协作记录) → [通信与执行流程](#群与-bot-的通信机制) → [工程使用与项目观察](#工程协作如何使用这些能力)。具体主题从[现行设计索引](#现行设计索引)展开。
++图中①～⑨对应的工具、内部函数和源码文件见 [API 调用链](#a-给-b-派任务的-api-调用链)。
++
++阅读顺序：[整体架构图](#整体架构图) → [系统定位与边界](#系统定位与边界) → [核心模块与依赖](#核心模块与依赖) → [关键 API 与源码入口](#关键-api-与源码入口) → [核心对象](#核心对象与协作记录) → [通信与执行流程](#群与-bot-的通信机制) → [工程使用与项目观察](#工程协作如何使用这些能力)。具体主题从[现行设计索引](#现行设计索引)展开。
+ 
+ 本文把 **task 称为任务**，保存和展示这项任务的持久记录称为**任务卡**。计划节点、执行轮次、消息交换和委托工作各有职责，下面分别解释。实现中的 `project_task`、`projectCards` 等标识保持现有名称。
+ 
+@@ -81,7 +83,53 @@
+ 
+ 主调用链是：用户从界面提出需求，群路由选定成员，投递层把输入送入该成员的 DSH 会话；会话按模型路由执行，模型需要协作或保存进度时调用插件工具，业务模块保存任务与消息记录，再把回复和状态展示回原群及界面。下文用同一个任务说明这条链中的对象和状态。
+ 
+-主要实现入口：[界面 API](../ds-bot/src/client/api.js)与[业务分派](../ds-bot/src/host/channel.js)、[名册](../ds-bot/src/host/roster.js)、[群路由](../ds-bot/src/host/groups.js)、[任务服务](../ds-bot/src/host/project-tasks.js)、[工作协议](../ds-bot/src/host/work-protocol.js)、[上下文分段](../ds-bot/src/host/parts.js)、[记忆](../ds-bot/src/host/memory.js)、[本地智能体](../ds-bot/src/host/local-agents/index.js)及[团队存储](../ds-bot/src/host/store.js)。
++Bot 身份与成员名册的实现见 [roster.js](../ds-bot/src/host/roster.js)；按架构模块整理的关键 API、工具和派工调用位置见[下节](#关键-api-与源码入口)。
++
++## 关键 API 与源码入口
++
++本节按[整体架构图](#整体架构图)中的模块定位关键入口。这里的 API 分为三类：
++
++- **HTTP 业务动作**：界面通过 `POST /api/bot` 发送 `{ endpoint, payload }`，`endpoint` 选择具体动作，由宿主认证和插件业务校验共同限定访问。
++- **Bot 工具**：模型在 DSH 会话中调用 `project_task`、`message_bot`、`delegate_work` 等工具；`plan`、`dispatch`、`start`、`submit`、`approve` 是 `project_task` 的动作。
++- **内部服务与 DSH 调用**：`rt` 是插件各模块共用的运行时，`rt.memberSession`、`rt.deliver` 等函数连接业务模块；`ctx` 是宿主上下文，插件通过它调用 DSH 的公开服务与执行钩子。
++
++源码链接指向实现或宿主接口的调用文件，按表中的动作、工具或函数名在文件内定位。请求字段、返回值和权限细节继续由 [ds-bot-doc](../.agents/skills/ds-bot-doc/SKILL.md) 的[运行接口](../.agents/skills/ds-bot-doc/references/runtime-api.md)和[集成接口](../.agents/skills/ds-bot-doc/references/integration-api.md)维护。
++
++### 按架构模块定位
++
++| 架构图中的模块 | 关键 API、工具及作用 | 源码入口 |
++| --- | --- | --- |
++| 团队界面与业务 API | 前端 `call(endpoint, payload, signal)` 请求统一路由；宿主用 `ctx.connection.fetch.register` 注册 `/api/bot`，由 `handle` / `rt.channelCall` 分派。`state` 提供界面状态；`send` 经 `sendUser` 调用 `ctx.sessionController.prompt`，把用户输入交给 DSH 会话控制器。 | [client/api.js](../ds-bot/src/client/api.js)、[host/channel.js](../ds-bot/src/host/channel.js) |
++| 任务与轮次：Bot 工具 | `project_task` 保存计划、登记轮次、开工、提交和认可；`savePlan`、`dispatchNode`、`approveRound` 保存计划并校验节点依赖与产物认可。对应派工图①、⑥、⑨。 | [project-tasks.js](../ds-bot/src/host/project-tasks.js)、[project-plan.js](../ds-bot/src/host/project-plan.js) |
++| 任务与轮次：界面动作 | `project-task-list` / `project-task-detail` 查询任务；`update-project-task-text` / `update-project-task-status` 修改内容或状态；`project-acceptance` 调用 `decideAcceptance` 处理用户人工终验。节点产物的 `approve` 与人工终验分别保存各自结果。 | [channel.js](../ds-bot/src/host/channel.js)、[project-tasks.js](../ds-bot/src/host/project-tasks.js) |
++| 委托工作：协议与回传 | `delegate_work` 建立委托；`ask_back` / `answer_work` 处理追问；`cancel_work` 取消委托。正式轮次走 `message_bot`；`rt.protocolExecutionSession` 按忙碌状态选择执行会话，`rt.registerProtocolDispatch` 保存等待关联；`rt.completeProtocolWork` 和回传队列保存并投递结果。对应②、③、⑦、⑧。 | [work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)、[turns.js](../ds-bot/src/host/turns.js) |
++| 委托工作：界面控制 | `answer-work` / `resume-work` / `cancel-work` 分别调用 `rt.answerDelegatedWork`、`rt.resumePausedWork`、`rt.cancelDelegatedWork`，沿原 work 处理答复、继续和取消。 | [channel.js](../ds-bot/src/host/channel.js)、[work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js) |
++| 群路由与消息交接 | `message_bot` 核对调用者、群成员、任务和正式派工合同；`developmentHandoff` 读取原卡与轮次合同；`rt.memberSession(room, botId)` 经 `groupSessionFor` 取得或创建该成员在本群的当前会话。对应③。 | [tools.js](../ds-bot/src/host/tools.js)、[groups.js](../ds-bot/src/host/groups.js)、[project-tasks.js](../ds-bot/src/host/project-tasks.js) |
++| 统一消息投递 | `rt.deliver(...)` 封装 `source`、正文和附件，保存交接账本并核对目标；调用 DSH Agent 的 `followup` / `steer` 后，等待 `ctx.sessions.flush`，再保存送达及本轮实际执行会话。对应④、⑤，⑧回传复用同一服务。 | [delivery.js](../ds-bot/src/host/delivery.js) |
++| 会话上下文与接续 | `ctx.on('agent/pre-step', ...)` 参与执行前检查；压缩和换段逻辑管理检查点与交接包。接续时更新群当前会话，调用 `rt.advanceProtocolPart` 更新相关执行绑定，并用 `rt.renewMemory` 刷新记忆快照。支撑成员会话的持续执行。 | [parts.js](../ds-bot/src/host/parts.js)、[steward.js](../ds-bot/src/host/steward.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js) |
++| 长期记忆 | `remember` / `forget` / `recall` 保存、删除与召回；界面的 `memory-view`、`memory-ask` 等动作由 `memoryEndpoint` 分派，其中 ask 可按要求修改记忆。`ctx.systemPrompt.section` 和 `agent/pre-step` 为会话提供 Bot、群及团队记忆；`renewMemory` 使快照重新加载。 | [memory.js](../ds-bot/src/host/memory.js)、[channel.js](../ds-bot/src/host/channel.js) |
++| 团队持久化 | `rt.load()` / `rt.save()` 加载和保存团队状态，沿用写锁和事务边界；任务、群和 work 等结构化状态经团队存储保存，消息账本和长期记忆分别维护自己的文件。贯穿①～⑨。 | [store.js](../ds-bot/src/host/store.js)、[team-storage/](../ds-bot/src/host/team-storage/)、[ledger.js](../ds-bot/src/host/ledger.js)、[memory.js](../ds-bot/src/host/memory.js) |
++| DSH 模型路由与本地 CLI 适配 | 插件用 `llm().registerAdapter(routes, adapter)` 接入本地 CLI，`toolsFor` 限定桥接的团队工具；适配器经 MCP 把 CLI 的团队工具请求作为工具调用交回 DSH 执行。A、B 的工具调用继续进入上述业务入口。 | [local-agents/index.js](../ds-bot/src/host/local-agents/index.js)、[adapter.js](../ds-bot/src/host/local-agents/adapter.js)、[mcp.js](../ds-bot/src/host/local-agents/mcp.js) |
++
++DSH 负责会话、模型循环和工具执行；上表中的 DSH 符号对应本仓库的调用位置。界面 `send`、Bot 派工工具和内部 `rt.deliver` 分别承担用户输入、业务交接和会话投递，使用时沿对应入口的权限与状态校验执行。
++
++### A 给 B 派任务的 API 调用链
++
++以下编号与前面的[派工时序图](#示例a-给-b-派任务)一致，沿用 A 为任务助理、B 当前空闲、开发后还有验收节点的前提。
++
++| 图中环节 | 实际调用与源码位置 | 该步保存或能证明什么 |
++| --- | --- | --- |
++| ① A 登记计划与轮次 | A 的 DSH 会话调用 `project_task plan`、`project_task dispatch`；[project-tasks.js](../ds-bot/src/host/project-tasks.js)分派到 [project-plan.js](../ds-bot/src/host/project-plan.js)的 `savePlan`、`dispatchNode`。 | 保存计划、负责人、轮次和 `dispatchId`，返回本轮编号；这时尚未投递给 B。 |
++| ② A 发起委托 | 调用 [work-protocol.js](../ds-bot/src/host/work-protocol.js)的 `delegate_work(to=B, taskId, card_round, request_id, ...)`；带正式轮次时转交 `message_bot`，并设置 `protocolDispatch`。 | 本次请求绑定原任务与轮次，后续重试沿用同一 `request_id`。 |
++| ③ 校验合同、解析接收者并登记 work | [tools.js](../ds-bot/src/host/tools.js)调用 `developmentHandoff` 核对原轮次，经 [groups.js](../ds-bot/src/host/groups.js)的 `rt.memberSession` 解析 B；需要选择执行会话时用 [work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)的 `rt.protocolExecutionSession`，再调用 `rt.registerProtocolDispatch`。 | 保存 A 等 B 的关联，绑定 `taskId`、`dispatchId`、发送与执行会话；本例 B 空闲，沿用其本群会话。 |
++| ④ 组织并调用统一投递 | [tools.js](../ds-bot/src/host/tools.js)把任务、群、轮次、正文与附件交给 [delivery.js](../ds-bot/src/host/delivery.js)的 `rt.deliver`，由它构造来源和 DSH 输入消息。 | 保存交接正文，保留可追踪的来源与关联标识。 |
++| ⑤ 输入 B 会话并确认送达 | [delivery.js](../ds-bot/src/host/delivery.js)调用 `agent.followup`、等待 `ctx.sessions.flush`，保存账本送达事件及本轮 `executionSession`、`sentAt`。本例采用 followup 排入后续回合。 | 能证明输入已入箱并记录送达；开工仍须检查下一步成功的 `start`。 |
++| ⑥ B 开工、执行并提交 | B 的 DSH 会话调用 [project-tasks.js](../ds-bot/src/host/project-tasks.js)中的 `project_task start`；工作完成后调用 `submit`，保存结果和检查证据。 | 核对实际工作区与执行绑定后记录 `startedAt`；提交保存结果与 `submittedAt`，供 A 核验。 |
++| ⑦ B 的结果进入委托回传 | [turns.js](../ds-bot/src/host/turns.js)的 `answerSender` 识别协议 work，调用 `rt.completeProtocolWork`；[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)的 `complete` 保存委托结束回执、返回地址与完整结果。 | 委托回传具备持久记录；提交、work 结束和节点认可各有自己的条件。 |
++| ⑧ 结果投递回 A | [work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)的 `drainOutbox` 调用 [work-protocol.js](../ds-bot/src/host/work-protocol.js)的 `send(work, 'from', ...)`，再次经过 [delivery.js](../ds-bot/src/host/delivery.js)的 `rt.deliver`。 | 结果按原关联回到 A 的对话；发生接续时解析其当前会话。继续复用统一投递的记录和去重。 |
++| ⑨ A 核验开发产物并认可 | A 调用 `project_task approve`，由 [project-tasks.js](../ds-bot/src/host/project-tasks.js)进入 [project-plan.js](../ds-bot/src/host/project-plan.js)的 `approveRound`。 | 保存产物引用与 `acceptedAt`，后续依赖节点才可按计划派发；适用的用户人工终验另走 `project-acceptance`。 |
++
++上下文与记忆贯穿 A、B 的会话执行：[parts.js](../ds-bot/src/host/parts.js)负责检查、压缩与接续，[memory.js](../ds-bot/src/host/memory.js)提供快照和召回；它们支撑执行，不增加一层派工消息中转。界面随后通过 `state`、`project-task-list`、`project-task-detail` 读取上述记录与证据。
+ 
+ ## 核心对象与协作记录
+ 
+--- 1/before/specs/goal-and-requirements.md
++++ 1/after/specs/goal-and-requirements.md
+@@ -28,7 +28,9 @@
+ 
+ 本例假定 B 空闲；B 忙碌且选择 `when=now` 时，委托协议可能创建独立执行会话，应查本轮实际执行会话记录。任务身份、轮次、会话和 CLI thread 分别管理。
+ 
+-阅读顺序：[整体架构图](#整体架构图) → [系统定位与边界](#系统定位与边界) → [核心模块与依赖](#核心模块与依赖) → [核心对象](#核心对象与协作记录) → [通信与执行流程](#群与-bot-的通信机制) → [工程使用与项目观察](#工程协作如何使用这些能力)。具体主题从[现行设计索引](#现行设计索引)展开。
++图中①～⑨对应的工具、内部函数和源码文件见 [API 调用链](#a-给-b-派任务的-api-调用链)。
++
++阅读顺序：[整体架构图](#整体架构图) → [系统定位与边界](#系统定位与边界) → [核心模块与依赖](#核心模块与依赖) → [关键 API 与源码入口](#关键-api-与源码入口) → [核心对象](#核心对象与协作记录) → [通信与执行流程](#群与-bot-的通信机制) → [工程使用与项目观察](#工程协作如何使用这些能力)。具体主题从[现行设计索引](#现行设计索引)展开。
+ 
+ 本文把 **task 称为任务**，保存和展示这项任务的持久记录称为**任务卡**。计划节点、执行轮次、消息交换和委托工作各有职责，下面分别解释。实现中的 `project_task`、`projectCards` 等标识保持现有名称。
+ 
+@@ -81,7 +83,53 @@
+ 
+ 主调用链是：用户从界面提出需求，群路由选定成员，投递层把输入送入该成员的 DSH 会话；会话按模型路由执行，模型需要协作或保存进度时调用插件工具，业务模块保存任务与消息记录，再把回复和状态展示回原群及界面。下文用同一个任务说明这条链中的对象和状态。
+ 
+-主要实现入口：[界面 API](../ds-bot/src/client/api.js)与[业务分派](../ds-bot/src/host/channel.js)、[名册](../ds-bot/src/host/roster.js)、[群路由](../ds-bot/src/host/groups.js)、[任务服务](../ds-bot/src/host/project-tasks.js)、[工作协议](../ds-bot/src/host/work-protocol.js)、[上下文分段](../ds-bot/src/host/parts.js)、[记忆](../ds-bot/src/host/memory.js)、[本地智能体](../ds-bot/src/host/local-agents/index.js)及[团队存储](../ds-bot/src/host/store.js)。
++Bot 身份与成员名册的实现见 [roster.js](../ds-bot/src/host/roster.js)；按架构模块整理的关键 API、工具和派工调用位置见[下节](#关键-api-与源码入口)。
++
++## 关键 API 与源码入口
++
++本节按[整体架构图](#整体架构图)中的模块定位关键入口。这里的 API 分为三类：
++
++- **HTTP 业务动作**：界面通过 `POST /api/bot` 发送 `{ endpoint, payload }`，`endpoint` 选择具体动作，由宿主认证和插件业务校验共同限定访问。
++- **Bot 工具**：模型在 DSH 会话中调用 `project_task`、`message_bot`、`delegate_work` 等工具；`plan`、`dispatch`、`start`、`submit`、`approve` 是 `project_task` 的动作。
++- **内部服务与 DSH 调用**：`rt` 是插件各模块共用的运行时，`rt.memberSession`、`rt.deliver` 等函数连接业务模块；`ctx` 是宿主上下文，插件通过它调用 DSH 的公开服务与执行钩子。
++
++源码链接指向实现或宿主接口的调用文件，按表中的动作、工具或函数名在文件内定位。请求字段、返回值和权限细节继续由 [ds-bot-doc](../.agents/skills/ds-bot-doc/SKILL.md) 的[运行接口](../.agents/skills/ds-bot-doc/references/runtime-api.md)和[集成接口](../.agents/skills/ds-bot-doc/references/integration-api.md)维护。
++
++### 按架构模块定位
++
++| 架构图中的模块 | 关键 API、工具及作用 | 源码入口 |
++| --- | --- | --- |
++| 团队界面与业务 API | 前端 `call(endpoint, payload, signal)` 请求统一路由；宿主用 `ctx.connection.fetch.register` 注册 `/api/bot`，由 `handle` / `rt.channelCall` 分派。`state` 提供界面状态；`send` 经 `sendUser` 调用 `ctx.sessionController.prompt`，把用户输入交给 DSH 会话控制器。 | [client/api.js](../ds-bot/src/client/api.js)、[host/channel.js](../ds-bot/src/host/channel.js) |
++| 任务与轮次：Bot 工具 | `project_task` 保存计划、登记轮次、开工、提交和认可；`savePlan`、`dispatchNode`、`approveRound` 保存计划并校验节点依赖与产物认可。对应派工图①、⑥、⑨。 | [project-tasks.js](../ds-bot/src/host/project-tasks.js)、[project-plan.js](../ds-bot/src/host/project-plan.js) |
++| 任务与轮次：界面动作 | `project-task-list` / `project-task-detail` 查询任务；`update-project-task-text` / `update-project-task-status` 修改内容或状态；`project-acceptance` 调用 `decideAcceptance` 处理用户人工终验。节点产物的 `approve` 与人工终验分别保存各自结果。 | [channel.js](../ds-bot/src/host/channel.js)、[project-tasks.js](../ds-bot/src/host/project-tasks.js) |
++| 委托工作：协议与回传 | `delegate_work` 建立委托；`ask_back` / `answer_work` 处理追问；`cancel_work` 取消委托。正式轮次走 `message_bot`；`rt.protocolExecutionSession` 按忙碌状态选择执行会话，`rt.registerProtocolDispatch` 保存等待关联；`rt.completeProtocolWork` 和回传队列保存并投递结果。对应②、③、⑦、⑧。 | [work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)、[turns.js](../ds-bot/src/host/turns.js) |
++| 委托工作：界面控制 | `answer-work` / `resume-work` / `cancel-work` 分别调用 `rt.answerDelegatedWork`、`rt.resumePausedWork`、`rt.cancelDelegatedWork`，沿原 work 处理答复、继续和取消。 | [channel.js](../ds-bot/src/host/channel.js)、[work-protocol.js](../ds-bot/src/host/work-protocol.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js) |
++| 群路由与消息交接 | `message_bot` 核对调用者、群成员、任务和正式派工合同；`developmentHandoff` 读取原卡与轮次合同；`rt.memberSession(room, botId)` 经 `groupSessionFor` 取得或创建该成员在本群的当前会话。对应③。 | [tools.js](../ds-bot/src/host/tools.js)、[groups.js](../ds-bot/src/host/groups.js)、[project-tasks.js](../ds-bot/src/host/project-tasks.js) |
++| 统一消息投递 | `rt.deliver(...)` 封装 `source`、正文和附件，保存交接账本并核对目标；调用 DSH Agent 的 `followup` / `steer` 后，等待 `ctx.sessions.flush`，再保存送达及本轮实际执行会话。对应④、⑤，⑧回传复用同一服务。 | [delivery.js](../ds-bot/src/host/delivery.js) |
++| 会话上下文与接续 | `ctx.on('agent/pre-step', ...)` 参与执行前检查；压缩和换段逻辑管理检查点与交接包。接续时更新群当前会话，调用 `rt.advanceProtocolPart` 更新相关执行绑定，并用 `rt.renewMemory` 刷新记忆快照。支撑成员会话的持续执行。 | [parts.js](../ds-bot/src/host/parts.js)、[steward.js](../ds-bot/src/host/steward.js)、[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js) |
++| 长期记忆 | `remember` / `forget` / `recall` 保存、删除与召回；界面的 `memory-view`、`memory-ask` 等动作由 `memoryEndpoint` 分派，其中 ask 可按要求修改记忆。`ctx.systemPrompt.section` 和 `agent/pre-step` 为会话提供 Bot、群及团队记忆；`renewMemory` 使快照重新加载。 | [memory.js](../ds-bot/src/host/memory.js)、[channel.js](../ds-bot/src/host/channel.js) |
++| 团队持久化 | `rt.load()` / `rt.save()` 加载和保存团队状态，沿用写锁和事务边界；任务、群和 work 等结构化状态经团队存储保存，消息账本和长期记忆分别维护自己的文件。贯穿①～⑨。 | [store.js](../ds-bot/src/host/store.js)、[team-storage/](../ds-bot/src/host/team-storage/)、[ledger.js](../ds-bot/src/host/ledger.js)、[memory.js](../ds-bot/src/host/memory.js) |
++| DSH 模型路由与本地 CLI 适配 | 插件用 `llm().registerAdapter(routes, adapter)` 接入本地 CLI，`toolsFor` 限定桥接的团队工具；适配器经 MCP 把 CLI 的团队工具请求作为工具调用交回 DSH 执行。A、B 的工具调用继续进入上述业务入口。 | [local-agents/index.js](../ds-bot/src/host/local-agents/index.js)、[adapter.js](../ds-bot/src/host/local-agents/adapter.js)、[mcp.js](../ds-bot/src/host/local-agents/mcp.js) |
++
++DSH 负责会话、模型循环和工具执行；上表中的 DSH 符号对应本仓库的调用位置。界面 `send`、Bot 派工工具和内部 `rt.deliver` 分别承担用户输入、业务交接和会话投递，使用时沿对应入口的权限与状态校验执行。
++
++### A 给 B 派任务的 API 调用链
++
++以下编号与前面的[派工时序图](#示例a-给-b-派任务)一致，沿用 A 为任务助理、B 当前空闲、开发后还有验收节点的前提。
++
++| 图中环节 | 实际调用与源码位置 | 该步保存或能证明什么 |
++| --- | --- | --- |
++| ① A 登记计划与轮次 | A 的 DSH 会话调用 `project_task plan`、`project_task dispatch`；[project-tasks.js](../ds-bot/src/host/project-tasks.js)分派到 [project-plan.js](../ds-bot/src/host/project-plan.js)的 `savePlan`、`dispatchNode`。 | 保存计划、负责人、轮次和 `dispatchId`，返回本轮编号；这时尚未投递给 B。 |
++| ② A 发起委托 | 调用 [work-protocol.js](../ds-bot/src/host/work-protocol.js)的 `delegate_work(to=B, taskId, card_round, request_id, ...)`；带正式轮次时转交 `message_bot`，并设置 `protocolDispatch`。 | 本次请求绑定原任务与轮次，后续重试沿用同一 `request_id`。 |
++| ③ 校验合同、解析接收者并登记 work | [tools.js](../ds-bot/src/host/tools.js)调用 `developmentHandoff` 核对原轮次，经 [groups.js](../ds-bot/src/host/groups.js)的 `rt.memberSession` 解析 B；需要选择执行会话时用 [work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)的 `rt.protocolExecutionSession`，再调用 `rt.registerProtocolDispatch`。 | 保存 A 等 B 的关联，绑定 `taskId`、`dispatchId`、发送与执行会话；本例 B 空闲，沿用其本群会话。 |
++| ④ 组织并调用统一投递 | [tools.js](../ds-bot/src/host/tools.js)把任务、群、轮次、正文与附件交给 [delivery.js](../ds-bot/src/host/delivery.js)的 `rt.deliver`，由它构造来源和 DSH 输入消息。 | 保存交接正文，保留可追踪的来源与关联标识。 |
++| ⑤ 输入 B 会话并确认送达 | [delivery.js](../ds-bot/src/host/delivery.js)调用 `agent.followup`、等待 `ctx.sessions.flush`，保存账本送达事件及本轮 `executionSession`、`sentAt`。本例采用 followup 排入后续回合。 | 能证明输入已入箱并记录送达；开工仍须检查下一步成功的 `start`。 |
++| ⑥ B 开工、执行并提交 | B 的 DSH 会话调用 [project-tasks.js](../ds-bot/src/host/project-tasks.js)中的 `project_task start`；工作完成后调用 `submit`，保存结果和检查证据。 | 核对实际工作区与执行绑定后记录 `startedAt`；提交保存结果与 `submittedAt`，供 A 核验。 |
++| ⑦ B 的结果进入委托回传 | [turns.js](../ds-bot/src/host/turns.js)的 `answerSender` 识别协议 work，调用 `rt.completeProtocolWork`；[work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)的 `complete` 保存委托结束回执、返回地址与完整结果。 | 委托回传具备持久记录；提交、work 结束和节点认可各有自己的条件。 |
++| ⑧ 结果投递回 A | [work-lifecycle.js](../ds-bot/src/host/work-lifecycle.js)的 `drainOutbox` 调用 [work-protocol.js](../ds-bot/src/host/work-protocol.js)的 `send(work, 'from', ...)`，再次经过 [delivery.js](../ds-bot/src/host/delivery.js)的 `rt.deliver`。 | 结果按原关联回到 A 的对话；发生接续时解析其当前会话。继续复用统一投递的记录和去重。 |
++| ⑨ A 核验开发产物并认可 | A 调用 `project_task approve`，由 [project-tasks.js](../ds-bot/src/host/project-tasks.js)进入 [project-plan.js](../ds-bot/src/host/project-plan.js)的 `approveRound`。 | 保存产物引用与 `acceptedAt`，后续依赖节点才可按计划派发；适用的用户人工终验另走 `project-acceptance`。 |
++
++上下文与记忆贯穿 A、B 的会话执行：[parts.js](../ds-bot/src/host/parts.js)负责检查、压缩与接续，[memory.js](../ds-bot/src/host/memory.js)提供快照和召回；它们支撑执行，不增加一层派工消息中转。界面随后通过 `state`、`project-task-list`、`project-task-detail` 读取上述记录与证据。
+ 
+ ## 核心对象与协作记录
+ 

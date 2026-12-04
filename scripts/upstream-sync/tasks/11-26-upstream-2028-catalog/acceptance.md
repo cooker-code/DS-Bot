@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-acceptance"
+type: "verification-report"
+title: "独立只读验收回执归档"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-2028-catalog-prd"
+---
 # 独立只读验收回执归档
 
 独立测试者：本聊天已有acceptance代理，由项目“功能任务验收”要求复用；协调者将其实际回执整理于此。测试者不修改候选、正式数据库或dev，不安装插件、不重启日用DSH。

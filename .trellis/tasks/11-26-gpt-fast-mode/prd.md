@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-26-gpt-fast-mode-prd"
+type: "task-spec"
+title: "GPT 模型 Fast 开关"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # GPT 模型 Fast 开关
 
 ## Goal

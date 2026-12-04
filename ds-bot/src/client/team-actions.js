@@ -1,5 +1,6 @@
 import { countCards, heldCardKey } from './sources.js'
 import { noteClientError } from './diagnostics.js'
+import { groupRowRequests } from './group-row-requests.js'
 
 // The actions every window that draws the Bot views shares: dialogs and panels (the `ui`
 // source), requests to the host, and the notes the transcript keeps. The shell around the
@@ -36,10 +37,6 @@ export function teamActions({ call, after, partFor, mainView, show, roster, ui, 
     // The token keeps a late exit timer from closing a palette opened again since.
     closePalette: (token) => { ui.set(state => (state.palette && (token === undefined || state.palette.token === token) ? { ...state, palette: null } : state)) },
     // Searching one group's own history, from its header.
-    openArchive: (roomId, mode, boundary) => ui.set(state => ({ ...state, groupArchive: { roomId, mode, boundary, token: Date.now() } })),
-    closeArchive: () => ui.set(state => ({ ...state, groupArchive: null })),
-    discussions: (roomId, detail) => call('group-discussions', { roomId, detail }),
-    archiveDiscussions: (roomId, action, ids) => after(call('archive-discussions', { roomId, action, ids })),
     openGroupSearch: (roomId) => { if (roomId) ui.set(state => ({ ...state, groupSearch: { roomId, token: Date.now() }, palette: null, newChat: null, menu: null })) },
     closeGroupSearch: (token) => { ui.set(state => (state.groupSearch && (token === undefined || state.groupSearch.token === token) ? { ...state, groupSearch: null } : state)) },
     openExchange: (a, b) => { if (a && b) ui.set(state => ({ ...state, exchange: [a, b] })) },
@@ -226,6 +223,8 @@ export function teamActions({ call, after, partFor, mainView, show, roster, ui, 
     deleteTasks: (roomId, items) => after(call('task-delete', { roomId, items })),
     // The goal island: `goalCompose` holds the room whose draft form is open,
     // `goalOpen` the room whose panel is open.
+    composeTaskReply: sessionId => ui.set(state => ({ ...state, taskReply: { sessionId } })),
+    closeTaskReply: reply => ui.set(state => (state.taskReply === reply ? { ...state, taskReply: null } : state)),
     composeGoal: roomId => ui.set(state => ({ ...state, goalCompose: roomId, goalOpen: roomId })),
     closeGoalCompose: () => ui.set(state => (state.goalCompose ? { ...state, goalCompose: null } : state)),
     toggleGoal: roomId => ui.set(state => ({ ...state, goalOpen: state.goalOpen === roomId ? null : roomId })),
@@ -277,7 +276,7 @@ export function teamActions({ call, after, partFor, mainView, show, roster, ui, 
     exchangeText: (id, a, b) => call('exchange-text', { id, ...(a !== undefined && b !== undefined ? { a, b } : {}) }).catch(() => undefined),
     fileText: file => call('file-text', { file }).catch(() => undefined),
     roomProgress: roomId => call('room-progress', { roomId }).catch(() => []),
-    groupRows: (roomId, from, to, anchor) => call('group-rows', { roomId, from, ...(to === undefined ? {} : { to }), ...(anchor === undefined ? {} : { anchor }) }).catch(() => null),
+    groupRows: groupRowRequests(call),
     groupRelayReplies: (sessionId, preview) => call('group-relay-replies', { sessionId, preview }).catch(() => null),
     earlier: (sessionId, cursor) => call('earlier', { sessionId, cursor: cursor ?? null }),
     // Hours come back in this browser's time zone, so days start at local midnight.

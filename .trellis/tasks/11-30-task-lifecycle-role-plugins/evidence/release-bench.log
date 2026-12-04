@@ -1,0 +1,3 @@
+mock: running (pid 21934)
+web: running (pid 22251)
+home: <repo>/.worktrees/codex%2Ftask-lifecycle-role-plan/.dsh-test-lifecycle-release-final  web: http://127.0.0.1:3199  mock: 8899

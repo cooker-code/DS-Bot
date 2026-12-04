@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-bot-only-handoffs-prd"
+type: "task-spec"
+title: "作业详情中的 Bot 交接"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 作业详情中的 Bot 交接
 1. 仅展示确实送达的 Bot 对 Bot 交接。发送方输出和接收方输入使用同一条交付原文。
 2. 展开后在同一个正文区切换输入、输出、重试原因。原文、Markdown、查找、复制作用于选中的内容。

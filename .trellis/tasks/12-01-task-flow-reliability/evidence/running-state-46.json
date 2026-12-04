@@ -1,0 +1,12 @@
+{
+  "displayVersion": "0.3.10.46",
+  "npmVersion": "0.3.10-local.46",
+  "installedProfiles": [
+    "desktop",
+    "web"
+  ],
+  "runtimeLoadedVersionVerified": false,
+  "loadState": "installed_pending_start_or_restart",
+  "dailyHostRestarted": false,
+  "note": "Disk package files verified. Current running instances were not restarted or treated as loaded."
+}

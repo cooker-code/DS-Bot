@@ -1,0 +1,7 @@
+{
+  "snapshot": "<home>/.dsh/bot/repair-backups/20261203-172246-status-index",
+  "databases": 5,
+  "integrityOk": true,
+  "sourceMode": "ro; all schemas pinned in one read transaction",
+  "sourceWrites": false
+}

@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-spec-bootstrap-references-mcp-setup"
+type: "guide"
+title: "MCP 设置"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-spec-bootstrap-skill"
+---
 # MCP 设置
 
 在引导 Trellis specs 时，建议使用 GitNexus 和 ABCoder，因为它们将架构和 AST 上下文公开给 agent。它们是工具选择，而不是平台要求。通过 agent 主机提供的任何 MCP 机制配置它们。

@@ -1,0 +1,9 @@
+{
+  "complete": false,
+  "reason": "wrapper timeout after 180 seconds",
+  "passed": 33,
+  "failures": [
+    "FAIL the big view survives a re-read of the part: no view card in the part (1)",
+    "FAIL Writer condensed in place, not switched: Writer switched (4 -> 7 earlier parts)"
+  ]
+}

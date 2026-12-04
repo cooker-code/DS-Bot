@@ -1,0 +1,57 @@
+{
+  "sourceCandidate": "f8f42c4f75f6945a1d229aae8691be2f97c22fc0",
+  "fullSuite": {
+    "tests": 3740,
+    "pass": 3736,
+    "fail": 4,
+    "failureClassification": "2 missing role translations, 2 missing worktree harness path. Corrected and affected tests rerun.",
+    "sourceCandidate": "9e9c32ed037751b0dd35d968f5b66c814093256a"
+  },
+  "postFixRegression": {
+    "tests": 85,
+    "pass": 85,
+    "fail": 0,
+    "sourceCandidate": "f8f42c4f75f6945a1d229aae8691be2f97c22fc0"
+  },
+  "upstreamToolTests": {
+    "tests": 44,
+    "pass": 44,
+    "fail": 0
+  },
+  "lint": {
+    "exitCode": 0
+  },
+  "buildConsistency": {
+    "exitCode": 0
+  },
+  "apiContract": {
+    "operatorEndpoints": 200,
+    "exitCode": 0
+  },
+  "specGraph": {
+    "specs": 14,
+    "issues": 0
+  },
+  "nativeLifecycle": {
+    "test": "passed",
+    "na": "passed",
+    "sourceCandidate": "9e9c32ed037751b0dd35d968f5b66c814093256a"
+  },
+  "generalSmoke": {
+    "pass": 49,
+    "fail": 8,
+    "knownFailures": [
+      "Writer condensed in place, not switched",
+      "DS Bot dispatches a project card with the original image",
+      "admin hands an image requirement to the assistant and reports its verified result",
+      "a marked task quote with 推进任务 stays on the selected card",
+      "Chief sees its attached MCP and skill",
+      "Chief first group turn sees its attached MCP and skill",
+      "Coder does not inherit Chief capabilities",
+      "detached capabilities disappear from Chief"
+    ],
+    "newFailures": 0,
+    "sourceCandidate": "9e9c32ed037751b0dd35d968f5b66c814093256a"
+  },
+  "reuseScope": "Final product changes after the initial suite and native smoke were limited to locale entries and empty-plan decoding. The affected i18n/settings/contract/plan/storage tests were rerun (85/85); no second full suite was run."
+}

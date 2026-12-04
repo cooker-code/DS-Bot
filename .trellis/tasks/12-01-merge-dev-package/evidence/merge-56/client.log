@@ -1,0 +1,56 @@
+
+> ds-bot@0.3.10-local.55 test
+> node scripts/test-files.mjs test/user-message.test.js test/fold.test.js test/styles.test.js test/style-debt.test.js
+
+✔ a text folds past 1,500 characters or 25 lines, and shows its first ten lines (0.816ms)
+✔ the preview closes a code fence it cuts open, in Markdown only (0.275792ms)
+✔ a long message that opens with a card fence still previews its start (0.075708ms)
+✔ the preview starts at the first visible character (0.309875ms)
+✔ a Bot reply in its own chat folds only past 20,000 characters (0.126583ms)
+✔ the note for the model at the start of a long message stays out of the chat (0.108834ms)
+✔ a long text opens and closes in place; a short one has no control (12.647291ms)
+✔ a message kept only in part is read whole on request, and says when it is still cut (0.522916ms)
+✔ a folded preview also yields the whole code block it cut (0.201ms)
+✔ the copied block follows Markdown fence rules (0.265375ms)
+✔ a streaming text never folds (0.064208ms)
+✔ an attached code block loads whole on copy and expansion reuses it (2.446667ms)
+✔ copying an attachment refuses an incomplete read (0.813708ms)
+✔ colors come from the --bt-* variables (0.525292ms)
+✔ corner radii stay on the steps (0.070417ms)
+✔ springs come from motion.js (0.049792ms)
+✔ the checks catch what they look for and pass what they allow (0.536125ms)
+✔ --write only lowers the list (0.158042ms)
+✔ message bodies skip offscreen content without containing overflowing tools (99.328583ms)
+✔ every DS Bot style is owned by the ds-bot client module (17.680667ms)
+✔ a compiled style removed from outside comes back, until its cleanup runs (14.170459ms)
+✔ mounting and unmounting compiled styles twice leaves no extra nodes (19.278583ms)
+✔ the chat-room rule is installed through installStyles, so it is owned too (0.35825ms)
+✔ message tools anchor to the bottom of a long reply in both layouts (0.4175ms)
+✔ the tools toolbar keeps its own stacking context for the hover bridge (0.329792ms)
+✔ the flat toolbar hangs below reactions instead of covering them (0.312208ms)
+✔ on touch, the message toolbar sits below the message and is shorter (0.449666ms)
+✔ an active message toolbar stacks above the next message (0.300667ms)
+✔ trigger menu descriptions stay beside their row labels (0.258584ms)
+✔ send and voice buttons tint background-color on hover, matching their transition (0.597083ms)
+✔ a legacy discussion archive marker does not hide the original user message or attachment (12.16575ms)
+✔ the bubble mounts on a DSH with the old text projection or with a user-text registry (0.091792ms)
+✔ on a current DSH a long message folds, and the host draws only the part shown (2.706667ms)
+✔ a reply shows the speaker and quoted lines before the new text and keeps the wire text for copying (1.020083ms)
+✔ a routed quote hides the card marker while quoting the reply keeps its card (0.810625ms)
+✔ a short message is drawn whole with no fold control (0.316041ms)
+✔ attachments, references and skills go to the host as it draws them itself (0.6545ms)
+✔ text blocks join as the host joins them, and no facts are made up (0.26775ms)
+✔ the shell keeps the time, the copy of the whole text and the steering mark (0.356958ms)
+✔ on a current DSH the host bubble is the one text source, so a quote is not doubled (0.35775ms)
+✔ DS Bot draws the user rows only while no plugin marks where a message came from (0.182208ms)
+✔ a source mark already there when DS Bot installs keeps DSH's own rows (0.069917ms)
+✔ an older DSH still draws the text through its projection, folded (0.395625ms)
+✔ an image and its caption share one surface on both supported host renderers (1.193084ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1342.6535

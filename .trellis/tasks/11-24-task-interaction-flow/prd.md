@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-tasks-11-24-task-interaction-flow-prd"
+type: "task-spec"
+title: "作业交互记录"
+status: "draft"
+parent: "dsbot-tasks-trellis"
+---
 # 作业交互记录
 
 1. 在交接区上方显示本卡标题，可以选中或一键复制。

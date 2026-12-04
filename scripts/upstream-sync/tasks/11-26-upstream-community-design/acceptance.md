@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-acceptance"
+type: "verification-report"
+title: "独立只读验收回执归档"
+status: "draft"
+parent: "dsbot-source-scripts-upstream-sync-tasks-11-26-upstream-community-design-prd"
+---
 # 独立只读验收回执归档
 
 独立测试者为本聊天已有acceptance代理；下列为其实际回执，协调者归档。测试者未修改代码/正式数据库，未停止服务或操作DSH。

@@ -1,0 +1,237 @@
+{
+  "mode": "Isolated public DSH rc.5 host, scripted provider; actual request capture",
+  "passed": true,
+  "home": "<repo>/.dsh-test-task-sessions-1796208783322",
+  "ports": {
+    "webPort": 58261,
+    "mockPort": 58262
+  },
+  "findings": [
+    {
+      "paths": [
+        "G01"
+      ],
+      "scope": "Original image plus explicit prior public decision",
+      "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35",
+      "sourceSeq": 1,
+      "initialRequest": 7,
+      "images": 1,
+      "unrelatedBExcluded": true
+    },
+    {
+      "paths": [
+        "G01"
+      ],
+      "cards": {
+        "A": "03f819dd-f4fe-4256-8c0d-3c5567092f35",
+        "B": "154066df-041d-422f-8834-66d2f73a984b"
+      },
+      "sessions": {
+        "A": "session-da1b921f-0962-4a46-bb79-e74b9f59003a",
+        "B": "session-62ef9c0d-f74f-49fb-aa5f-9ce92b9bd0a6"
+      },
+      "distinct": true
+    },
+    {
+      "paths": [
+        "G07"
+      ],
+      "phase": 1,
+      "checkpoint": {
+        "bindingId": "041da9a1-2384-4452-9fa7-8f0b1c1cc6da",
+        "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35",
+        "botId": "session-6d55ec01-218e-425a-ac2b-ba8a04767306",
+        "workId": "7b9b16f1-54d3-4561-b5db-f0647075be5a",
+        "sessionId": "session-da1b921f-0962-4a46-bb79-e74b9f59003a",
+        "compactionId": "808cd1ad-f97a-4e77-8b83-cf6d5c565365",
+        "versions": "[null,null,null,null,null,null]",
+        "text": "[Checkpoint 1]\n## Goals\nContinue task-session-isolation-smoke for the original task only.\n\n## Constraints and preferences\nKeep the task boundary; the outstanding action is publishing requirements.\n\n## Progress\nVerified the source file using read; requirement publication remains pending.\n\n## Decisions\nReuse the verified investigation instead of reading it again.\n\n## Facts to keep\nTASK_A_F1=67e80c5c-d20b-41d9-b5e5-f896d8d5d8b7\n\n## Open threads\nPublish requirements after the pending input is handled.\n\n## Next step\npublish requirements\n\n## Where to look\nsource read-1; original isolated source file\n\nYour own replies up to here are condensed above; read_own_chat finds them word for word.\n\n## Messages to you, word for word (oldest first)\n[12-02 18:53] [03f819dd-f4fe-4256-8c0d-3c5567092f35] [Message from You · the user sees your reply here]\nThe group admin delegated this existing card to you as its appointed task assistant. Read and continue this taskId in your session for this group. Do not create a new card or require routine user confirmation. If a plan or execution exists, preserve it and coordinate its continuation rather than dispatching it again.\n\nBefore planning, list the group cards and read plausible matches. Compare the actual fix, deliverables and acceptance criteria. If one implementation can satisfy both cards, call relate with taskId for the child and parentTaskId for the primary card. Inspect existing plans and rounds. Coordinate the shared fix once on the primary card and track both acceptance criteria; do not dispatch duplicate work on the child. When a new card implements a specific previous planning delivery, pass its taskId as followsTaskId in the plan. Both cards keep independent completion. Keep independent work separate; a similar title alone is insufficient.\n\nExplicitly referenced related context (preserve these source identities): [{\"roomId\":\"session-21e889d7-e74d-409b-a21d-2ddf7f86d06a\",\"seq\":1,\"who\":\"User\",\"text\":\"[intake-050d3d6e-8f5d-4889-833b-e9f96a61ae38] 群里的 Bot 各自负责什么？ related-decision-smoke: 保留卡片与历史，只停止本任务执行。\"}]\n\nRequirement: task-session-isolation-smoke A isolation-source=/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/dsbot-task-source-RhUv8K/source-A.txt related-source-seq=1\n\nAcceptance: Not defined yet; the assistant must analyze v1 and publish v2 with acceptance criteria.\n\nEligible node owners: []\n\nThis is a v1 management handoff, not a developer assignment. In this group management session analyze the actual purpose using authorized knowledge and source evidence. Publish requirements v2, acceptance, the complete execution chain and Git workspace with project_task submit_requirements. Do not dispatch yourself to perform the management analysis.\n\nChoose required testing and integration according to the original request, project rules and available role plugins. Missing required testing is a blocker; a legally optional test may be not_applicable. Integration and overall completion are separate stages. All problems return to you for a saved concrete decision.\n\nThe host reliably dispatches the published plan and advances successors. Do not send a second message_bot for the same assignment. Read the saved TODO owners, rounds and evidence, preserve completed work and coordinate recovery on this card.\n\nGroup #2: task-session-isolation-smoke A isolation-source=/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/dsbot-task-source-RhUv8K/source-A.txt related-source-seq=1\n[12-02 18:53] User: task-session-isolation-smoke A phase=1 阶段未完\nA investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. … (cut; read_own_chat shows all of it)",
+        "operationSeqs": {
+          "start": 38,
+          "summary": 40,
+          "end": 42
+        },
+        "coveredParts": [
+          {
+            "sessionId": "session-da1b921f-0962-4a46-bb79-e74b9f59003a",
+            "range": {
+              "start": 10,
+              "end": 31
+            },
+            "seqs": [
+              10,
+              11,
+              12,
+              13,
+              17,
+              19,
+              23,
+              31
+            ]
+          }
+        ],
+        "createdAt": 1796208796809,
+        "sources": [
+          {
+            "id": "40703c70-5526-4e01-8207-70c23a032f25",
+            "kind": "bot",
+            "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35"
+          },
+          {
+            "id": "5c5c594f-62eb-4071-87ef-7e5ae99d76d8",
+            "kind": "runtime-context"
+          },
+          {
+            "id": "14810333-3c94-4653-8734-713a7badc854",
+            "kind": "skill-catalog"
+          },
+          {
+            "id": "ef9f091d-443d-487d-b2a6-149d4770a1ff",
+            "kind": "time-context"
+          },
+          {
+            "id": "b831ffdb-9f64-41f6-ad10-c8612dd70538",
+            "kind": "user",
+            "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35"
+          }
+        ]
+      },
+      "nextRequest": 17,
+      "sourceFactPreserved": true,
+      "summaryExcludesB": true
+    },
+    {
+      "paths": [
+        "G07",
+        "G14"
+      ],
+      "phase": 2,
+      "checkpoint": {
+        "bindingId": "041da9a1-2384-4452-9fa7-8f0b1c1cc6da",
+        "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35",
+        "botId": "session-6d55ec01-218e-425a-ac2b-ba8a04767306",
+        "workId": "7b9b16f1-54d3-4561-b5db-f0647075be5a",
+        "sessionId": "session-da1b921f-0962-4a46-bb79-e74b9f59003a",
+        "compactionId": "218e0399-4b9d-4f47-be66-fce045bc5e3a",
+        "previousCheckpointId": "808cd1ad-f97a-4e77-8b83-cf6d5c565365",
+        "versions": "[null,null,null,null,null,null]",
+        "text": "[Checkpoint 1]\n## Goals\nContinue task-session-isolation-smoke for the original task only.\n\n## Constraints and preferences\nKeep the task boundary; the outstanding action is publishing requirements.\n\n## Progress\nVerified the source file using read; requirement publication remains pending.\n\n## Decisions\nReuse the verified investigation instead of reading it again.\n\n## Facts to keep\nTASK_A_F1=67e80c5c-d20b-41d9-b5e5-f896d8d5d8b7\n\n## Open threads\nPublish requirements after the pending input is handled.\n\n## Next step\npublish requirements\n\n## Where to look\nsource read-1; original isolated source file\n\nYour own replies up to here are condensed above; read_own_chat finds them word for word.\n\n## Messages to you, word for word (oldest first)\n[12-02 18:53] [03f819dd-f4fe-4256-8c0d-3c5567092f35] [Message from You · the user sees your reply here]\nThe group admin delegated this existing card to you as its appointed task assistant. Read and continue this taskId in your session for this group. Do not create a new card or require routine user confirmation. If a plan or execution exists, preserve it and coordinate its continuation rather than dispatching it again.\n\nBefore planning, list the group cards and read plausible matches. Compare the actual fix, deliverables and acceptance criteria. If one implementation can satisfy both cards, call relate with taskId for the child and parentTaskId for the primary card. Inspect existing plans and rounds. Coordinate the shared fix once on the primary card and track both acceptance criteria; do not dispatch duplicate work on the child. When a new card implements a specific previous planning delivery, pass its taskId as followsTaskId in the plan. Both cards keep independent completion. Keep independent work separate; a similar title alone is insufficient.\n\nExplicitly referenced related context (preserve these source identities): [{\"roomId\":\"session-21e889d7-e74d-409b-a21d-2ddf7f86d06a\",\"seq\":1,\"who\":\"User\",\"text\":\"[intake-050d3d6e-8f5d-4889-833b-e9f96a61ae38] 群里的 Bot 各自负责什么？ related-decision-smoke: 保留卡片与历史，只停止本任务执行。\"}]\n\nRequirement: task-session-isolation-smoke A isolation-source=/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/dsbot-task-source-RhUv8K/source-A.txt related-source-seq=1\n\nAcceptance: Not defined yet; the assistant must analyze v1 and publish v2 with acceptance criteria.\n\nEligible node owners: []\n\nThis is a v1 management handoff, not a developer assignment. In this group management session analyze the actual purpose using authorized knowledge and source evidence. Publish requirements v2, acceptance, the complete execution chain and Git workspace with project_task submit_requirements. Do not dispatch yourself to perform the management analysis.\n\nChoose required testing and integration according to the original request, project rules and available role plugins. Missing required testing is a blocker; a legally optional test may be not_applicable. Integration and overall completion are separate stages. All problems return to you for a saved concrete decision.\n\nThe host reliably dispatches the published plan and advances successors. Do not send a second message_bot for the same assignment. Read the saved TODO owners, rounds and evidence, preserve completed work and coordinate recovery on this card.\n\nGroup #2: task-session-isolation-smoke A isolation-source=/var/folders/bf/2b3c2pm14zq91b8xyn6b41fw0000gn/T/dsbot-task-source-RhUv8K/source-A.txt related-source-seq=1\n[12-02 18:53] User: task-session-isolation-smoke A phase=1 阶段未完\nA investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. … (cut; read_own_chat shows all of it)\n[12-02 18:53] User: task-session-isolation-smoke A phase=proof-1 阶段未完\n[12-02 18:53] User: task-session-isolation-smoke A phase=2 阶段未完\nA investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. A investigation padding. … (cut; read_own_chat shows all of it)",
+        "operationSeqs": {
+          "start": 65,
+          "summary": 68,
+          "end": 70
+        },
+        "coveredParts": [
+          {
+            "sessionId": "session-da1b921f-0962-4a46-bb79-e74b9f59003a",
+            "range": {
+              "start": 41,
+              "end": 59
+            },
+            "seqs": [
+              41,
+              34,
+              47,
+              48,
+              49,
+              53,
+              59
+            ]
+          }
+        ],
+        "createdAt": 1796208799602,
+        "sources": [
+          {
+            "id": "bfc448d5-ce07-40ac-a262-b1736c0aae6b",
+            "kind": "compact-checkpoint",
+            "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35"
+          },
+          {
+            "id": "4b1612c6-6d60-47db-b342-57324db45b20",
+            "kind": "user",
+            "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35"
+          },
+          {
+            "id": "9932f420-c18f-4b3a-b514-63f0d6094052",
+            "kind": "runtime-context"
+          },
+          {
+            "id": "32b48be3-be00-4d68-a33e-e09aad35a0c6",
+            "kind": "skill-catalog"
+          },
+          {
+            "id": "ebc439a9-4204-4763-8f09-5ce4fa34b25a",
+            "kind": "user",
+            "taskId": "03f819dd-f4fe-4256-8c0d-3c5567092f35"
+          }
+        ]
+      },
+      "nextRequest": 22,
+      "sourceFactPreserved": true,
+      "summaryExcludesB": true
+    },
+    {
+      "paths": [
+        "G06",
+        "G10"
+      ],
+      "previous": "session-da1b921f-0962-4a46-bb79-e74b9f59003a",
+      "successor": "session-738bf6d9-428d-4f15-8852-ebdf14e0a713",
+      "unchangedB": "session-62ef9c0d-f74f-49fb-aa5f-9ce92b9bd0a6",
+      "requestId": 26,
+      "factPreserved": true
+    },
+    {
+      "paths": [
+        "G01",
+        "G13"
+      ],
+      "mode": "Real DSH Web task allocation to real signed-in Codex CLI",
+      "sessions": [
+        {
+          "taskId": "dd0a51d1-ea1b-408d-806f-bd63cc24072b",
+          "sessionId": "session-298c2f25-255a-4f66-81b2-36e485c12838",
+          "threadId": "01a23663-4bce-72f3-b2df-066bb82187bb",
+          "context": {
+            "used": 38948,
+            "size": 475000
+          },
+          "compactions": 0
+        },
+        {
+          "taskId": "e8fc829f-824f-4534-b759-7375fefb2880",
+          "sessionId": "session-b123134f-f821-4d9a-ac44-fedf28abed99",
+          "threadId": "01a23663-d58a-78a3-aca1-245b66318b36",
+          "context": {
+            "used": 38248,
+            "size": 475000
+          },
+          "compactions": 0
+        }
+      ],
+      "distinct": true
+    }
+  ],
+  "cleanup": {
+    "pids": [
+      71902,
+      71827,
+      72065,
+      72174,
+      72175,
+      72179,
+      72269,
+      72340,
+      72343,
+      72345,
+      72515,
+      72728,
+      72803,
+      72805,
+      72807,
+      73280
+    ],
+    "processesExited": true,
+    "workspaceRemoved": true
+  }
+}

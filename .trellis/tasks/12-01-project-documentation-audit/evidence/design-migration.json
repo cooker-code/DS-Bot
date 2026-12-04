@@ -1,0 +1,371 @@
+[
+  {
+    "old": "docs/plans/2026-10-07-group-chat.md",
+    "new": "specs/features/collaboration/2026-10-07-group-chat.md",
+    "id": "dsbot-design-group-chat",
+    "original_body_bytes": 13616,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-07-roles-and-permissions.md",
+    "new": "specs/features/team/2026-10-07-roles-and-permissions.md",
+    "id": "dsbot-design-roles-and-permissions",
+    "original_body_bytes": 4184,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-08-browser-and-secrets.md",
+    "new": "specs/features/capabilities/2026-10-08-browser-and-secrets.md",
+    "id": "dsbot-design-browser-and-secrets",
+    "original_body_bytes": 6890,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-09-context-and-memory.md",
+    "new": "specs/features/context/2026-10-09-context-and-memory.md",
+    "id": "dsbot-design-context-and-memory",
+    "original_body_bytes": 15806,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-10-bot-runtime.md",
+    "new": "specs/features/team/2026-10-10-bot-runtime.md",
+    "id": "dsbot-design-bot-runtime",
+    "original_body_bytes": 12114,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-13-dsh-concessions.md",
+    "new": "specs/features/engineering/2026-10-13-dsh-concessions.md",
+    "id": "dsbot-design-dsh-concessions",
+    "original_body_bytes": 4593,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-16-bot-handoffs.md",
+    "new": "specs/features/collaboration/2026-10-16-bot-handoffs.md",
+    "id": "dsbot-design-bot-handoffs",
+    "original_body_bytes": 14982,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-16-long-messages.md",
+    "new": "specs/features/interface/2026-10-16-long-messages.md",
+    "id": "dsbot-design-long-messages",
+    "original_body_bytes": 4845,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-20-widget-views.md",
+    "new": "specs/features/interface/2026-10-20-widget-views.md",
+    "id": "dsbot-design-widget-views",
+    "original_body_bytes": 15059,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-21-browser-plugins.md",
+    "new": "specs/features/capabilities/2026-10-21-browser-plugins.md",
+    "id": "dsbot-design-browser-plugins",
+    "original_body_bytes": 6338,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-21-btw.md",
+    "new": "specs/features/interface/2026-10-21-btw.md",
+    "id": "dsbot-design-btw",
+    "original_body_bytes": 9102,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-22-message-layout.md",
+    "new": "specs/features/interface/2026-10-22-message-layout.md",
+    "id": "dsbot-message-layout",
+    "original_body_bytes": 5218,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-23-avatar-library.md",
+    "new": "specs/features/team/2026-10-23-avatar-library.md",
+    "id": "dsbot-design-avatar-library",
+    "original_body_bytes": 4437,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-27-agents-md-upkeep.md",
+    "new": "specs/features/engineering/2026-10-27-agents-md-upkeep.md",
+    "id": "dsbot-design-agents-md-upkeep",
+    "original_body_bytes": 2017,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-27-office-documents.md",
+    "new": "specs/features/capabilities/2026-10-27-office-documents.md",
+    "id": "dsbot-design-office-documents",
+    "original_body_bytes": 4863,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-10-27-private-bots.md",
+    "new": "specs/features/team/2026-10-27-private-bots.md",
+    "id": "dsbot-design-private-bots",
+    "original_body_bytes": 6013,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-01-group-goal.md",
+    "new": "specs/features/collaboration/2026-11-01-group-goal.md",
+    "id": "dsbot-design-group-goal",
+    "original_body_bytes": 7890,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-01-memory-restore.md",
+    "new": "specs/features/context/2026-11-01-memory-restore.md",
+    "id": "dsbot-design-memory-restore",
+    "original_body_bytes": 3140,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-04-computer-use.md",
+    "new": "specs/features/capabilities/2026-11-04-computer-use.md",
+    "id": "dsbot-design-computer-use",
+    "original_body_bytes": 8247,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-04-connectors.md",
+    "new": "specs/features/capabilities/2026-11-04-connectors.md",
+    "id": "dsbot-design-connectors",
+    "original_body_bytes": 8509,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-04-im.md",
+    "new": "specs/features/capabilities/2026-11-04-im.md",
+    "id": "dsbot-design-im",
+    "original_body_bytes": 9282,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-04-local-agents.md",
+    "new": "specs/features/capabilities/2026-11-04-local-agents.md",
+    "id": "dsbot-local-agents",
+    "original_body_bytes": 13799,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-04-sidebar-sections.md",
+    "new": "specs/features/interface/2026-11-04-sidebar-sections.md",
+    "id": "dsbot-design-sidebar-sections",
+    "original_body_bytes": 3804,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-09-memory-layers.md",
+    "new": "specs/features/context/2026-11-09-memory-layers.md",
+    "id": "dsbot-design-memory-layers",
+    "original_body_bytes": 4515,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-10-group-todos.md",
+    "new": "specs/features/collaboration/2026-11-10-group-todos.md",
+    "id": "dsbot-design-group-todos",
+    "original_body_bytes": 1951,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-10-message-ledger.md",
+    "new": "specs/features/collaboration/2026-11-10-message-ledger.md",
+    "id": "dsbot-design-message-ledger",
+    "original_body_bytes": 7567,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-12-encrypted-secrets.md",
+    "new": "specs/features/capabilities/2026-11-12-encrypted-secrets.md",
+    "id": "dsbot-design-encrypted-secrets",
+    "original_body_bytes": 4741,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-12-group-changes.md",
+    "new": "specs/features/collaboration/2026-11-12-group-changes.md",
+    "id": "dsbot-design-group-changes",
+    "original_body_bytes": 4422,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-12-group-task-board.md",
+    "new": "specs/features/collaboration/2026-11-12-group-task-board.md",
+    "id": "dsbot-design-group-task-board",
+    "original_body_bytes": 3447,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-13-bot-models.md",
+    "new": "specs/features/team/2026-11-13-bot-models.md",
+    "id": "dsbot-design-bot-models",
+    "original_body_bytes": 2420,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-13-bot-slash-commands.md",
+    "new": "specs/features/interface/2026-11-13-bot-slash-commands.md",
+    "id": "dsbot-design-bot-slash-commands",
+    "original_body_bytes": 4615,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-13-long-reply-reading.md",
+    "new": "specs/features/interface/2026-11-13-long-reply-reading.md",
+    "id": "dsbot-design-long-reply-reading",
+    "original_body_bytes": 6071,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-13-parallel-sessions.md",
+    "new": "specs/features/team/2026-11-13-parallel-sessions.md",
+    "id": "dsbot-design-parallel-sessions",
+    "original_body_bytes": 6647,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-14-search-summaries.md",
+    "new": "specs/features/capabilities/2026-11-14-search-summaries.md",
+    "id": "dsbot-design-search-summaries",
+    "original_body_bytes": 2728,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-19-project-task-dispatch.md",
+    "new": "specs/features/tasks/2026-11-19-project-task-dispatch.md",
+    "id": "dsbot-project-task-dispatch",
+    "original_body_bytes": 43110,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-19-team-sqlite-storage.md",
+    "new": "specs/features/engineering/2026-11-19-team-sqlite-storage.md",
+    "id": "dsbot-design-team-sqlite-storage",
+    "original_body_bytes": 19056,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-21-async-dev-integration.md",
+    "new": "specs/features/engineering/2026-11-21-async-dev-integration.md",
+    "id": "dsbot-design-async-dev-integration",
+    "original_body_bytes": 5031,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-26-backdoor.md",
+    "new": "specs/features/engineering/2026-11-26-backdoor.md",
+    "id": "dsbot-design-backdoor",
+    "original_body_bytes": 6639,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-26-gpt-fast-mode.md",
+    "new": "specs/features/capabilities/2026-11-26-gpt-fast-mode.md",
+    "id": "dsbot-design-gpt-fast-mode",
+    "original_body_bytes": 2733,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-30-group-roles-and-prompts-requirements.md",
+    "new": "specs/features/tasks/2026-11-30-group-roles-and-prompts-requirements.md",
+    "id": "dsbot-group-roles-requirements",
+    "original_body_bytes": 25488,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  },
+  {
+    "old": "docs/plans/2026-11-30-task-lifecycle-role-plugins.md",
+    "new": "specs/features/tasks/2026-11-30-task-lifecycle-role-plugins.md",
+    "id": "dsbot-design-task-lifecycle-role-plugins",
+    "original_body_bytes": 108578,
+    "preserved_existing_metadata": true,
+    "complete_body_compared": true,
+    "body_changes": "新增阅读边界提示；原正文仅调整相对 Markdown 链接"
+  }
+]

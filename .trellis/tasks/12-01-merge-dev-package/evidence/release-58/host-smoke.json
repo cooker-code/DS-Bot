@@ -1,0 +1,67 @@
+{
+  "mode": "real DSH 0.2.2-rc.5 with isolated scripted model; no live provider",
+  "base": "http://127.0.0.1:18658",
+  "roomId": "session-9b65c414-c872-479d-9dd5-76536303f3f8",
+  "cards": [
+    {
+      "taskId": "41a05527-3af6-433f-a052-42bdd3a05c8d",
+      "title": "任务卡展示设置",
+      "reception": "session-9d9c84d4-0790-4813-bb84-bf4147b6081c",
+      "coordination": "session-80be74c7-3c24-4511-a2ff-2bead6984f58",
+      "handoff": "delivered",
+      "rounds": 0
+    },
+    {
+      "taskId": "9b810a5c-6f7d-4e8e-a7ae-84eb6d0f6d40",
+      "title": "任务卡展示设置",
+      "reception": "session-ea75a834-3e8f-4408-bbcc-96977d22d39e",
+      "coordination": "session-d565d3b1-9cfe-4431-90d8-d25f8e7ddc26",
+      "handoff": "delivered",
+      "rounds": 0
+    }
+  ],
+  "inquiryCreatedCard": false,
+  "statuses": [
+    {
+      "kind": "intake-status",
+      "intakeId": "intake-4c1dd994-4440-4b45-bedc-0f21345e406a",
+      "taskId": "41a05527-3af6-433f-a052-42bdd3a05c8d",
+      "botId": "session-3afeac29-9d08-467d-9f2f-67a04a3f1a38",
+      "name": "Chief",
+      "status": "Sent to the task assistant",
+      "waiting": false,
+      "warning": false,
+      "mutable": true,
+      "receivedAt": 1796350622510
+    },
+    {
+      "kind": "intake-status",
+      "intakeId": "intake-bd65a2be-de68-4b8d-a303-4e32e60f9ef2",
+      "taskId": "9b810a5c-6f7d-4e8e-a7ae-84eb6d0f6d40",
+      "botId": "session-3afeac29-9d08-467d-9f2f-67a04a3f1a38",
+      "name": "Chief",
+      "status": "Sent to the task assistant",
+      "waiting": false,
+      "warning": false,
+      "mutable": true,
+      "receivedAt": 1796350625229
+    },
+    {
+      "kind": "intake-status",
+      "intakeId": "intake-b5dc843f-3e61-411d-b256-faa91c999b43",
+      "botId": "session-3afeac29-9d08-467d-9f2f-67a04a3f1a38",
+      "name": "Chief",
+      "status": "Administrator is checking this message",
+      "waiting": false,
+      "warning": false,
+      "mutable": true,
+      "receivedAt": 1796350627555
+    }
+  ],
+  "ordinary": {
+    "userMessages": 2,
+    "emptyUserMessages": 0,
+    "taskCards": 0
+  },
+  "browserVerified": false
+}

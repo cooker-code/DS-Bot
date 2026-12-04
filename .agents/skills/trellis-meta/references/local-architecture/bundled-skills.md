@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-agents-skills-trellis-meta-references-local-architecture-bundled-skills"
+type: "guide"
+title: "内置技能"
+status: "draft"
+parent: "dsbot-source-agents-skills-trellis-meta-skill"
+---
 # 内置技能
 
 “内置技能”（bundled skills）是随 Trellis CLI npm 包一同发布的多文件内建技能。不同于用户另行安装到各自 `.claude/skills/` 或其他平台技能根目录中的市场技能，`trellis init` 会自动将内置技能写入每个受支持平台的技能根目录，`trellis update` 则会保持其同步。它们是 Trellis 本身的一部分，而不是第三方内容。

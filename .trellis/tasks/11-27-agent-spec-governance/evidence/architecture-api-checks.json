@@ -1,0 +1,44 @@
+{
+  "documents": [
+    {
+      "copy": "main",
+      "new_file_link_occurrences": 50,
+      "unique_new_file_targets": 22,
+      "new_section_anchor_links": "valid",
+      "source_files_checked": 15,
+      "source_symbols_checked": 53,
+      "http_actions_checked": 12,
+      "call_chain_steps": 9,
+      "other_document_bytes": "preserved exactly",
+      "eof_style_preserved": true,
+      "spec_metadata": "unchanged",
+      "api_section_start_line": 88,
+      "call_chain_start_line": 116
+    },
+    {
+      "copy": "worktree",
+      "new_file_link_occurrences": 50,
+      "unique_new_file_targets": 22,
+      "new_section_anchor_links": "valid",
+      "source_files_checked": 15,
+      "source_symbols_checked": 53,
+      "http_actions_checked": 12,
+      "call_chain_steps": 9,
+      "other_document_bytes": "preserved exactly",
+      "eof_style_preserved": true,
+      "spec_metadata": "unchanged",
+      "api_section_start_line": 88,
+      "call_chain_start_line": 116
+    }
+  ],
+  "operator_contract_checks": {
+    "main": "191 operator endpoints documented exactly once; exit 0",
+    "worktree": "191 operator endpoints documented exactly once; exit 0"
+  },
+  "method": "rg and file editing; no spec graph tools available",
+  "scope": "documentation-only; existing diagram render checks reused because SVG assets unchanged",
+  "cleanup": {
+    "temporary_work_directory_removed": true,
+    "browser_or_product_process_started": false
+  }
+}

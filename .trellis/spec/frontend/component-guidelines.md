@@ -1,3 +1,10 @@
+---
+id: "dsbot-source-trellis-spec-frontend-component-guidelines"
+type: "trellis-spec"
+title: "Component 指南"
+status: "draft"
+parent: "trellis-spec-frontend"
+---
 # Component 指南
 
 > 本项目如何构建 component。
